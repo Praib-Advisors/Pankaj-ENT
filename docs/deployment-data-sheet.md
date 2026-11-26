@@ -1,4 +1,4 @@
-# Deployment data sheet (Cloudflare)
+# Deployment data sheet (Cloudflare Workers + MongoDB Atlas + Cloudinary)
 
 Deployment ke waqt jo bhi data bharna hai, wo sab is sheet me hai. Kramwaar chalein: **A → H**.
 Commands ka technical detail [deployment-guide.md](deployment-guide.md) me hai.
@@ -12,45 +12,49 @@ Commands ka technical detail [deployment-guide.md](deployment-guide.md) me hai.
 | # | Cheez | Zaroori? | Note | Owner / email (bharein) |
 |---|---|---|---|---|
 | A1 | Cloudflare account (**hospital ke naam par**) | Haan | Developer ke personal account par production na rakhein | |
-| A2 | **Workers Paid plan** (kam se kam $5/month) | Haan | Free plan me har request ke liye sirf 10 ms CPU milta hai. Is app me sirf login ka password check hi developer PC par lagbhag 50 ms leta hai, isliye Free plan par login aur pages fail ho sakte hain | |
-| A3 | R2 storage account me enable | Haan | Photo uploads ke liye. Enable karte waqt Cloudflare billing details maang sakta hai | |
-| A4 | Domain ka DNS access (`pankajent.com`) | Cut-over ke liye | Custom domain jodne ke liye domain Cloudflare par hona chahiye. Purani website tab tak chalti rahegi | |
-| A5 | Node.js 22+ (apne PC par) ya GitHub Actions | Haan | | |
+| A2 | **Workers Paid plan** (kam se kam $5/month) | Haan | Free plan me har request ke liye sirf 10 ms CPU milta hai. Live staging par Free plan se `exceededCpu` wale 503 errors aa chuke hain | |
+| A3 | **MongoDB Atlas** cluster | Haan | Database. Staging aur production ke liye alag database naam, aur production ke liye backup wala plan | |
+| A4 | **Cloudinary** account | Admin se image/PDF upload ke liye | Website ki maujooda photos iske bina bhi dikhti hain | |
+| A5 | Domain ka DNS access (`pankajent.com`) | Cut-over ke liye | Custom domain jodne ke liye domain Cloudflare par hona chahiye | |
+| A6 | Node.js 22+ (apne PC par) ya GitHub Actions | Haan | | |
 
-Plan aur price live page par check karein: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/).
+Plan aur price live page par check karein: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
 
 ---
 
-## B. Cloudflare resources banana → `wrangler.jsonc`
+## B. MongoDB Atlas, Cloudinary aur `wrangler.jsonc`
 
-`npx wrangler login` ke baad (ye commands Cloudflare par asli resources banati hain):
+### B1. MongoDB Atlas
+1. Database user banayein: mazboot password, aur sirf zaroori database par **read/write** access.
+2. **Network Access:** Cloudflare Workers ke fixed IP nahi hote, isliye `0.0.0.0/0` allow karna padta hai. Isliye password mazboot hona aur user ki permissions seemit hona zaroori hai.
+3. Cluster ka region jitna ho sake users ke paas rakhein (India ke liye Mumbai), kyunki har request database se naya connection banati hai.
 
-```bash
-npx wrangler d1 create pankaj-ent-staging
-npx wrangler d1 create pankaj-ent-production
-npx wrangler r2 bucket create pankaj-ent-media-staging
-npx wrangler r2 bucket create pankaj-ent-private-staging
-npx wrangler r2 bucket create pankaj-ent-media-production
-npx wrangler r2 bucket create pankaj-ent-private-production
+| Value | Staging | Production |
+|---|---|---|
+| Database naam (`MONGODB_DB`) | `pankaj_ent_staging` | `pankaj_ent_production` |
+| Connection string (`MONGODB_URI`) | secret, yahan na likhein | secret, yahan na likhein |
+
+Database taiyar karna (indexes + website content). Ye dobara chalane par bhi admin ke edits **overwrite nahi** karta:
+
+```powershell
+$env:MONGODB_DB="pankaj_ent_staging"; npm run db:seed
 ```
 
-`wrangler.jsonc` me ye values bharni hain:
+`MONGODB_URI` aapki `.env` se li jati hai. **Indexes zaroori hain**, kyunki duplicate booking aur duplicate account unhi se rukte hain. Isliye naya database use karne se pehle ye command zaroor chalayein.
+`npm run db:seed:dev` (sample OPD schedule) sirf development/test database par chalta hai.
 
-| # | Field | Abhi kya hai | Kya bharna hai | Staging value | Production value |
-|---|---|---|---|---|---|
-| B1 | `d1_databases[0].database_id` | `REPLACE_WITH_…_D1_ID` | `d1 create` ke output wali ID | | |
-| B2 | `vars.SITE_URL` | `https://staging.pankajent.com` / `https://pankajent.com` | Wahi address jo visitor sach me kholega. Domain judne se pehle `https://<worker-name>.<account-subdomain>.workers.dev` daalein | | |
-| B3 | `vars.APP_ENV` | `staging` / `production` | Badalna nahi hai. `production` par hi Google indexing on hoti hai | ✔ | ✔ |
-| B4 | `routes` (sirf cut-over par) | nahi hai | `[{ "pattern": "pankajent.com", "custom_domain": true }]`, hospital ki approval ke baad | — | |
+### B2. Cloudinary
+Dashboard → **Cloud name, API Key, API Secret** copy karein (section C3). PDF upload karne hon to Cloudinary ki Security settings me **PDF and ZIP files delivery** on karni pad sakti hai (free account par default me band hoti hai). Upload ki gayi har file ka link **public** hota hai, isliye patient reports ya personal documents upload na karein.
 
-R2 bucket ke naam pehle se bhare hain. Agar naam alag rakhein to wahi `wrangler.jsonc` me badlein. `PRIVATE_FILES` bucket abhi use nahi hota (report-management ke liye reserved hai), lekin binding ke liye bana hona chahiye.
+### B3. `wrangler.jsonc`
 
-Check karein (jab tak ID nahi bharenge, ye aur `npm run deploy:*` dono ruk jayenge):
+| Field | Kya bharna hai |
+|---|---|
+| `env.staging.vars.SITE_URL` | Staging ka asli address (abhi `workers.dev` wala bhara hai) |
+| `env.production.vars.SITE_URL` | Jo address visitor kholega |
+| `routes` (sirf cut-over par) | `[{ "pattern": "pankajent.com", "custom_domain": true }]`, hospital ki approval ke baad |
 
-```bash
-npm run deploy:check -- staging
-npm run deploy:check -- production
-```
+Check: `npm run deploy:check -- staging`
 
 ---
 
@@ -69,6 +73,8 @@ Pehli baar Wrangler Worker banane ke liye puch sakta hai, to **yes** karein.
 
 | Secret | Kahan se milega | Na dene par | Staging ✔ | Prod ✔ |
 |---|---|---|---|---|
+| `MONGODB_URI` | Atlas → Connect → Drivers | **Poori site nahi chalegi** | | |
+| `MONGODB_DB` | Section B1 wala naam | **Poori site nahi chalegi** | | |
 | `SESSION_SECRET` | Khud banayein: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` | Login, booking aur forms **error** denge | | |
 
 ### C2. Zor dekar recommended
@@ -85,48 +91,45 @@ Keys na hon to feature "available nahi" dikhata hai. Jhootha success kahin nahi 
 
 | Feature | Secrets | Kahan se milega | Staging ✔ | Prod ✔ |
 |---|---|---|---|---|
+| Image/PDF upload | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary dashboard | | |
 | Email | `RESEND_API_KEY`, `EMAIL_FROM` | resend.com. Pehle domain verify karein (DNS records). `EMAIL_FROM` usi domain ka address ho | | |
 | Reception alerts | `RECEPTION_EMAIL` | Hospital jis inbox me nayi request ki soochna chahta hai | | |
 | SMS + patient portal OTP | `MSG91_AUTH_KEY` | MSG91 account. DLT registration zaroori hai. Template IDs **admin panel** me bharte hain (section F5), secrets me nahi | | |
 | WhatsApp | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Meta Business → WhatsApp Cloud API. `VERIFY_TOKEN` khud banayein | | |
 | Online payment | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Razorpay dashboard. Staging me sirf **test** keys. Webhook secret khud banayein aur Razorpay me bhi wahi daalein | | |
-| AI assistant | `AI_PROVIDER` (= `anthropic`), `AI_API_KEY`, `AI_MODEL` (optional) | Sirf privacy approval ke baad. Iske bina offline FAQ assistant chalta hai | | |
+| AI assistant | `AI_PROVIDER` (`groq` ya `anthropic`), `AI_API_KEY`, `AI_MODEL` (optional). Saath me admin me `assistant_llm` flag on karein | Visitor ke sawal is provider ko jate hain, isliye public launch se pehle privacy approval lein. Iske bina offline FAQ assistant chalta hai | | |
 
 **Deployed environment me ye kabhi set na karein:** `OTP_DEV_ECHO` (sirf local development). `ADMIN_PASSWORD` aur `PANKAJ_ASSETS_DIR` Cloudflare secrets nahi hain. Ye sirf aapke PC par scripts ke liye hain.
 
 ---
 
-## D. GitHub Actions se deploy karna ho to
+## D. Deploy
 
-Windows par Cloudflare build chal gaya, lekin tool khud "fully compatible nahi" ki warning deta hai. Isliye deploy GitHub Actions (Linux) se karna behtar hai.
-
-GitHub → repo → Settings → Secrets and variables → Actions:
-
-| Secret | Kahan se milega | ✔ |
-|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens. "Edit Cloudflare Workers" template lein aur **D1: Edit** permission bhi jodein. Custom domain ke liye us zone ki access bhi dein | |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard (Workers overview) | |
-
-Phir **Actions → Deploy to Cloudflare → Run workflow** → environment chunein. Production ke liye confirm box me `deploy-production` likhna zaroori hai. Workflow ye sab karta hai: config check → tests → build → migrations → deploy → smoke test.
-
-Settings → Environments me `production` banakar "Required reviewers" bhi laga sakte hain. Private repo me ye option aapke GitHub plan par depend karta hai.
-
-Apne PC se karna ho to:
-
-```bash
+**Apne PC se:**
+```powershell
 npm ci
-npm run db:migrate:staging
+$env:MONGODB_DB="pankaj_ent_staging"; npm run db:seed
 npm run deploy:staging
 npm run smoke -- https://<staging-address>
 ```
-
+`deploy:*` pehle config check karta hai, phir secret-safe build (`scripts/cf-build.mjs`). Ye build `.env` ki values Worker me jaane nahi deta, aur koi secret bundle me mile to deploy rok deta hai. **Seedha `opennextjs-cloudflare build` se deploy na karein**, jab tak PC par `.env` maujood hai.
 Production me smoke command ke aage `--production` lagayein.
+
+**GitHub Actions se:** repo → Settings → Environments me `staging` / `production` banakar ye secrets daalein, phir **Actions → Deploy to Cloudflare → Run workflow** (production ke liye confirm box me `deploy-production`).
+
+| Secret | Kahan se milega | ✔ |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens ("Edit Cloudflare Workers" template) | |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard (Workers overview) | |
+| `MONGODB_URI`, `MONGODB_DB` | Section B1 (har environment ke alag) | |
+
+**Cloudflare dashboard ke auto-build** me ye commands rakhein: Build `node scripts/check-deploy-config.mjs staging && npm run build:cf`, Deploy `npx opennextjs-cloudflare deploy --env staging`. Wahan ab D1 migration wali command **nahi** chalti.
 
 ---
 
 ## E. Pehla admin account
 
-App me koi default login nahi hai. Migrations ke baad apne PC se banayein:
+App me koi default login nahi hai. `db:seed` ke baad apne PC se banayein:
 
 | Field | Value (bharein) |
 |---|---|
@@ -137,7 +140,7 @@ App me koi default login nahi hai. Migrations ke baad apne PC se banayein:
 PowerShell:
 
 ```powershell
-npm run admin:create -- --email <email> --name "<naam>" --role super_admin --remote --env production
+$env:MONGODB_DB="pankaj_ent_production"; npm run admin:create -- --email <email> --name "<naam>" --role super_admin
 ```
 
 `ADMIN_PASSWORD` set na karein. Script ek random temporary password **sirf ek baar** dikhayegi, aur pehle login par use badalna zaroori hoga.
@@ -297,10 +300,10 @@ Admin → Settings & features. Credentials ke bina `online_payment` aur `whatsap
 
 - [ ] Staging par `npm run smoke -- <staging-url>` poora pass
 - [ ] Staging par ek test booking → admin me confirm → status page par check
-- [ ] Production me **dev seed (`seed/dev-seed.sql`) nahi chalaya**
+- [ ] Production me **dev seed (`db:seed:dev`) nahi chalaya**
 - [ ] F1 schedules, F2 settings aur F3 doctors bhare aur hospital ne verify kiye
 - [ ] Legal pages aur medical content approve hue
 - [ ] Har staff ka alag account, temporary password badle gaye
-- [ ] Database backup tay: `npx wrangler d1 export DB --env production --remote --output backup.sql` (file hospital ki apni secure storage me rakhein, isme patient data hota hai)
+- [ ] Database backup tay: Atlas ka backup (plan ke hisaab se) ya roz `mongodump`. Backup me patient data hota hai, isliye use hospital ki apni secure storage me rakhein, aur restore ek baar test karein
 - [ ] Purani WordPress website band **nahi** ki (rollback ke liye DNS wapas point kar sakein)
 - [ ] Hospital ne cut-over ki likhit approval di

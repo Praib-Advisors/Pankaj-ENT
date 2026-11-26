@@ -1,6 +1,26 @@
 # Testing report
 
-Results measured on 26 Nov 2026 on a Windows 11 development PC. **Nothing was tested on a deployed Cloudflare environment.** "Workers runtime" below means the built Worker running locally in `workerd` (`wrangler dev`) with local D1/R2.
+## MongoDB migration (branch `mongodb-migration`)
+Measured on a Windows 11 development PC. The MongoDB version has **not been deployed**.
+
+| Check | Result | Notes |
+|---|---|---|
+| `tsc --noEmit` / `eslint .` | Pass | 1 existing lint warning |
+| Vitest unit + integration | 100 / 100 pass | throw-away replica set, MongoDB 7.0.24 |
+| `scripts/cf-build.mjs` | Pass | first attempt was rejected by its secret check until `.env` copies were removed from the output |
+| `wrangler deploy --dry-run` | 2051 KiB gzip | |
+| Smoke test, Workers runtime + MongoDB Atlas | 56 / 56 pass | |
+| Playwright E2E, Workers runtime + MongoDB Atlas | 52 / 52 pass | dedicated database `pankaj_ent_e2e` |
+
+Seen once in the Workers-runtime log during E2E: `Uncaught TypeError: Unable to enqueue` while writing a response after an admin action; the requests and tests succeeded and the cause has not been established. It was not present in the earlier D1 runs.
+
+Not tested: a deployed MongoDB version (latency and CPU on Cloudflare, Atlas network access from Workers), a real Cloudinary upload, GitHub Actions runs, backup and restore.
+
+To repeat the E2E run: seed a database whose name contains `e2e` (`MONGODB_DB=pankaj_ent_e2e npm run db:seed:dev`), start the Worker with `MONGODB_DB` pointing at it, then `E2E_BASE_URL=… E2E_MONGODB_DB=pankaj_ent_e2e npm run test:e2e`.
+
+---
+
+# Earlier results (D1 version, before the migration)
 
 ## Results
 

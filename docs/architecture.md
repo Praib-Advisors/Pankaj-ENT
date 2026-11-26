@@ -1,5 +1,7 @@
 # Architecture
 
+> **Updated:** data moved from Cloudflare D1 to **MongoDB Atlas** (`src/lib/server/mongo.ts`, `db.ts`) and uploads from R2 to **Cloudinary** (`src/lib/server/cloudinary.ts`). Where this document mentions D1 or R2, read it as the earlier design. See `deployment-guide.md`.
+
 ## Decision record
 **Existing workspace:** the client asset folder contained only client assets and two PDFs — **no application code, no repository**. The live site is WordPress/Elementor (not ours to modify). The brief asks for a custom platform, so a new application was built; nothing was deployed over the live site.
 
