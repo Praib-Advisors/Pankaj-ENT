@@ -13,18 +13,22 @@ export function ClientEffects() {
     const loader = document.getElementById("site-loader");
     if (loader) requestAnimationFrame(() => loader.classList.add("done"));
 
-    const els = document.querySelectorAll<HTMLElement>(".reveal:not(.in)");
-    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      els.forEach((e) => e.classList.add("in"));
-    } else {
-      const io = new IntersectionObserver((entries) => {
-        for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-      }, { rootMargin: "0px 0px -8% 0px" });
-      els.forEach((e) => io.observe(e));
-      // safety: never leave content hidden
-      const t = setTimeout(() => els.forEach((e) => e.classList.add("in")), 4000);
-      return () => { io.disconnect(); clearTimeout(t); };
-    }
+    const pending = () => document.querySelectorAll<HTMLElement>(".reveal:not(.in)");
+    const show = () => pending().forEach((e) => e.classList.add("in"));
+    const animate = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = animate
+      ? new IntersectionObserver((entries) => {
+          for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io!.unobserve(en.target); }
+        }, { rootMargin: "0px 0px -8% 0px" })
+      : null;
+    const scan = () => (io ? pending().forEach((e) => io.observe(e)) : show());
+    // Pages opened through links replace the content without reloading, so watch for new .reveal elements
+    // (and for re-renders that drop the "in" class). Otherwise that content would stay invisible.
+    let frame = 0;
+    const watcher = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(scan); });
+    watcher.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    scan();
+    return () => { watcher.disconnect(); io?.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
   useEffect(() => {

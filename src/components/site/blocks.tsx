@@ -26,11 +26,11 @@ export interface Crumb { label: string; href?: string }
 export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "" }: { title: string; subtitle?: string; image: string; crumbs: Crumb[]; imageAlt?: string }) {
   return (
     <section className="inset-x-panel relative mt-3 overflow-hidden rounded-[var(--radius-panel)] lg:mt-5" aria-labelledby="page-title">
-      <Image src={image} alt={imageAlt} fill priority sizes="100vw" className="object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/75 to-navy/55" aria-hidden />
+      <Image src={image} alt={imageAlt} fill priority sizes="(max-width: 767px) 220vw, 100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-b from-navy/35 via-navy/55 to-navy/80 md:bg-gradient-to-r md:from-navy/85 md:via-navy/65 md:to-navy/30" aria-hidden />
       <div className="container-x relative flex min-h-[260px] flex-col items-center justify-center py-14 text-center md:min-h-[340px]">
-        <h1 id="page-title" className="text-balance text-[clamp(1.9rem,1.2rem+3vw,3.6rem)] font-semibold leading-tight text-white">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-3xl text-[15px] leading-7 text-white/90 md:text-[17px]">{subtitle}</p>}
+        <h1 id="page-title" className="text-balance [text-shadow:0_2px_14px_rgb(10_14_50/0.65)] text-[clamp(1.9rem,1.2rem+3vw,3.6rem)] font-semibold leading-tight text-white">{title}</h1>
+        {subtitle && <p className="mt-4 max-w-3xl text-[15px] leading-7 text-white [text-shadow:0_1px_10px_rgb(10_14_50/0.75)] md:text-[17px]">{subtitle}</p>}
         <nav aria-label="Breadcrumb" className="mt-6">
           <ol className="flex flex-wrap items-center justify-center gap-1 rounded-full bg-teal-deep/95 px-5 py-2 text-[13.5px] font-medium text-white">
             {crumbs.map((c, i) => (

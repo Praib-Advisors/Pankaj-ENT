@@ -15,7 +15,7 @@ interface CloudflareEnv {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
-  AI_PROVIDER?: "anthropic";
+  AI_PROVIDER?: "anthropic" | "groq";
   AI_API_KEY?: string;
   AI_MODEL?: string;
   OTP_DEV_ECHO?: string;

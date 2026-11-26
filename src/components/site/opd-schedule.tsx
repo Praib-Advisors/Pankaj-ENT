@@ -16,16 +16,16 @@ export function OpdSchedule({ lang, schedules, note }: { lang: Lang; schedules: 
     <div>
       <p className="mb-2 flex items-center gap-2 text-[14.5px] font-semibold text-ink"><Clock className="size-4 text-teal-strong" aria-hidden />{title}</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-[13.5px]">
+        <table className="w-full border-collapse text-[12px] sm:text-[13.5px]">
           <caption className="sr-only">{title}</caption>
-          <thead><tr>{["", ...DAYS[lang].slice(1), DAYS[lang][0]].map((d, i) => <th key={i} scope="col" className="border-b border-lavender px-1.5 py-1.5 text-left font-semibold text-navy">{d}</th>)}</tr></thead>
+          <thead><tr>{["", ...DAYS[lang].slice(1), DAYS[lang][0]].map((d, i) => <th key={i} scope="col" className={`border-b border-lavender px-0.5 py-1 font-semibold text-navy sm:px-1.5 ${i === 0 ? "text-left" : "text-center"}`}>{d}</th>)}</tr></thead>
           <tbody>
             {sessions.map((sess) => {
               const [st, en] = sess.split("-") as [string, string];
               return (
                 <tr key={sess}>
-                  <th scope="row" className="whitespace-nowrap border-b border-page px-1.5 py-1.5 text-left font-medium text-ink">{fmt(st)}–{fmt(en)}</th>
-                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-1.5 py-1.5 text-center">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span className="inline-block size-2.5 rounded-full bg-teal" aria-label="Available" /> : <span className="text-muted" aria-label="Not available">–</span>}</td>)}
+                  <th scope="row" className="border-b border-page py-1 pr-1 text-left font-medium text-ink sm:whitespace-nowrap sm:px-1.5"><span className="whitespace-nowrap">{fmt(st)} –</span> <span className="whitespace-nowrap">{fmt(en)}</span></th>
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label="Available" /> : <span className="text-muted" aria-label="Not available">–</span>}</td>)}
                 </tr>
               );
             })}

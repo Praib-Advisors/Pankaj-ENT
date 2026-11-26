@@ -4,8 +4,9 @@
 import type { Db } from "./mongo";
 import { findMany, labelMap } from "./mongo";
 import type { SiteSettings } from "./settings";
+import { getDoctors, getFacilities, getInsurers, getPublishedTreatments, getSpecialities } from "./content";
 
-export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safety" | "emergency" | "fallback" | "llm"; links: { label: string; href: string }[] }
+export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safety" | "emergency" | "fallback" | "llm"; links: { label: string; href: string }[]; suggestions?: string[] }
 
 const EMERGENCY = /(can'?t breathe|cannot breathe|breathing difficult|not breathing|choking|unconscious|heavy bleeding|bleeding (won'?t|not) stop|stroke|faint|सांस नहीं|साँस नहीं|बेहोश|खून बह)/i;
 const MEDICAL_ADVICE = /(which (medicine|tablet|drug)|what (medicine|tablet)|dose|dosage|prescri|antibiotic|should i take|diagnos|do i have|is it cancer|treat (it|this) at home|home remed|interpret (my )?report|report (says|shows)|दवा|दवाई|खुराक|गोली)/i;
@@ -45,20 +46,28 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   const slugs = await labelMap(db, "treatments", rows.map((r) => r.treatment_id), "slug");
   const faqs = rows.map((r) => ({ ...r, slug: r.treatment_id ? (slugs.get(r.treatment_id) ?? null) : null }));
   const qt = new Set(tokenize(message));
-  let best: { score: number; f: (typeof faqs)[number] } | null = null;
-  for (const f of faqs) {
+  const scored = faqs.map((f) => {
     const hay = tokenize(`${f.question} ${f.question_hi ?? ""} ${f.keywords}`);
     let score = 0;
     for (const w of hay) if (qt.has(w)) score += f.keywords.toLowerCase().includes(w) ? 2 : 1;
-    score = score / Math.sqrt(hay.length + 1);
-    if (!best || score > best.score) best = { score, f };
+    return { score: score / Math.sqrt(hay.length + 1), f };
+  }).sort((a, b) => b.score - a.score);
+  const best = scored[0] ?? null;
+
+  if (s.flags.assistant_llm && env.AI_API_KEY && (env.AI_PROVIDER === "anthropic" || env.AI_PROVIDER === "groq")) {
+    // Website summary + only the most relevant FAQs: complete enough to answer, small enough for provider rate limits.
+    const knowledge = await siteKnowledge(db, s);
+    const related = scored.filter((x) => x.score > 0).slice(0, 5).map((x) => `Q: ${x.f.question}\nA: ${x.f.answer}`).join("\n\n");
+    const context = `${knowledge}${related ? `\n\nRELATED FAQs\n${related}` : ""}`;
+    const llm = await callLLM(env, stripIdentifiers(message), context, h, lang).catch((e) => { console.error("assistant_llm_failed", (e as Error).message); return null; });
+    if (llm) {
+      const page = best && best.score >= 0.5 && best.f.slug ? { label: hi ? "पूरी जानकारी" : "Read more", href: `${pre}/${best.f.slug}/` } : null;
+      return { kind: "llm", answer: llm, links: [...(page ? [page] : []), { label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` }, callLink] };
+    }
   }
 
-  if (s.flags.assistant_llm && env.AI_API_KEY && env.AI_PROVIDER === "anthropic") {
-    const context = faqs.slice(0, 60).map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n");
-    const llm = await callLLM(env, stripIdentifiers(message), context, h, lang).catch(() => null);
-    if (llm) return { kind: "llm", answer: llm, links: [callLink, { label: hi ? "सामान्य प्रश्न" : "FAQs", href: `${pre}/faqs/` }] };
-  }
+  const catalogue = await catalogueReply(db, q, hi, pre, callLink);
+  if (catalogue) return catalogue;
 
   const intent = intents.find((i) => i.re.test(q));
   if (best && best.score >= 0.75) {
@@ -70,10 +79,38 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
 }
 
 async function callLLM(env: Partial<CloudflareEnv>, question: string, context: string, h: SiteSettings["hospital"], lang: string): Promise<string | null> {
-  const system = `You are the information assistant for ${h.name}, Lucknow. Answer ONLY from the provided hospital FAQ context and contact details. ` +
-    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes, never invent facts (timings, fees, doctors, insurance). ` +
-    `If the answer is not in the context, say you don't have that information and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
-    `Reply in ${lang === "hi" ? "Hindi" : "English"} in at most 4 sentences.`;
+  const system = `You are the friendly information assistant on the website of ${h.name}, Lucknow. ` +
+    `Answer using ONLY the hospital information provided (website summary and FAQs). Give complete, practical answers: name the relevant department, services and facilities, and say what the visitor can do next (book online, call, visit). ` +
+    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs, and never invent facts (timings, fees, doctors, insurers, statistics). ` +
+    `If something is not in the information, say so and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
+    `Reply in ${lang === "hi" ? "simple Hindi (Devanagari)" : "simple English"}, plain text: one short paragraph, optionally followed by up to 4 short lines starting with "• " that add new details (do not repeat the paragraph). Match the visitor's problem to the correct department (nose/sinus problems → Nose & Sinus, ear/hearing → Ear, Hearing & Balance, throat/voice → Throat, Voice & Speech). No headings, tables or markdown symbols.`;
+  const prompt = `Hospital context:
+${context}
+
+Visitor question: ${question}`;
+  if (env.AI_PROVIDER === "groq") {
+    // Groq: OpenAI-compatible chat completions API. Each model has its own per-minute allowance, so when one
+    // is rate limited or unavailable the next one answers.
+    const models = [...new Set([env.AI_MODEL || "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"])];
+    for (const model of models) {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, max_completion_tokens: 700, ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}), temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }),
+        signal: AbortSignal.timeout(12_000),
+      }).catch(() => null);
+      if (!r?.ok) { console.error("assistant_groq_status", model, r?.status ?? "network"); continue; }
+      const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+      const text = j.choices?.[0]?.message?.content
+        ?.replace(/<think>[\s\S]*?<\/think>/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/[ \t]*•[ \t]*/g, "\n• ")
+        .replace(/\n{2,}/g, "\n")
+        .trim();
+      if (text) return text;
+    }
+    return null;
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.AI_API_KEY!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -82,4 +119,44 @@ async function callLLM(env: Partial<CloudflareEnv>, question: string, context: s
   if (!r.ok) return null;
   const j = (await r.json()) as { content?: { type: string; text?: string }[] };
   return j.content?.find((c) => c.type === "text")?.text?.trim() || null;
+}
+
+/** Compact summary of what the public website says (hospital, doctors, departments, services, facilities, insurance, booking). */
+export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
+  const h = s.hospital;
+  const [doctors, specialities, treatments, facilities, insurers] = await Promise.all([getDoctors(db), getSpecialities(db), getPublishedTreatments(db), getFacilities(db), getInsurers(db)]);
+  const cut = (t: string | null | undefined, n: number) => { const x = (t ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n).replace(/\s\S*$/, "")}…` : x; };
+  const lines = [
+    "WEBSITE SUMMARY",
+    `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Phone ${h.phoneDisplay}, landline ${h.landlineDisplay}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
+    `OPD timings: ${s.opdHours.verified ? s.opdHours.en : "being confirmed by the hospital; visitors should call before visiting"}.`,
+    `Consultation fee: ${s.consultationFeePaise ? `Rs ${s.consultationFeePaise / 100} (confirmed by reception)` : "not published; confirmed by reception"}.`,
+    `Emergency: ${s.emergency.en}`,
+    "Appointments: request online on the Book Appointment page (department, doctor, date, session), get a reference number immediately; reception calls to confirm. Status can be checked on the Appointment Status page with reference and mobile number. Booking also by phone or WhatsApp.",
+    "Doctors: " + doctors.map((d) => `${d.full_name} (${d.qualifications}) — ${d.designation}. ${cut(d.bio, 260)}`).join(" | "),
+    "Departments and services:",
+    ...specialities.map((sp) => `- ${sp.name}${sp.name_hi ? ` (${sp.name_hi})` : ""}: ${treatments.filter((t) => t.speciality_id === sp.id).map((t) => `${t.short_title}${t.short_title_hi ? ` / ${t.short_title_hi}` : ""}${t.summary ? ` (${cut(t.summary, 90)})` : ""}`).join("; ")}`),
+    "Facilities: " + facilities.map((f) => `${f.name} — ${cut(f.summary, 110)}`).join(" | "),
+    `Insurance: help with cashless and reimbursement; ${insurers.length ? `listed insurers/TPAs: ${insurers.map((i) => i.name).join(", ")}` : "the empanelled insurer/TPA list is being confirmed by the hospital, so visitors should call the insurance desk"}. Approval is decided by the insurer/TPA. Ayushman Bharat (PM-JAY): guidance available; eligibility is checked at the hospital — no promise of free treatment.`,
+    "Other website pages: Facilities & Diagnostics, Insurance & TPA, Ayushman Bharat, Patient Information, Gallery, Health Education articles, FAQs, Symptom Guide, ENT Anatomy, Hearing Check questionnaire, Contact Us.",
+  ];
+  return lines.join("\n");
+}
+
+/** Answers "which departments / services" and questions naming a service, straight from the published catalogue. */
+async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }): Promise<AssistantReply | null> {
+  const [specialities, treatments] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
+  const book = { label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` };
+  if (/(department|speciali|services|विभाग|सेवाएँ|सेवाएं)/i.test(q)) {
+    const list = specialities.map((s) => `• ${hi && s.name_hi ? s.name_hi : s.name}`).join("\n");
+    return { kind: "intent", answer: `${hi ? "अस्पताल के विभाग:" : "Our departments:"}\n${list}`, links: [{ label: hi ? "सभी विभाग देखें" : "View all specialities", href: `${pre}/specialities/` }, book, callLink] };
+  }
+  // A service is matched when a distinctive word of its name appears in the question.
+  const generic = new Set(["surgery", "treatment", "clinic", "the", "and", "सर्जरी", "उपचार", "क्लिनिक", "एवं"]);
+  const words = (t: string | null) => (t ?? "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !generic.has(w));
+  const hit = treatments.find((t) => [...words(t.short_title), ...words(t.short_title_hi)].some((w) => q.includes(w)));
+  if (!hit) return null;
+  const title = hi && hit.short_title_hi ? hit.short_title_hi : hit.short_title;
+  const summary = hi && hit.summary_hi ? hit.summary_hi : hit.summary;
+  return { kind: "intent", answer: `${title}: ${summary}`, links: [{ label: hi ? "पूरी जानकारी" : "Read more", href: `${pre}/${hit.slug}/` }, book, callLink] };
 }
