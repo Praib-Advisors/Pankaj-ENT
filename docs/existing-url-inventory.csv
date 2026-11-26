@@ -1,0 +1,23 @@
+url,http_status_observed,in_wp_sitemap,title_observed,h1_observed,has_meta_description,canonical,content_state,action,new_url,redirect_status,notes
+https://pankajent.com/,200,yes,pankajent.com,"Best ENT Hospital in Lucknow",no,self,content,keep (redesigned),/,none,H1 claim removed; title/description added; JSON-LD rewritten
+https://pankajent.com/about-us/,200,yes,About Us – pankajent.com,About Us,no,self,content,keep,/about-us/,none,"PDF-B renames to 'About the Hospital' (nav label only; URL preserved)"
+https://pankajent.com/contact-us/,200,yes,Contact Us – pankajent.com,Contact us,no,self,content,keep,/contact-us/,none,Form gains consent + spam protection; PDF-B nav label 'Contact & Directions'
+https://pankajent.com/case-details/,200,yes,Case Details – pankajent.com,Trusted ENT Specialist. Proven Clinical Care.,no,self,content (diagnostics + OT equipment + insurance),rename,/facilities-diagnostics/,301/308,"PDF-A #12, PDF-B p.3"
+https://pankajent.com/ear-surgery-in-lucknow/,200,yes,Ear Surgery in Lucknow – pankajent.com,Ear Surgery in Lucknow for Hearing Restoration and Infection Control,no,self,content,keep,/ear-surgery-in-lucknow/,none,"Slug preserved (indexed treatment page)"
+https://pankajent.com/nose-surgery-in-lucknow/,200,yes,Nose Surgery in Lucknow – pankajent.com,Nose Surgery in Lucknow for Clear Breathing and Sinus Relief,no,self,content,keep,/nose-surgery-in-lucknow/,none,
+https://pankajent.com/throat-surgery-in-lucknow/,200,yes,Throat Surgery in Lucknow – pankajent.com,"Throat Surgery in Lucknow for Swallowing, Voice, and Infection Relief",no,self,content (+unrelated blocks),keep (cleaned),/throat-surgery-in-lucknow/,none,"HBOT/CBCT/oral-cavity/hearing-aid blocks removed (PDF-A #13)"
+https://pankajent.com/laser-surgery-in-lucknow/,200,yes,Laser Surgery in Lucknow – pankajent.com,Advanced Laser ENT Surgery in Lucknow for Accurate Diagnosis and Long-Lasting Relief,no,self,content,keep,/laser-surgery-in-lucknow/,none,
+https://pankajent.com/neck-cancer-surgery-in-lucknow/,200,yes,Neck Cancer Surgery in Lucknow – pankajent.com,"Neck Cancer Surgery in Lucknow for Neck Lump, Swelling, and Tumour Treatment",no,self,content,keep,/neck-cancer-surgery-in-lucknow/,none,Displayed as 'Head & Neck Cancer Surgery'
+https://pankajent.com/sialendoscopy-in-lucknow/,200,yes,Sialendoscopy in Lucknow – pankajent.com,Sialendoscopy in Lucknow for Salivary Gland Blockage and Stone Removal,no,self,content,keep,/sialendoscopy-in-lucknow/,none,
+https://pankajent.com/audiometry-in-lucknow/,200,yes,Audiometry in Lucknow – pankajent.com,Audiometry in Lucknow for Accurate Hearing Assessment and Diagnosis,no,self,content,keep,/audiometry-in-lucknow/,none,
+https://pankajent.com/cochlear-implant-surgery-in-lucknow/,200,yes,Cochlear Implant Surgery in Lucknow – pankajent.com,"Cochlear Implant Surgery in Lucknow for Severe Hearing Loss, and Speech Clarity",no,self,content,keep,/cochlear-implant-surgery-in-lucknow/,none,
+https://pankajent.com/privacy-policy/,200,yes,Privacy Policy – pankajent.com,(none),no,self,default WordPress sample text,rewrite,/privacy-policy/,none,Draft notice pending legal approval
+https://pankajent.com/blog/,200,yes,(blank),(blank),no,none,EMPTY BODY,rename,/health-education/,301/308,"PDF-B: Blog → Health Education"
+https://pankajent.com/tympanoplasty-in-lucknow/,200,yes,(blank),(blank),no,none,EMPTY BODY,merge,/ear-surgery-in-lucknow/,301/308,"PDF-A #2, PDF-B p.3; tympanoplasty content is inside Ear Surgery"
+https://pankajent.com/thyroidectomy-in-lucknow/,200,yes,(blank),(blank),no,none,EMPTY BODY,merge,/neck-cancer-surgery-in-lucknow/,301/308,"PDF-A #2; retain as own page if hospital confirms thyroid surgery"
+https://pankajent.com/can-ear-wax-cause-pain/,200,yes,(blank),(blank),no,none,EMPTY BODY (blog post),restore as article,/health-education/,302/307 (temporary),Draft article exists; flip to 301 to /health-education/can-ear-wax-cause-pain/ when published
+https://pankajent.com/is-sinus-curable-without-surgery/,200,yes,(blank),(blank),no,none,EMPTY BODY (blog post),restore as article,/health-education/,302/307 (temporary),Draft article exists; flip to 301 when published
+https://pankajent.com/category/uncategorized/,200,yes,(blank),(blank),no,none,EMPTY BODY,drop,/health-education/,301/308,
+https://pankajent.com/author/pankaj-ent/,200,yes,(blank),(blank),no,none,EMPTY BODY (author archive),drop,/about-us/,301/308,Removes WP user-enumeration surface
+https://pankajent.com/wp-sitemap.xml,200,n/a,,,,,sitemap index,replace,/sitemap.xml,n/a,New sitemap.xml with hreflang alternates; submit in Search Console
+https://pankajent.com/robots.txt,200,n/a,,,,,robots,replace,/robots.txt,n/a,Env-aware (staging = Disallow all)

@@ -1,0 +1,16 @@
+[
+ {
+  "path": "/",
+  "width": 1440,
+  "status": 200,
+  "horizontalOverflowPx": 108,
+  "consoleErrors": []
+ },
+ {
+  "path": "/",
+  "width": 390,
+  "status": 200,
+  "horizontalOverflowPx": 0,
+  "consoleErrors": []
+ }
+]
