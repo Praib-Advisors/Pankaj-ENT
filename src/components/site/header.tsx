@@ -153,20 +153,20 @@ export function Header(p: Props) {
       {/* Top information bar (IMCH: navy rounded bar inset 15px) */}
       <div className="inset-x-panel mt-[15px] hidden rounded-[10px] bg-navy text-white lg:block">
         <div className="container-x flex h-[42px] items-center justify-between gap-4 text-[14px]">
-          <div className="flex items-center gap-5">
+          <div className="flex min-w-0 items-center gap-4 whitespace-nowrap">
             <a href={`tel:${p.phone}`} className="flex items-center gap-2 whitespace-nowrap font-medium hover:text-teal"><Phone className="size-4 text-teal" aria-hidden />{p.phoneDisplay}</a>
             <span className="h-4 w-px bg-white/30" aria-hidden />
             <span className="flex items-center gap-2"><Clock className="size-4 text-teal" aria-hidden />{p.labels.hours}</span>
             <span className="hidden h-4 w-px bg-white/30 min-[1200px]:block" aria-hidden />
-            <a href={`mailto:${p.email}`} className="hidden items-center gap-2 hover:text-teal min-[1200px]:flex"><Mail className="size-4 text-teal" aria-hidden />{p.labels.email}: {p.email}</a>
+            <a href={`mailto:${p.email}`} className={cn("hidden items-center gap-2 hover:text-teal", p.announcement ? "min-[1500px]:flex" : "min-[1200px]:flex")}><Mail className="size-4 text-teal" aria-hidden />{p.labels.email}: {p.email}</a>
             {p.announcement && (
               <>
                 <span className="h-4 w-px bg-white/30" aria-hidden />
-                {p.announcement.link ? <a href={p.announcement.link} className="font-medium text-[#ffe58a] hover:underline">{p.announcement.message}</a> : <span className="font-medium text-[#ffe58a]">{p.announcement.message}</span>}
+                {p.announcement.link ? <a href={p.announcement.link} className="min-w-0 truncate font-medium text-[#ffe58a] hover:underline">{p.announcement.message}</a> : <span className="min-w-0 truncate font-medium text-[#ffe58a]" title={p.announcement.message}>{p.announcement.message}</span>}
               </>
             )}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4">
             <span className="whitespace-nowrap text-white/85">{p.labels.emergency}</span>
             <Link href={switchHref} onClick={rememberLang} hrefLang={p.lang === "en" ? "hi" : "en"} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-medium hover:bg-white/20" lang={p.lang === "en" ? "hi" : "en"}>
               <Languages className="size-4 text-teal" aria-hidden />{p.labels.switchTo}
@@ -184,7 +184,7 @@ export function Header(p: Props) {
             {renderLogo()}
             {renderNav(false)}
             <div className="flex items-center gap-2 md:gap-3">
-              <a href={`tel:${p.phone}`} className="group hidden items-center whitespace-nowrap rounded-[27px] bg-gradient-to-r from-blue-1 to-blue-2 py-[5px] pl-[5px] pr-6 text-white lg:flex min-[1200px]:hidden" aria-label={`${p.labels.call} ${p.phoneDisplay}`}>
+              <a href={`tel:${p.phone}`} className="group hidden items-center whitespace-nowrap rounded-[27px] bg-gradient-to-r from-blue-1 to-blue-2 py-[5px] pl-[5px] pr-6 text-white lg:max-[1199px]:flex" aria-label={`${p.labels.call} ${p.phoneDisplay}`}>
                 <span className="grid size-[40px] place-items-center rounded-full bg-white text-blue-1 transition-transform group-hover:rotate-12"><Phone className="size-5" aria-hidden /></span>
                 <span className="ml-4 text-[15px] font-medium">{p.phoneDisplay}</span>
               </a>
