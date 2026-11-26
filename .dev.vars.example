@@ -1,3 +1,0 @@
-# Copy to .dev.vars for local development (git-ignored). Values below are placeholders for LOCAL use only.
-SESSION_SECRET=local-dev-only-change-me-0123456789abcdef
-OTP_DEV_ECHO=1
