@@ -61,7 +61,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/en", destination: "/", permanent: true },
-      { source: "/en/:path*", destination: "/:path*", permanent: true },
+      // The trailing slash must be explicit: the Cloudflare Worker uses the destination as written,
+      // which would otherwise cause a second redirect.
+      { source: "/en/:path+", destination: "/:path+/", permanent: true },
       // Legacy pankajent.com URLs (see docs/seo-migration-plan.md)
       { source: "/case-details/", destination: "/facilities-diagnostics/", permanent: true },
       { source: "/blog/", destination: "/health-education/", permanent: true },
