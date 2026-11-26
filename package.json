@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Pankaj ENT Hospital website, appointment management and administration platform (Next.js + Cloudflare Workers/D1/R2).",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,9 +23,13 @@
     "db:reset:local": "node scripts/reset-local-db.mjs",
     "admin:create": "node --experimental-strip-types scripts/create-admin.ts",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy:staging": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
-    "deploy:production": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env production",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "deploy:staging": "node scripts/check-deploy-config.mjs staging && opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
+    "deploy:production": "node scripts/check-deploy-config.mjs production && opennextjs-cloudflare build && opennextjs-cloudflare deploy --env production",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "deploy:check": "node scripts/check-deploy-config.mjs",
+    "db:migrate:staging": "wrangler d1 migrations apply DB --env staging --remote",
+    "db:migrate:production": "wrangler d1 migrations apply DB --env production --remote",
+    "smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.18",

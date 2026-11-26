@@ -7,6 +7,7 @@ import { Check, ChevronLeft, Loader2, Phone, CalendarDays, Sun, Moon, Sunset } f
 import type { Dict, Lang } from "@/i18n/dictionaries";
 import { cn, formatINR } from "@/lib/utils";
 import { apiFetch } from "@/lib/http";
+import { useTurnstile } from "./turnstile";
 
 export interface BookingDoctor { id: string; name: string; photo: string | null; qualifications: string; designation: string; specialityIds: string[]; feePaise: number | null }
 export interface BookingSpeciality { id: string; name: string }
@@ -36,6 +37,7 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
   const idem = useRef<string>("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hi = lang === "hi";
+  const captcha = useTurnstile(lang);
 
   useEffect(() => { idem.current = crypto.randomUUID() + "-" + Date.now().toString(36); }, []);
   const docsForSpec = useMemo(() => doctors.filter((d) => !spec || d.specialityIds.includes(spec)), [doctors, spec]);
@@ -74,9 +76,10 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
     if (!form.consent) { setErrors({ consent: hi ? "सहमति आवश्यक है" : "Please confirm consent to continue" }); return; }
     setSubmitting(true); setApiError(null);
     const r = await apiFetch<{ reference: string; status: string; date: string; startTime: string; session: string; doctor: string }>("/api/public/appointments", {
-      body: { idempotencyKey: idem.current, specialityId: spec || null, treatmentId: preselect?.treatmentId ?? null, doctorId: doc, date, startTime: slot!.start, name: form.name, phone: form.phone, email: form.email, visitType: form.visitType, consent: true, locale: lang, website: form.website },
+      body: { idempotencyKey: idem.current, specialityId: spec || null, treatmentId: preselect?.treatmentId ?? null, doctorId: doc, date, startTime: slot!.start, name: form.name, phone: form.phone, email: form.email, visitType: form.visitType, consent: true, locale: lang, website: form.website, turnstileToken: captcha.token },
     });
     setSubmitting(false);
+    if (!r.ok) captcha.reset();
     if (!r.ok) {
       if (r.status === 0) { setApiError(hi ? "नेटवर्क त्रुटि। कृपया दोबारा प्रयास करें; एक ही अनुरोध दोबारा नहीं बनेगा।" : "Network error. Please try again — your request will not be duplicated."); return; }
       if (r.error.issues) { setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message]))); setStep(4); }
@@ -267,9 +270,10 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
               <span>{t.consent} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{hi ? "गोपनीयता सूचना" : "Privacy notice"}</Link></span>
             </label>
             {errors.consent && <p id="bk-consent-e" className="mt-1 text-[13.5px] text-alert">{errors.consent}</p>}
+            {captcha.widget}
             <div className="mt-7 flex justify-between gap-3">
               <button type="button" className="btn-pill outline" onClick={() => setStep(4)}><ChevronLeft className="size-4" />{t.back}</button>
-              <button type="button" className="btn-pill primary" disabled={submitting} onClick={submit} aria-busy={submitting}>{submitting ? <><Loader2 className="size-4 animate-spin" aria-hidden />{t.submitting}</> : t.submit}</button>
+              <button type="button" className="btn-pill primary" disabled={submitting || !captcha.ready} onClick={submit} aria-busy={submitting}>{submitting ? <><Loader2 className="size-4 animate-spin" aria-hidden />{t.submitting}</> : t.submit}</button>
             </div>
           </div>
         )}

@@ -30,7 +30,9 @@ export async function guardPublic<S extends z.ZodTypeAny>(req: Request, schema: 
     if (issues.some((i) => i.path === "website")) return { ok: false, res: fail(400, "rejected", "Request rejected") };
     return { ok: false, res: fail(422, "validation_failed", "Please check the highlighted fields", { issues }) };
   }
-  if (opts.turnstile && env.TURNSTILE_SECRET_KEY) {
+  // Enforced only when both keys are set: with a secret but no site key the forms cannot show the widget,
+  // so every submission would be rejected.
+  if (opts.turnstile && env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY) {
     const token = (parsed.data as { turnstileToken?: string }).turnstileToken;
     if (!token || !(await verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, clientIp(req.headers)))) return { ok: false, res: fail(400, "captcha_failed", "Spam check failed. Please retry.") };
   }

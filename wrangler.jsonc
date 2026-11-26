@@ -31,6 +31,10 @@
     },
     "production": {
       "name": "pankaj-ent-production",
+      // SITE_URL must be the address visitors actually use (canonical links, sitemap, emails).
+      // Before the first deploy to a workers.dev address, set it to that address.
+      // At cut-over, after the hospital approves, attach the domain by adding:
+      //   "routes": [{ "pattern": "pankajent.com", "custom_domain": true }],
       "vars": { "APP_ENV": "production", "SITE_URL": "https://pankajent.com" },
       "d1_databases": [
         { "binding": "DB", "database_name": "pankaj-ent-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }

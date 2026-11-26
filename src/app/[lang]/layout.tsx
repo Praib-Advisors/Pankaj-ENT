@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getDict, href, isLang, type Lang } from "@/i18n/dictionaries";
-import { getDb } from "@/lib/server/db";
+import { getDb, getEnv } from "@/lib/server/db";
 import { getSettings } from "@/lib/server/context";
 import { getAnnouncements, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
 import { buildNav } from "@/lib/nav";
@@ -46,6 +46,9 @@ export default async function LangLayout({ children, params }: { children: React
   const lang: Lang = raw;
   const t = getDict(lang);
   const db = await getDb();
+  const env = await getEnv();
+  // Published only when both keys exist, matching the server-side check in lib/server/api.ts.
+  const turnstileSiteKey = env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY ? env.TURNSTILE_SITE_KEY : null;
   const [settings, specialities, treatments, announcements] = await Promise.all([getSettings(), getSpecialities(db), getPublishedTreatments(db), getAnnouncements(db)]);
   const hosp = settings.hospital;
   const nav = buildNav(lang, t, specialities, treatments);
@@ -55,6 +58,7 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={lang} className={`no-js ${poppins.variable} ${devanagari.variable}`}>
       <body className="min-h-screen antialiased">
+        {turnstileSiteKey && <meta name="turnstile-site-key" content={turnstileSiteKey} />}
         <div id="site-loader" className="site-loader" aria-hidden="true">
           <div className="flex flex-col items-center gap-5">
             <Image src="/media/brand/logo.webp" alt="" width={239} height={62} unoptimized priority className="h-14 w-auto" />

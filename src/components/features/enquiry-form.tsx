@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/http";
+import { useTurnstile } from "./turnstile";
 import type { Lang } from "@/i18n/dictionaries";
 
 type EType = "contact" | "callback" | "insurance" | "ayushman" | "hearing_care" | "general";
 
 export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers = [], title }: { lang: Lang; type: EType; allowTypeChoice?: boolean; insurers?: string[]; title?: string }) {
   const hi = lang === "hi";
+  const captcha = useTurnstile(lang);
   const [type, setType] = useState<EType>(initialType);
   const [f, setF] = useState({ name: "", phone: "", email: "", message: "", preferredTime: "", insurer: "", scheme: "private_insurance", hasCard: "", consent: false, website: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,10 +35,11 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
     if (Object.keys(er).length) return;
     setBusy(true); setErr(null);
     const r = await apiFetch<{ id: string }>("/api/public/enquiries", {
-      body: { type, name: f.name, phone: f.phone, email: f.email, message: f.message, preferredTime: f.preferredTime, insurer: f.insurer, scheme: type === "insurance" ? f.scheme : undefined, hasCard: f.hasCard === "" ? undefined : f.hasCard === "yes", consent: true, locale: lang, website: f.website },
+      body: { type, name: f.name, phone: f.phone, email: f.email, message: f.message, preferredTime: f.preferredTime, insurer: f.insurer, scheme: type === "insurance" ? f.scheme : undefined, hasCard: f.hasCard === "" ? undefined : f.hasCard === "yes", consent: true, locale: lang, website: f.website, turnstileToken: captcha.token },
     });
     setBusy(false);
     if (!r.ok) {
+      captcha.reset();
       if (r.error.issues) setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message])));
       setErr(r.error.message);
       return;
@@ -112,7 +115,8 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
         <span>{L("I agree that the hospital may use these details to respond to my enquiry, as described in the", "मैं सहमत हूँ कि अस्पताल मेरी पूछताछ का उत्तर देने हेतु इन विवरणों का उपयोग कर सकता है, जैसा कि")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("privacy notice", "गोपनीयता सूचना में बताया गया है")}</Link>.</span>
       </label>
       {errors.consent && <p className="mt-1 text-[13.5px] text-alert">{errors.consent}</p>}
-      <button type="submit" disabled={busy} className="btn-pill primary mt-6">{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : L("Send enquiry", "पूछताछ भेजें")}</button>
+      {captcha.widget}
+      <button type="submit" disabled={busy || !captcha.ready} className="btn-pill primary mt-6">{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : L("Send enquiry", "पूछताछ भेजें")}</button>
     </form>
   );
 }

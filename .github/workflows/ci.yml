@@ -1,0 +1,30 @@
+name: CI
+
+# Verifies every change on Linux, the officially supported platform for the Cloudflare build.
+# It does not deploy and needs no Cloudflare credentials.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build the Cloudflare Worker
+        run: npx opennextjs-cloudflare build
+      - name: Check the Worker bundle (nothing is uploaded)
+        run: npx wrangler deploy --dry-run --env staging
