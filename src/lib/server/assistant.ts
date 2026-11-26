@@ -63,6 +63,9 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
     }
   }
 
+  const catalogue = await catalogueReply(db, q, hi, pre, callLink);
+  if (catalogue) return catalogue;
+
   const intent = intents.find((i) => i.re.test(q));
   if (best && best.score >= 0.75) {
     const f = best.f;
@@ -83,16 +86,27 @@ ${context}
 
 Visitor question: ${question}`;
   if (env.AI_PROVIDER === "groq") {
-    // Groq: OpenAI-compatible chat completions API.
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: env.AI_MODEL || "openai/gpt-oss-120b", max_completion_tokens: 900, reasoning_effort: "low", temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!r.ok) { console.error("assistant_groq_status", r.status); return null; }
-    const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
-    return j.choices?.[0]?.message?.content?.replace(/\*\*/g, "").trim() || null;
+    // Groq: OpenAI-compatible chat completions API. Each model has its own per-minute allowance, so when one
+    // is rate limited or unavailable the next one answers.
+    const models = [...new Set([env.AI_MODEL || "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"])];
+    for (const model of models) {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, max_completion_tokens: 700, ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}), temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }),
+        signal: AbortSignal.timeout(12_000),
+      }).catch(() => null);
+      if (!r?.ok) { console.error("assistant_groq_status", model, r?.status ?? "network"); continue; }
+      const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+      const text = j.choices?.[0]?.message?.content
+        ?.replace(/<think>[\s\S]*?<\/think>/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/[ \t]*•[ \t]*/g, "\n• ")
+        .replace(/\n{2,}/g, "\n")
+        .trim();
+      if (text) return text;
+    }
+    return null;
   }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -124,4 +138,22 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
     "Other website pages: Facilities & Diagnostics, Insurance & TPA, Ayushman Bharat, Patient Information, Gallery, Health Education articles, FAQs, Symptom Guide, ENT Anatomy, Hearing Check questionnaire, Contact Us.",
   ];
   return lines.join("\n");
+}
+
+/** Answers "which departments / services" and questions naming a service, straight from the published catalogue. */
+async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }): Promise<AssistantReply | null> {
+  const [specialities, treatments] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
+  const book = { label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` };
+  if (/(department|speciali|services|विभाग|सेवाएँ|सेवाएं)/i.test(q)) {
+    const list = specialities.map((s) => `• ${hi && s.name_hi ? s.name_hi : s.name}`).join("\n");
+    return { kind: "intent", answer: `${hi ? "अस्पताल के विभाग:" : "Our departments:"}\n${list}`, links: [{ label: hi ? "सभी विभाग देखें" : "View all specialities", href: `${pre}/specialities/` }, book, callLink] };
+  }
+  // A service is matched when a distinctive word of its name appears in the question.
+  const generic = new Set(["surgery", "treatment", "clinic", "the", "and", "सर्जरी", "उपचार", "क्लिनिक", "एवं"]);
+  const words = (t: string | null) => (t ?? "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !generic.has(w));
+  const hit = treatments.find((t) => [...words(t.short_title), ...words(t.short_title_hi)].some((w) => q.includes(w)));
+  if (!hit) return null;
+  const title = hi && hit.short_title_hi ? hit.short_title_hi : hit.short_title;
+  const summary = hi && hit.summary_hi ? hit.summary_hi : hit.summary;
+  return { kind: "intent", answer: `${title}: ${summary}`, links: [{ label: hi ? "पूरी जानकारी" : "Read more", href: `${pre}/${hit.slug}/` }, book, callLink] };
 }
