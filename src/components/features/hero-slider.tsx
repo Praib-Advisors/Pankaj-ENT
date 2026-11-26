@@ -41,14 +41,15 @@ export function HeroSlider({ slides, doctorLine, labels }: { slides: Slide[]; do
         <div className="flex">
           {slides.map((s, i) => (
             <div key={s.id} className="relative min-w-0 flex-[0_0_100%]" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i !== index}>
-              <div className="relative min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)]">
-                <picture>
-                  {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile.replace("/media/", "/media/w828/")} />}
-                  <Image src={s.image} alt={s.alt} fill priority={i === 0} fetchPriority={i === 0 ? "high" : "auto"} sizes="100vw" className={cn("object-cover", i === index && "motion-safe:animate-[kenburns_7s_ease-out_both]")} />
-                </picture>
+              <div className="relative flex h-full flex-col md:block md:min-h-[600px] lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)]">
+                {/* Phones: the photograph has its own clear area above the text. Wider screens: it fills the slide. */}
+                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+                  <Image src={s.image} alt={s.alt} fill loading="eager" fetchPriority={i === 0 ? "high" : "low"} sizes="(max-width: 767px) 180vw, 100vw" className={cn("object-cover", i === index && "md:motion-safe:animate-[kenburns_7s_ease-out_both]")} />
+                  <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent to-navy md:hidden" aria-hidden />
+                </div>
                 {/* IMCH-style: light wash on the left for text, image visible on the right; dark wash on mobile */}
-                <div className="absolute inset-0 bg-gradient-to-b from-navy/75 via-navy/65 to-navy/85 md:bg-gradient-to-r md:from-[#f3f6ff] md:via-[#f3f6ff]/85 md:to-transparent md:to-[68%]" aria-hidden />
-                <div className="container-x relative flex min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)] flex-col justify-center pb-24 pt-10 lg:pb-[76px] lg:pt-6 lg:max-[1499px]:pl-[84px]">
+                <div className="absolute inset-0 hidden bg-gradient-to-r from-[#f3f6ff] via-[#f3f6ff]/85 to-transparent to-[68%] md:block" aria-hidden />
+                <div className="container-x relative flex flex-1 flex-col justify-center pb-24 pt-3 md:min-h-[600px] md:pt-10 lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)] lg:pb-[76px] lg:pt-6 lg:max-[1499px]:pl-[84px]">
                   <div className="max-w-[760px]">
                     {s.eyebrow && <span className="chip-tag">{s.eyebrow}</span>}
                     {i === 0

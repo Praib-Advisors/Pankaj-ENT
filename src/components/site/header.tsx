@@ -211,10 +211,10 @@ export function Header(p: Props) {
         {/* Sticky menu: appears after scrolling on every desktop width; logo and Book join it when there is room */}
         <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-[translate,visibility] duration-500 lg:block", scrolled ? "visible translate-y-0" : "invisible -translate-y-full")}>
           <div className="inset-x-panel rounded-b-[18px] bg-navy shadow-[var(--shadow-header)]">
-            <div className="container-x flex h-[58px] items-stretch justify-center gap-3 py-[8px] min-[1360px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
-              <div className="hidden items-center min-[1360px]:flex">{renderLogo(true)}</div>
+            <div className="container-x flex h-[58px] max-w-[1420px] items-stretch justify-center gap-3 py-[8px] min-[1440px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
+              <div className="hidden items-center min-[1440px]:flex">{renderLogo(true)}</div>
               {renderNav(true)}
-              <div className="hidden items-center min-[1360px]:flex">
+              <div className="hidden items-center min-[1440px]:flex">
                 <Link href={p.bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
               </div>
             </div>

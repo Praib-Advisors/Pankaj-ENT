@@ -219,29 +219,29 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         </div>
       </section>
 
-      {/* 10 — Meet our doctors (single-doctor showcase: centred card on a light background) */}
+      {/* 10 — Meet our doctors (single-doctor showcase: photo and details side by side, equal height) */}
       {director && (
         <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="doc-title">
-          <div className="panel overflow-hidden bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-4 py-12 md:px-8 md:py-16">
+          <div className="panel overflow-hidden bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
             <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
-            <div className="reveal mx-auto mt-10 grid max-w-[1120px] items-center gap-8 rounded-[24px] bg-white p-5 shadow-[0_30px_70px_-35px_rgb(25_34_115/0.35)] md:p-9 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-12">
-              <div className="relative mx-auto w-full max-w-[360px]">
-                <div className="absolute -bottom-3 -left-3 h-2/3 w-2/3 rounded-[22px] bg-gradient-to-tr from-teal to-[#8fe3da]" aria-hidden />
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-page">
-                  <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="360px" className="object-cover object-top" />
-                </div>
+            <div className="mx-auto mt-8 grid max-w-[1120px] overflow-hidden rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+              {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
+              <div className="relative mx-auto aspect-[442/560] w-full max-w-[440px] bg-[#eef6f6] lg:aspect-auto lg:h-full lg:max-w-none">
+                <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="440px" className="object-cover object-[50%_20%]" />
               </div>
-              <div className="min-w-0 text-center lg:text-left">
-                <h3 className="text-[clamp(1.7rem,1.3rem+1.3vw,2.35rem)] font-semibold text-navy">{pick(director, "full_name", lang)}</h3>
-                <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-1 text-[15px] font-semibold text-teal-deep">{director.qualifications}</p>
-                <p className="mt-3 text-[16px] font-medium text-ink">{pick(director, "designation", lang)}</p>
-                <p className="mt-4 text-left text-[15.5px] leading-7 text-body">{pick(director, "bio", lang)}</p>
-                <dl className="mt-6 grid gap-3 text-left text-[14.5px] sm:grid-cols-2">
-                  <div className="rounded-[12px] border border-lavender bg-page/60 px-4 py-3"><dt className="text-body">{hi ? "भाषाएँ" : "Languages"}</dt><dd className="font-semibold text-ink">{director.languages}</dd></div>
-                  <div className="rounded-[12px] border border-lavender bg-page/60 px-4 py-3"><dt className="text-body">{hi ? "पंजीकरण संख्या" : "Medical registration no."}</dt><dd className="font-semibold text-ink">{director.registration_number ?? (hi ? "पुष्टि होनी है" : "To be confirmed by the hospital")}</dd></div>
+              <div className="min-w-0 p-5 md:p-8">
+                <div className="text-center lg:text-left">
+                  <h3 className="text-[clamp(1.6rem,1.3rem+0.9vw,2.05rem)] font-semibold text-navy">{pick(director, "full_name", lang)}</h3>
+                  <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-0.5 text-[14.5px] font-semibold text-teal-deep">{director.qualifications}</p>
+                  <p className="mt-2 text-[15.5px] font-medium text-ink">{pick(director, "designation", lang)}</p>
+                </div>
+                <p className="mt-3 text-[14.5px] leading-[1.7] text-body">{pick(director, "bio", lang)}</p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-[13.5px]">
+                  <div className="rounded-[10px] border border-lavender bg-page/60 px-3 py-2"><dt className="text-body">{hi ? "भाषाएँ" : "Languages"}</dt><dd className="font-semibold text-ink">{director.languages}</dd></div>
+                  <div className="rounded-[10px] border border-lavender bg-page/60 px-3 py-2"><dt className="text-body">{hi ? "पंजीकरण संख्या" : "Medical registration no."}</dt><dd className="font-semibold text-ink">{director.registration_number ?? (hi ? "पुष्टि होनी है" : "To be confirmed by the hospital")}</dd></div>
                 </dl>
-                <div className="mt-3 rounded-[12px] border border-teal/30 bg-[#effaf8] p-4 text-left text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} note={s.opdHours} /></div>
-                <div className="mt-7 flex flex-wrap justify-center gap-4 lg:justify-start">
+                <div className="mt-3 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} note={s.opdHours} /></div>
+                <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
                   <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
                   <SplitButton href={h(`/doctors/${director.slug}/`)} variant="outline">{t.cta.viewProfile}</SplitButton>
                 </div>

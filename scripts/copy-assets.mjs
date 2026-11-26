@@ -90,8 +90,11 @@ async function main() {
       const dir = path.join(OUT, `w${w}`);
       fs.mkdirSync(dir, { recursive: true });
       const target = path.join(dir, `${name}.webp`);
-      if (fs.existsSync(target)) continue;
-      await sharp(file).resize({ width: Math.min(w, meta.width ?? w), withoutEnlargement: true }).webp({ quality: 78 }).toFile(target);
+      if (fs.existsSync(target) && !process.env.FORCE_ASSETS) continue; // FORCE_ASSETS=1 re-encodes existing files
+      // Small originals are enlarged at most 2x with a good filter (smoother than the browser's own scaling; it
+      // cannot add detail that the photograph does not have). A light sharpen restores edge contrast.
+      const width = Math.min(w, (meta.width ?? w) * ((meta.width ?? w) < 900 ? 2 : 1));
+      await sharp(file).resize({ width, kernel: "lanczos3" }).sharpen({ sigma: 0.6, m1: 0.4, m2: 1.6 }).webp({ quality: 90, effort: 6, smartSubsample: true }).toFile(target);
     }
     manifest[name] = { src: `/media/${name}.webp`, width: meta.width, height: meta.height, kind, source: rel };
   }
