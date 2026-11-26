@@ -1,5 +1,19 @@
 # Testing report
 
+## Final version: Cloudflare D1 (decided 26 Nov 2026)
+Current `main` code, deployed to the `pankaj-ent` preview Worker (D1 database `pankaj-ent-staging`, Free plan).
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` / `eslint .` | Pass (1 existing lint warning) |
+| Vitest | 92 / 92 pass |
+| `scripts/cf-build.mjs` secret check | Pass |
+| Smoke / Playwright E2E, local Workers runtime | 56 / 56 and 52 / 52 pass |
+| Live, first round right after deploy | 20 / 20 paced pages; AI 2 / 3; fast smoke 42 / 56 (`exceededCpu`) |
+| Live, second round a few minutes later | 20 / 20 paced pages; AI 3 / 3; fast smoke 56 / 56 |
+
+The Free plan CPU limit still causes intermittent 503/500 errors under rapid requests. Not tested on the live site: admin sign-in, booking submission, image upload (no R2 bound).
+
 Results measured on 26 Nov 2026 on a Windows 11 development PC. **Nothing was tested on a deployed Cloudflare environment.** "Workers runtime" below means the built Worker running locally in `workerd` (`wrangler dev`) with local D1/R2.
 
 ## Results

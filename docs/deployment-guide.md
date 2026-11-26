@@ -16,7 +16,7 @@ npm run db:seed:dev           # DEV ONLY: sample OPD schedules + ₹800 fee
 $env:ADMIN_PASSWORD="Choose-A-Long-Passw0rd"; npm run admin:create -- --email you@example.com --name "Your Name" --role super_admin
 npm run dev                   # http://localhost:3000   (admin: /admin/)
 ```
-Optional local secrets: copy `.dev.vars.example` → `.dev.vars` (never commit). `OTP_DEV_ECHO=1` lets you see OTP codes in the API response **in development only**.
+Optional local secrets go in a `.env` file (git-ignored, never commit); `.env.example` lists the names. `OTP_DEV_ECHO=1` lets you see OTP codes in the API response **in development only**.
 > Windows note: `opennextjs-cloudflare build` completed on native Windows and the result passed local tests in the Workers runtime, but the tool warns that Windows is not fully supported. Deploy from Linux: use the **Deploy to Cloudflare** GitHub Actions workflow (or WSL2).
 
 ## 1. Create resources (requires approval — creates billable/cloud objects)
