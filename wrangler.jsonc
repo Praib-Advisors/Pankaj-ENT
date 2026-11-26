@@ -20,8 +20,7 @@
   "env": {
     "staging": {
       "name": "pankaj-ent-staging",
-      "vars": { "APP_ENV": "staging", "SITE_URL": "https://staging.pankajent.com" },
-      // Staging is currently a preview deployment: it needs only the D1 database. No R2 buckets are bound,
+      "vars": { "APP_ENV": "staging", "SITE_URL": "https://pankaj-ent-staging.officepraibadvisors.workers.dev" },      // Staging is currently a preview deployment: it needs only the D1 database. No R2 buckets are bound,
       // so admin image upload reports "not configured"; the photographs in public/media are unaffected.
       "d1_databases": [
         { "binding": "DB", "database_name": "pankaj-ent-staging", "database_id": "140890f9-641c-4f21-a5ae-5137e50cbe5f", "migrations_dir": "migrations" }
