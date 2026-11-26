@@ -1,0 +1,38 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+export const E2E_PASSWORD = "E2e-Local-Pass-1234";
+export const ACCOUNTS = {
+  admin: "e2e-admin@example.test",
+  reception: "e2e-reception@example.test",
+  editor: "e2e-editor@example.test",
+  doctor: "e2e-doctor@example.test",
+  manager: "e2e-manager@example.test",
+  lockout: "e2e-lockout@example.test",
+} as const;
+
+// Creates LOCAL-ONLY test accounts and a second (inactive) doctor profile used for IDOR checks.
+export default async function globalSetup() {
+  if ((process.env.E2E_BASE_URL ?? "http://localhost:3000").match(/pankajent\.com|staging/)) throw new Error("Refusing to create test accounts against a remote environment");
+  const sql = [
+    "INSERT OR IGNORE INTO doctors (id, slug, full_name, status) VALUES ('doc-e2e-second', 'dr-e2e-second', 'Dr. E2E Second', 'inactive');",
+    "DELETE FROM rate_limits;",
+    "UPDATE users SET failed_logins = 0, locked_until = NULL;",
+  ].join("\n");
+  const f = path.join(os.tmpdir(), `pent-e2e-${Date.now()}.sql`);
+  fs.writeFileSync(f, sql);
+  const run = (args: string[], env: Record<string, string> = {}) => execFileSync("npx", args, { stdio: "pipe", shell: process.platform === "win32", env: { ...process.env, ...env } });
+  try {
+    run(["wrangler", "d1", "execute", "DB", "--local", `--file=${f}`]);
+    for (const [role, flag, email, extra] of [
+      ["super_admin", "admin", ACCOUNTS.admin, []], ["receptionist", "reception", ACCOUNTS.reception, []], ["content_editor", "editor", ACCOUNTS.editor, []],
+      ["hospital_manager", "manager", ACCOUNTS.manager, []], ["doctor", "doctor", ACCOUNTS.doctor, ["--doctor-id", "doc-e2e-second"]],
+      ["hospital_manager", "lockout", ACCOUNTS.lockout, []],
+    ] as [string, string, string, string[]][]) {
+      void flag;
+      run(["node", "--experimental-strip-types", "scripts/create-admin.ts", "--email", email, "--name", `E2E ${role}`, "--role", role, ...extra], { ADMIN_PASSWORD: E2E_PASSWORD });
+    }
+  } finally { fs.unlinkSync(f); }
+}
