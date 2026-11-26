@@ -219,7 +219,7 @@ export async function updateUserAction(userId: string, _: FormState, fd: FormDat
 const FLAG_REQUIREMENTS: Record<string, (e: CloudflareEnv) => string | null> = {
   online_payment: (e) => (e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET ? null : "Razorpay key id, secret and webhook secret are not configured."),
   whatsapp_automation: (e) => (e.WHATSAPP_ACCESS_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID && e.WHATSAPP_APP_SECRET && e.WHATSAPP_VERIFY_TOKEN ? null : "WhatsApp Cloud API credentials are not configured."),
-  assistant_llm: (e) => (e.AI_API_KEY ? null : "AI_API_KEY is not configured."),
+  assistant_llm: (e) => (e.AI_API_KEY && (e.AI_PROVIDER === "anthropic" || e.AI_PROVIDER === "groq") ? null : "AI_PROVIDER (anthropic or groq) and AI_API_KEY are not configured."),
   hearing_audio_screening: () => null,
 };
 

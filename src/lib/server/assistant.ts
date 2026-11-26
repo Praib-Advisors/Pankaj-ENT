@@ -51,7 +51,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
     if (!best || score > best.score) best = { score, f };
   }
 
-  if (s.flags.assistant_llm && env.AI_API_KEY && env.AI_PROVIDER === "anthropic") {
+  if (s.flags.assistant_llm && env.AI_API_KEY && (env.AI_PROVIDER === "anthropic" || env.AI_PROVIDER === "groq")) {
     const context = faqs.slice(0, 60).map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n");
     const llm = await callLLM(env, stripIdentifiers(message), context, h, lang).catch(() => null);
     if (llm) return { kind: "llm", answer: llm, links: [callLink, { label: hi ? "सामान्य प्रश्न" : "FAQs", href: `${pre}/faqs/` }] };
@@ -71,6 +71,22 @@ async function callLLM(env: Partial<CloudflareEnv>, question: string, context: s
     `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes, never invent facts (timings, fees, doctors, insurance). ` +
     `If the answer is not in the context, say you don't have that information and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
     `Reply in ${lang === "hi" ? "Hindi" : "English"} in at most 4 sentences.`;
+  const prompt = `Hospital context:
+${context}
+
+Visitor question: ${question}`;
+  if (env.AI_PROVIDER === "groq") {
+    // Groq: OpenAI-compatible chat completions API.
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: env.AI_MODEL || "openai/gpt-oss-120b", max_completion_tokens: 700, reasoning_effort: "low", temperature: 0.2, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+    return j.choices?.[0]?.message?.content?.trim() || null;
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.AI_API_KEY!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
