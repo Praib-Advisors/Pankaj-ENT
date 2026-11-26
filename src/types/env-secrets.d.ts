@@ -1,6 +1,11 @@
 // Secrets are not visible to `wrangler types`; declared here via interface merging.
 // Set with `wrangler secret put NAME` (deployed) or .dev.vars (local). Never commit values.
 interface CloudflareEnv {
+  MONGODB_URI?: string;
+  MONGODB_DB?: string;
+  CLOUDINARY_CLOUD_NAME?: string;
+  CLOUDINARY_API_KEY?: string;
+  CLOUDINARY_API_SECRET?: string;
   SESSION_SECRET?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;

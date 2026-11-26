@@ -1,4 +1,4 @@
-// Treatment, clinic and diagnostic content seeded into D1 (table: treatments).
+// Treatment, clinic and diagnostic content seeded into the database (collection: treatments).
 // Source: pankajent.com service pages (crawled 25 Nov 2026) and homepage service list, rewritten to remove
 // superlatives ("best"), unverified claims (24x7 emergency, experience counts, outcome promises) per the
 // NMC advertising guideline notes in INTERNAL-Pankaj-ENT-Research-and-Developer-Checklist.pdf (p.1-3).

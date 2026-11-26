@@ -24,7 +24,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://checkout.razorpay.com" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com",
+      "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://res.cloudinary.com",
       "font-src 'self' data:",
       "media-src 'self' blob:",
       "connect-src 'self' https://challenges.cloudflare.com https://api.razorpay.com",
@@ -39,6 +39,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // Bundle the MongoDB driver into the server build. As an "external" package it is linked with symlinks,
+  // which fails on Windows and is not resolved reliably by the Cloudflare Worker bundle.
+  transpilePackages: ["mongodb", "bson", "mongodb-connection-string-url"],
   poweredByHeader: false,
   devIndicators: false, // the dev badge overlaps the assistant button in local screenshots/tests
   turbopack: { root: process.cwd() },
@@ -89,5 +92,5 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-// Gives `next dev` access to local D1/R2 bindings through getCloudflareContext().
+// Gives `next dev` access to the Cloudflare bindings and local secrets through getCloudflareContext().
 initOpenNextCloudflareForDev();

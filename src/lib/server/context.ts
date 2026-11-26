@@ -5,7 +5,7 @@ import { getDb, getEnv } from "./db";
 import { loadSettings } from "./settings";
 import { hashIdentifier } from "./crypto";
 
-/** Per-request cached settings + flags (one D1 round-trip per render). */
+/** Per-request cached settings + flags (loaded once per render). */
 export const getSettings = cache(async () => loadSettings(await getDb()));
 
 export async function sessionSecret(): Promise<string> {

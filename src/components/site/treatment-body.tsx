@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import type { BodySection } from "@/content/treatments";
 
-/** Renders structured treatment sections (stored as JSON in D1 and editable in the CMS). */
+/** Renders structured treatment sections (stored as JSON in the database and editable in the CMS). */
 export function TreatmentBody({ sections }: { sections: BodySection[] }) {
   return (
     <div className="space-y-12">
