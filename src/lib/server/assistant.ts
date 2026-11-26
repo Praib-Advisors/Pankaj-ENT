@@ -77,7 +77,7 @@ async function callLLM(env: Partial<CloudflareEnv>, question: string, context: s
     `Answer using ONLY the hospital information provided (website summary and FAQs). Give complete, practical answers: name the relevant department, services and facilities, and say what the visitor can do next (book online, call, visit). ` +
     `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs, and never invent facts (timings, fees, doctors, insurers, statistics). ` +
     `If something is not in the information, say so and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
-    `Reply in ${lang === "hi" ? "simple Hindi (Devanagari)" : "simple English"}, plain text: one short paragraph, optionally followed by up to 5 short lines starting with "• ". No headings, tables or markdown symbols.`;
+    `Reply in ${lang === "hi" ? "simple Hindi (Devanagari)" : "simple English"}, plain text: one short paragraph, optionally followed by up to 4 short lines starting with "• " that add new details (do not repeat the paragraph). Match the visitor's problem to the correct department (nose/sinus problems → Nose & Sinus, ear/hearing → Ear, Hearing & Balance, throat/voice → Throat, Voice & Speech). No headings, tables or markdown symbols.`;
   const prompt = `Hospital context:
 ${context}
 
@@ -118,7 +118,7 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
     "Appointments: request online on the Book Appointment page (department, doctor, date, session), get a reference number immediately; reception calls to confirm. Status can be checked on the Appointment Status page with reference and mobile number. Booking also by phone or WhatsApp.",
     "Doctors: " + doctors.map((d) => `${d.full_name} (${d.qualifications}) — ${d.designation}. ${cut(d.bio, 260)}`).join(" | "),
     "Departments and services:",
-    ...specialities.map((sp) => `- ${sp.name}: ${treatments.filter((t) => t.speciality_id === sp.id).map((t) => `${t.short_title}${t.summary ? ` (${cut(t.summary, 90)})` : ""}`).join("; ")}`),
+    ...specialities.map((sp) => `- ${sp.name}${sp.name_hi ? ` (${sp.name_hi})` : ""}: ${treatments.filter((t) => t.speciality_id === sp.id).map((t) => `${t.short_title}${t.short_title_hi ? ` / ${t.short_title_hi}` : ""}${t.summary ? ` (${cut(t.summary, 90)})` : ""}`).join("; ")}`),
     "Facilities: " + facilities.map((f) => `${f.name} — ${cut(f.summary, 110)}`).join(" | "),
     `Insurance: help with cashless and reimbursement; ${insurers.length ? `listed insurers/TPAs: ${insurers.map((i) => i.name).join(", ")}` : "the empanelled insurer/TPA list is being confirmed by the hospital, so visitors should call the insurance desk"}. Approval is decided by the insurer/TPA. Ayushman Bharat (PM-JAY): guidance available; eligibility is checked at the hospital — no promise of free treatment.`,
     "Other website pages: Facilities & Diagnostics, Insurance & TPA, Ayushman Bharat, Patient Information, Gallery, Health Education articles, FAQs, Symptom Guide, ENT Anatomy, Hearing Check questionnaire, Contact Us.",
