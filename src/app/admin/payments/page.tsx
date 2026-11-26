@@ -1,15 +1,23 @@
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { formatINR } from "@/lib/utils";
+import { findMany, findOne, labelMap } from "@/lib/server/mongo";
 
 export const metadata = { title: "Payments" };
 
 export default async function Payments() {
   await requireStaff("payments.view");
   const db = await getDb();
-  const flag = await db.prepare("SELECT enabled FROM feature_flags WHERE key = 'online_payment'").first<{ enabled: number }>();
-  const rows = (await db.prepare(`SELECT o.id, o.created_at, o.amount_paise, o.status AS order_status, p.status AS pay_status, p.refund_status, p.verified_via, a.reference
-    FROM payment_orders o JOIN appointments a ON a.id = o.appointment_id LEFT JOIN payments p ON p.order_id = o.id ORDER BY o.created_at DESC LIMIT 100`).all<{ id: string; created_at: string; amount_paise: number; order_status: string; pay_status: string | null; refund_status: string | null; verified_via: string | null; reference: string }>()).results;
+  const flag = await findOne<{ enabled: number }>(db, "feature_flags", { key: "online_payment" });
+  const orders = await findMany<{ id: string; created_at: string; amount_paise: number; status: string; appointment_id: string }>(db, "payment_orders", {}, { sort: { created_at: -1 }, limit: 100 });
+  const [references, payments] = await Promise.all([
+    labelMap(db, "appointments", orders.map((o) => o.appointment_id), "reference"),
+    findMany<{ order_id: string; status: string; refund_status: string | null; verified_via: string }>(db, "payments", { order_id: { $in: orders.map((o) => o.id) } }),
+  ]);
+  const rows = orders.flatMap((o) => {
+    const own = payments.filter((x) => x.order_id === o.id);
+    return (own.length ? own : [null]).map((x, i) => ({ id: `${o.id}:${i}`, created_at: o.created_at, amount_paise: o.amount_paise, order_status: o.status, pay_status: x?.status ?? null, refund_status: x?.refund_status ?? null, verified_via: x?.verified_via ?? null, reference: references.get(o.appointment_id) ?? "—" }));
+  });
   return (
     <div><h1 className="text-[26px] font-semibold text-navy">Payments</h1>
       <p className={`mt-2 rounded-lg p-3 text-sm ${flag?.enabled ? "bg-teal/10 text-teal-strong" : "bg-[#fff8ea] text-[#6b4a00]"}`}>Online payment is <strong>{flag?.enabled ? "ON" : "OFF"}</strong>. {flag?.enabled ? "Payment status is set only by server-side signature verification or signed Razorpay webhooks — never by the browser." : "It stays off until the hospital approves the payment and refund workflow and production credentials are configured."}</p>

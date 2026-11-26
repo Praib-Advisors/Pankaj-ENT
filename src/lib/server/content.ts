@@ -1,4 +1,5 @@
-import type { Db } from "./db";
+import type { Db } from "./mongo";
+import { findMany, findOne } from "./mongo";
 import { safeJsonParse } from "../utils";
 import type { BodySection } from "@/content/treatments";
 
@@ -17,48 +18,56 @@ export interface MediaRow { id: string; url: string; alt: string; alt_hi: string
 export interface ArticleRow { id: string; slug: string; title: string; title_hi: string | null; category: string; excerpt: string; body_md: string; cover_image: string | null; author: string | null; clinical_reviewer: string | null; reviewed_at: string | null; published_at: string | null; updated_at: string; seo_title: string | null; seo_description: string | null }
 export interface AnnouncementRow { id: string; message: string; message_hi: string | null; link: string | null; level: string }
 
-const all = async <T,>(db: Db, sql: string, ...p: unknown[]) => (await db.prepare(sql).bind(...p).all<T>()).results;
-
-export const getBanners = (db: Db) => {
+const published = { status: "published" };
+const bySort = { sort: { sort_order: 1 as const } };
+/** Rows whose optional start/end window includes now. */
+const inWindow = () => {
   const now = new Date().toISOString();
-  return all<BannerRow>(db, "SELECT * FROM homepage_banners WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY sort_order", now, now);
+  return { ...published, $and: [{ $or: [{ starts_at: null }, { starts_at: { $lte: now } }] }, { $or: [{ ends_at: null }, { ends_at: { $gte: now } }] }] };
 };
-export const getSpecialities = (db: Db) => all<SpecialityRow>(db, "SELECT * FROM specialities WHERE status = 'published' ORDER BY sort_order");
-export const getPublishedTreatments = (db: Db) => all<TreatmentRow>(db, "SELECT * FROM treatments WHERE status = 'published' ORDER BY sort_order");
+const SCHEDULE_FIELDS = ["doctor_id", "weekday", "session", "start_time", "end_time", "slot_minutes"];
+const INSURER_FIELDS = ["id", "name", "type", "logo", "cashless", "notes"];
+
+export const getBanners = (db: Db) => findMany<BannerRow>(db, "homepage_banners", inWindow(), bySort);
+export const getSpecialities = (db: Db) => findMany<SpecialityRow>(db, "specialities", published, bySort);
+export const getPublishedTreatments = (db: Db) => findMany<TreatmentRow>(db, "treatments", published, bySort);
 export async function getTreatmentBySlug(db: Db, slug: string) {
-  const t = await db.prepare("SELECT * FROM treatments WHERE slug = ? AND status = 'published'").bind(slug).first<TreatmentRow>();
+  const t = await findOne<TreatmentRow>(db, "treatments", { slug: String(slug), ...published });
   return t ? { ...t, body: safeJsonParse<TreatmentBody>(t.body_json, { sections: [], facilities: [], related: [] }) } : null;
 }
-export const getDoctors = (db: Db) => all<DoctorRow>(db, "SELECT * FROM doctors WHERE status = 'active' ORDER BY sort_order");
+export const getDoctors = (db: Db) => findMany<DoctorRow>(db, "doctors", { status: "active" }, bySort);
 export async function getDoctorBySlug(db: Db, slug: string) {
-  const d = await db.prepare("SELECT * FROM doctors WHERE slug = ? AND status = 'active'").bind(slug).first<DoctorRow>();
+  const d = await findOne<DoctorRow & { speciality_ids?: string[] }>(db, "doctors", { slug: String(slug), status: "active" });
   if (!d) return null;
   const [specialities, schedules] = await Promise.all([
-    all<SpecialityRow>(db, "SELECT s.* FROM specialities s JOIN doctor_specialities ds ON ds.speciality_id = s.id WHERE ds.doctor_id = ? ORDER BY s.sort_order", d.id),
-    all<ScheduleRow>(db, "SELECT weekday, session, start_time, end_time, slot_minutes FROM doctor_schedules WHERE doctor_id = ? AND active = 1 ORDER BY weekday, start_time", d.id),
+    findMany<SpecialityRow>(db, "specialities", { id: { $in: d.speciality_ids ?? [] } }, bySort),
+    findMany<ScheduleRow>(db, "doctor_schedules", { doctor_id: d.id, active: 1 }, { sort: { weekday: 1, start_time: 1 }, fields: SCHEDULE_FIELDS }),
   ]);
   return { ...d, profile: safeJsonParse<DoctorProfile>(d.profile_json, {}), specialities, schedules };
 }
-export const getDoctorSchedules = (db: Db) => all<ScheduleRow & { doctor_id: string }>(db, "SELECT doctor_id, weekday, session, start_time, end_time, slot_minutes FROM doctor_schedules WHERE active = 1 ORDER BY weekday, start_time");
-export const getDoctorSpecialityMap = (db: Db) => all<{ doctor_id: string; speciality_id: string }>(db, "SELECT ds.doctor_id, ds.speciality_id FROM doctor_specialities ds JOIN doctors d ON d.id = ds.doctor_id WHERE d.status = 'active'");
-export const getFacilities = (db: Db) => all<FacilityRow>(db, "SELECT * FROM facilities WHERE status = 'published' ORDER BY sort_order");
-export const getEquipment = (db: Db) => all<EquipmentRow>(db, "SELECT * FROM equipment WHERE status = 'published' ORDER BY sort_order");
+export const getDoctorSchedules = (db: Db) => findMany<ScheduleRow & { doctor_id: string }>(db, "doctor_schedules", { active: 1 }, { sort: { weekday: 1, start_time: 1 }, fields: SCHEDULE_FIELDS });
+export async function getDoctorSpecialityMap(db: Db) {
+  const doctors = await findMany<{ id: string; speciality_ids?: string[] }>(db, "doctors", { status: "active" }, { fields: ["id", "speciality_ids"] });
+  return doctors.flatMap((d) => (d.speciality_ids ?? []).map((speciality_id) => ({ doctor_id: d.id, speciality_id })));
+}
+export const getFacilities = (db: Db) => findMany<FacilityRow>(db, "facilities", published, bySort);
+export const getEquipment = (db: Db) => findMany<EquipmentRow>(db, "equipment", published, bySort);
 export const getFaqs = (db: Db, category?: string) =>
   category
-    ? all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND category = ? ORDER BY sort_order", category)
-    : all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id IS NULL ORDER BY category, sort_order");
-export const getTreatmentFaqs = (db: Db, treatmentId: string) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id = ? ORDER BY sort_order", treatmentId);
-export const getAllPublishedFaqs = (db: Db) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' ORDER BY category, sort_order");
-export const getInsurers = (db: Db) => all<InsurerRow>(db, "SELECT id, name, type, logo, cashless, notes FROM insurance_providers WHERE status = 'published' ORDER BY sort_order, name");
-export const getGallery = (db: Db) => all<MediaRow>(db, "SELECT id, url, alt, alt_hi, title, category, is_representative, video_url FROM media_assets WHERE in_gallery = 1 ORDER BY sort_order, created_at");
-export const getArticles = (db: Db) => all<ArticleRow>(db, "SELECT * FROM articles WHERE status = 'published' ORDER BY published_at DESC");
-export const getArticleBySlug = (db: Db, slug: string) => db.prepare("SELECT * FROM articles WHERE slug = ? AND status = 'published'").bind(slug).first<ArticleRow>();
-export const getAnnouncements = (db: Db) => {
-  const now = new Date().toISOString();
-  return all<AnnouncementRow>(db, "SELECT id, message, message_hi, link, level FROM announcements WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY level DESC, created_at DESC LIMIT 3", now, now);
-};
+    ? findMany<FaqRow>(db, "faqs", { ...published, category }, bySort)
+    : findMany<FaqRow>(db, "faqs", { ...published, treatment_id: null }, { sort: { category: 1, sort_order: 1 } });
+export const getTreatmentFaqs = (db: Db, treatmentId: string) => findMany<FaqRow>(db, "faqs", { ...published, treatment_id: treatmentId }, bySort);
+export const getAllPublishedFaqs = (db: Db) => findMany<FaqRow>(db, "faqs", published, { sort: { category: 1, sort_order: 1 } });
+export const getInsurers = (db: Db) => findMany<InsurerRow>(db, "insurance_providers", published, { sort: { sort_order: 1, name: 1 }, fields: INSURER_FIELDS });
+export const getGallery = (db: Db) => findMany<MediaRow>(db, "media_assets", { in_gallery: 1 }, { sort: { sort_order: 1, created_at: 1 }, fields: ["id", "url", "alt", "alt_hi", "title", "category", "is_representative", "video_url"] });
+export const getArticles = (db: Db) => findMany<ArticleRow>(db, "articles", published, { sort: { published_at: -1 } });
+export const getArticleBySlug = (db: Db, slug: string) => findOne<ArticleRow>(db, "articles", { slug: String(slug), ...published });
+export const getAnnouncements = (db: Db) =>
+  // "info" sorts before "important" in descending order, matching the previous behaviour.
+  findMany<AnnouncementRow>(db, "announcements", inWindow(), { sort: { level: -1, created_at: -1 }, limit: 3, fields: ["id", "message", "message_hi", "link", "level"] });
 export const getRedirect = (db: Db, path: string) =>
-  db.prepare("SELECT target_path, status_code FROM url_redirects WHERE active = 1 AND source_path = ?").bind(path).first<{ target_path: string; status_code: number }>();
+  findOne<{ target_path: string; status_code: number }>(db, "url_redirects", { active: 1, source_path: String(path) }, { fields: ["target_path", "status_code"] });
 export const getSeoOverride = (db: Db, path: string) =>
-  db.prepare("SELECT title, description, canonical, og_image, noindex FROM seo_metadata WHERE path = ?").bind(path).first<{ title: string | null; description: string | null; canonical: string | null; og_image: string | null; noindex: number }>();
-export const getTestimonials = (db: Db) => all<{ id: string; display_name: string; body: string; video_url: string | null }>(db, "SELECT id, display_name, body, video_url FROM testimonials WHERE status = 'published' AND consent_id IS NOT NULL ORDER BY updated_at DESC LIMIT 12");
+  findOne<{ title: string | null; description: string | null; canonical: string | null; og_image: string | null; noindex: number }>(db, "seo_metadata", { path: String(path) });
+export const getTestimonials = (db: Db) =>
+  findMany<{ id: string; display_name: string; body: string; video_url: string | null }>(db, "testimonials", { ...published, consent_id: { $type: "string" } }, { sort: { updated_at: -1 }, limit: 12, fields: ["id", "display_name", "body", "video_url"] });

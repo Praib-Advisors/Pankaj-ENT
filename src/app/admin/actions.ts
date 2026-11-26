@@ -14,6 +14,8 @@ import { transitionStatus, rescheduleAppointment, checkInWithToken, updateTokenS
 import { loadSettings } from "@/lib/server/settings";
 import { notify } from "@/lib/server/notify";
 import { nowISO } from "@/lib/time";
+import { findOne, insert, isDuplicateKey, remove, update } from "@/lib/server/mongo";
+import { cloudinaryConfig, deleteFromCloudinary, uploadToCloudinary, resourceTypeFor } from "@/lib/server/cloudinary";
 
 export interface FormState { error?: string; errors?: string[]; ok?: string }
 
@@ -69,7 +71,7 @@ export async function saveResourceAction(key: string, id: string, _: FormState, 
     await log(published ? "content.published" : isNew ? "content.created" : "content.updated", res.table, rid, `${res.title}: ${String(values[res.fields.find((f) => f.list)?.name ?? "id"] ?? rid)}`, { fields: changed });
   } catch (e) {
     const m = String((e as Error).message);
-    if (m.includes("UNIQUE")) return { error: "A record with the same unique value (slug/name/path) already exists." };
+    if (isDuplicateKey(e)) return { error: "A record with the same unique value (slug/name/path) already exists." };
     if (m.includes("FOREIGN KEY")) return { error: "A selected related record does not exist." };
     if (m.includes("CHECK")) return { error: "A value is outside the allowed range." };
     console.error("admin_save_failed", res.key, m);
@@ -84,7 +86,7 @@ export async function deleteResourceAction(key: string, id: string) {
   const user = await requireStaff(res.perm);
   const { db, log } = await ctxFor(user);
   const row = await getRow(db, res, id);
-  if (row) { await db.prepare(`DELETE FROM ${res.table} WHERE id = ?`).bind(id).run(); await log("content.deleted", res.table, id, res.title); }
+  if (row) { await remove(db, res.table, { id: String(id) }); await log("content.deleted", res.table, id, res.title); }
   redirect(`/admin/r/${key}/?deleted=1`);
 }
 
@@ -162,7 +164,8 @@ export async function addNoteAction(id: string, _: FormState, fd: FormData): Pro
   const note = String(fd.get("note") ?? "").trim().slice(0, 500);
   if (!note) return { error: "Write a note first." };
   const stamp = `[${nowISO().slice(0, 16).replace("T", " ")} ${user.name}] ${note}`;
-  await db.prepare("UPDATE appointments SET internal_notes = CASE WHEN internal_notes IS NULL OR internal_notes = '' THEN ? ELSE internal_notes || char(10) || ? END, updated_at = ? WHERE id = ?").bind(stamp, stamp, nowISO(), id).run();
+  // Appended in one atomic update so two staff members cannot overwrite each other's note.
+  await db.c("appointments").updateOne({ _id: id }, [{ $set: { updated_at: nowISO(), internal_notes: { $cond: [{ $in: [{ $ifNull: ["$internal_notes", ""] }, [""]] }, { $literal: stamp }, { $concat: ["$internal_notes", "\n", { $literal: stamp }] }] } } }]);
   const { log } = await ctxFor(user);
   await log("appointment.note_added", "appointments", id, a.reference);
   revalidatePath(`/admin/appointments/${id}`);
@@ -179,13 +182,10 @@ export async function createUserAction(_: FormState, fd: FormData): Promise<Form
   if (!ROLES[role]) return { error: "Choose a role." };
   if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) return { error: "Temporary password: at least 12 characters with upper-case, lower-case and a number." };
   if (role === "doctor" && !doctorId) return { error: "Link a Doctor role account to a doctor profile." };
-  const id = crypto.randomUUID();
+  let id: string;
   try {
-    await db.batch([
-      db.prepare("INSERT INTO users (id, email, name, password_hash, doctor_id, must_change_password) VALUES (?, ?, ?, ?, ?, 1)").bind(id, email, name, await hashPassword(password), doctorId),
-      db.prepare("INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)").bind(id, role),
-    ]);
-  } catch (e) { return { error: String((e as Error).message).includes("UNIQUE") ? "An account with this email already exists." : "Could not create the account." }; }
+    id = await insert(db, "users", { email, name, password_hash: await hashPassword(password), doctor_id: doctorId, roles: [role], must_change_password: 1 });
+  } catch (e) { return { error: isDuplicateKey(e) ? "An account with this email already exists." : "Could not create the account." }; }
   await log("user.created", "users", id, `${email} (${role})`);
   revalidatePath("/admin/users");
   return { ok: `Account created for ${email}. They must change the password at first sign-in.` };
@@ -197,20 +197,15 @@ export async function updateUserAction(userId: string, _: FormState, fd: FormDat
   const role = String(fd.get("role") ?? ""); const active = fd.get("active") === "on"; const reset = String(fd.get("password") ?? "");
   if (!ROLES[role]) return { error: "Choose a role." };
   if (userId === user.id && (!active || role !== "super_admin")) return { error: "You cannot disable your own account or remove your own Super Admin role." };
-  const target = await db.prepare("SELECT email FROM users WHERE id = ?").bind(userId).first<{ email: string }>();
+  const target = await findOne<{ email: string }>(db, "users", { id: String(userId) }, { fields: ["email"] });
   if (!target) return { error: "User not found." };
-  const stmts = [
-    db.prepare("UPDATE users SET status = ?, updated_at = ? WHERE id = ?").bind(active ? "active" : "disabled", nowISO(), userId),
-    db.prepare("DELETE FROM user_roles WHERE user_id = ?").bind(userId),
-    db.prepare("INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)").bind(userId, role),
-  ];
-  if (!active) stmts.push(db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL").bind(nowISO(), userId));
-  if (reset) {
-    if (reset.length < 12 || !/[a-z]/.test(reset) || !/[A-Z]/.test(reset) || !/\d/.test(reset)) return { error: "New password: at least 12 characters with upper-case, lower-case and a number." };
-    stmts.push(db.prepare("UPDATE users SET password_hash = ?, must_change_password = 1, failed_logins = 0, locked_until = NULL WHERE id = ?").bind(await hashPassword(reset), userId));
-    stmts.push(db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL").bind(nowISO(), userId));
-  }
-  await db.batch(stmts);
+  if (reset && (reset.length < 12 || !/[a-z]/.test(reset) || !/[A-Z]/.test(reset) || !/\d/.test(reset))) return { error: "New password: at least 12 characters with upper-case, lower-case and a number." };
+  const changes: Record<string, unknown> = { status: active ? "active" : "disabled", roles: [role] };
+  if (reset) Object.assign(changes, { password_hash: await hashPassword(reset), must_change_password: 1, failed_logins: 0, locked_until: null });
+  await db.tx(async (session) => {
+    await update(db, "users", { id: userId }, changes, session);
+    if (!active || reset) await update(db, "sessions", { user_id: userId, revoked_at: null }, { revoked_at: nowISO() }, session);
+  });
   await log("user.updated", "users", userId, `${target.email}: role=${role}, active=${active}${reset ? ", password reset" : ""}`);
   return { ok: "Saved." };
 }
@@ -231,7 +226,7 @@ export async function toggleFlagAction(key: string, enable: boolean) {
     const missing = FLAG_REQUIREMENTS[key]?.(env);
     if (missing) redirect(`/admin/settings/?error=${encodeURIComponent(`Cannot enable ${key}: ${missing}`)}`);
   }
-  await db.prepare("UPDATE feature_flags SET enabled = ?, updated_by = ?, updated_at = ? WHERE key = ?").bind(enable ? 1 : 0, user.id, nowISO(), key).run();
+  await update(db, "feature_flags", { key: String(key) }, { enabled: enable ? 1 : 0, updated_by: user.id });
   await log("flag.changed", "feature_flags", key, `${key} → ${enable ? "on" : "off"}`);
   redirect("/admin/settings/?saved=1");
 }
@@ -248,7 +243,7 @@ export async function saveSettingAction(key: string, _: FormState, fd: FormData)
   }
   if (key === "consultation_fee_paise" && parsed !== null && (!Number.isInteger(parsed) || Number(parsed) < 0)) return { error: "Fee must be a whole number of paise (e.g. 80000 for ₹800) or null." };
   const verified = fd.get("verified") === "on" ? 1 : 0;
-  await db.prepare("UPDATE website_settings SET value_json = ?, verified = ?, updated_by = ?, updated_at = ? WHERE key = ?").bind(JSON.stringify(parsed), verified, user.id, nowISO(), key).run();
+  await update(db, "website_settings", { key: String(key) }, { value_json: JSON.stringify(parsed), verified, updated_by: user.id });
   await log("settings.changed", "website_settings", key, key, { verified });
   revalidatePath("/admin/settings");
   return { ok: "Saved." };
@@ -259,52 +254,66 @@ const MAGIC: Record<string, (b: Uint8Array) => boolean> = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   "image/png": (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
   "image/webp": (b) => b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50,
+  "application/pdf": (b) => b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d,
 };
-const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 
 export async function uploadMediaAction(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireStaff("media.manage");
   const { db, log } = await ctxFor(user);
   const env = await getEnv();
   const file = fd.get("file");
-  const alt = String(fd.get("alt") ?? "").trim(); const category = String(fd.get("category") ?? "general");
+  const alt = String(fd.get("alt") ?? "").trim(); let category = String(fd.get("category") ?? "general");
   const replaceId = String(fd.get("replace_id") ?? "");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file." };
-  if (file.size > 6 * 1024 * 1024) return { error: "File is larger than 6 MB. Resize it first." };
-  if (!EXT[file.type]) return { error: "Only JPEG, PNG or WebP images are allowed." };
-  if (!replaceId && alt.length < 5) return { error: "Describe the image in the alt text (at least 5 characters) for accessibility." };
-  if (!["general", "hospital", "facilities", "equipment", "doctors", "operation_theatre", "events", "representative"].includes(category)) return { error: "Invalid category." };
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
+  if (file.size > 6 * 1024 * 1024) return { error: "File is larger than 6 MB. Reduce its size first." };
+  if (!EXT[file.type]) return { error: "Only JPEG, PNG or WebP images and PDF documents are allowed." };
+  if (!replaceId && alt.length < 5) return { error: "Describe the file in the alt text (at least 5 characters) for accessibility." };
+  const isPdf = file.type === "application/pdf";
+  if (isPdf) category = "document";
+  if (!["general", "hospital", "facilities", "equipment", "doctors", "operation_theatre", "events", "representative", "document"].includes(category)) return { error: "Invalid category." };
   const buf = new Uint8Array(await file.arrayBuffer());
   if (!MAGIC[file.type]!(buf)) return { error: "The file content does not match its type." };
-  if (!env.MEDIA) return { error: "Media storage (R2) is not configured." };
-  if (replaceId) {
-    const old = await db.prepare("SELECT id, object_key, mime FROM media_assets WHERE id = ? AND storage = 'r2'").bind(replaceId).first<{ id: string; object_key: string; mime: string }>();
-    if (!old) return { error: "Only uploaded (R2) images can be replaced." };
-    if (old.mime !== file.type) return { error: `Replacement must be the same type (${old.mime}) so existing links keep working.` };
-    await env.MEDIA.put(old.object_key, buf, { httpMetadata: { contentType: file.type } });
-    await db.prepare("UPDATE media_assets SET bytes = ?, updated_at = ? WHERE id = ?").bind(buf.length, nowISO(), replaceId).run();
-    await log("media.replaced", "media_assets", replaceId, old.object_key);
-    return { ok: "Image replaced." };
+  const cloud = cloudinaryConfig(env);
+  if (!cloud) return { error: "Media storage (Cloudinary) is not configured." };
+  const resourceType = resourceTypeFor(file.type);
+  try {
+    if (replaceId) {
+      const old = await findOne<{ object_key: string; mime: string }>(db, "media_assets", { id: replaceId, storage: "cloudinary" });
+      if (!old) return { error: "Only uploaded files can be replaced." };
+      if (old.mime !== file.type) return { error: `Replacement must be the same type (${old.mime}) so existing links keep working.` };
+      const out = await uploadToCloudinary(cloud, { bytes: buf, mime: file.type, publicId: old.object_key, resourceType, overwrite: true });
+      // A new version changes the delivery URL, so references to the previous one are moved with it.
+      await update(db, "media_assets", { id: replaceId }, { url: out.url, bytes: out.bytes });
+      await log("media.replaced", "media_assets", replaceId, old.object_key);
+      return { ok: `File replaced. New URL: ${out.url}. Update any content that used the old URL.` };
+    }
+    const publicId = `pankaj-ent/${env.APP_ENV ?? "development"}/${crypto.randomUUID()}${isPdf ? ".pdf" : ""}`;
+    const out = await uploadToCloudinary(cloud, { bytes: buf, mime: file.type, publicId, resourceType });
+    const id = await insert(db, "media_assets", { storage: "cloudinary", object_key: out.publicId, url: out.url, mime: file.type, bytes: out.bytes, alt, category, in_gallery: !isPdf && fd.get("in_gallery") === "on" ? 1 : 0, uploaded_by: user.id });
+    await log("media.uploaded", "media_assets", id, out.publicId);
+    return { ok: `Uploaded. Use this URL: ${out.url}` };
+  } catch (e) {
+    console.error("media_upload_failed", (e as Error).message);
+    return { error: `Upload failed: ${(e as Error).message}` };
   }
-  const key = `uploads/${crypto.randomUUID()}.${EXT[file.type]}`;
-  await env.MEDIA.put(key, buf, { httpMetadata: { contentType: file.type } });
-  const id = crypto.randomUUID();
-  await db.prepare("INSERT INTO media_assets (id, storage, object_key, url, mime, bytes, alt, category, in_gallery, uploaded_by) VALUES (?, 'r2', ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, key, `/media/${key}`, file.type, buf.length, alt, category, fd.get("in_gallery") === "on" ? 1 : 0, user.id).run();
-  await log("media.uploaded", "media_assets", id, key);
-  return { ok: `Uploaded. Use this URL: /media/${key}` };
 }
 
 export async function deleteMediaAction(id: string) {
   const user = await requireStaff("media.manage");
   const { db, log } = await ctxFor(user);
   const env = await getEnv();
-  const m = await db.prepare("SELECT object_key, url, storage FROM media_assets WHERE id = ?").bind(id).first<{ object_key: string; url: string; storage: string }>();
+  const m = await findOne<{ object_key: string; url: string; storage: string; mime: string }>(db, "media_assets", { id: String(id) });
   if (m) {
     const used = await mediaUsage(db, m.url);
     if (used.length) redirect(`/admin/media/?error=${encodeURIComponent(`In use by: ${used.join(", ")}. Remove those references first.`)}`);
-    if (m.storage === "r2") await env.MEDIA.delete(m.object_key);
-    await db.prepare("DELETE FROM media_assets WHERE id = ?").bind(id).run();
+    if (m.storage === "cloudinary") {
+      const cloud = cloudinaryConfig(env);
+      // Keep the record unless Cloudinary confirms the file is gone, so it is never left publicly reachable unnoticed.
+      const removed = cloud ? await deleteFromCloudinary(cloud, m.object_key, resourceTypeFor(m.mime)).catch(() => false) : false;
+      if (!removed) redirect(`/admin/media/?error=${encodeURIComponent("Could not delete the file from Cloudinary; nothing was removed.")}`);
+    }
+    await remove(db, "media_assets", { id: String(id) });
     await log("media.deleted", "media_assets", id, m.object_key);
   }
   redirect("/admin/media/?deleted=1");

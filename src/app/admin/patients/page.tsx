@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { audit } from "@/lib/server/audit";
+import { findMany, findOne, like } from "@/lib/server/mongo";
+import { withNames } from "@/lib/server/booking";
 
 export const metadata = { title: "Patients" };
 type SP = Promise<{ q?: string; id?: string }>;
@@ -11,9 +13,10 @@ export default async function Patients({ searchParams }: { searchParams: SP }) {
   const user = await requireStaff("patients.view");
   const { q, id } = await searchParams; const db = await getDb();
   if (id) {
-    const p = await db.prepare("SELECT id, full_name, phone, email, preferred_language, created_at FROM patients WHERE id = ?").bind(id).first<{ id: string; full_name: string; phone: string; email: string | null; preferred_language: string; created_at: string }>();
+    const p = await findOne<{ id: string; full_name: string; phone: string; email: string | null; preferred_language: string; created_at: string }>(db, "patients", { id: String(id) });
     if (p) await audit(db, { actorUserId: user.id, actorLabel: user.email, action: "patient.viewed", entityType: "patients", entityId: p.id, summary: p.full_name });
-    const appts = p ? (await db.prepare("SELECT a.id, a.reference, a.appointment_date, a.status, d.full_name AS doctor FROM appointments a JOIN doctors d ON d.id = a.doctor_id WHERE a.patient_id = ? ORDER BY a.appointment_date DESC").bind(id).all<{ id: string; reference: string; appointment_date: string; status: string; doctor: string }>()).results : [];
+    const history = p ? await findMany<{ id: string; reference: string; appointment_date: string; status: string; doctor_id: string }>(db, "appointments", { patient_id: p.id }, { sort: { appointment_date: -1 } }) : [];
+    const appts = (await withNames(db, history)).map((a) => ({ ...a, doctor: a.doctor_name }));
     return (
       <div className="mx-auto max-w-3xl space-y-5"><Link href="/admin/patients/" className="text-sm text-blue-1 underline">← Patients</Link>
         {!p ? <p>Not found.</p> : <>
@@ -23,7 +26,10 @@ export default async function Patients({ searchParams }: { searchParams: SP }) {
       </div>
     );
   }
-  const rows = (await db.prepare(`SELECT p.id, p.full_name, p.phone, p.created_at, (SELECT COUNT(*) FROM appointments a WHERE a.patient_id = p.id) AS visits FROM patients p ${q ? "WHERE p.full_name LIKE ? OR p.phone LIKE ?" : ""} ORDER BY p.created_at DESC LIMIT 100`).bind(...(q ? [`%${q}%`, `%${q}%`] : [])).all<{ id: string; full_name: string; phone: string; created_at: string; visits: number }>()).results;
+  const search = q ? { $or: [{ full_name: like(String(q)) }, { phone: like(String(q)) }] } : {};
+  const patients = await findMany<{ id: string; full_name: string; phone: string; created_at: string }>(db, "patients", search, { sort: { created_at: -1 }, limit: 100 });
+  const visits = new Map((await db.c("appointments").aggregate<{ _id: string; n: number }>([{ $match: { patient_id: { $in: patients.map((x) => x.id) } } }, { $group: { _id: "$patient_id", n: { $sum: 1 } } }]).toArray()).map((v) => [v._id, v.n]));
+  const rows = patients.map((x) => ({ ...x, visits: visits.get(x.id) ?? 0 }));
   return (
     <div><h1 className="text-[26px] font-semibold text-navy">Patients</h1><p className="mt-1 text-sm text-body">Basic contact index created from appointment requests. No clinical records are held here.</p>
       <form className="mt-5 flex gap-3 rounded-xl bg-white p-4 shadow-sm" role="search"><div className="flex-1"><label className="label" htmlFor="q">Search name or mobile</label><input id="q" name="q" defaultValue={q} className="field !h-10" /></div><button className="btn-pill primary mt-6 !h-10">Search</button></form>

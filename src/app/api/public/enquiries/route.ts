@@ -2,6 +2,7 @@ import { guardPublic, json } from "@/lib/server/api";
 import { enquirySchema } from "@/lib/validation";
 import { loadSettings } from "@/lib/server/settings";
 import { notify } from "@/lib/server/notify";
+import { findOne, insert } from "@/lib/server/mongo";
 
 // POST /api/public/enquiries — contact, callback, insurance, Ayushman and hearing-care enquiries.
 export async function POST(req: Request) {
@@ -11,18 +12,15 @@ export async function POST(req: Request) {
   const d = g.data;
   const s = await loadSettings(db);
   const id = crypto.randomUUID();
-  const consentId = crypto.randomUUID();
-  const stmts = [
-    db.prepare("INSERT INTO consent_records (id, purpose, notice_version, granted, subject_ref, ip_hash, user_agent) VALUES (?, 'enquiry', ?, 1, ?, ?, ?)").bind(consentId, s.privacyNoticeVersion, id, ipHash, userAgent),
-    db.prepare("INSERT INTO enquiries (id, type, name, phone, email, message, preferred_time, consent_id, locale) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(id, d.type, d.name, d.phone, d.email, d.message, d.preferredTime, consentId, d.locale),
-  ];
+  let insurance: Record<string, unknown> | null = null;
   if (d.type === "insurance" || d.type === "ayushman") {
-    const provider = d.insurer ? await db.prepare("SELECT id FROM insurance_providers WHERE name = ?").bind(d.insurer).first<{ id: string }>() : null;
-    stmts.push(db.prepare("INSERT INTO insurance_enquiries (enquiry_id, provider_id, provider_name_text, scheme, has_card) VALUES (?, ?, ?, ?, ?)")
-      .bind(id, provider?.id ?? null, d.insurer, d.type === "ayushman" ? "ayushman_bharat" : (d.scheme ?? "private_insurance"), d.hasCard === undefined ? null : d.hasCard ? 1 : 0));
+    const provider = d.insurer ? await findOne<{ id: string }>(db, "insurance_providers", { name: d.insurer }, { fields: ["id"] }) : null;
+    insurance = { provider_id: provider?.id ?? null, provider_name_text: d.insurer ?? null, scheme: d.type === "ayushman" ? "ayushman_bharat" : (d.scheme ?? "private_insurance"), has_card: d.hasCard === undefined ? null : d.hasCard ? 1 : 0 };
   }
-  await db.batch(stmts);
+  await db.tx(async (session) => {
+    const consentId = await insert(db, "consent_records", { purpose: "enquiry", notice_version: s.privacyNoticeVersion, granted: 1, subject_ref: id, ip_hash: ipHash, user_agent: userAgent }, session);
+    await insert(db, "enquiries", { id, type: d.type, name: d.name, phone: d.phone, email: d.email ?? null, message: d.message ?? null, preferred_time: d.preferredTime ?? null, consent_id: consentId, locale: d.locale, insurance }, session);
+  });
   if (env.RECEPTION_EMAIL) await notify(db, env, s.flags, { templateKey: "reception_new_enquiry", channel: "email", to: env.RECEPTION_EMAIL, vars: { type: d.type }, entityType: "enquiry", entityId: id });
   return json({ ok: true, id: id.slice(0, 8).toUpperCase() }, 201);
 }

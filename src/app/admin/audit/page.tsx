@@ -1,6 +1,7 @@
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import Link from "next/link";
+import { count, findMany, like } from "@/lib/server/mongo";
 
 export const metadata = { title: "Audit log" };
 type SP = Promise<{ action?: string; actor?: string; page?: string }>;
@@ -9,12 +10,11 @@ export default async function Audit({ searchParams }: { searchParams: SP }) {
   await requireStaff("audit.view");
   const sp = await searchParams; const db = await getDb();
   const page = Math.max(1, Number(sp.page) || 1); const size = 50;
-  const where: string[] = []; const params: unknown[] = [];
-  if (sp.action) { where.push("action LIKE ?"); params.push(`${sp.action}%`); }
-  if (sp.actor) { where.push("actor_label LIKE ?"); params.push(`%${sp.actor}%`); }
-  const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const total = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_logs ${w}`).bind(...params).first<{ n: number }>())?.n ?? 0;
-  const rows = (await db.prepare(`SELECT created_at, actor_label, action, entity_type, summary, metadata_json FROM audit_logs ${w} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...params, size, (page - 1) * size).all<{ created_at: string; actor_label: string; action: string; entity_type: string | null; summary: string; metadata_json: string | null }>()).results;
+  const filter: Record<string, unknown> = {};
+  if (sp.action) filter.action = like(String(sp.action), "prefix");
+  if (sp.actor) filter.actor_label = like(String(sp.actor));
+  const total = await count(db, "audit_logs", filter);
+  const rows = await findMany<{ created_at: string; actor_label: string; action: string; entity_type: string | null; summary: string; metadata_json: string | null }>(db, "audit_logs", filter, { sort: { created_at: -1 }, limit: size, skip: (page - 1) * size });
   const qs = (p: number) => new URLSearchParams({ ...(sp.action ? { action: sp.action } : {}), ...(sp.actor ? { actor: sp.actor } : {}), page: String(p) }).toString();
   return (
     <div><h1 className="text-[26px] font-semibold text-navy">Audit log</h1><p className="mt-1 text-sm text-body">Sign-ins, appointment changes, content publication, settings and sensitive data access. Credentials are never recorded.</p>

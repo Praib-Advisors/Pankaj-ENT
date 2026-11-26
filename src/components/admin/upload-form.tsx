@@ -46,9 +46,9 @@ export function UploadForm({ action, replaceId }: { action: (p: FormState, fd: F
       {state.error && <p role="alert" className="rounded-lg bg-[#fff1f1] p-3 text-sm text-[#9b1c1c]">{state.error}</p>}
       {state.ok && <p role="status" className="rounded-lg bg-teal/10 p-3 text-sm text-teal-strong">{state.ok}</p>}
       {replaceId && <input type="hidden" name="replace_id" value={replaceId} />}
-      <div><label className="label" htmlFor={fileId}>Image (JPEG, PNG or WebP, up to 6 MB{replaceId ? ", same type as the original" : "; resized to max 1920px automatically"})</label><input id={fileId} name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="block w-full text-sm" /></div>
+      <div><label className="label" htmlFor={fileId}>Image or PDF (JPEG, PNG, WebP or PDF, up to 6 MB{replaceId ? ", same type as the original" : "; images are resized to max 1920px automatically"})</label><input id={fileId} name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="block w-full text-sm" /></div>
       {!replaceId && (<>
-        <div><label className="label" htmlFor="alt">Alt text (describe the image)</label><input id="alt" name="alt" required minLength={5} maxLength={200} className="field !h-10" /></div>
+        <div><label className="label" htmlFor="alt">Alt text (describe the file)</label><input id="alt" name="alt" required minLength={5} maxLength={200} className="field !h-10" /></div>
         <div className="flex flex-wrap items-center gap-4"><div><label className="label" htmlFor="cat">Category</label><select id="cat" name="category" className="field !h-10">{["general", "hospital", "facilities", "equipment", "doctors", "operation_theatre", "events", "representative"].map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}</select></div><label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" name="in_gallery" className="size-4 accent-[#192273]" />Show in public gallery</label></div>
       </>)}
       <button disabled={pending || busy} className="btn-pill primary !h-10">{busy ? "Optimising…" : pending ? "Uploading…" : replaceId ? "Replace image" : "Upload"}</button>

@@ -1,6 +1,7 @@
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { ROLES, PERMISSIONS } from "@/lib/rbac";
+import { findMany } from "@/lib/server/mongo";
 import { ActionForm } from "@/components/admin/resource-form";
 import { createUserAction, updateUserAction } from "../actions";
 
@@ -9,8 +10,9 @@ export const metadata = { title: "Staff & roles" };
 export default async function Users() {
   const me = await requireStaff("users.manage");
   const db = await getDb();
-  const users = (await db.prepare("SELECT u.id, u.email, u.name, u.status, u.last_login_at, u.doctor_id, (SELECT role_id FROM user_roles WHERE user_id = u.id LIMIT 1) AS role FROM users u ORDER BY u.created_at").all<{ id: string; email: string; name: string; status: string; last_login_at: string | null; doctor_id: string | null; role: string | null }>()).results;
-  const doctors = (await db.prepare("SELECT id, full_name FROM doctors ORDER BY full_name").all<{ id: string; full_name: string }>()).results;
+  const accounts = await findMany<{ id: string; email: string; name: string; status: string; last_login_at: string | null; doctor_id: string | null; roles: string[] }>(db, "users", {}, { sort: { created_at: 1 }, fields: ["id", "email", "name", "status", "last_login_at", "doctor_id", "roles"] });
+  const users = accounts.map((a) => ({ ...a, role: a.roles?.[0] ?? null }));
+  const doctors = await findMany<{ id: string; full_name: string }>(db, "doctors", {}, { sort: { full_name: 1 }, fields: ["id", "full_name"] });
   const roleOptions = Object.entries(ROLES);
   return (
     <div className="mx-auto max-w-5xl space-y-8">

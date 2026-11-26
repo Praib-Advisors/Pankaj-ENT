@@ -5,6 +5,7 @@ import { lookupAppointment } from "@/lib/server/booking";
 import { loadSettings } from "@/lib/server/settings";
 import { paymentCreds, verifyCheckoutSignature, recordCapturedPayment, RZP_API } from "@/lib/server/payments";
 import { audit } from "@/lib/server/audit";
+import { findOne } from "@/lib/server/mongo";
 
 const schema = lookupSchema.extend({ razorpay_order_id: z.string().max(60), razorpay_payment_id: z.string().max(60), razorpay_signature: z.string().max(128) });
 
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   const d = g.data;
   const a = await lookupAppointment(g.ctx.db, d.reference, d.phone);
   if (!a) return fail(404, "not_found", "Appointment not found.");
-  const order = await g.ctx.db.prepare("SELECT provider_order_id FROM payment_orders WHERE appointment_id = ? AND provider_order_id = ?").bind(a.id, d.razorpay_order_id).first();
+  const order = await findOne(g.ctx.db, "payment_orders", { appointment_id: a.id, provider_order_id: d.razorpay_order_id });
   if (!order) return fail(400, "order_mismatch", "This payment does not belong to the appointment.");
   if (!(await verifyCheckoutSignature(creds.keySecret, d.razorpay_order_id, d.razorpay_payment_id, d.razorpay_signature))) {
     await audit(g.ctx.db, { actorLabel: "patient", action: "payment.signature_invalid", entityType: "appointments", entityId: a.id, summary: a.reference, ipHash: g.ctx.ipHash });

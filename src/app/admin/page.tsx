@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
+import { count, findMany, labelMap } from "@/lib/server/mongo";
+import { ACTIVE_STATUSES } from "@/lib/server/booking";
 import { todayIST, addDays } from "@/lib/time";
 
 export const metadata = { title: "Dashboard" };
-
-const q = async <T,>(sql: string, ...p: unknown[]) => (await (await getDb()).prepare(sql).bind(...p).all<T>()).results;
-const one = async <T,>(sql: string, ...p: unknown[]) => (await (await getDb()).prepare(sql).bind(...p).first<T>()) ?? null;
 
 function Stat({ label, value, href, tone = "navy" }: { label: string; value: number | string; href?: string; tone?: "navy" | "teal" | "amber" | "red" }) {
   const c = { navy: "text-navy", teal: "text-teal-strong", amber: "text-[#b26a00]", red: "text-alert" }[tone];
@@ -20,26 +19,43 @@ export default async function Dashboard() {
   const has = (p: Parameters<typeof user.permissions.has>[0]) => user.permissions.has(p);
   const viewAppts = has("appointments.view_all") || has("appointments.view_own");
   const own = !has("appointments.view_all") && has("appointments.view_own");
-  const scope = own ? "AND doctor_id = ?" : "";
-  const sp: unknown[] = own ? [user.doctorId ?? "none"] : [];
+  const scope: Record<string, unknown> = own ? { doctor_id: user.doctorId ?? "none" } : {};
+  const db = await getDb();
 
   let appt: { today: number; pending: number; confirmed: number; completed: number; cancelled: number } | null = null;
   let trend: { d: string; n: number }[] = []; let workload: { name: string; n: number }[] = []; let enquiries = 0; let recent: { reference: string; patient_name: string; status: string; appointment_date: string; id: string }[] = [];
   if (viewAppts) {
-    const r = await one<Record<string, number>>(`SELECT
-      SUM(appointment_date = ?) AS today,
-      SUM(status IN ('requested','pending_confirmation','rescheduled')) AS pending,
-      SUM(status = 'confirmed' AND appointment_date >= ?) AS confirmed,
-      SUM(status = 'completed' AND appointment_date = ?) AS completed,
-      SUM(status = 'cancelled' AND appointment_date >= ?) AS cancelled FROM appointments WHERE 1=1 ${scope}`, today, today, today, today, ...sp);
-    appt = { today: r?.today ?? 0, pending: r?.pending ?? 0, confirmed: r?.confirmed ?? 0, completed: r?.completed ?? 0, cancelled: r?.cancelled ?? 0 };
-    trend = await q<{ d: string; n: number }>(`SELECT substr(created_at,1,10) AS d, COUNT(*) AS n FROM appointments WHERE created_at >= ? ${scope} GROUP BY d ORDER BY d`, addDays(today, -13), ...sp);
-    workload = await q<{ name: string; n: number }>(`SELECT d.full_name AS name, COUNT(*) AS n FROM appointments a JOIN doctors d ON d.id = a.doctor_id WHERE a.appointment_date BETWEEN ? AND ? AND a.status IN ('requested','pending_confirmation','confirmed','rescheduled','checked_in','in_consultation') ${scope.replace("doctor_id", "a.doctor_id")} GROUP BY d.id ORDER BY n DESC`, today, addDays(today, 7), ...sp);
-    recent = await q(`SELECT id, reference, patient_name, status, appointment_date FROM appointments WHERE 1=1 ${scope} ORDER BY created_at DESC LIMIT 8`, ...sp);
+    const n = (filter: Record<string, unknown>) => count(db, "appointments", { ...scope, ...filter });
+    const [todayCount, pending, confirmed, completed, cancelled] = await Promise.all([
+      n({ appointment_date: today }),
+      n({ status: { $in: ["requested", "pending_confirmation", "rescheduled"] } }),
+      n({ status: "confirmed", appointment_date: { $gte: today } }),
+      n({ status: "completed", appointment_date: today }),
+      n({ status: "cancelled", appointment_date: { $gte: today } }),
+    ]);
+    appt = { today: todayCount, pending, confirmed, completed, cancelled };
+    trend = (await db.c("appointments").aggregate<{ _id: string; n: number }>([
+      { $match: { ...scope, created_at: { $gte: addDays(today, -13) } } },
+      { $group: { _id: { $substrCP: ["$created_at", 0, 10] }, n: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]).toArray()).map((r) => ({ d: r._id, n: r.n }));
+    const load = await db.c("appointments").aggregate<{ _id: string; n: number }>([
+      { $match: { ...scope, appointment_date: { $gte: today, $lte: addDays(today, 7) }, status: { $in: [...ACTIVE_STATUSES] } } },
+      { $group: { _id: "$doctor_id", n: { $sum: 1 } } },
+      { $sort: { n: -1 } },
+    ]).toArray();
+    const names = await labelMap(db, "doctors", load.map((r) => r._id), "full_name");
+    workload = load.map((r) => ({ name: names.get(r._id) ?? "", n: r.n }));
+    recent = await findMany(db, "appointments", scope, { sort: { created_at: -1 }, limit: 8, fields: ["id", "reference", "patient_name", "status", "appointment_date"] });
   }
-  if (has("enquiries.manage")) enquiries = (await one<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries WHERE status = 'new'"))?.n ?? 0;
-  const content = has("content.manage") ? await one<{ drafts: number; review: number }>("SELECT (SELECT COUNT(*) FROM treatments WHERE status IN ('draft','in_review')) + (SELECT COUNT(*) FROM articles WHERE status IN ('draft','in_review')) AS drafts, (SELECT COUNT(*) FROM testimonials WHERE status = 'submitted') AS review") : null;
-  const activity = has("audit.view") ? await q<{ created_at: string; actor_label: string; action: string; summary: string }>("SELECT created_at, actor_label, action, summary FROM audit_logs ORDER BY created_at DESC LIMIT 8") : [];
+  if (has("enquiries.manage")) enquiries = await count(db, "enquiries", { status: "new" });
+  let content: { drafts: number; review: number } | null = null;
+  if (has("content.manage")) {
+    const pendingStatus = { status: { $in: ["draft", "in_review"] } };
+    const [treatments, articles, review] = await Promise.all([count(db, "treatments", pendingStatus), count(db, "articles", pendingStatus), count(db, "testimonials", { status: "submitted" })]);
+    content = { drafts: treatments + articles, review };
+  }
+  const activity = has("audit.view") ? await findMany<{ created_at: string; actor_label: string; action: string; summary: string }>(db, "audit_logs", {}, { sort: { created_at: -1 }, limit: 8 }) : [];
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
   const max = Math.max(1, ...trend.map((t) => t.n));
 

@@ -1,4 +1,5 @@
-import type { Db } from "./db";
+import type { Db } from "./mongo";
+import { findMany } from "./mongo";
 import { safeJsonParse } from "../utils";
 
 export interface HospitalInfo {
@@ -20,9 +21,11 @@ export interface SiteSettings {
 }
 
 export async function loadSettings(db: Db): Promise<SiteSettings> {
-  const rows = (await db.prepare("SELECT key, value_json FROM website_settings").all<{ key: string; value_json: string }>()).results;
+  const [rows, flags] = await Promise.all([
+    findMany<{ key: string; value_json: string }>(db, "website_settings", {}, { fields: ["key", "value_json"] }),
+    findMany<{ key: string; enabled: number }>(db, "feature_flags", {}, { fields: ["key", "enabled"] }),
+  ]);
   const m = new Map(rows.map((r) => [r.key, safeJsonParse<unknown>(r.value_json, null)]));
-  const flags = (await db.prepare("SELECT key, enabled FROM feature_flags").all<{ key: string; enabled: number }>()).results;
   return {
     hospital: m.get("hospital") as HospitalInfo,
     opdHours: (m.get("opd_hours") as SiteSettings["opdHours"]) ?? { verified: false, en: "", hi: "" },

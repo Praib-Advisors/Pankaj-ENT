@@ -2,6 +2,7 @@ import { getDb, getEnv } from "@/lib/server/db";
 import { loadSettings } from "@/lib/server/settings";
 import { paymentCreds, verifyWebhookSignature, claimWebhookEvent, finishWebhookEvent, recordCapturedPayment, recordFailedPayment, recordRefund } from "@/lib/server/payments";
 import { json, fail } from "@/lib/server/api";
+import { findOne } from "@/lib/server/mongo";
 
 interface Evt { event: string; payload?: { payment?: { entity: { id: string; order_id: string; amount: number; method?: string } }; refund?: { entity: { payment_id: string; amount: number } } } }
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
       await recordFailedPayment(db, pay.order_id, pay.id, pay.amount); await finishWebhookEvent(db, "razorpay", eventId, "processed");
     } else if (evt.event.startsWith("refund.") && evt.payload?.refund) {
       const ref = evt.payload.refund.entity;
-      const orig = await db.prepare("SELECT amount_paise FROM payments WHERE provider_payment_id = ?").bind(ref.payment_id).first<{ amount_paise: number }>();
+      const orig = await findOne<{ amount_paise: number }>(db, "payments", { provider_payment_id: String(ref.payment_id) });
       await recordRefund(db, ref.payment_id, evt.event === "refund.processed" ? "processed" : evt.event === "refund.failed" ? "failed" : "created", Boolean(orig && orig.amount_paise === ref.amount));
       await finishWebhookEvent(db, "razorpay", eventId, "processed");
     } else await finishWebhookEvent(db, "razorpay", eventId, "ignored");

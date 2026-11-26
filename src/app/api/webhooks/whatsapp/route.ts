@@ -3,7 +3,7 @@ import { loadSettings } from "@/lib/server/settings";
 import { hmacSha256Hex, safeEqual } from "@/lib/server/crypto";
 import { claimWebhookEvent, finishWebhookEvent } from "@/lib/server/payments";
 import { json, fail } from "@/lib/server/api";
-import { nowISO } from "@/lib/time";
+import { insert, update } from "@/lib/server/mongo";
 
 // Meta WhatsApp Cloud API webhook. Inactive (503) until credentials exist AND the whatsapp_automation flag is on.
 // GET: verification handshake. POST: X-Hub-Signature-256 verified, idempotent, handles delivery statuses, opt-out and a small interactive menu.
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       const key = `status:${st.id}:${st.status}`;
       if (!(await claimWebhookEvent(db, "whatsapp", key, `status.${st.status}`, JSON.stringify(st)))) continue;
       const map: Record<string, string> = { sent: "sent", delivered: "delivered", read: "read", failed: "failed" };
-      if (map[st.status]) await db.prepare("UPDATE notification_logs SET status = ?, error = ?, updated_at = ? WHERE provider_message_id = ?").bind(map[st.status], st.errors?.[0]?.title ?? null, nowISO(), st.id).run();
+      if (map[st.status]) await update(db, "notification_logs", { provider_message_id: String(st.id) }, { status: map[st.status], error: st.errors?.[0]?.title ?? null });
       await finishWebhookEvent(db, "whatsapp", key, "processed");
     }
     for (const m of ch.value?.messages ?? []) {
@@ -47,10 +47,10 @@ export async function POST(req: Request) {
       const phone = `+${m.from}`;
       try {
         if (["stop", "unsubscribe", "opt out", "optout"].includes(text)) {
-          await db.prepare("UPDATE patients SET notify_whatsapp = 0, updated_at = ? WHERE phone = ?").bind(nowISO(), phone).run();
+          await update(db, "patients", { phone }, { notify_whatsapp: 0 });
           await send(env, m.from, { type: "text", text: { body: "You have been opted out of WhatsApp messages from Pankaj ENT Hospital. Reply START to opt in again." } });
         } else if (text === "start") {
-          await db.prepare("UPDATE patients SET notify_whatsapp = 1, updated_at = ? WHERE phone = ?").bind(nowISO(), phone).run();
+          await update(db, "patients", { phone }, { notify_whatsapp: 1 });
           await send(env, m.from, { type: "text", text: { body: "You are opted in to appointment messages on WhatsApp. Reply STOP anytime to opt out." } });
         } else if (pick === "timings") {
           await send(env, m.from, { type: "text", text: { body: s.opdHours.verified ? s.opdHours.en : `OPD timings are being confirmed. Please call ${h.phoneDisplay}.` } });
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         } else if (pick === "book") {
           await send(env, m.from, { type: "text", text: { body: `Request an appointment here: ${(env.SITE_URL || "").replace(/\/$/, "")}/book-appointment/ — reception will confirm by phone.` } });
         } else if (pick === "reception") {
-          await db.prepare("INSERT INTO enquiries (id, type, name, phone, message) VALUES (?, 'callback', 'WhatsApp user', ?, 'Asked for reception via WhatsApp')").bind(crypto.randomUUID(), phone).run();
+          await insert(db, "enquiries", { type: "callback", name: "WhatsApp user", phone, message: "Asked for reception via WhatsApp" });
           await send(env, m.from, { type: "text", text: { body: "Thank you. Our reception team will contact you during working hours." } });
         } else {
           await send(env, m.from, { type: "interactive", interactive: { type: "list", body: { text: "Pankaj ENT Hospital — how can we help? (Automated menu; not medical advice. In an emergency call 112.)" }, action: { button: "Choose", sections: [{ title: "Options", rows: [{ id: "timings", title: "OPD timings" }, { id: "insurance", title: "Insurance information" }, { id: "book", title: "Request appointment" }, { id: "reception", title: "Talk to reception" }] }] } } });

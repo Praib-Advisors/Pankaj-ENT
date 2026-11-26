@@ -5,6 +5,7 @@ import { loadSettings } from "@/lib/server/settings";
 import { notifyAppointmentRequested } from "@/lib/server/notify";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { sha256Hex } from "@/lib/server/crypto";
+import { findOne } from "@/lib/server/mongo";
 
 // POST /api/public/appointments — create an appointment REQUEST (reception confirms by phone).
 export async function POST(req: Request) {
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   if (!(await rateLimit(db, `appt-phone:${await sha256Hex(d.phone)}`, s.booking.max_requests_per_phone_per_day, 86400))) {
     return fail(429, "too_many_requests_for_number", "Too many requests for this mobile number today. Please call the hospital.");
   }
-  const doctor = await db.prepare("SELECT consultation_fee_paise FROM doctors WHERE id = ?").bind(d.doctorId).first<{ consultation_fee_paise: number | null }>();
+  const doctor = await findOne<{ consultation_fee_paise: number | null }>(db, "doctors", { id: d.doctorId }, { fields: ["consultation_fee_paise"] });
   try {
     const { appointment, replay } = await createAppointment(db, {
       idempotencyKey: d.idempotencyKey, doctorId: d.doctorId, specialityId: d.specialityId ?? null, treatmentId: d.treatmentId ?? null,

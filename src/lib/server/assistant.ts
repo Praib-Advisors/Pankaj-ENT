@@ -1,7 +1,8 @@
 // Hospital information assistant. Default: offline retrieval over published FAQs + verified settings (no AI provider, no cost).
 // Optional LLM mode (flag assistant_llm + AI_API_KEY) is grounded on the same retrieved snippets; personal identifiers are
 // stripped before any external call, and chat text is never stored.
-import type { Db } from "./db";
+import type { Db } from "./mongo";
+import { findMany, labelMap } from "./mongo";
 import type { SiteSettings } from "./settings";
 
 export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safety" | "emergency" | "fallback" | "llm"; links: { label: string; href: string }[] }
@@ -40,7 +41,9 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   ];
 
   // FAQ retrieval
-  const faqs = (await db.prepare("SELECT f.question, f.question_hi, f.answer, f.answer_hi, f.keywords, t.slug FROM faqs f LEFT JOIN treatments t ON t.id = f.treatment_id WHERE f.status = 'published'").all<{ question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; slug: string | null }>()).results;
+  const rows = await findMany<{ question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; treatment_id: string | null }>(db, "faqs", { status: "published" });
+  const slugs = await labelMap(db, "treatments", rows.map((r) => r.treatment_id), "slug");
+  const faqs = rows.map((r) => ({ ...r, slug: r.treatment_id ? (slugs.get(r.treatment_id) ?? null) : null }));
   const qt = new Set(tokenize(message));
   let best: { score: number; f: (typeof faqs)[number] } | null = null;
   for (const f of faqs) {

@@ -1,4 +1,5 @@
-import type { Db } from "./db";
+import type { Db } from "./mongo";
+import { insert } from "./mongo";
 
 const SECRET_KEYS = /pass(word)?|otp|token|secret|signature|authorization|cookie|api[_-]?key/i;
 
@@ -13,9 +14,8 @@ export async function audit(
   db: Db,
   e: { actorUserId?: string | null; actorLabel: string; action: string; entityType?: string; entityId?: string; summary?: string; metadata?: unknown; ipHash?: string | null },
 ): Promise<void> {
-  await db
-    .prepare("INSERT INTO audit_logs (id, actor_user_id, actor_label, action, entity_type, entity_id, summary, metadata_json, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), e.actorUserId ?? null, e.actorLabel, e.action, e.entityType ?? null, e.entityId ?? null, (e.summary ?? "").slice(0, 500),
-      e.metadata === undefined ? null : JSON.stringify(sanitizeMetadata(e.metadata)).slice(0, 4000), e.ipHash ?? null)
-    .run();
+  await insert(db, "audit_logs", {
+    actor_user_id: e.actorUserId ?? null, actor_label: e.actorLabel, action: e.action, entity_type: e.entityType ?? null, entity_id: e.entityId ?? null,
+    summary: (e.summary ?? "").slice(0, 500), metadata_json: e.metadata === undefined ? null : JSON.stringify(sanitizeMetadata(e.metadata)).slice(0, 4000), ip_hash: e.ipHash ?? null,
+  });
 }

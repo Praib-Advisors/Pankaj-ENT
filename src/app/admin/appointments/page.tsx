@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
-import { ALL_STATUSES } from "@/lib/server/booking";
+import { ALL_STATUSES, withNames } from "@/lib/server/booking";
+import { count, findMany } from "@/lib/server/mongo";
 import { appointmentFilter, type ApptSearch } from "@/lib/server/appointment-filter";
 import { maskPhone } from "@/lib/utils";
 import { Download } from "lucide-react";
@@ -13,13 +14,13 @@ export default async function Appointments({ searchParams }: { searchParams: SP 
   const user = await requireStaff("appointments.view_all", "appointments.view_own");
   const sp = await searchParams;
   const db = await getDb();
-  const { clause, params } = appointmentFilter(sp, user);
+  const filter = appointmentFilter(sp, user);
   const page = Math.max(1, Number(sp.page) || 1); const size = 30;
-  const total = (await db.prepare(`SELECT COUNT(*) AS n FROM appointments a ${clause}`).bind(...params).first<{ n: number }>())?.n ?? 0;
-  const rows = (await db.prepare(`SELECT a.id, a.reference, a.patient_name, a.patient_phone, a.appointment_date, a.start_time, a.session, a.status, a.visit_type, d.full_name AS doctor, s.name AS speciality
-    FROM appointments a JOIN doctors d ON d.id = a.doctor_id LEFT JOIN specialities s ON s.id = a.speciality_id ${clause} ORDER BY a.appointment_date DESC, a.start_time DESC, a.created_at DESC LIMIT ? OFFSET ?`).bind(...params, size, (page - 1) * size).all<Record<string, string>>()).results;
-  const doctors = user.permissions.has("appointments.view_all") ? (await db.prepare("SELECT id, full_name FROM doctors ORDER BY full_name").all<{ id: string; full_name: string }>()).results : [];
-  const specs = (await db.prepare("SELECT id, name FROM specialities ORDER BY name").all<{ id: string; name: string }>()).results;
+  const total = await count(db, "appointments", filter);
+  const found = await findMany<Record<string, string> & { doctor_id: string }>(db, "appointments", filter, { sort: { appointment_date: -1, start_time: -1, created_at: -1 }, limit: size, skip: (page - 1) * size });
+  const rows: Record<string, string | null>[] = (await withNames(db, found)).map((r) => ({ ...r, doctor: r.doctor_name, speciality: r.speciality_name }));
+  const doctors = user.permissions.has("appointments.view_all") ? await findMany<{ id: string; full_name: string }>(db, "doctors", {}, { sort: { full_name: 1 }, fields: ["id", "full_name"] }) : [];
+  const specs = await findMany<{ id: string; name: string }>(db, "specialities", {}, { sort: { name: 1 }, fields: ["id", "name"] });
   const qs = (o: Record<string, string | undefined>) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ ...sp, ...o })) if (v) u.set(k, v); return u.toString(); };
   const canPhone = user.permissions.has("appointments.view_all");
 

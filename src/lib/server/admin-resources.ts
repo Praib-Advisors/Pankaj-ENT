@@ -1,5 +1,7 @@
-// Declarative admin resources. Every editable table is described here; SQL identifiers come ONLY from this config.
-import type { Db } from "./db";
+// Declarative admin resources. Every editable collection is described here; collection and field names come ONLY from this config.
+import type { Db } from "./mongo";
+import { count, findMany, findOne, insert, like, update, type CollectionName } from "./mongo";
+import { ConstraintError, SCHEMA, type CollectionSpec } from "./schema";
 import type { Permission } from "../rbac";
 import { nowISO } from "../time";
 
@@ -9,7 +11,7 @@ export interface Field {
   list?: boolean; readonly?: boolean; pattern?: "slug" | "url" | "path"; ref?: { table: string; label: string; nullable?: boolean }; min?: number;
 }
 export interface Resource {
-  key: string; table: string; title: string; singular: string; group: "Content" | "Clinical" | "Patients" | "Operations" | "Platform";
+  key: string; table: CollectionName; title: string; singular: string; group: "Content" | "Clinical" | "Patients" | "Operations" | "Platform";
   perm: Permission; fields: Field[]; orderBy: string; searchFields: string[]; statusField?: string; publishValues?: string[];
   canCreate: boolean; canDelete: boolean; help?: string;
   beforeSave?: (db: Db, v: Record<string, unknown>, existing: Record<string, unknown> | null, ctx: { userName: string }) => Promise<string[] | void>;
@@ -101,9 +103,7 @@ export const RESOURCES: Resource[] = [
       if (["approved", "published"].includes(String(v.status))) {
         if (!String(v.consent_recorded_by ?? "").trim()) return ["Record how and by whom the patient's written consent was obtained before approving or publishing."];
         if (!ex?.consent_id) {
-          const cid = crypto.randomUUID();
-          await db.prepare("INSERT INTO consent_records (id, purpose, notice_version, granted, subject_ref) VALUES (?, 'testimonial_publication', 'staff-recorded', 1, ?)").bind(cid, String(ex?.id ?? "new")).run();
-          v.consent_id = cid;
+          v.consent_id = await insert(db, "consent_records", { purpose: "testimonial_publication", notice_version: "staff-recorded", granted: 1, subject_ref: String(ex?.id ?? "new") });
         }
       }
     },
@@ -189,53 +189,54 @@ export function parseForm(res: Resource, fd: FormData, existing: Record<string, 
   return { values, errors };
 }
 
+const toSort = (orderBy: string): Record<string, 1 | -1> =>
+  Object.fromEntries(orderBy.split(",").map((part) => { const [field, dir] = part.trim().split(/\s+/); return [field!, dir?.toUpperCase() === "DESC" ? -1 : 1]; }));
+
 export async function loadRefOptions(db: Db, res: Resource) {
   const out: Record<string, { value: string; label: string }[]> = {};
   for (const f of res.fields) {
     if (f.type !== "ref" || !f.ref) continue;
-    const rows = (await db.prepare(`SELECT id, ${f.ref.label} AS label FROM ${f.ref.table} ORDER BY ${f.ref.label}`).all<{ id: string; label: string }>()).results;
-    out[f.name] = rows.map((r) => ({ value: r.id, label: r.label }));
+    const rows = await findMany<Record<string, string>>(db, f.ref.table as CollectionName, {}, { sort: { [f.ref.label]: 1 }, fields: ["id", f.ref.label] });
+    out[f.name] = rows.map((r) => ({ value: r.id!, label: r[f.ref!.label]! }));
   }
   return out;
 }
 
 export async function listRows(db: Db, res: Resource, opts: { q?: string; status?: string; page?: number; pageSize?: number }) {
-  const where: string[] = []; const params: unknown[] = [];
-  if (opts.q && res.searchFields.length) { where.push(`(${res.searchFields.map((f) => `${f} LIKE ?`).join(" OR ")})`); res.searchFields.forEach(() => params.push(`%${opts.q}%`)); }
-  if (opts.status && res.statusField) { where.push(`${res.statusField} = ?`); params.push(opts.status); }
-  const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const size = opts.pageSize ?? 40; const offset = ((opts.page ?? 1) - 1) * size;
-  const total = (await db.prepare(`SELECT COUNT(*) AS n FROM ${res.table} ${w}`).bind(...params).first<{ n: number }>())?.n ?? 0;
-  const rows = (await db.prepare(`SELECT * FROM ${res.table} ${w} ORDER BY ${res.orderBy} LIMIT ? OFFSET ?`).bind(...params, size, offset).all<Record<string, unknown>>()).results;
+  const filter: Record<string, unknown> = {};
+  if (opts.q && res.searchFields.length) filter.$or = res.searchFields.map((f) => ({ [f]: like(String(opts.q)) }));
+  if (opts.status && res.statusField) filter[res.statusField] = String(opts.status);
+  const size = opts.pageSize ?? 40;
+  const [total, rows] = await Promise.all([
+    count(db, res.table, filter),
+    findMany<Record<string, unknown>>(db, res.table, filter, { sort: toSort(res.orderBy), limit: size, skip: ((opts.page ?? 1) - 1) * size }),
+  ]);
   return { rows, total, size };
 }
 
 export async function getRow(db: Db, res: Resource, id: string) {
-  return db.prepare(`SELECT * FROM ${res.table} WHERE id = ?`).bind(id).first<Record<string, unknown>>();
+  return findOne<Record<string, unknown>>(db, res.table, { id: String(id) });
 }
 
-const metaCache = new Map<string, Map<string, { notnull: boolean; type: string }>>();
-async function columnMeta(db: Db, table: string) {
-  let m = metaCache.get(table);
-  if (!m) {
-    const rows = (await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string; notnull: number; type: string }>()).results;
-    m = new Map(rows.map((r) => [r.name, { notnull: r.notnull === 1, type: r.type.toUpperCase() }]));
-    metaCache.set(table, m);
-  }
-  return m;
-}
-
-/** Inserts/updates using only config-defined columns (plus trusted extras set by beforeSave hooks). NULLs for NOT NULL columns become ''/0. */
+/** Inserts/updates using only config-defined columns (plus trusted extras set by beforeSave hooks). */
 export async function saveRow(db: Db, res: Resource, id: string | null, values: Record<string, unknown>) {
-  const meta = await columnMeta(db, res.table);
-  const cols = Object.keys(values).filter((c) => meta.has(c));
-  const val = (c: string) => { const v = values[c]; if (v === null || v === undefined) { const m = meta.get(c)!; return m.notnull ? (m.type.includes("INT") ? 0 : "") : null; } return v; };
-  const ts = nowISO();
+  const { columns } = SCHEMA[res.table] as CollectionSpec;
+  const clean: Record<string, unknown> = {};
+  for (const [name, raw] of Object.entries(values)) {
+    const column = columns[name];
+    if (!column) continue;
+    // An empty form field on a column that cannot be empty becomes "" or the default.
+    clean[name] = (raw === null || raw === undefined) && !column.nullable ? (column.def !== undefined && typeof column.def !== "function" ? column.def : "") : (raw ?? null);
+  }
+  for (const f of res.fields) {
+    const target = clean[f.name];
+    if (f.type === "ref" && f.ref && target && !(await findOne(db, f.ref.table as CollectionName, { id: String(target) }, { fields: ["id"] }))) {
+      throw new ConstraintError(`FOREIGN KEY constraint failed: ${f.name}`);
+    }
+  }
   if (id) {
-    await db.prepare(`UPDATE ${res.table} SET ${[...cols.map((c) => `${c} = ?`), "updated_at = ?"].join(", ")} WHERE id = ?`).bind(...cols.map(val), ts, id).run();
+    await update(db, res.table, { id }, clean);
     return id;
   }
-  const nid = crypto.randomUUID();
-  await db.prepare(`INSERT INTO ${res.table} (id, ${cols.join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`).bind(nid, ...cols.map(val)).run();
-  return nid;
+  return insert(db, res.table, clean);
 }

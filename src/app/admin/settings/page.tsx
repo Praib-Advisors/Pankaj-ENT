@@ -1,6 +1,8 @@
 import { requireStaff } from "@/lib/server/auth";
 import { getDb, getEnv } from "@/lib/server/db";
 import { ActionForm } from "@/components/admin/resource-form";
+import { findMany } from "@/lib/server/mongo";
+import { cloudinaryConfigured } from "@/lib/server/cloudinary";
 import { saveSettingAction, toggleFlagAction } from "../actions";
 
 export const metadata = { title: "Settings & features" };
@@ -9,9 +11,9 @@ type SP = Promise<{ saved?: string; error?: string }>;
 export default async function Settings({ searchParams }: { searchParams: SP }) {
   const user = await requireStaff("settings.manage", "flags.manage");
   const sp = await searchParams; const db = await getDb(); const env = await getEnv();
-  const settings = (await db.prepare("SELECT key, value_json, description, verified, updated_at FROM website_settings ORDER BY key").all<{ key: string; value_json: string; description: string; verified: number; updated_at: string }>()).results;
-  const flags = (await db.prepare("SELECT key, enabled, description, requires FROM feature_flags ORDER BY key").all<{ key: string; enabled: number; description: string; requires: string | null }>()).results;
-  const secrets: [string, boolean][] = [["Session secret", !!env.SESSION_SECRET], ["Cloudflare Turnstile", !!env.TURNSTILE_SITE_KEY && !!env.TURNSTILE_SECRET_KEY], ["Email (Resend)", !!env.RESEND_API_KEY && !!env.EMAIL_FROM], ["Reception email", !!env.RECEPTION_EMAIL], ["SMS (MSG91)", !!env.MSG91_AUTH_KEY], ["WhatsApp Cloud API", !!env.WHATSAPP_ACCESS_TOKEN && !!env.WHATSAPP_PHONE_NUMBER_ID], ["Razorpay", !!env.RAZORPAY_KEY_ID && !!env.RAZORPAY_KEY_SECRET], ["AI provider", !!env.AI_API_KEY], ["Media storage (R2)", !!env.MEDIA]];
+  const settings = await findMany<{ key: string; value_json: string; description: string; verified: number; updated_at: string }>(db, "website_settings", {}, { sort: { key: 1 } });
+  const flags = await findMany<{ key: string; enabled: number; description: string; requires: string | null }>(db, "feature_flags", {}, { sort: { key: 1 } });
+  const secrets: [string, boolean][] = [["Session secret", !!env.SESSION_SECRET], ["Cloudflare Turnstile", !!env.TURNSTILE_SITE_KEY && !!env.TURNSTILE_SECRET_KEY], ["Email (Resend)", !!env.RESEND_API_KEY && !!env.EMAIL_FROM], ["Reception email", !!env.RECEPTION_EMAIL], ["SMS (MSG91)", !!env.MSG91_AUTH_KEY], ["WhatsApp Cloud API", !!env.WHATSAPP_ACCESS_TOKEN && !!env.WHATSAPP_PHONE_NUMBER_ID], ["Razorpay", !!env.RAZORPAY_KEY_ID && !!env.RAZORPAY_KEY_SECRET], ["AI provider", !!env.AI_API_KEY], ["Media storage (Cloudinary)", cloudinaryConfigured(env)]];
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <h1 className="text-[26px] font-semibold text-navy">Settings & features</h1>

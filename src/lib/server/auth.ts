@@ -2,12 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDb, type Db } from "./db";
+import { getDb } from "./db";
+import { findOne, insert, update, type Db } from "./mongo";
 import { randomToken, sha256Hex, verifyPassword, hashPassword } from "./crypto";
 import { rateLimit } from "./rate-limit";
 import { audit } from "./audit";
 import { requestMeta } from "./context";
-import type { Permission } from "../rbac";
+import { ROLES, type Permission } from "../rbac";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 export const ADMIN_COOKIE = IS_PROD ? "__Host-pent_admin" : "pent_admin";
@@ -38,10 +39,7 @@ export async function login(email: string, password: string): Promise<LoginResul
   if (!(await rateLimit(db, `login:ip:${meta.ipHash}`, 20, 900)) || !(await rateLimit(db, `login:email:${await sha256Hex(normEmail)}`, 8, 900))) {
     return { ok: false, error: "rate_limited" };
   }
-  const user = await db
-    .prepare("SELECT id, email, name, password_hash, status, failed_logins, locked_until FROM users WHERE email = ?")
-    .bind(normEmail)
-    .first<{ id: string; email: string; name: string; password_hash: string; status: string; failed_logins: number; locked_until: string | null }>();
+  const user = await findOne<{ id: string; email: string; name: string; password_hash: string; status: string; failed_logins: number; locked_until: string | null }>(db, "users", { email: normEmail });
   if (!user || user.status !== "active") {
     await verifyPassword(password, DUMMY_HASH);
     await audit(db, { actorLabel: "anonymous", action: "auth.login_failed", summary: "Unknown or disabled account", ipHash: meta.ipHash });
@@ -54,17 +52,14 @@ export async function login(email: string, password: string): Promise<LoginResul
   if (!(await verifyPassword(password, user.password_hash))) {
     const failed = user.failed_logins + 1;
     const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MS).toISOString() : null;
-    await db.prepare("UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?").bind(lockedUntil ? 0 : failed, lockedUntil, user.id).run();
+    await update(db, "users", { id: user.id }, { failed_logins: lockedUntil ? 0 : failed, locked_until: lockedUntil });
     await audit(db, { actorUserId: user.id, actorLabel: user.email, action: "auth.login_failed", summary: lockedUntil ? "Account locked for 15 minutes" : `Failed attempt ${failed}`, ipHash: meta.ipHash });
     return { ok: false, error: lockedUntil ? "locked" : "invalid" };
   }
   const token = randomToken(32);
   const now = new Date();
-  await db.batch([
-    db.prepare("INSERT INTO sessions (id, user_id, created_at, last_seen_at, expires_at, ip_hash, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(await sha256Hex(token), user.id, now.toISOString(), now.toISOString(), new Date(now.getTime() + ABSOLUTE_TTL_MS).toISOString(), meta.ipHash, meta.userAgent),
-    db.prepare("UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = ? WHERE id = ?").bind(now.toISOString(), user.id),
-  ]);
+  await insert(db, "sessions", { id: await sha256Hex(token), user_id: user.id, created_at: now.toISOString(), last_seen_at: now.toISOString(), expires_at: new Date(now.getTime() + ABSOLUTE_TTL_MS).toISOString(), ip_hash: meta.ipHash, user_agent: meta.userAgent });
+  await update(db, "users", { id: user.id }, { failed_logins: 0, locked_until: null, last_login_at: now.toISOString() });
   await audit(db, { actorUserId: user.id, actorLabel: user.email, action: "auth.login", ipHash: meta.ipHash });
   (await cookies()).set(ADMIN_COOKIE, token, { httpOnly: true, secure: IS_PROD, sameSite: "strict", path: "/", maxAge: ABSOLUTE_TTL_MS / 1000 });
   return { ok: true };
@@ -76,37 +71,33 @@ export async function logout(): Promise<void> {
   if (token) {
     const db = await getDb();
     const id = await sha256Hex(token);
-    const s = await db.prepare("SELECT s.user_id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?").bind(id).first<{ user_id: string; email: string }>();
-    await db.prepare("UPDATE sessions SET revoked_at = ? WHERE id = ?").bind(new Date().toISOString(), id).run();
-    if (s) await audit(db, { actorUserId: s.user_id, actorLabel: s.email, action: "auth.logout" });
+    const session = await findOne<{ user_id: string }>(db, "sessions", { id });
+    await update(db, "sessions", { id }, { revoked_at: new Date().toISOString() });
+    const owner = session ? await findOne<{ email: string }>(db, "users", { id: session.user_id }, { fields: ["email"] }) : null;
+    if (session && owner) await audit(db, { actorUserId: session.user_id, actorLabel: owner.email, action: "auth.logout" });
   }
   jar.delete(ADMIN_COOKIE);
 }
 
 export async function loadStaffBySessionToken(db: Db, token: string, now = new Date()): Promise<StaffUser | null> {
   const id = await sha256Hex(token);
-  const row = await db
-    .prepare(`SELECT s.id AS sid, s.last_seen_at, s.expires_at, u.id, u.email, u.name, u.doctor_id, u.must_change_password
-              FROM sessions s JOIN users u ON u.id = s.user_id
-              WHERE s.id = ? AND s.revoked_at IS NULL AND u.status = 'active'`)
-    .bind(id)
-    .first<{ sid: string; last_seen_at: string; expires_at: string; id: string; email: string; name: string; doctor_id: string | null; must_change_password: number }>();
-  if (!row) return null;
+  const session = await findOne<{ user_id: string; last_seen_at: string; expires_at: string }>(db, "sessions", { id, revoked_at: null });
+  if (!session) return null;
+  const user = await findOne<{ id: string; email: string; name: string; doctor_id: string | null; must_change_password: number; roles: string[] }>(db, "users", { id: session.user_id, status: "active" });
+  if (!user) return null;
   const nowMs = now.getTime();
-  if (Date.parse(row.expires_at) < nowMs || Date.parse(row.last_seen_at) + IDLE_TTL_MS < nowMs) {
-    await db.prepare("UPDATE sessions SET revoked_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
+  if (Date.parse(session.expires_at) < nowMs || Date.parse(session.last_seen_at) + IDLE_TTL_MS < nowMs) {
+    await update(db, "sessions", { id }, { revoked_at: now.toISOString() });
     return null;
   }
-  if (Date.parse(row.last_seen_at) + 5 * 60 * 1000 < nowMs) {
-    await db.prepare("UPDATE sessions SET last_seen_at = ? WHERE id = ?").bind(now.toISOString(), id).run();
+  if (Date.parse(session.last_seen_at) + 5 * 60 * 1000 < nowMs) {
+    await update(db, "sessions", { id }, { last_seen_at: now.toISOString() });
   }
-  const perms = (await db
-    .prepare("SELECT DISTINCT rp.permission_id AS p, ur.role_id AS r FROM user_roles ur JOIN role_permissions rp ON rp.role_id = ur.role_id WHERE ur.user_id = ?")
-    .bind(row.id)
-    .all<{ p: string; r: string }>()).results;
+  // Permissions come from the role catalogue in code; the database stores only which roles a user has.
+  const roles = (user.roles ?? []).filter((r) => ROLES[r]);
   return {
-    id: row.id, email: row.email, name: row.name, doctorId: row.doctor_id, sessionId: row.sid, mustChangePassword: row.must_change_password === 1,
-    roles: [...new Set(perms.map((x) => x.r))], permissions: new Set(perms.map((x) => x.p as Permission)),
+    id: user.id, email: user.email, name: user.name, doctorId: user.doctor_id, sessionId: id, mustChangePassword: user.must_change_password === 1,
+    roles, permissions: new Set<Permission>(roles.flatMap((r) => [...ROLES[r]!.permissions])),
   };
 }
 
@@ -143,12 +134,13 @@ export async function staffForApi(...anyOf: Permission[]): Promise<{ user: Staff
 
 export async function changePassword(user: StaffUser, current: string, next: string): Promise<boolean> {
   const db = await getDb();
-  const row = await db.prepare("SELECT password_hash FROM users WHERE id = ?").bind(user.id).first<{ password_hash: string }>();
+  const row = await findOne<{ password_hash: string }>(db, "users", { id: user.id }, { fields: ["password_hash"] });
   if (!row || !(await verifyPassword(current, row.password_hash))) return false;
-  await db.batch([
-    db.prepare("UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?").bind(await hashPassword(next), new Date().toISOString(), user.id),
-    db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL").bind(new Date().toISOString(), user.id, user.sessionId),
-  ]);
+  const hash = await hashPassword(next);
+  await db.tx(async (session) => {
+    await update(db, "users", { id: user.id }, { password_hash: hash, must_change_password: 0 }, session);
+    await update(db, "sessions", { user_id: user.id, id: { $ne: user.sessionId }, revoked_at: null }, { revoked_at: new Date().toISOString() }, session);
+  });
   await audit(db, { actorUserId: user.id, actorLabel: user.email, action: "auth.password_changed", summary: "Password changed; other sessions revoked" });
   return true;
 }

@@ -1,7 +1,8 @@
 // Notification dispatch with truthful status logging. Nothing is reported as sent unless the provider accepted it.
 // Templates must be in status 'approved' (CMS) before anything is sent; WhatsApp additionally needs the
 // whatsapp_automation flag and Meta-approved template names.
-import type { Db } from "./db";
+import type { Db } from "./mongo";
+import { findOne, insert } from "./mongo";
 import { maskPhone } from "../utils";
 
 export type Channel = "sms" | "email" | "whatsapp";
@@ -18,15 +19,13 @@ export async function notify(db: Db, env: Partial<CloudflareEnv>, flags: Record<
 }): Promise<Status> {
   const masked = msg.channel === "email" ? maskEmail(msg.to) : maskPhone(msg.to);
   const log = async (status: Status, providerId?: string | null, error?: string | null) => {
-    await db.prepare("INSERT INTO notification_logs (id, template_key, channel, recipient_masked, entity_type, entity_id, status, provider_message_id, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), msg.templateKey, msg.channel, masked, msg.entityType ?? null, msg.entityId ?? null, status, providerId ?? null, error?.slice(0, 300) ?? null).run();
+    await insert(db, "notification_logs", { template_key: msg.templateKey, channel: msg.channel, recipient_masked: masked, entity_type: msg.entityType ?? null, entity_id: msg.entityId ?? null, status, provider_message_id: providerId ?? null, error: error?.slice(0, 300) ?? null });
     return status;
   };
   const flagKey = msg.channel === "email" ? "notifications_email" : msg.channel === "sms" ? "notifications_sms" : "whatsapp_automation";
   if (!flags[flagKey]) return log("disabled", null, `Feature flag ${flagKey} is off`);
 
-  const tpl = await db.prepare("SELECT subject, body, provider_template_id, status FROM notification_templates WHERE key = ? AND channel = ? AND locale = ?")
-    .bind(msg.templateKey, msg.channel, msg.locale ?? "en").first<{ subject: string | null; body: string; provider_template_id: string | null; status: string }>();
+  const tpl = await findOne<{ subject: string | null; body: string; provider_template_id: string | null; status: string }>(db, "notification_templates", { key: msg.templateKey, channel: msg.channel, locale: msg.locale ?? "en" });
   if (!tpl) return log("disabled", null, "Template not found");
   if (tpl.status !== "approved") return log("disabled", null, "Template not approved in CMS");
 

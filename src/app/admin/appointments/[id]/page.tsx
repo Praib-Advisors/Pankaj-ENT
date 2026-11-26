@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { getAppointmentById, TRANSITIONS, type AppointmentStatus } from "@/lib/server/booking";
 import { audit } from "@/lib/server/audit";
+import { findMany, findOne } from "@/lib/server/mongo";
 import { ActionForm } from "@/components/admin/resource-form";
 import { setAppointmentStatusAction, rescheduleAppointmentAction, addNoteAction, checkInAction, tokenAction } from "../../actions";
 import { todayIST } from "@/lib/time";
@@ -21,9 +22,9 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
   const a = await getAppointmentById(db, id);
   if (!a) notFound();
   if (!user.permissions.has("appointments.view_all") && a.doctor_id !== user.doctorId) notFound(); // no cross-doctor access (IDOR guard)
-  const extra = await db.prepare("SELECT internal_notes, cancel_reason, source, visit_type, created_at FROM appointments WHERE id = ?").bind(id).first<{ internal_notes: string | null; cancel_reason: string | null; source: string; created_at: string }>();
-  const history = (await db.prepare("SELECT from_status, to_status, actor, note, created_at FROM appointment_status_history WHERE appointment_id = ? ORDER BY created_at, rowid").bind(id).all<{ from_status: string | null; to_status: string; actor: string; note: string | null; created_at: string }>()).results;
-  const token = await db.prepare("SELECT token_number, status FROM opd_tokens WHERE appointment_id = ?").bind(id).first<{ token_number: number; status: string }>();
+  const extra = await findOne<{ internal_notes: string | null; cancel_reason: string | null; source: string; created_at: string }>(db, "appointments", { id });
+  const history = await findMany<{ from_status: string | null; to_status: string; actor: string; note: string | null; created_at: string }>(db, "appointment_status_history", { appointment_id: id }, { sort: { created_at: 1, seq: 1 } });
+  const token = await findOne<{ token_number: number; status: string }>(db, "opd_tokens", { appointment_id: id }, { fields: ["token_number", "status"] });
   const manage = user.permissions.has("appointments.manage");
   const opd = user.permissions.has("opd.manage");
   await audit(db, { actorUserId: user.id, actorLabel: user.email, action: "appointment.viewed", entityType: "appointments", entityId: id, summary: a.reference });

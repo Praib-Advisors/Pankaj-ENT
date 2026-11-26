@@ -1,6 +1,7 @@
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import Link from "next/link";
+import { findMany } from "@/lib/server/mongo";
 
 export const metadata = { title: "Notification logs" };
 type SP = Promise<{ status?: string }>;
@@ -8,8 +9,8 @@ type SP = Promise<{ status?: string }>;
 export default async function NotificationLogs({ searchParams }: { searchParams: SP }) {
   await requireStaff("notifications.manage");
   const { status } = await searchParams; const db = await getDb();
-  const rows = (await db.prepare(`SELECT created_at, template_key, channel, recipient_masked, status, error FROM notification_logs ${status ? "WHERE status = ?" : ""} ORDER BY created_at DESC LIMIT 200`).bind(...(status ? [status] : [])).all<{ created_at: string; template_key: string; channel: string; recipient_masked: string; status: string; error: string | null }>()).results;
-  const counts = (await db.prepare("SELECT status, COUNT(*) AS n FROM notification_logs GROUP BY status").all<{ status: string; n: number }>()).results;
+  const rows = await findMany<{ created_at: string; template_key: string; channel: string; recipient_masked: string; status: string; error: string | null }>(db, "notification_logs", status ? { status: String(status) } : {}, { sort: { created_at: -1 }, limit: 200 });
+  const counts = (await db.c("notification_logs").aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }, { $sort: { _id: 1 } }]).toArray()).map((c) => ({ status: c._id, n: c.n }));
   const tone = (s: string) => (s === "sent" || s === "delivered" || s === "read" ? "bg-teal/15 text-teal-strong" : s === "failed" ? "bg-[#fff1f1] text-alert" : "bg-lavender text-navy");
   return (
     <div><h1 className="text-[26px] font-semibold text-navy">Notification logs</h1>
