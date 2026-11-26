@@ -35,20 +35,20 @@ export function HeroSlider({ slides, doctorLine, labels }: { slides: Slide[]; do
   }, [api, playing]);
 
   return (
-    <section aria-roledescription="carousel" aria-label="Highlights" className="inset-x-panel relative mt-3 overflow-hidden rounded-[var(--radius-panel)] bg-navy lg:mt-5"
+    <section aria-roledescription="carousel" aria-label="Highlights" className="inset-x-panel relative mt-3 overflow-hidden rounded-[var(--radius-panel)] bg-navy lg:mt-[10px]"
       onKeyDown={(e) => { if (e.key === "ArrowLeft") api?.scrollPrev(); if (e.key === "ArrowRight") api?.scrollNext(); }}>
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex">
           {slides.map((s, i) => (
             <div key={s.id} className="relative min-w-0 flex-[0_0_100%]" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i !== index}>
-              <div className="relative min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(450px,calc(100svh_-_175px),720px)]">
+              <div className="relative min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)]">
                 <picture>
                   {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile.replace("/media/", "/media/w828/")} />}
                   <Image src={s.image} alt={s.alt} fill priority={i === 0} fetchPriority={i === 0 ? "high" : "auto"} sizes="100vw" className={cn("object-cover", i === index && "motion-safe:animate-[kenburns_7s_ease-out_both]")} />
                 </picture>
                 {/* IMCH-style: light wash on the left for text, image visible on the right; dark wash on mobile */}
                 <div className="absolute inset-0 bg-gradient-to-b from-navy/75 via-navy/65 to-navy/85 md:bg-gradient-to-r md:from-[#f3f6ff] md:via-[#f3f6ff]/85 md:to-transparent md:to-[68%]" aria-hidden />
-                <div className="container-x relative flex min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(450px,calc(100svh_-_175px),720px)] flex-col justify-center pb-24 pt-10 lg:pb-[76px] lg:pt-6 lg:max-[1499px]:pl-[84px]">
+                <div className="container-x relative flex min-h-[560px] md:min-h-[600px] lg:min-h-[clamp(430px,calc(100svh_-_190px),720px)] flex-col justify-center pb-24 pt-10 lg:pb-[76px] lg:pt-6 lg:max-[1499px]:pl-[84px]">
                   <div className="max-w-[760px]">
                     {s.eyebrow && <span className="chip-tag">{s.eyebrow}</span>}
                     {i === 0
