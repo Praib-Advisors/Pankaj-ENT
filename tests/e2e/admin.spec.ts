@@ -1,12 +1,15 @@
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
-import { ACCOUNTS, E2E_PASSWORD } from "./global-setup";
+import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
+
+test.beforeEach(() => clearRateLimits());
 
 const nextWorkingDay = () => { const d = new Date(Date.now() + 330 * 60_000 + 2 * 86_400_000); while (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 async function login(page: Page, email: string, password = E2E_PASSWORD) {
   await page.goto("/admin/login/");
   await page.getByLabel("Email").fill(email); await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: /Welcome/ }).or(page.locator("form").getByRole("alert"))).toBeVisible();
+  // Sign-in ends on the dashboard, on the forced password change page, or with an error on the form.
+  await expect(page.getByRole("heading", { name: /Welcome|My account/ }).or(page.locator("form").getByRole("alert")).first()).toBeVisible();
 }
 async function bookAppointment(request: APIRequestContext, name: string) {
   const phone = `97${String(Date.now()).slice(-8)}`;

@@ -13,6 +13,13 @@ export const ACCOUNTS = {
   lockout: "e2e-lockout@example.test",
 } as const;
 
+// Clears the LOCAL rate-limit counters. A fast run signs the same test account in more often than the real
+// per-account limit allows; the limit itself stays unchanged in the application.
+export function clearRateLimits() {
+  const persist = process.env.E2E_PERSIST_TO;
+  execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--command", process.platform === "win32" ? '"DELETE FROM rate_limits"' : "DELETE FROM rate_limits", ...(persist ? [`--persist-to=${persist}`] : [])], { stdio: "pipe", shell: process.platform === "win32" });
+}
+
 // Creates LOCAL-ONLY test accounts and a second (inactive) doctor profile used for IDOR checks.
 export default async function globalSetup() {
   if ((process.env.E2E_BASE_URL ?? "http://localhost:3000").match(/pankajent\.com|staging/)) throw new Error("Refusing to create test accounts against a remote environment");

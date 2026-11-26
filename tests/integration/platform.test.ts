@@ -152,6 +152,12 @@ describe("patient OTP", () => {
     expect(r).toMatchObject({ ok: false, code: "unavailable" });
     expect((db.raw.prepare("SELECT COUNT(*) c FROM otp_challenges").get() as { c: number }).c).toBe(0);
   });
+  it("gives unregistered numbers the same unavailable reply when SMS is not configured", async () => {
+    const known = await requestOtp(db, { APP_ENV: "production" }, flags, "+919876543210", SECRET, "ip-a");
+    const unknown = await requestOtp(db, { APP_ENV: "production" }, flags, "+911234567890", SECRET, "ip-b");
+    expect(unknown).toMatchObject({ ok: false, code: "unavailable" });
+    expect(unknown).toEqual(known);
+  });
   it("does not reveal whether a number is registered", async () => {
     const dev = { APP_ENV: "development" as const, OTP_DEV_ECHO: "1" };
     expect(await requestOtp(db, dev, flags, "+911234567890", SECRET, "ip2")).toEqual({ ok: true });

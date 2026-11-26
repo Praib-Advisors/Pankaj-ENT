@@ -19,6 +19,15 @@ export type OtpRequestResult =
 export async function requestOtp(db: Db, env: Partial<CloudflareEnv>, flags: Record<string, boolean>, phone: string, secret: string, ipHash: string): Promise<OtpRequestResult> {
   if (!flags.patient_portal) return { ok: false, code: "unavailable", message: "The patient portal is not enabled." };
   if (!(await rateLimit(db, `otp-ip:${ipHash}`, 10, 3600)) || !(await rateLimit(db, `otp-phone:${await sha256Hex(phone)}`, 3, 3600))) return { ok: false, code: "rate_limited", message: "Too many code requests. Please try again later." };
+  const dev = env.APP_ENV === "development" && env.OTP_DEV_ECHO === "1";
+  // Check the provider BEFORE looking up the number: otherwise unregistered numbers get a false "sent" reply,
+  // and the different responses reveal which numbers have records.
+  if (!dev) {
+    const tpl = await db.prepare("SELECT status, provider_template_id FROM notification_templates WHERE key = 'patient_login_otp' AND channel = 'sms' AND locale = 'en'").first<{ status: string; provider_template_id: string | null }>();
+    if (!env.MSG91_AUTH_KEY || !tpl || tpl.status !== "approved" || !tpl.provider_template_id) {
+      return { ok: false, code: "unavailable", message: "Sign-in by mobile code is not available yet. Please use the Appointment Status page with your reference number, or call the hospital." };
+    }
+  }
   const dest = await hmacSha256Hex(secret, phone);
   const known = await db.prepare("SELECT 1 AS x FROM patients WHERE phone = ? LIMIT 1").bind(phone).first();
   if (!known) {
@@ -27,13 +36,6 @@ export async function requestOtp(db: Db, env: Partial<CloudflareEnv>, flags: Rec
   }
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, "0");
   const id = crypto.randomUUID();
-  const dev = env.APP_ENV === "development" && env.OTP_DEV_ECHO === "1";
-  if (!dev) {
-    const tpl = await db.prepare("SELECT status, provider_template_id FROM notification_templates WHERE key = 'patient_login_otp' AND channel = 'sms' AND locale = 'en'").first<{ status: string; provider_template_id: string | null }>();
-    if (!env.MSG91_AUTH_KEY || !tpl || tpl.status !== "approved" || !tpl.provider_template_id) {
-      return { ok: false, code: "unavailable", message: "Sign-in by mobile code is not available yet. Please use the Appointment Status page with your reference number, or call the hospital." };
-    }
-  }
   await db.prepare("INSERT INTO otp_challenges (id, channel, destination_hash, purpose, code_hash, expires_at) VALUES (?, 'sms', ?, 'patient_login', ?, ?)")
     .bind(id, dest, await hmacSha256Hex(secret, `${id}:${code}`), new Date(Date.now() + OTP_TTL_MS).toISOString()).run();
   if (dev) return { ok: true, devCode: code };
