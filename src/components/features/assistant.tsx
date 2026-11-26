@@ -18,8 +18,11 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const quick = hi
-    ? ["ओपीडी समय", "अस्पताल का पता", "अपॉइंटमेंट कैसे बुक करें", "कैशलेस बीमा", "आयुष्मान भारत", "कौन-से विभाग हैं"]
-    : ["OPD timings", "Hospital address", "How to book an appointment", "Cashless insurance", "Ayushman Bharat", "Which departments are available"];
+    ? ["अपॉइंटमेंट कैसे बुक करें", "कौन-से विभाग हैं", "डॉक्टर के बारे में बताइए", "ओपीडी समय", "अस्पताल का पता", "कैशलेस बीमा", "आयुष्मान भारत", "कान की सर्जरी", "साइनस का इलाज", "सुनने की जाँच (ऑडियोमेट्री)", "कॉक्लियर इम्प्लांट", "गले और आवाज़ की समस्या", "कौन-सी सुविधाएँ हैं", "चक्कर (वर्टिगो) क्लिनिक"]
+    : ["How to book an appointment", "Which departments are available", "Tell me about the doctor", "OPD timings", "Hospital address", "Cashless insurance", "Ayushman Bharat", "Ear surgery", "Sinus treatment", "Hearing test (audiometry)", "Cochlear implant", "Throat and voice problems", "What facilities are available", "Vertigo clinic"];
+  const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => m.text));
+  // Options are offered at the start and after every answer, skipping questions already asked.
+  const options = quick.filter((q) => !asked.has(q)).slice(0, msgs.length === 0 ? 6 : 4);
 
   const greeting = hi ? "नमस्ते! मैं अस्पताल की जानकारी में मदद कर सकता हूँ — समय, पता, विभाग, अपॉइंटमेंट और बीमा।" : "Hello! I can help with hospital information — timings, location, departments, appointments and insurance.";
   useEffect(() => { if (open) { const t = setTimeout(() => inputRef.current?.focus(), 50); return () => clearTimeout(t); } }, [open]);
@@ -56,13 +59,13 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-page/50 p-3" aria-live="polite">
             {[{ from: "bot", text: greeting } as Msg, ...msgs].map((m, i) => (
               <div key={i} className={cn("max-w-[88%] rounded-[12px] px-3 py-2 text-[14.5px] leading-6", m.from === "me" ? "ml-auto bg-navy text-white" : "bg-white text-ink shadow-sm")}>
-                <p>{m.text}</p>
+                <p className="whitespace-pre-line">{m.text}</p>
                 {m.links && m.links.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{m.links.map((l) => <a key={l.href + l.label} href={l.href} className="rounded-full bg-lavender px-2.5 py-1 text-[12.5px] font-medium text-navy hover:bg-lavender-2" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a>)}</div>}
               </div>
             ))}
             {busy && <Loader2 className="size-4 animate-spin text-navy" aria-label="Loading" />}
-            {msgs.length === 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">{quick.map((q) => <button key={q} type="button" onClick={() => ask(q)} className="rounded-full border border-lavender-2 bg-white px-3 py-1.5 text-[13px] text-navy hover:border-navy">{q}</button>)}</div>
+            {!busy && options.length > 0 && (msgs.length === 0 || msgs[msgs.length - 1]!.from === "bot") && (
+              <div className="pt-1"><p className="mb-1.5 text-[12px] font-medium text-body">{msgs.length === 0 ? (hi ? "आप पूछ सकते हैं:" : "You can ask:") : (hi ? "और जानें:" : "Ask something else:")}</p><div className="flex flex-wrap gap-1.5">{options.map((q) => <button key={q} type="button" onClick={() => ask(q)} className="rounded-full border border-lavender-2 bg-white px-3 py-1.5 text-[13px] text-navy hover:border-navy">{q}</button>)}</div></div>
             )}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(input); }} className="flex items-center gap-2 border-t border-lavender p-2">
