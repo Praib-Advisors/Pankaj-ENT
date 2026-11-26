@@ -1,0 +1,64 @@
+import type { Db } from "./db";
+import { safeJsonParse } from "../utils";
+import type { BodySection } from "@/content/treatments";
+
+export interface BannerRow { id: string; eyebrow: string | null; eyebrow_hi: string | null; title: string; title_hi: string | null; subtitle: string | null; subtitle_hi: string | null; image_desktop: string; image_mobile: string | null; image_alt: string; cta_label: string | null; cta_label_hi: string | null; cta_href: string | null; cta2_label: string | null; cta2_label_hi: string | null; cta2_href: string | null }
+export interface SpecialityRow { id: string; slug: string; name: string; name_hi: string | null; summary: string; summary_hi: string | null; icon: string; image: string | null }
+export interface TreatmentRow { id: string; slug: string; kind: "treatment" | "clinic" | "diagnostic"; speciality_id: string | null; title: string; title_hi: string | null; short_title: string; short_title_hi: string | null; summary: string; summary_hi: string | null; icon: string; hero_image: string | null; card_image: string | null; image_is_representative: number; video: string | null; body_json: string; seo_title: string | null; seo_description: string | null; clinical_reviewer: string | null; clinical_reviewed_at: string | null; updated_at: string }
+export interface TreatmentBody { sections: BodySection[]; facilities: string[]; related: string[]; source?: string }
+export interface DoctorRow { id: string; slug: string; full_name: string; full_name_hi: string | null; designation: string; designation_hi: string | null; qualifications: string; registration_council: string | null; registration_number: string | null; languages: string; bio: string; bio_hi: string | null; profile_json: string; photo: string | null; photo_alt: string | null; consultation_fee_paise: number | null; accepts_online_booking: number }
+export interface DoctorProfile { education?: { degree: string; institution?: string; year?: number; note?: string }[]; training?: string[]; memberships?: string[]; academic?: string[]; community?: string[]; other_roles?: string[]; areas?: string[] }
+export interface ScheduleRow { weekday: number; session: string; start_time: string; end_time: string; slot_minutes: number | null }
+export interface FacilityRow { id: string; slug: string; name: string; name_hi: string | null; category: string; summary: string; summary_hi: string | null; image: string | null }
+export interface EquipmentRow { id: string; slug: string; facility_id: string | null; name: string; manufacturer: string | null; description: string; used_for: string | null; image: string | null; source_note: string | null; hospital_confirmed: number }
+export interface FaqRow { id: string; category: string; treatment_id: string | null; question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string }
+export interface InsurerRow { id: string; name: string; type: string; logo: string | null; cashless: string; notes: string | null }
+export interface MediaRow { id: string; url: string; alt: string; alt_hi: string | null; title: string | null; category: string; is_representative: number; video_url: string | null }
+export interface ArticleRow { id: string; slug: string; title: string; title_hi: string | null; category: string; excerpt: string; body_md: string; cover_image: string | null; author: string | null; clinical_reviewer: string | null; reviewed_at: string | null; published_at: string | null; updated_at: string; seo_title: string | null; seo_description: string | null }
+export interface AnnouncementRow { id: string; message: string; message_hi: string | null; link: string | null; level: string }
+
+const all = async <T,>(db: Db, sql: string, ...p: unknown[]) => (await db.prepare(sql).bind(...p).all<T>()).results;
+
+export const getBanners = (db: Db) => {
+  const now = new Date().toISOString();
+  return all<BannerRow>(db, "SELECT * FROM homepage_banners WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY sort_order", now, now);
+};
+export const getSpecialities = (db: Db) => all<SpecialityRow>(db, "SELECT * FROM specialities WHERE status = 'published' ORDER BY sort_order");
+export const getPublishedTreatments = (db: Db) => all<TreatmentRow>(db, "SELECT * FROM treatments WHERE status = 'published' ORDER BY sort_order");
+export async function getTreatmentBySlug(db: Db, slug: string) {
+  const t = await db.prepare("SELECT * FROM treatments WHERE slug = ? AND status = 'published'").bind(slug).first<TreatmentRow>();
+  return t ? { ...t, body: safeJsonParse<TreatmentBody>(t.body_json, { sections: [], facilities: [], related: [] }) } : null;
+}
+export const getDoctors = (db: Db) => all<DoctorRow>(db, "SELECT * FROM doctors WHERE status = 'active' ORDER BY sort_order");
+export async function getDoctorBySlug(db: Db, slug: string) {
+  const d = await db.prepare("SELECT * FROM doctors WHERE slug = ? AND status = 'active'").bind(slug).first<DoctorRow>();
+  if (!d) return null;
+  const [specialities, schedules] = await Promise.all([
+    all<SpecialityRow>(db, "SELECT s.* FROM specialities s JOIN doctor_specialities ds ON ds.speciality_id = s.id WHERE ds.doctor_id = ? ORDER BY s.sort_order", d.id),
+    all<ScheduleRow>(db, "SELECT weekday, session, start_time, end_time, slot_minutes FROM doctor_schedules WHERE doctor_id = ? AND active = 1 ORDER BY weekday, start_time", d.id),
+  ]);
+  return { ...d, profile: safeJsonParse<DoctorProfile>(d.profile_json, {}), specialities, schedules };
+}
+export const getDoctorSchedules = (db: Db) => all<ScheduleRow & { doctor_id: string }>(db, "SELECT doctor_id, weekday, session, start_time, end_time, slot_minutes FROM doctor_schedules WHERE active = 1 ORDER BY weekday, start_time");
+export const getDoctorSpecialityMap = (db: Db) => all<{ doctor_id: string; speciality_id: string }>(db, "SELECT ds.doctor_id, ds.speciality_id FROM doctor_specialities ds JOIN doctors d ON d.id = ds.doctor_id WHERE d.status = 'active'");
+export const getFacilities = (db: Db) => all<FacilityRow>(db, "SELECT * FROM facilities WHERE status = 'published' ORDER BY sort_order");
+export const getEquipment = (db: Db) => all<EquipmentRow>(db, "SELECT * FROM equipment WHERE status = 'published' ORDER BY sort_order");
+export const getFaqs = (db: Db, category?: string) =>
+  category
+    ? all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND category = ? ORDER BY sort_order", category)
+    : all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id IS NULL ORDER BY category, sort_order");
+export const getTreatmentFaqs = (db: Db, treatmentId: string) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id = ? ORDER BY sort_order", treatmentId);
+export const getAllPublishedFaqs = (db: Db) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' ORDER BY category, sort_order");
+export const getInsurers = (db: Db) => all<InsurerRow>(db, "SELECT id, name, type, logo, cashless, notes FROM insurance_providers WHERE status = 'published' ORDER BY sort_order, name");
+export const getGallery = (db: Db) => all<MediaRow>(db, "SELECT id, url, alt, alt_hi, title, category, is_representative, video_url FROM media_assets WHERE in_gallery = 1 ORDER BY sort_order, created_at");
+export const getArticles = (db: Db) => all<ArticleRow>(db, "SELECT * FROM articles WHERE status = 'published' ORDER BY published_at DESC");
+export const getArticleBySlug = (db: Db, slug: string) => db.prepare("SELECT * FROM articles WHERE slug = ? AND status = 'published'").bind(slug).first<ArticleRow>();
+export const getAnnouncements = (db: Db) => {
+  const now = new Date().toISOString();
+  return all<AnnouncementRow>(db, "SELECT id, message, message_hi, link, level FROM announcements WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY level DESC, created_at DESC LIMIT 3", now, now);
+};
+export const getRedirect = (db: Db, path: string) =>
+  db.prepare("SELECT target_path, status_code FROM url_redirects WHERE active = 1 AND source_path = ?").bind(path).first<{ target_path: string; status_code: number }>();
+export const getSeoOverride = (db: Db, path: string) =>
+  db.prepare("SELECT title, description, canonical, og_image, noindex FROM seo_metadata WHERE path = ?").bind(path).first<{ title: string | null; description: string | null; canonical: string | null; og_image: string | null; noindex: number }>();
+export const getTestimonials = (db: Db) => all<{ id: string; display_name: string; body: string; video_url: string | null }>(db, "SELECT id, display_name, body, video_url FROM testimonials WHERE status = 'published' AND consent_id IS NOT NULL ORDER BY updated_at DESC LIMIT 12");
