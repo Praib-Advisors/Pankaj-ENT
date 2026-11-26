@@ -42,7 +42,12 @@ export function Header(p: Props) {
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 240);
+    let last = false;
+    const onScroll = () => {
+      const next = window.scrollY > 240;
+      if (next !== last) { last = next; setOpen(null); setPinned(false); }
+      setScrolled(next);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     const t = setTimeout(onScroll, 0);
     return () => { window.removeEventListener("scroll", onScroll); clearTimeout(t); };
@@ -110,7 +115,7 @@ export function Header(p: Props) {
                   </button>
                 )}
               </div>
-              {hasMenu && open === i && (
+              {hasMenu && open === i && sticky === scrolled && (
                 <div className={cn("absolute top-full z-50 pt-2", mega ? "left-1/2 -translate-x-1/2" : i > p.nav.length / 2 ? "right-0" : "left-0")}>
                   <div className={cn("animate-fade-up rounded-[14px] border border-lavender bg-white p-3 shadow-[0_24px_60px_-20px_rgb(25_34_115/0.35)]", mega ? "grid w-[min(880px,calc(100vw-48px))] grid-cols-4 gap-4 p-5" : "w-64")}>
                     {item.groups?.map((g) => (
@@ -204,7 +209,7 @@ export function Header(p: Props) {
         </div>
 
         {/* Sticky menu: appears after scrolling on every desktop width; logo and Book join it when there is room */}
-        <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-transform duration-500 lg:block", scrolled ? "translate-y-0" : "-translate-y-full")}>
+        <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-[translate,visibility] duration-500 lg:block", scrolled ? "visible translate-y-0" : "invisible -translate-y-full")}>
           <div className="inset-x-panel rounded-b-[18px] bg-navy shadow-[var(--shadow-header)]">
             <div className="container-x flex h-[58px] items-stretch justify-center gap-3 py-[8px] min-[1360px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
               <div className="hidden items-center min-[1360px]:flex">{renderLogo(true)}</div>
