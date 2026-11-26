@@ -1,5 +1,6 @@
 // Creates (or resets) a staff account.
 //   node --experimental-strip-types scripts/create-admin.ts --email you@example.com --name "Your Name" --role super_admin [--remote --env production]
+//   (--persist-to <dir> targets a separate local database, used by isolated test runs)
 // Password: taken from the ADMIN_PASSWORD environment variable, otherwise a random one is generated and printed ONCE
 // (the account is then flagged must_change_password).
 import { execFileSync } from "node:child_process";
@@ -16,6 +17,7 @@ const role = arg("role") ?? "super_admin";
 const remote = args.includes("--remote");
 const env = arg("env");
 const doctor = arg("doctor-id");
+const persistTo = arg("persist-to");
 if (!email || !/^[^@\s]+@[^@\s]+$/.test(email)) { console.error("--email is required"); process.exit(1); }
 if (!["super_admin", "hospital_manager", "receptionist", "doctor", "content_editor"].includes(role)) { console.error("invalid --role"); process.exit(1); }
 
@@ -33,7 +35,7 @@ const sql = [
 const file = path.join(os.tmpdir(), `pent-admin-${Date.now()}.sql`);
 fs.writeFileSync(file, sql);
 try {
-  const wranglerArgs = ["wrangler", "d1", "execute", "DB", remote ? "--remote" : "--local", `--file=${file}`, ...(env ? ["--env", env] : [])];
+  const wranglerArgs = ["wrangler", "d1", "execute", "DB", remote ? "--remote" : "--local", `--file=${file}`, ...(env ? ["--env", env] : []), ...(persistTo && !remote ? [`--persist-to=${persistTo}`] : [])];
   execFileSync("npx", wranglerArgs, { stdio: "inherit", shell: process.platform === "win32" });
 } finally {
   fs.unlinkSync(file);
