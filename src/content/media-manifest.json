@@ -1,0 +1,261 @@
+{
+  "hospital-exterior-wide": {
+    "src": "/media/hospital-exterior-wide.webp",
+    "width": 1920,
+    "height": 780,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-building-exterior-wide.webp"
+  },
+  "hospital-exterior-dusk": {
+    "src": "/media/hospital-exterior-dusk.webp",
+    "width": 1379,
+    "height": 1141,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-building-dusk.webp"
+  },
+  "hospital-side-view": {
+    "src": "/media/hospital-side-view.webp",
+    "width": 1920,
+    "height": 992,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-building-side-view.webp"
+  },
+  "hospital-facade": {
+    "src": "/media/hospital-facade.webp",
+    "width": 911,
+    "height": 662,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-facade-front.webp"
+  },
+  "hospital-entrance": {
+    "src": "/media/hospital-entrance.webp",
+    "width": 1366,
+    "height": 911,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-main-entrance.webp"
+  },
+  "hospital-front-panorama": {
+    "src": "/media/hospital-front-panorama.webp",
+    "width": 1600,
+    "height": 584,
+    "kind": "photo",
+    "source": "assets/originals/hospital/3385-image-1.png"
+  },
+  "hospital-entrance-close": {
+    "src": "/media/hospital-entrance-close.webp",
+    "width": 1000,
+    "height": 700,
+    "kind": "photo",
+    "source": "assets/originals/hospital/3345-1000-x-700-px-ent.png"
+  },
+  "surgical-team": {
+    "src": "/media/surgical-team.webp",
+    "width": 1920,
+    "height": 762,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-surgical-team.webp"
+  },
+  "surgical-team-crop": {
+    "src": "/media/surgical-team-crop.webp",
+    "width": 744,
+    "height": 612,
+    "kind": "photo",
+    "source": "assets/hospital/hospital-surgical-team-crop.webp"
+  },
+  "waiting-area": {
+    "src": "/media/waiting-area.webp",
+    "width": 1600,
+    "height": 1067,
+    "kind": "photo",
+    "source": "assets/facilities/hospital-waiting-area.jpg"
+  },
+  "procedure-room": {
+    "src": "/media/procedure-room.webp",
+    "width": 500,
+    "height": 358,
+    "kind": "photo",
+    "source": "assets/facilities/ent-procedure-room.webp"
+  },
+  "ot-wide": {
+    "src": "/media/ot-wide.webp",
+    "width": 1920,
+    "height": 992,
+    "kind": "photo",
+    "source": "assets/facilities/operation-theatre-wide.webp"
+  },
+  "ot-equipment": {
+    "src": "/media/ot-equipment.webp",
+    "width": 375,
+    "height": 550,
+    "kind": "photo",
+    "source": "assets/facilities/operation-theatre-equipment.webp"
+  },
+  "ot-portrait": {
+    "src": "/media/ot-portrait.webp",
+    "width": 375,
+    "height": 550,
+    "kind": "photo",
+    "source": "assets/facilities/operation-theatre-portrait.webp"
+  },
+  "ot-complete": {
+    "src": "/media/ot-complete.webp",
+    "width": 566,
+    "height": 583,
+    "kind": "photo",
+    "source": "assets/originals/hospital/658-complete-ent-care.webp"
+  },
+  "ot-microscope-surgery": {
+    "src": "/media/ot-microscope-surgery.webp",
+    "width": 1920,
+    "height": 1080,
+    "kind": "photo",
+    "source": "assets/originals/thumbnails/3215-Pankaj-ENT-Video-Thumbnail.webp"
+  },
+  "ot-head-neck-surgery": {
+    "src": "/media/ot-head-neck-surgery.webp",
+    "width": 2560,
+    "height": 1707,
+    "kind": "photo",
+    "source": "assets/originals/hospital/3568-neck-treatment.webp"
+  },
+  "ot-ear-surgery": {
+    "src": "/media/ot-ear-surgery.webp",
+    "width": 1920,
+    "height": 600,
+    "kind": "photo",
+    "source": "assets/originals/treatments/3646-Ear-Surgery-in-Lucknow.webp"
+  },
+  "ot-throat-surgery": {
+    "src": "/media/ot-throat-surgery.webp",
+    "width": 1920,
+    "height": 600,
+    "kind": "photo",
+    "source": "assets/originals/treatments/3643-Throat-Surgery-in-Lucknow.webp"
+  },
+  "audiometry-booth": {
+    "src": "/media/audiometry-booth.webp",
+    "width": 1000,
+    "height": 667,
+    "kind": "photo",
+    "source": "assets/diagnostic-equipment/audiometry-sound-booth.webp"
+  },
+  "endoscopy-system": {
+    "src": "/media/endoscopy-system.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "photo",
+    "source": "assets/diagnostic-equipment/endoscopy-display-system.webp"
+  },
+  "laser-unit": {
+    "src": "/media/laser-unit.webp",
+    "width": 396,
+    "height": 443,
+    "kind": "photo",
+    "source": "assets/diagnostic-equipment/surgical-laser-unit.webp"
+  },
+  "vertigo-clinic-room": {
+    "src": "/media/vertigo-clinic-room.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "photo",
+    "source": "assets/originals/treatments/3998-verigo.webp"
+  },
+  "sialendoscopy-procedure": {
+    "src": "/media/sialendoscopy-procedure.webp",
+    "width": 1920,
+    "height": 600,
+    "kind": "photo",
+    "source": "assets/originals/treatments/3642-Sialendoscopy-in-Lucknow.webp"
+  },
+  "dr-pankaj-srivastava": {
+    "src": "/media/dr-pankaj-srivastava.webp",
+    "width": 442,
+    "height": 580,
+    "kind": "photo",
+    "source": "assets/doctors/dr-pankaj-srivastava-portrait.webp"
+  },
+  "dr-pankaj-srivastava-desk": {
+    "src": "/media/dr-pankaj-srivastava-desk.webp",
+    "width": 500,
+    "height": 450,
+    "kind": "photo",
+    "source": "assets/doctors/dr-pankaj-srivastava.webp"
+  },
+  "dr-pankaj-srivastava-scrubs": {
+    "src": "/media/dr-pankaj-srivastava-scrubs.webp",
+    "width": 815,
+    "height": 580,
+    "kind": "photo",
+    "source": "assets/originals/treatments/3854-Common-Causes-of-Eardrum-Perforation.webp"
+  },
+  "dr-ayush-agrawal": {
+    "src": "/media/dr-ayush-agrawal.webp",
+    "width": 442,
+    "height": 580,
+    "kind": "photo",
+    "source": "assets/originals/doctors/479-dr-ayush.webp"
+  },
+  "illus-nasal-septum": {
+    "src": "/media/illus-nasal-septum.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4104-sept.jpg"
+  },
+  "illus-ear-anatomy": {
+    "src": "/media/illus-ear-anatomy.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4092-gro.webp"
+  },
+  "illus-voice": {
+    "src": "/media/illus-voice.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4000-voice.webp"
+  },
+  "illus-hearing-aid": {
+    "src": "/media/illus-hearing-aid.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4007-digita.webp"
+  },
+  "illus-hearing-aid-case": {
+    "src": "/media/illus-hearing-aid-case.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4020-MOBILEhearing-copy.webp"
+  },
+  "illus-cochlear-child": {
+    "src": "/media/illus-cochlear-child.webp",
+    "width": 268,
+    "height": 300,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/4077-coch.webp"
+  },
+  "illus-cochlear-adult": {
+    "src": "/media/illus-cochlear-adult.webp",
+    "width": 830,
+    "height": 590,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/2585-What-Is-a-Cochlear-Implant.webp"
+  },
+  "illus-ent-exam-child": {
+    "src": "/media/illus-ent-exam-child.webp",
+    "width": 830,
+    "height": 580,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/2554-What-Is-Audiometry.webp"
+  },
+  "illus-nose-exam": {
+    "src": "/media/illus-nose-exam.webp",
+    "width": 1920,
+    "height": 600,
+    "kind": "illustrative",
+    "source": "assets/originals/treatments/3641-Nose-Surgery-in-Lucknow.webp"
+  }
+}

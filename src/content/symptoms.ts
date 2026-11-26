@@ -1,0 +1,41 @@
+// Smart Symptom Finder rules: map a patient's concern to the ENT department/services that usually evaluate it.
+// NAVIGATION AID ONLY — no diagnosis, no medicines, no outcome prediction.
+// Status: drafted from the hospital's own service pages; CLINICIAN REVIEW PENDING (docs/client-requirements-pending.md).
+
+export interface Concern {
+  id: string;
+  label: string;
+  labelHi: string;
+  icon: string;
+  speciality: string;
+  services: string[];
+  guidance: string;
+  guidanceHi: string;
+  urgentIf: string[];
+}
+
+export const RED_FLAGS = [
+  { en: "Difficulty breathing, noisy breathing or choking", hi: "साँस लेने में कठिनाई, साँस में आवाज़ या दम घुटना" },
+  { en: "Heavy bleeding from the nose, mouth or ear that does not stop", hi: "नाक, मुँह या कान से लगातार अधिक खून बहना" },
+  { en: "Sudden weakness, facial droop, slurred speech or confusion", hi: "अचानक कमजोरी, चेहरा टेढ़ा होना, बोलने में लड़खड़ाहट या भ्रम" },
+  { en: "A swallowed or inhaled foreign body (e.g. coin, battery)", hi: "सिक्का, बैटरी जैसी वस्तु निगल लेना या साँस में चली जाना" },
+  { en: "Rapidly increasing neck swelling with fever or difficulty swallowing saliva", hi: "बुखार के साथ गर्दन में तेज़ी से बढ़ती सूजन या लार निगलने में कठिनाई" },
+];
+
+export const CONCERNS: Concern[] = [
+  { id: "ear-pain", label: "Ear pain", labelHi: "कान में दर्द", icon: "ear", speciality: "ear-hearing-balance", services: ["ear-surgery-in-lucknow", "audiometry-in-lucknow"], guidance: "Ear pain is commonly evaluated with an ear examination. Avoid inserting anything into the ear.", guidanceHi: "कान दर्द की जाँच सामान्यतः कान की परीक्षा से होती है। कान में कुछ भी न डालें।", urgentIf: ["Severe pain with swelling or redness behind the ear and fever", "Pain after an injury with bleeding or dizziness"] },
+  { id: "hearing-loss", label: "Hearing loss", labelHi: "कम सुनाई देना", icon: "audio-lines", speciality: "ear-hearing-balance", services: ["audiometry-in-lucknow", "hearing-aids", "cochlear-implant-surgery-in-lucknow"], guidance: "A hearing test (audiometry) helps measure the type and degree of hearing loss.", guidanceHi: "श्रवण जाँच (ऑडियोमेट्री) से सुनने की कमी के प्रकार और स्तर का पता चलता है।", urgentIf: ["Sudden hearing loss in one or both ears — seek prompt ENT evaluation, ideally within a day"] },
+  { id: "ear-discharge", label: "Ear discharge", labelHi: "कान बहना", icon: "droplets", speciality: "ear-hearing-balance", services: ["ear-surgery-in-lucknow", "audiometry-in-lucknow"], guidance: "Persistent or recurring discharge is usually assessed with ear examination and hearing tests.", guidanceHi: "लगातार या बार-बार कान बहने की जाँच कान की परीक्षा और श्रवण जाँच से की जाती है।", urgentIf: ["Discharge with severe headache, fever, facial weakness or dizziness"] },
+  { id: "tinnitus", label: "Ringing in the ears", labelHi: "कान में आवाज़ आना", icon: "audio-lines", speciality: "ear-hearing-balance", services: ["audiometry-in-lucknow", "hearing-aids"], guidance: "Ringing or buzzing is often assessed alongside a hearing test.", guidanceHi: "कान में घंटी या भनभनाहट की जाँच श्रवण परीक्षण के साथ की जाती है।", urgentIf: ["Ringing in one ear with sudden hearing loss"] },
+  { id: "dizziness", label: "Dizziness / vertigo", labelHi: "चक्कर आना", icon: "rotate-3d", speciality: "ear-hearing-balance", services: ["vertigo-clinic", "audiometry-in-lucknow"], guidance: "The vertigo clinic evaluates spinning sensations and imbalance, including inner-ear causes.", guidanceHi: "वर्टिगो क्लिनिक घूमने के एहसास और असंतुलन की जाँच करता है।", urgentIf: ["Dizziness with weakness, numbness, double vision, slurred speech or severe headache — call 112"] },
+  { id: "blocked-nose", label: "Blocked nose", labelHi: "नाक बंद रहना", icon: "wind", speciality: "nose-sinus", services: ["nose-surgery-in-lucknow", "endoscopy", "allergy-clinic"], guidance: "Long-standing blockage is commonly assessed with nasal endoscopy.", guidanceHi: "लंबे समय से नाक बंद रहने की जाँच सामान्यतः नाक की एंडोस्कोपी से होती है।", urgentIf: ["Blockage with swelling around the eye or severe headache"] },
+  { id: "sinus", label: "Sinus pressure / headache", labelHi: "साइनस का दबाव / सिरदर्द", icon: "wind", speciality: "nose-sinus", services: ["nose-surgery-in-lucknow", "endoscopy"], guidance: "Recurring sinus symptoms may be evaluated with endoscopy and, if needed, a CT scan.", guidanceHi: "बार-बार साइनस की समस्या की जाँच एंडोस्कोपी और आवश्यकता होने पर सीटी स्कैन से की जा सकती है।", urgentIf: ["Swelling or redness around the eye, double vision, or high fever with severe headache"] },
+  { id: "sneezing", label: "Frequent sneezing / allergy", labelHi: "बार-बार छींक / एलर्जी", icon: "flower-2", speciality: "nose-sinus", services: ["allergy-clinic", "nose-surgery-in-lucknow"], guidance: "Nasal allergy is assessed in the allergy clinic.", guidanceHi: "नाक की एलर्जी की जाँच एलर्जी क्लिनिक में होती है।", urgentIf: ["Allergic reaction with lip or throat swelling or breathing difficulty — call 112"] },
+  { id: "throat", label: "Throat pain / tonsils", labelHi: "गले में दर्द / टॉन्सिल", icon: "mic", speciality: "throat-voice-speech", services: ["throat-surgery-in-lucknow"], guidance: "Recurrent throat infections and tonsil problems are evaluated in the throat department.", guidanceHi: "बार-बार गले के संक्रमण और टॉन्सिल की समस्या की जाँच गला विभाग में होती है।", urgentIf: ["Unable to swallow saliva, muffled voice or difficulty opening the mouth"] },
+  { id: "voice", label: "Voice change / hoarseness", labelHi: "आवाज़ बदलना / बैठना", icon: "mic-vocal", speciality: "throat-voice-speech", services: ["voice-clinic", "throat-surgery-in-lucknow", "laser-surgery-in-lucknow"], guidance: "Hoarseness lasting more than 2–3 weeks should be evaluated; the voice clinic uses endoscopy and stroboscopy.", guidanceHi: "2–3 सप्ताह से अधिक आवाज़ बैठी रहे तो जाँच कराएँ; वॉइस क्लिनिक में एंडोस्कोपी व स्ट्रोबोस्कोपी होती है।", urgentIf: ["Voice change with breathing difficulty"] },
+  { id: "snoring", label: "Snoring", labelHi: "खर्राटे", icon: "wind", speciality: "nose-sinus", services: ["nose-surgery-in-lucknow", "throat-surgery-in-lucknow"], guidance: "Snoring can relate to the nose or throat; an ENT examination helps find the site of obstruction.", guidanceHi: "खर्राटे नाक या गले से जुड़े हो सकते हैं; ईएनटी जाँच से रुकावट का स्थान पता चलता है।", urgentIf: ["Pauses in breathing during sleep with severe daytime sleepiness — discuss promptly with a doctor"] },
+  { id: "swallowing", label: "Difficulty swallowing", labelHi: "निगलने में कठिनाई", icon: "mic", speciality: "throat-voice-speech", services: ["throat-surgery-in-lucknow", "neck-cancer-surgery-in-lucknow", "speech-therapy"], guidance: "Swallowing difficulty is assessed with throat examination and endoscopy.", guidanceHi: "निगलने में कठिनाई की जाँच गले की परीक्षा और एंडोस्कोपी से होती है।", urgentIf: ["Food stuck and unable to swallow saliva", "Swallowing difficulty with weight loss"] },
+  { id: "neck-lump", label: "Lump in the neck", labelHi: "गर्दन में गांठ", icon: "shield-plus", speciality: "head-neck", services: ["neck-cancer-surgery-in-lucknow"], guidance: "A neck lump lasting more than three weeks should be evaluated by an ENT specialist.", guidanceHi: "तीन सप्ताह से अधिक रहने वाली गर्दन की गांठ की जाँच ईएनटी विशेषज्ञ से कराएँ।", urgentIf: ["Rapidly growing swelling with breathing or swallowing difficulty"] },
+  { id: "jaw-swelling", label: "Swelling near jaw while eating", labelHi: "खाते समय जबड़े के पास सूजन", icon: "droplets", speciality: "head-neck", services: ["sialendoscopy-in-lucknow"], guidance: "Meal-time swelling near the jaw can relate to the salivary glands.", guidanceHi: "खाते समय जबड़े के पास सूजन लार ग्रंथि से जुड़ी हो सकती है।", urgentIf: ["Swelling with high fever, pus or spreading redness"] },
+  { id: "child-speech", label: "Child's speech or hearing concern", labelHi: "बच्चे की बोली या सुनने की चिंता", icon: "messages-square", speciality: "throat-voice-speech", services: ["audiometry-in-lucknow", "speech-therapy", "cochlear-implant-surgery-in-lucknow"], guidance: "A hearing assessment (OAE/BERA for infants) and speech evaluation are common first steps.", guidanceHi: "श्रवण जाँच (शिशुओं के लिए OAE/BERA) और बोली का मूल्यांकन सामान्यतः पहले चरण हैं।", urgentIf: [] },
+];
