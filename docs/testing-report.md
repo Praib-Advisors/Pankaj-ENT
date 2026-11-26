@@ -20,7 +20,7 @@ Results measured on 26 Nov 2026 on a Windows 11 development PC. **Nothing was te
 ## Not tested
 
 - Real Cloudflare deployment: remote D1/R2, custom domain, CPU limits under the chosen plan.
-- GitHub Actions workflows (`ci.yml`, `deploy.yml`): written, not yet run.
+- GitHub Actions: no `ci.yml` run result has been checked; `deploy.yml` has not been run. Check the repository's Actions tab.
 - Live provider calls: Resend, MSG91, Meta WhatsApp, Razorpay, AI provider. A real Turnstile widget with production keys.
 - A successful image upload to R2 end to end (E2E covers only the rejection of invalid files).
 - Lighthouse performance, accessibility and SEO scores.
