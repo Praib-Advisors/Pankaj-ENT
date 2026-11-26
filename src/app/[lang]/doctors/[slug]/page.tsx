@@ -1,0 +1,74 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { GraduationCap, Globe2, Users, BookOpen, HeartHandshake, Stethoscope } from "lucide-react";
+import { pick, type Lang } from "@/i18n/dictionaries";
+import { pageCtx } from "@/lib/server/page";
+import { getDb } from "@/lib/server/db";
+import { getDoctorBySlug } from "@/lib/server/content";
+import { PageBanner, SplitButton, JsonLd } from "@/components/site/blocks";
+import { OpdSchedule } from "@/components/site/opd-schedule";
+import { pageMetadata, siteUrl, breadcrumbJsonLd } from "@/lib/seo";
+
+type P = { params: Promise<{ lang: Lang; slug: string }> };
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const d = await getDoctorBySlug(await getDb(), slug);
+  if (!d) return {};
+  return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name}, ${d.qualifications} — ENT Surgeon, Lucknow`, description: `${d.full_name} (${d.qualifications}), ${d.designation}. Qualifications, training, memberships and OPD schedule.`, image: d.photo ?? undefined });
+}
+
+export default async function DoctorProfile({ params }: P) {
+  const { lang, slug } = await params;
+  const { db, s, t, h, L } = await pageCtx(lang);
+  const d = await getDoctorBySlug(db, slug);
+  if (!d) notFound();
+  const p = d.profile;
+  const base = await siteUrl();
+  const blocks: { icon: typeof GraduationCap; title: string; items: string[] }[] = [
+    { icon: GraduationCap, title: L("Education", "शिक्षा"), items: (p.education ?? []).map((e) => `${e.degree} — ${e.institution ?? ""}${e.year ? ` (${e.year})` : ""}${e.note ? `. ${e.note}` : ""}`) },
+    { icon: Globe2, title: L("International training", "अंतरराष्ट्रीय प्रशिक्षण"), items: p.training ?? [] },
+    { icon: Users, title: L("Professional memberships", "पेशेवर सदस्यताएँ"), items: p.memberships ?? [] },
+    { icon: BookOpen, title: L("Academic work", "अकादमिक कार्य"), items: p.academic ?? [] },
+    { icon: HeartHandshake, title: L("Community work", "सामुदायिक कार्य"), items: p.community ?? [] },
+    { icon: Stethoscope, title: L("Areas of clinical work", "नैदानिक कार्य क्षेत्र"), items: p.areas ?? [] },
+  ].filter((b) => b.items.length);
+  return (
+    <>
+      <JsonLd data={[
+        { "@context": "https://schema.org", "@type": "Physician", name: d.full_name, image: d.photo ? `${base}/media/w828/${d.photo.replace("/media/", "")}` : undefined, medicalSpecialty: "Otolaryngologic", worksFor: { "@id": `${base}/#hospital` }, knowsLanguage: d.languages.split(",").map((x) => x.trim()), alumniOf: { "@type": "CollegeOrUniversity", name: "King George's Medical College, Lucknow" } },
+        breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Doctors", path: h("/doctors/") }, { name: d.full_name, path: h(`/doctors/${d.slug}/`) }]),
+      ]} />
+      <PageBanner title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
+      <div className="container-x mt-14 grid gap-10 lg:grid-cols-[360px_1fr]">
+        <aside className="space-y-5 lg:sticky lg:top-[110px] lg:self-start">
+          <div className="relative aspect-[442/580] overflow-hidden rounded-[18px] shadow-[var(--shadow-card)]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>
+          <div className="card p-5 text-[14.5px]">
+            <p><strong className="text-ink">{L("Languages", "भाषाएँ")}:</strong> {d.languages}</p>
+            <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number ?? L("To be confirmed by the hospital", "पुष्टि होनी है")}</p>
+            <div className="mt-3 flex flex-wrap gap-2">{d.specialities.map((x) => <Link key={x.id} href={h(`/specialities/#${x.slug}`)} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(x, "name", lang)}</Link>)}</div>
+          </div>
+          <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
+        </aside>
+        <div className="min-w-0">
+          <h2 className="text-[26px] font-semibold text-ink">{L("Profile", "परिचय")}</h2>
+          <p className="lead mt-4">{pick(d, "bio", lang)}</p>
+          <div className="mt-8 rounded-[14px] border border-lavender bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} note={s.opdHours} /></div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {blocks.map((b) => (
+              <section key={b.title} className="reveal card p-6">
+                <b.icon className="size-8 text-teal-strong" aria-hidden />
+                <h3 className="mt-3 text-[19px] font-semibold text-ink">{b.title}</h3>
+                <ul className="tick-list mt-3 space-y-2 text-[15px] leading-6">{b.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              </section>
+            ))}
+          </div>
+          {p.other_roles?.length ? <p className="mt-6 text-[14px] text-muted">{p.other_roles.join(" ")}</p> : null}
+          <p className="mt-4 text-[13px] text-muted">{L("Profile details as published on pankajent.com/about-us; to be re-confirmed by the hospital before launch.", "प्रोफ़ाइल विवरण pankajent.com/about-us के अनुसार; लॉन्च से पहले अस्पताल द्वारा पुनः पुष्टि।")}</p>
+        </div>
+      </div>
+    </>
+  );
+}

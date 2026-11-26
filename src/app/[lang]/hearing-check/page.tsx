@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import type { Lang } from "@/i18n/dictionaries";
+import { pageCtx } from "@/lib/server/page";
+import { PageBanner } from "@/components/site/blocks";
+import { HearingQuestionnaire } from "@/components/features/hearing-questionnaire";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return pageMetadata({ lang, path: "/hearing-check/", title: lang === "hi" ? "श्रवण प्रश्नावली" : "Hearing Awareness Questionnaire", description: "An educational questionnaire about everyday listening. Not a clinical hearing test; recommends professional audiometry where appropriate." });
+}
+
+export default async function HearingCheck({ params }: { params: Promise<{ lang: Lang }> }) {
+  const { lang } = await params;
+  const { s, t, h, L } = await pageCtx(lang);
+  return (
+    <>
+      <PageBanner title={t.nav.hearingCheck} subtitle={L("A short self-reflection on everyday listening. Not a hearing test.", "रोज़मर्रा सुनने पर एक छोटी आत्म-जाँच। यह श्रवण परीक्षण नहीं है।")} image="/media/audiometry-booth.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.hearingCheck }]} />
+      <div className="container-x mt-12">
+        {s.flags.hearing_questionnaire ? <HearingQuestionnaire lang={lang} audioScreeningEnabled={Boolean(s.flags.hearing_audio_screening)} /> : <p className="card p-8 text-center">{L("This tool is currently unavailable.", "यह उपकरण अभी उपलब्ध नहीं है।")}</p>}
+      </div>
+    </>
+  );
+}

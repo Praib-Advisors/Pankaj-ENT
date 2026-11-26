@@ -1,0 +1,84 @@
+import type { Metadata, Viewport } from "next";
+import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import "../globals.css";
+import { getDict, href, isLang, type Lang } from "@/i18n/dictionaries";
+import { getDb } from "@/lib/server/db";
+import { getSettings } from "@/lib/server/context";
+import { getAnnouncements, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
+import { buildNav } from "@/lib/nav";
+import { Header } from "@/components/site/header";
+import { Footer } from "@/components/site/footer";
+import { MobileBar } from "@/components/site/mobile-bar";
+import { ClientEffects } from "@/components/site/client-effects";
+import { Assistant } from "@/components/features/assistant";
+import { siteUrl, robotsForEnv } from "@/lib/seo";
+
+const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-poppins", display: "swap" });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-devanagari", display: "swap" });
+
+export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = { themeColor: "#192273", width: "device-width", initialScale: 1 };
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  const base = await siteUrl();
+  return {
+    metadataBase: new URL(base),
+    title: { default: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ | नाक, कान एवं गला अस्पताल" : "Pankaj ENT Hospital, Lucknow | Ear, Nose & Throat Hospital in Alambagh", template: "%s | Pankaj ENT Hospital" },
+    description: lang === "hi"
+      ? "पंकज ईएनटी अस्पताल, सिंगार नगर, आलमबाग, लखनऊ: कान, नाक, गला व सिर-गर्दन की देखभाल, ऑडियोलॉजी, स्पीच थेरेपी और एंडोस्कोपी।"
+      : "Pankaj ENT Hospital, Singar Nagar, Alambagh, Lucknow: ear, nose, throat and head & neck care with audiology, speech therapy, endoscopy and operation theatre facilities.",
+    applicationName: "Pankaj ENT Hospital",
+    manifest: "/manifest.webmanifest",
+    icons: { icon: [{ url: "/favicon-48.png", sizes: "48x48" }], apple: "/icon-192.png" },
+    openGraph: { siteName: "Pankaj ENT Hospital", locale: lang === "hi" ? "hi_IN" : "en_IN", type: "website", images: [{ url: "/media/w1200/hospital-exterior-wide.webp", width: 1200, height: 488, alt: "Pankaj ENT Hospital building, Alambagh, Lucknow" }] },
+    robots: await robotsForEnv(),
+    formatDetection: { telephone: true },
+  };
+}
+
+export default async function LangLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+  const { lang: raw } = await params;
+  if (!isLang(raw)) notFound();
+  const lang: Lang = raw;
+  const t = getDict(lang);
+  const db = await getDb();
+  const [settings, specialities, treatments, announcements] = await Promise.all([getSettings(), getSpecialities(db), getPublishedTreatments(db), getAnnouncements(db)]);
+  const hosp = settings.hospital;
+  const nav = buildNav(lang, t, specialities, treatments);
+  const ann = announcements[0];
+  const hoursText = settings.opdHours.verified ? (lang === "hi" ? settings.opdHours.hi : settings.opdHours.en) : t.top.hours;
+
+  return (
+    <html lang={lang} className={`no-js ${poppins.variable} ${devanagari.variable}`}>
+      <body className="min-h-screen antialiased">
+        <div id="site-loader" className="site-loader" aria-hidden="true">
+          <div className="flex flex-col items-center gap-5">
+            <Image src="/media/brand/logo.webp" alt="" width={239} height={62} unoptimized priority className="h-14 w-auto" />
+            <div className="flex gap-2">{[0, 1, 2].map((i) => <span key={i} className="size-3 rounded-full bg-teal animate-bounce-dot" style={{ animationDelay: `${i * 0.16}s` }} />)}</div>
+          </div>
+        </div>
+        <Header
+          lang={lang}
+          nav={nav}
+          labels={{ book: t.cta.book, call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
+          phone={hosp.phone}
+          phoneDisplay={hosp.phoneDisplay}
+          email={hosp.email}
+          social={hosp.social}
+          homeHref={href(lang, "/")}
+          bookHref={href(lang, "/book-appointment/")}
+          announcement={ann ? { message: lang === "hi" && ann.message_hi ? ann.message_hi : ann.message, link: ann.link } : null}
+        />
+        <main id="main" tabIndex={-1} className="outline-none">{children}</main>
+        <Footer lang={lang} t={t} hospital={hosp} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
+        <MobileBar labels={t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
+        <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
+        <ClientEffects />
+      </body>
+    </html>
+  );
+}
