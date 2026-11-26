@@ -1,7 +1,7 @@
 # Testing report
 
 ## MongoDB migration (branch `mongodb-migration`)
-Measured on a Windows 11 development PC. The MongoDB version has **not been deployed**.
+Measured on a Windows 11 development PC unless stated. Deployed on 26 Nov 2026 to the `pankaj-ent` preview Worker (Cloudflare account on the Free plan, database `pankaj_ent_staging`). On the live site MongoDB reads, writes and a transaction worked (a test enquiry was stored, then removed) and the AI assistant answered 3 of 3 questions, but requests intermittently failed with `exceededCpu` (503/500): logged CPU time p90 435 ms against the Free plan's 10 ms limit. One smoke run passed 47 of 56 checks, the 9 failures coming during that condition. Pages that loaded took about 0.7 to 4 seconds.
 
 | Check | Result | Notes |
 |---|---|---|
@@ -14,7 +14,7 @@ Measured on a Windows 11 development PC. The MongoDB version has **not been depl
 
 Seen once in the Workers-runtime log during E2E: `Uncaught TypeError: Unable to enqueue` while writing a response after an admin action; the requests and tests succeeded and the cause has not been established. It was not present in the earlier D1 runs.
 
-Not tested: a deployed MongoDB version (latency and CPU on Cloudflare, Atlas network access from Workers), a real Cloudinary upload, GitHub Actions runs, backup and restore.
+Not tested: the live site on a Workers Paid plan, admin sign-in on the live site, a real Cloudinary upload, GitHub Actions runs, backup and restore.
 
 To repeat the E2E run: seed a database whose name contains `e2e` (`MONGODB_DB=pankaj_ent_e2e npm run db:seed:dev`), start the Worker with `MONGODB_DB` pointing at it, then `E2E_BASE_URL=… E2E_MONGODB_DB=pankaj_ent_e2e npm run test:e2e`.
 
