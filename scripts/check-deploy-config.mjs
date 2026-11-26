@@ -22,7 +22,8 @@ else {
   else if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(db.database_id) || /^0{8}-/.test(db.database_id)) {
     problems.push(`env.${target}.d1_databases[0].database_id is not filled in (found "${db.database_id}"). Copy it from: npx wrangler d1 create ${db.database_name}`);
   }
-  for (const binding of ["MEDIA", "PRIVATE_FILES"]) {
+  // R2 is optional on staging (preview without uploads) and required for production.
+  for (const binding of target === "production" ? ["MEDIA", "PRIVATE_FILES"] : []) {
     if (!env.r2_buckets?.some((b) => b.binding === binding && b.bucket_name)) problems.push(`${binding} (R2) bucket binding is missing`);
   }
   if (env.vars?.APP_ENV !== target) problems.push(`env.${target}.vars.APP_ENV must be "${target}"`);
