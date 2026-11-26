@@ -235,7 +235,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <h3 className="text-[clamp(1.7rem,1.3rem+1.3vw,2.35rem)] font-semibold text-navy">{pick(director, "full_name", lang)}</h3>
                 <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-1 text-[15px] font-semibold text-teal-deep">{director.qualifications}</p>
                 <p className="mt-3 text-[16px] font-medium text-ink">{pick(director, "designation", lang)}</p>
-                <p className="mt-4 text-[15.5px] leading-7 text-body">{pick(director, "bio", lang)}</p>
+                <p className="mt-4 text-left text-[15.5px] leading-7 text-body">{pick(director, "bio", lang)}</p>
                 <dl className="mt-6 grid gap-3 text-left text-[14.5px] sm:grid-cols-2">
                   <div className="rounded-[12px] border border-lavender bg-page/60 px-4 py-3"><dt className="text-body">{hi ? "भाषाएँ" : "Languages"}</dt><dd className="font-semibold text-ink">{director.languages}</dd></div>
                   <div className="rounded-[12px] border border-lavender bg-page/60 px-4 py-3"><dt className="text-body">{hi ? "पंजीकरण संख्या" : "Medical registration no."}</dt><dd className="font-semibold text-ink">{director.registration_number ?? (hi ? "पुष्टि होनी है" : "To be confirmed by the hospital")}</dd></div>
