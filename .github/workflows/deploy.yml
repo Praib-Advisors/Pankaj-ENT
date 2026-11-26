@@ -1,7 +1,8 @@
 name: Deploy to Cloudflare
 
-# Manual only. Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID,
-# and filled-in values in wrangler.jsonc (see docs/deployment-data-sheet.md).
+# Manual only. Needs the secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, MONGODB_URI and MONGODB_DB
+# (set MONGODB_URI/MONGODB_DB per GitHub environment), and the Worker secrets in Cloudflare
+# (see docs/deployment-data-sheet.md).
 on:
   workflow_dispatch:
     inputs:
@@ -47,13 +48,15 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - name: Build the Cloudflare Worker
-        run: npx opennextjs-cloudflare build
-      - name: Apply database migrations
-        run: npx wrangler d1 migrations apply DB --env "$TARGET" --remote
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MONGOMS_VERSION: 8.0.4
+      - name: Build the Cloudflare Worker
+        run: npm run build:cf
+      - name: Prepare the database (indexes and missing content; never overwrites edits)
+        run: npm run db:seed
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: ${{ secrets.MONGODB_DB }}
       - name: Deploy
         run: npx opennextjs-cloudflare deploy --env "$TARGET"
         env:

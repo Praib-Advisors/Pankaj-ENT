@@ -24,7 +24,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+        env:
+          MONGOMS_VERSION: 8.0.4 # a MongoDB build for the Ubuntu runner (tests start their own throw-away server)
       - name: Build the Cloudflare Worker
-        run: npx opennextjs-cloudflare build
+        run: npm run build:cf
       - name: Check the Worker bundle (nothing is uploaded)
         run: npx wrangler deploy --dry-run --env staging

@@ -1,7 +1,7 @@
 {
-  // Local development + default (development) environment.
-  // Staging and production use SEPARATE D1 databases and R2 buckets (see env blocks).
-  // Database IDs below are placeholders: create resources with `wrangler d1 create` only after approval.
+  // Data: MongoDB (MONGODB_URI / MONGODB_DB). Uploaded images and public PDFs: Cloudinary.
+  // These and all other secrets are set with `wrangler secret put NAME --env staging|production`
+  // (local development reads them from the git-ignored .env file). Never put secret values in this file.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pankaj-ent-dev",
   "main": ".open-next/worker.js",
@@ -10,22 +10,11 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "vars": { "APP_ENV": "development", "SITE_URL": "http://localhost:3000" },
-  "d1_databases": [
-    { "binding": "DB", "database_name": "pankaj-ent-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
-  ],
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "pankaj-ent-media-dev" },
-    { "binding": "PRIVATE_FILES", "bucket_name": "pankaj-ent-private-dev" }
-  ],
   "env": {
+    // The preview site shown to the client. APP_ENV stays "staging" so search engines do not index it.
     "staging": {
-      "name": "pankaj-ent-staging",
-      "vars": { "APP_ENV": "staging", "SITE_URL": "https://pankaj-ent-staging.officepraibadvisors.workers.dev" },
-      // Staging is currently a preview deployment: it needs only the D1 database. No R2 buckets are bound,
-      // so admin image upload reports "not configured"; the photographs in public/media are unaffected.
-      "d1_databases": [
-        { "binding": "DB", "database_name": "pankaj-ent-staging", "database_id": "140890f9-641c-4f21-a5ae-5137e50cbe5f", "migrations_dir": "migrations" }
-      ]
+      "name": "pankaj-ent",
+      "vars": { "APP_ENV": "staging", "SITE_URL": "https://pankaj-ent.officepraibadvisors.workers.dev" }
     },
     "production": {
       "name": "pankaj-ent-production",
@@ -33,14 +22,7 @@
       // Before the first deploy to a workers.dev address, set it to that address.
       // At cut-over, after the hospital approves, attach the domain by adding:
       //   "routes": [{ "pattern": "pankajent.com", "custom_domain": true }],
-      "vars": { "APP_ENV": "production", "SITE_URL": "https://pankajent.com" },
-      "d1_databases": [
-        { "binding": "DB", "database_name": "pankaj-ent-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }
-      ],
-      "r2_buckets": [
-        { "binding": "MEDIA", "bucket_name": "pankaj-ent-media-production" },
-        { "binding": "PRIVATE_FILES", "bucket_name": "pankaj-ent-private-production" }
-      ]
+      "vars": { "APP_ENV": "production", "SITE_URL": "https://pankajent.com" }
     }
   }
 }
