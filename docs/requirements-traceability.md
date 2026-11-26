@@ -12,13 +12,13 @@ Source of requirements: master brief (§ numbers), PDF-A/PDF-B (client business 
 | IMCH inspected in real browser; screenshots desktop/tablet/mobile; computed styles | ✅ | `research/imch/*`, `docs/reference-ui-audit.md`, `docs/design-tokens.md`, `docs/reference-component-mapping.md` |
 | Pankaj ENT public audit (pages, sitemap, CMS, SEO, forms, links) | ✅ | `docs/current-website-audit.md`, `existing-feature-inventory.md`, `existing-url-inventory.csv`, `seo-migration-plan.md` |
 | Knowledge base with sources & conflicts | ✅ | `hospital-knowledge-base.md`, `content-verification.md` |
-| Visual QA report with browser comparison | ✅ | `visual-qa-report.md` |
-| All 22 required documents | ✅ | `docs/` + `README.md` |
+| Visual QA report with browser comparison | ⛔ | final comparison and report not yet done |
+| All 22 required documents | 🟡 | `docs/` + `README.md`; visual QA report and production-readiness review not yet written |
 
 ## Frontend (§5, §7–9, §19–22, §24)
 | Req | Status | Evidence / note |
 |---|---|---|
-| IMCH-aligned palette, type, header, hero, spacing, buttons, animations | ✅ | tokens measured from computed styles; side-by-side screenshots |
+| IMCH-aligned palette, type, header, hero, spacing, buttons, animations | 🟡 | tokens measured from computed styles; final side-by-side comparison pending |
 | No generic AI look; real photographs; no AI faces | ✅ | only supplied photographs; stock-like images flagged "Representative image" |
 | Navigation structure (10 items, dropdowns/mega-menu, mobile nested menu) | ✅ | E2E: dropdown, drawer, Esc; desktop nav ≥1360px, drawer below |
 | §8-01 Loader | ✅ | CSS auto-hide ≤1.4 s |
@@ -46,7 +46,7 @@ Source of requirements: master brief (§ numbers), PDF-A/PDF-B (client business 
 | §20 Mobile 320…1920, no overflow, sticky quick actions | ✅ | E2E overflow tests at 320/360/390/430/768/1024/1280/1920 (+1440) |
 | §21 PWA (manifest, icons, install, offline fallback, cache rules, update handling) | 🟡 | verified manifest/SW/offline page; install prompt & update toast not browser-automated; icons upscaled from small logo |
 | §22 SEO (sitemap, robots, canonical, OG, schema, breadcrumbs, alt, hreflang) | ✅ | E2E + schema checks |
-| §24 Performance/accessibility targets measured | 🟡 | see `testing-report.md` (Lighthouse figures reported as measured) |
+| §24 Performance/accessibility targets measured | ⛔ | Lighthouse not yet run |
 
 ## Backend & appointment system (§10–12, §18)
 | Req | Status | Evidence |
@@ -92,4 +92,4 @@ All listed controls are implemented (see `security-and-privacy.md`); **gaps:** n
 ## External providers (§25) — ⚙ interfaces + docs for Cloudflare, MSG91, Resend, Meta, Razorpay, AI, Maps; analytics/Search Console and HIS integration **not installed**.
 
 ## Final acceptance (§30)
-See `production-readiness.md` for the criterion-by-criterion list.
+The criterion-by-criterion review is not yet written. Test results: `testing-report.md`; deployment checklist: section H of `deployment-data-sheet.md`.

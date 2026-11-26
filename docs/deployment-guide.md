@@ -2,7 +2,7 @@
 
 **Values to fill in at deployment time are in [deployment-data-sheet.md](deployment-data-sheet.md).** A Cloudflare **Workers Paid** plan is expected: the Free plan allows 10 ms CPU per request, which password hashing and server rendering can exceed.
 
-> **Nothing has been deployed and no paid/cloud resources were created.** `wrangler.jsonc` contains placeholder database IDs. Do not deploy over `pankajent.com` until the checklist in `production-readiness.md` is complete and the hospital has approved cut-over.
+> **Nothing has been deployed and no paid/cloud resources were created.** `wrangler.jsonc` contains placeholder database IDs. Do not deploy over `pankajent.com` until the checklist in section H of [deployment-data-sheet.md](deployment-data-sheet.md) is complete and the hospital has approved cut-over.
 
 ## 0. Windows development setup
 ```powershell
