@@ -1,0 +1,44 @@
+{
+  // Local development + default (development) environment.
+  // Staging and production use SEPARATE D1 databases and R2 buckets (see env blocks).
+  // Database IDs below are placeholders: create resources with `wrangler d1 create` only after approval.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pankaj-ent-dev",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": { "APP_ENV": "development", "SITE_URL": "http://localhost:3000" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pankaj-ent-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "pankaj-ent-media-dev" },
+    { "binding": "PRIVATE_FILES", "bucket_name": "pankaj-ent-private-dev" }
+  ],
+  "env": {
+    "staging": {
+      "name": "pankaj-ent-staging",
+      "vars": { "APP_ENV": "staging", "SITE_URL": "https://staging.pankajent.com" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "pankaj-ent-staging", "database_id": "REPLACE_WITH_STAGING_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "pankaj-ent-media-staging" },
+        { "binding": "PRIVATE_FILES", "bucket_name": "pankaj-ent-private-staging" }
+      ]
+    },
+    "production": {
+      "name": "pankaj-ent-production",
+      "vars": { "APP_ENV": "production", "SITE_URL": "https://pankajent.com" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "pankaj-ent-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "pankaj-ent-media-production" },
+        { "binding": "PRIVATE_FILES", "bucket_name": "pankaj-ent-private-production" }
+      ]
+    }
+  }
+}
