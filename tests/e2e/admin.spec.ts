@@ -190,11 +190,11 @@ test.describe("settings, feature flags and staff management", () => {
     await login(page, ACCOUNTS.admin);
     await page.goto("/admin/media/");
     const f = page.locator("section", { hasText: "Upload image" });
-    await f.getByLabel(/Image \(JPEG/).setInputFiles({ name: "evil.png", mimeType: "image/png", buffer: Buffer.from("<script>alert(1)</script>") });
-    await f.getByLabel("Alt text (describe the image)").fill("A test image");
+    await f.getByLabel(/Image or PDF \(JPEG/).setInputFiles({ name: "evil.png", mimeType: "image/png", buffer: Buffer.from("<script>alert(1)</script>") });
+    await f.getByLabel("Alt text (describe the file)").fill("A test image");
     await f.getByRole("button", { name: "Upload" }).click();
     await expect(f.getByRole("alert")).toContainText(/does not match its type|Only JPEG/);
-    await f.getByLabel(/Image \(JPEG/).setInputFiles({ name: "x.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") });
+    await f.getByLabel(/Image or PDF \(JPEG/).setInputFiles({ name: "x.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") });
     await f.getByRole("button", { name: "Upload" }).click();
     await expect(f.getByRole("alert")).toBeVisible();
   });

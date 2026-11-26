@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { createTestDb, SqliteDb } from "../helpers/sqlite-db";
+import { createTestDb } from "../helpers/mongo-db";
+import { findMany, insert, type Db } from "../../src/lib/server/mongo";
 import {
   getAvailability, createAppointment, lookupAppointment, transitionStatus, cancelByPatient, rescheduleAppointment,
   checkInWithToken, publicQueue, BookingError, normalizeIndianMobile, type CreateAppointmentInput,
@@ -14,7 +15,7 @@ const nextWeekday = (from: string, wd: number) => { let d = addDays(from, 1); wh
 const TUE = nextWeekday(todayIST(NOW), 2);
 const SUN = nextWeekday(todayIST(NOW), 0);
 
-let db: SqliteDb;
+let db: Db;
 let n = 0;
 const input = (over: Partial<CreateAppointmentInput> = {}): CreateAppointmentInput => ({
   idempotencyKey: `key-${++n}-${Math.random()}`,
@@ -22,7 +23,17 @@ const input = (over: Partial<CreateAppointmentInput> = {}): CreateAppointmentInp
   visitType: "new", locale: "en", source: "web", consent: { noticeVersion: "test" }, ...over,
 });
 
-beforeEach(() => { db = createTestDb({ devSeed: true }); });
+beforeEach(async () => { db = await createTestDb({ devSeed: true }); });
+
+const rows = (name: Parameters<Db["c"]>[0], filter: Record<string, unknown> = {}) => db.c(name).countDocuments(filter);
+const setCapacity = (session: string, capacity: number, more: Record<string, unknown> = {}) => db.c("doctor_schedules").updateMany({ session }, { $set: { capacity, ...more } });
+const exception = async (values: Record<string, unknown>) => { await db.c("availability_exceptions").deleteMany({}); await insert(db, "availability_exceptions", { date: TUE, ...values }); };
+/** The slot counter must always equal the number of active appointments in that slot. */
+async function expectCountersToMatch() {
+  for (const slot of await findMany<{ id: string; booked: number }>(db, "appointment_slots")) {
+    expect(slot.booked, slot.id).toBe(await rows("appointments", { slot_id: slot.id, status: { $in: ["requested", "pending_confirmation", "confirmed", "checked_in", "in_consultation", "rescheduled"] } }));
+  }
+}
 
 describe("phone normalisation", () => {
   it("accepts Indian mobiles in common formats", () => {
@@ -49,11 +60,11 @@ describe("availability", () => {
     expect(await getAvailability(db, "doc-dr-ayush-agrawal", TUE, RULES, NOW)).toEqual([]);
   });
   it("honours hospital holidays, doctor leave and session overrides", async () => {
-    db.raw.exec(`INSERT INTO availability_exceptions (id, doctor_id, date, kind) VALUES ('h1', NULL, '${TUE}', 'closed')`);
+    await exception({ doctor_id: null, kind: "closed" });
     expect(await getAvailability(db, DOC, TUE, RULES, NOW)).toEqual([]);
-    db.raw.exec(`DELETE FROM availability_exceptions; INSERT INTO availability_exceptions (id, doctor_id, date, kind, session) VALUES ('l1', '${DOC}', '${TUE}', 'leave', 'evening')`);
+    await exception({ doctor_id: DOC, kind: "leave", session: "evening" });
     expect((await getAvailability(db, DOC, TUE, RULES, NOW)).map((s) => s.session)).toEqual(["morning"]);
-    db.raw.exec(`DELETE FROM availability_exceptions; INSERT INTO availability_exceptions (id, doctor_id, date, kind, session, start_time, end_time, capacity) VALUES ('o1', '${DOC}', '${TUE}', 'override', 'morning', '11:00', '13:00', 5)`);
+    await exception({ doctor_id: DOC, kind: "override", session: "morning", start_time: "11:00", end_time: "13:00", capacity: 5 });
     expect((await getAvailability(db, DOC, TUE, RULES, NOW))[0]).toMatchObject({ start: "11:00", capacity: 5 });
   });
   it("closes same-day sessions within the minimum notice window", async () => {
@@ -63,7 +74,7 @@ describe("availability", () => {
     expect((await getAvailability(db, DOC, today, RULES, late)).map((s) => s.session)).toEqual(["evening"]);
   });
   it("expands timed schedules into individual slots", async () => {
-    db.raw.exec(`UPDATE doctor_schedules SET slot_minutes = 30, capacity = 2 WHERE session = 'morning'`);
+    await setCapacity("morning", 2, { slot_minutes: 30 });
     const slots = await getAvailability(db, DOC, TUE, RULES, NOW);
     expect(slots.filter((s) => s.session === "morning").map((s) => s.start)).toEqual(["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"]);
   });
@@ -75,9 +86,8 @@ describe("booking", () => {
     expect(replay).toBe(false);
     expect(appointment.reference).toMatch(/^PEH-\d{6}-[A-Z2-9]{5}$/);
     expect(appointment.status).toBe("requested");
-    const consent = db.raw.prepare("SELECT purpose, granted FROM consent_records").get() as { purpose: string; granted: number };
-    expect(consent).toEqual({ purpose: "appointment", granted: 1 });
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM appointment_status_history").get() as { c: number }).c).toBe(1);
+    expect(await findMany(db, "consent_records", {}, { fields: ["purpose", "granted"] })).toEqual([{ purpose: "appointment", granted: 1 }]);
+    expect(await rows("appointment_status_history")).toBe(1);
   });
 
   it("is idempotent for the same idempotency key", async () => {
@@ -86,7 +96,17 @@ describe("booking", () => {
     const b = await createAppointment(db, i, RULES, NOW);
     expect(b.replay).toBe(true);
     expect(b.appointment.id).toBe(a.appointment.id);
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM appointments").get() as { c: number }).c).toBe(1);
+    expect(await rows("appointments")).toBe(1);
+    await expectCountersToMatch();
+  });
+
+  it("answers simultaneous submissions of one request with the same appointment", async () => {
+    await setCapacity("morning", 1);
+    const i = input();
+    const results = await Promise.all(Array.from({ length: 4 }, () => createAppointment(db, i, RULES, NOW)));
+    expect(new Set(results.map((r) => r.appointment.id)).size).toBe(1);
+    expect(await rows("appointments")).toBe(1);
+    await expectCountersToMatch();
   });
 
   it("prevents duplicate active bookings for the same mobile, doctor and date", async () => {
@@ -95,24 +115,26 @@ describe("booking", () => {
   });
 
   it("never exceeds capacity under concurrent requests", async () => {
-    db.raw.exec("UPDATE doctor_schedules SET capacity = 2 WHERE session = 'morning'");
+    await setCapacity("morning", 2);
     const results = await Promise.allSettled(Array.from({ length: 6 }, () => createAppointment(db, input(), RULES, NOW)));
     const ok = results.filter((r) => r.status === "fulfilled");
     const full = results.filter((r) => r.status === "rejected" && (r.reason as BookingError).code === "slot_full");
     expect(ok).toHaveLength(2);
     expect(full).toHaveLength(4);
-    const c = db.raw.prepare(`SELECT COUNT(*) c FROM appointments WHERE appointment_date = '${TUE}' AND start_time = '10:00'`).get() as { c: number };
-    expect(c.c).toBe(2);
+    expect(await rows("appointments", { appointment_date: TUE, start_time: "10:00" })).toBe(2);
     // failed attempts leave no orphan consent or history rows
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM consent_records").get() as { c: number }).c).toBe(2);
+    expect(await rows("consent_records")).toBe(2);
+    expect(await rows("appointment_status_history")).toBe(2);
+    await expectCountersToMatch();
   });
 
   it("frees capacity when an appointment is cancelled", async () => {
-    db.raw.exec("UPDATE doctor_schedules SET capacity = 1 WHERE session = 'morning'");
+    await setCapacity("morning", 1);
     const { appointment } = await createAppointment(db, input(), RULES, NOW);
     await expect(createAppointment(db, input(), RULES, NOW)).rejects.toMatchObject({ code: "slot_full" });
     await transitionStatus(db, appointment.id, "cancelled", { type: "staff" });
     await expect(createAppointment(db, input(), RULES, NOW)).resolves.toBeTruthy();
+    await expectCountersToMatch();
   });
 
   it("rejects unknown times", async () => {
@@ -134,7 +156,7 @@ describe("lookup, transitions and reschedule", () => {
     await expect(transitionStatus(db, appointment.id, "completed", { type: "staff" })).rejects.toMatchObject({ code: "invalid_transition" });
     await transitionStatus(db, appointment.id, "cancelled", { type: "staff" });
     await expect(transitionStatus(db, appointment.id, "confirmed", { type: "staff" })).rejects.toMatchObject({ code: "invalid_transition" });
-    const h = db.raw.prepare("SELECT to_status FROM appointment_status_history WHERE appointment_id = ? ORDER BY created_at, rowid").all(appointment.id) as { to_status: string }[];
+    const h = await findMany<{ to_status: string }>(db, "appointment_status_history", { appointment_id: appointment.id }, { sort: { created_at: 1, seq: 1 } });
     expect(h.map((x) => x.to_status)).toEqual(["requested", "confirmed", "cancelled"]);
   });
 
@@ -146,12 +168,13 @@ describe("lookup, transitions and reschedule", () => {
   });
 
   it("reschedules atomically and respects target capacity", async () => {
-    db.raw.exec("UPDATE doctor_schedules SET capacity = 1 WHERE session = 'evening'");
+    await setCapacity("evening", 1);
     const a = await createAppointment(db, input(), RULES, NOW);
     const b = await createAppointment(db, input(), RULES, NOW);
     const moved = await rescheduleAppointment(db, a.appointment.id, TUE, "17:00", RULES, { type: "staff" }, NOW);
     expect(moved).toMatchObject({ start_time: "17:00", session: "evening", status: "rescheduled" });
     await expect(rescheduleAppointment(db, b.appointment.id, TUE, "17:00", RULES, { type: "staff" }, NOW)).rejects.toMatchObject({ code: "slot_full" });
+    await expectCountersToMatch();
   });
 });
 

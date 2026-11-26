@@ -4,7 +4,8 @@ import path from "node:path";
 import { TREATMENTS } from "../../src/content/treatments";
 import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL } from "../../src/content/site";
 import { LEGAL } from "../../src/content/legal";
-import { createTestDb } from "../helpers/sqlite-db";
+import { createTestDb } from "../helpers/mongo-db";
+import { contentDocuments } from "../../scripts/seed-data";
 
 // Content rules derived from INTERNAL checklist (NMC advertising guideline notes) and the master brief:
 // no superlatives, no unverified 24x7/outcome claims, no fabricated ratings/testimonials/counters.
@@ -62,28 +63,30 @@ describe("no fabricated or unverified facts are published", () => {
   it("hospital contact data matches the verified sources", () => {
     expect(HOSPITAL.phone).toBe("+918604832357"); expect(HOSPITAL.email).toBe("info@pankajent.com"); expect(HOSPITAL.pincode).toBe("226005");
   });
-  it("the seeded database contains no testimonials, ratings, fees or published insurers", () => {
-    const db = createTestDb();
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM testimonials").get() as { c: number }).c).toBe(0);
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM insurance_providers WHERE status = 'published'").get() as { c: number }).c).toBe(0);
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM doctor_schedules").get() as { c: number }).c).toBe(0); // OPD schedules only in dev seed
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM doctors WHERE consultation_fee_paise IS NOT NULL").get() as { c: number }).c).toBe(0);
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM users").get() as { c: number }).c).toBe(0); // no default accounts
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM notification_templates WHERE status <> 'draft'").get() as { c: number }).c).toBe(0);
+  it("the seeded database contains no testimonials, ratings, fees or published insurers", async () => {
+    const db = await createTestDb();
+    const n = (name: Parameters<typeof db.c>[0], filter: Record<string, unknown> = {}) => db.c(name).countDocuments(filter);
+    expect(await n("testimonials")).toBe(0);
+    expect(await n("insurance_providers", { status: "published" })).toBe(0);
+    expect(await n("doctor_schedules")).toBe(0); // OPD schedules only in the development seed
+    expect(await n("doctors", { consultation_fee_paise: { $ne: null } })).toBe(0);
+    expect(await n("users")).toBe(0); // no default accounts
+    expect(await n("notification_templates", { status: { $ne: "draft" } })).toBe(0);
+    expect(await n("faqs")).toBe(contentDocuments().faqs!.length); // every FAQ in the content source is present
   });
-  it("production migrations never include the synthetic dev seed", () => {
-    for (const f of fs.readdirSync(path.resolve(__dirname, "../../migrations"))) {
-      const sql = fs.readFileSync(path.resolve(__dirname, "../../migrations", f), "utf8");
-      expect(sql, f).not.toMatch(/INSERT INTO doctor_schedules|DEVELOPMENT-ONLY/);
-    }
+  it("the production content seed never includes the synthetic development data", () => {
+    const seed = contentDocuments();
+    for (const name of ["doctor_schedules", "users", "appointments", "patients"] as const) expect(seed[name], name).toBeUndefined();
+    expect(JSON.stringify(seed)).not.toMatch(/DEVELOPMENT DATA|dev-sch/);
   });
   it("no secrets are committed in source or env example", () => {
     const root = path.resolve(__dirname, "../..");
     const files: string[] = [];
     const scan = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (["node_modules", ".next", ".open-next", ".wrangler", "research", ".git"].includes(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) scan(p); else if (/\.(ts|tsx|mjs|json|jsonc|md|env.*)$/.test(e.name) && !e.name.endsWith("cloudflare-env.d.ts")) files.push(p); } };
     scan(path.join(root, "src")); scan(path.join(root, "scripts"));
-    for (const f of [".env.example", "wrangler.jsonc"]) if (fs.existsSync(path.join(root, f))) files.push(path.join(root, f));
-    const patterns = [/rzp_(live|test)_[A-Za-z0-9]{10,}/, /sk-ant-[A-Za-z0-9_-]{20,}/, /EAA[A-Za-z0-9]{40,}/, /re_[A-Za-z0-9]{20,}/, /AKIA[0-9A-Z]{16}/, /-----BEGIN (RSA |EC )?PRIVATE KEY-----/];
+    scan(path.join(root, "tests")); scan(path.join(root, "docs"));
+    for (const f of [".env.example", "wrangler.jsonc", "README.md"]) if (fs.existsSync(path.join(root, f))) files.push(path.join(root, f));
+    const patterns = [/rzp_(live|test)_[A-Za-z0-9]{10,}/, /sk-ant-[A-Za-z0-9_-]{20,}/, /EAA[A-Za-z0-9]{40,}/, /re_[A-Za-z0-9]{20,}/, /AKIA[0-9A-Z]{16}/, /-----BEGIN (RSA |EC )?PRIVATE KEY-----/, /gsk_[A-Za-z0-9]{20,}/, /mongodb(\+srv)?:\/\/[^\s:/"'<>]+:[^\s@"'<>]+@/];
     for (const f of files) { const t = fs.readFileSync(f, "utf8"); for (const re of patterns) expect(re.test(t), `${path.relative(root, f)} matches ${re}`).toBe(false); }
   });
 });

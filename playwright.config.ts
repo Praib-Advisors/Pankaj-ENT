@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// E2E runs against a LOCAL dev server (npm run dev) using the local D1 database — never staging/production.
+// E2E runs against a LOCAL server (next dev, or the built Worker) using a dedicated MongoDB test database — never staging/production.
 // Test accounts are created by tests/e2e/global-setup.ts in the local database only.
 export default defineConfig({
   testDir: "tests/e2e",
