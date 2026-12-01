@@ -12,7 +12,7 @@ test.describe("homepage", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
-    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1:visible")).toHaveCount(1);
     for (const heading of [/Specialised ENT Care/, /Dedicated Ear, Nose/, /Specialised Care for Ear/, /Not sure which department/, /Complete ENT Care/, /Diagnostics & Operation Theatre/, /Your ENT Specialist/, /Explore the Ear, Nose/, /From Hearing Tests/, /What Guides Our Care/, /Cashless, TPA/, /Answers to Common/, /Request an Appointment/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
@@ -24,20 +24,27 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
-  test("hero: copy and appointment button beside the photograph (stacked on phones)", async ({ page }) => {
+  test("hero: desktop banner with working buttons; coded hero stacked on phones and in Hindi", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const h1 = page.getByRole("heading", { level: 1 });
-    const photo = page.locator("#hero-title").locator("xpath=ancestor::section").locator("img").first();
-    await expect(photo).toHaveAttribute("fetchpriority", "high");
-    const [hb, pb] = [await h1.boundingBox(), await photo.boundingBox()];
-    expect(hb!.x + hb!.width).toBeLessThanOrEqual(pb!.x);
-    await page.getByRole("link", { name: "Book Appointment" }).nth(1).click();
+    await expect(page.locator("h1:visible")).toHaveCount(0); // desktop banner: heading is screen-reader only
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Dedicated ENT Hospital/);
+    const banner = page.locator("#hero-title-banner").locator("xpath=..");
+    await expect(banner.locator("img")).toHaveAttribute("fetchpriority", "high");
+    await banner.getByRole("link", { name: "Book Appointment" }).click();
     await expect(page).toHaveURL(/\/book-appointment\/$/);
+    await page.goto("/");
+    await banner.getByRole("link", { name: "Explore Specialities" }).click();
+    await expect(page).toHaveURL(/\/specialities\/$/);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
+    const h1 = page.locator("#hero-title");
+    const photo = h1.locator("xpath=ancestor::section").locator("img:visible").first();
     const [h2, p2] = [await h1.boundingBox(), await photo.boundingBox()];
     expect(p2!.y).toBeGreaterThan(h2!.y + h2!.height);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/hi/");
+    await expect(page.locator("#hero-title")).toBeVisible();
   });
   test("desktop dropdown menus open and navigate", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });

@@ -8,13 +8,29 @@ import { SplitButton } from "@/components/site/blocks";
  * On phones the photograph follows the copy. The photo is the LCP element: loaded eagerly with high priority, and its box
  * is reserved before it loads (no layout shift).
  */
-export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine }: {
+/**
+ * Optional designed banner (desktop only). Its buttons are painted into the image, so real links are laid over them;
+ * positions are fractions of the 1920×800 artwork. The coded hero below remains for phones/tablets and other languages.
+ */
+export interface HeroBanner { src: string; width: number; height: number; alt: string; links: { label: string; href: string; box: [number, number, number, number] }[] }
+
+export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner }: {
   eyebrow: string | null; title: string; subtitle: string | null; image: string; alt: string;
   cta: { label: string; href: string } | null; cta2: { label: string; href: string } | null;
-  doctorLine: { name: string; quals: string } | null;
+  doctorLine: { name: string; quals: string } | null; banner?: HeroBanner | null;
 }) {
   return (
     <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title">
+      {banner && (
+        <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
+          <h1 id="hero-title-banner" className="sr-only">{title}</h1>
+          <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
+          {banner.links.map((l) => (
+            <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
+          ))}
+        </div>
+      )}
+      <div className={banner ? "lg:hidden" : undefined}>
       <div className="relative grid overflow-hidden rounded-[var(--radius-panel)] bg-gradient-to-br from-[#f1f6ff] via-[#e9f1ff] to-[#dce8ff] shadow-[var(--shadow-card)] lg:min-h-[470px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)]">
         {/* soft decorative circles, as in the banner design */}
         <span className="pointer-events-none absolute -left-20 -top-24 size-72 rounded-full bg-[#cfe0ff]/70" aria-hidden />
@@ -48,6 +64,7 @@ export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doct
             <path d="M0.075 0C0.03 0.2 0.1 0.38 0.058 0.58C0.03 0.72 0.045 0.87 0.082 1" fill="none" stroke="#5f97ff" strokeWidth="9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
+      </div>
       </div>
     </section>
   );

@@ -401,5 +401,13 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/iphone/IMG_6312.HEIC",
     "alt": "Pankaj ENT Hospital building, Singar Nagar, Alambagh"
+  },
+  "banner-hero-en": {
+    "src": "/media/banner-hero-en.webp",
+    "width": 1920,
+    "height": 800,
+    "kind": "banner",
+    "source": "Downloads/1 DEC POST.jpg.jpeg (designed English hero banner, supplied 1 Dec 2026)",
+    "alt": "Pankaj Ear, Nose & Throat Hospital — dedicated ENT hospital in Alambagh, Lucknow"
   }
 }
