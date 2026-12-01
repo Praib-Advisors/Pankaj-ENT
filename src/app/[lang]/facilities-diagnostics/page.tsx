@@ -22,7 +22,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
   ];
   return (
     <>
-      <PageBanner title={t.nav.facilities} subtitle={L("Hearing and balance testing, endoscopy, and an equipped ENT operation theatre.", "श्रवण व संतुलन जाँच, एंडोस्कोपी और सुसज्जित ईएनटी ऑपरेशन थिएटर।")} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.facilities }]} />
+      <PageBanner title={t.nav.facilities} subtitle={L("Hearing and balance testing, endoscopy, and an equipped ENT operation theatre.", "श्रवण व संतुलन जाँच, एंडोस्कोपी और सुसज्जित ईएनटी ऑपरेशन थिएटर।")} image="/media/photo-head-light-exam.webp" imageAlt={L("ENT examination using an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच")} imagePosition="50% 35%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.facilities }]} />
 
       <section className="container-x mt-14 grid items-center gap-10 lg:grid-cols-2">
         <div className="reveal">
@@ -31,7 +31,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
           <p className="lead mt-5">{L("The hospital offers Pure Tone Audiometry (PTA), impedance and free-field audiometry, Otoacoustic Emissions (OAE) and BERA to evaluate hearing problems, including hearing assessment of newborn infants, and a complete work-up for patients with vertigo. A Speech Therapist and an Auditory Verbal Trainer (AVT) are part of the team.", "अस्पताल में प्योर टोन ऑडियोमेट्री, इम्पीडेंस व फ्री-फ़ील्ड ऑडियोमेट्री, OAE और BERA जाँच उपलब्ध है, नवजात शिशुओं की श्रवण जाँच सहित, तथा वर्टिगो की पूरी जाँच। टीम में स्पीच थेरेपिस्ट और ऑडिटरी वर्बल ट्रेनर हैं।")}</p>
           <p className="mt-3 text-[13px] text-muted">{L("Source: pankajent.com/case-details/ (former 'Case Details' page).", "स्रोत: pankajent.com/case-details/")}</p>
         </div>
-        <ClickVideo src="/media/video/vertigo-clinic.mp4" poster="/media/vertigo-clinic-room.webp" title={L("Vertigo clinic walkthrough", "वर्टिगो क्लिनिक")} />
+        <ClickVideo src="/media/video/vertigo-clinic.mp4" poster="/media/procedure-room.webp" title={L("Vertigo clinic walkthrough", "वर्टिगो क्लिनिक")} />
       </section>
 
       {groups.map((g) => {
@@ -43,7 +43,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {items.map((f) => (
                 <article key={f.slug} id={f.slug} className="reveal scroll-mt-28 overflow-hidden rounded-[14px] bg-white shadow-sm">
-                  <div className="relative aspect-[16/10]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
+                  <div className="relative aspect-[3/2]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
                   <div className="p-5"><h3 className="text-[19px] font-semibold text-ink">{pick(f, "name", lang)}</h3><p className="mt-2 text-[15px] leading-7">{pick(f, "summary", lang)}</p></div>
                 </article>
               ))}
@@ -52,13 +52,13 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
         );
       })}
 
-      <section id="equipment" className="inset-x-panel mt-20 scroll-mt-28">
+      <section id="equipment" className="container-x mt-20 scroll-mt-28">
         <div className="panel bg-white px-5 py-12 md:px-12">
           <SectionHeading eyebrow={t.nav.equipment} title={L("Operation Theatre & Endoscopy Equipment", "ऑपरेशन थिएटर एवं एंडोस्कोपी उपकरण")} body={L("Equipment listed on the hospital's existing website. Each item will be marked as confirmed once the hospital verifies the current make and model.", "अस्पताल की वेबसाइट पर सूचीबद्ध उपकरण। अस्पताल द्वारा वर्तमान मेक व मॉडल की पुष्टि पर प्रत्येक को 'पुष्ट' चिह्नित किया जाएगा।")} />
           <div className="mt-10 space-y-5">
             {equipment.map((e, i) => (
-              <article key={e.slug} id={e.slug} className={`reveal grid scroll-mt-28 items-center gap-6 rounded-[14px] border border-lavender p-4 md:grid-cols-[280px_1fr] ${i % 2 ? "md:grid-cols-[1fr_280px]" : ""}`}>
-                <div className={`relative aspect-[4/3] overflow-hidden rounded-[10px] ${i % 2 ? "md:order-2" : ""}`}><Image src={e.image ?? "/media/ot-wide.webp"} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="280px" className="object-cover" /></div>
+              <article key={e.slug} id={e.slug} className={`reveal grid scroll-mt-28 items-center gap-6 rounded-[14px] border border-lavender p-4 ${e.image ? (i % 2 ? "md:grid-cols-[1fr_280px]" : "md:grid-cols-[280px_1fr]") : ""}`}>
+                {e.image && <div className={`relative aspect-[4/3] overflow-hidden rounded-[10px] ${i % 2 ? "md:order-2" : ""}`}><Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="280px" className="object-cover" /></div>}
                 <div>
                   <h3 className="text-[21px] font-semibold text-ink">{e.name}{e.manufacturer && <span className="text-[16px] font-medium text-teal-strong"> · {e.manufacturer}</span>}</h3>
                   <p className="mt-2 text-[15.5px] leading-7">{e.description}</p>

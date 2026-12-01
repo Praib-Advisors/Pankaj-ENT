@@ -150,8 +150,8 @@ export function Header(p: Props) {
   );
 
   const renderLogo = (inverse?: boolean) => (
-    <Link href={p.homeHref} className={cn("flex shrink-0 items-center rounded-[10px]", inverse && "bg-white px-2.5 py-1")} aria-label="Pankaj ENT Hospital — home">
-      <Image src={p.lang === "hi" ? "/media/brand/logo-hindi.png" : "/media/brand/logo.webp"} alt="Pankaj ENT Hospital" width={p.lang === "hi" ? 269 : 239} height={62} priority unoptimized className={cn("w-auto", inverse ? "h-8" : "h-11 md:h-[50px]")} />
+    <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
+      <Image src={p.lang === "hi" ? "/media/brand/logo-hindi.png" : "/media/brand/logo.webp"} alt="Pankaj ENT Hospital" width={p.lang === "hi" ? 269 : 239} height={62} priority unoptimized className={cn("w-auto", inverse ? "h-9 brightness-0 invert min-[1200px]:h-10" : "h-11 md:h-[50px]")} />
     </Link>
   );
 
@@ -160,9 +160,11 @@ export function Header(p: Props) {
       <a href="#main" className="sr-only z-[60] rounded bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{p.labels.skip}</a>
 
       {/* Top information bar (IMCH: navy rounded bar inset 15px) */}
-      <div className="inset-x-panel mt-[10px] hidden rounded-[10px] bg-navy text-white lg:block">
-        <div className="container-x flex h-[38px] items-center justify-between gap-4 text-[13.5px]">
+      <div className="inset-x-panel mt-2 hidden rounded-[10px] bg-navy text-white lg:block">
+        <div className="container-x flex min-h-[40px] items-center justify-between gap-4 py-1.5 text-[13.5px]">
           <div className="flex min-w-0 items-center gap-4 whitespace-nowrap">
+            <a href={`tel:${p.phone}`} className="flex items-center gap-2 font-semibold hover:text-teal" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-4 text-teal" aria-hidden />{p.phoneDisplay}</a>
+            <span className="h-4 w-px bg-white/30" aria-hidden />
             <span className="flex items-center gap-2"><Clock className="size-4 text-teal" aria-hidden />{p.labels.hours}</span>
             <span className="hidden h-4 w-px bg-white/30 min-[1200px]:block" aria-hidden />
             <a href={`mailto:${p.email}`} className={cn("hidden items-center gap-2 hover:text-teal", p.announcement ? "min-[1500px]:flex" : "min-[1200px]:flex")}><Mail className="size-4 text-teal" aria-hidden />{p.labels.email}: {p.email}</a>
@@ -184,27 +186,27 @@ export function Header(p: Props) {
         </div>
       </div>
 
-      {/* Main header card: identity and actions on top, the menu in its own navy bar below */}
+      {/* Phones/tablets: white bar with logo, call, book and menu. Desktop: one navy bar with the logo beside the menu
+          (Book Appointment lives in the hero and the phone number in the top bar, so they are not repeated here). */}
       <header className="relative z-40">
-        <div className="inset-x-panel mt-0 bg-white lg:mt-[10px] lg:rounded-[var(--radius-panel)] lg:shadow-[0_6px_24px_-16px_rgb(25_34_115/0.3)]">
-          <div className="container-x flex h-[70px] items-center justify-between gap-3 lg:h-[72px]">
+        <div className="inset-x-panel mt-0 bg-white lg:mt-2 lg:bg-transparent">
+          <div className="container-x flex h-[70px] items-center justify-between gap-3 lg:hidden">
             {renderLogo()}
             <div className="flex items-center gap-2 md:gap-3">
-              <a href={`tel:${p.phone}`} className="group hidden h-[46px] items-center whitespace-nowrap rounded-[23px] border border-navy bg-white pl-[4px] pr-5 text-navy transition-colors hover:bg-page lg:flex" aria-label={`${p.labels.call} ${p.phoneDisplay}`}>
-                <span className="grid size-[38px] place-items-center rounded-full bg-gradient-to-r from-blue-1 to-blue-2 text-white transition-transform group-hover:rotate-12"><Phone className="size-[18px]" aria-hidden /></span>
-                <span className="ml-3 text-[15px] font-semibold">{p.phoneDisplay}</span>
-              </a>
               <Link href={p.bookHref} className="hidden h-[46px] items-center gap-3 whitespace-nowrap rounded-[23px] bg-gradient-to-r from-blue-1 to-blue-2 px-5 text-[15px] font-medium text-white transition-shadow hover:shadow-[0_10px_24px_-10px_var(--color-blue-1)] md:flex">
                 {p.labels.book} <ArrowRight className="size-4" aria-hidden />
               </Link>
               <a href={`tel:${p.phone}`} className="grid size-11 place-items-center rounded-full bg-page text-navy md:hidden" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
-              <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-11 place-items-center rounded-full text-navy lg:hidden" aria-label={p.labels.menu}>
+              <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-11 place-items-center rounded-full text-navy" aria-label={p.labels.menu}>
                 <Menu className="size-7" />
               </button>
             </div>
           </div>
-          <div className="hidden rounded-b-[var(--radius-panel)] bg-navy lg:block">
-            <div className="container-x flex h-[46px] items-stretch justify-center py-[3px]">{renderNav(false)}</div>
+          <div className="hidden rounded-[var(--radius-panel)] bg-navy shadow-[0_6px_24px_-16px_rgb(25_34_115/0.45)] lg:block">
+            <div className="container-x flex h-[60px] items-center justify-between gap-4">
+              {renderLogo(true)}
+              {renderNav(false)}
+            </div>
           </div>
         </div>
 

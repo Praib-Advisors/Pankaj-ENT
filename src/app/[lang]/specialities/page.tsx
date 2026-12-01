@@ -22,7 +22,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
   const kinds = { treatment: L("Treatment", "उपचार"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   return (
     <>
-      <PageBanner title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी क्रम में जैसे मरीज़ देखभाल खोजते हैं।")} image="/media/ot-microscope-surgery.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
+      <PageBanner title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी क्रम में जैसे मरीज़ देखभाल खोजते हैं।")} image="/media/photo-consultation.webp" imageAlt={L("Dr. Pankaj Srivastava explaining findings to a patient", "डॉ. पंकज श्रीवास्तव मरीज़ को जाँच के परिणाम समझाते हुए")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
       <nav aria-label={L("Departments", "विभाग")} className="container-x mt-10 flex flex-wrap justify-center gap-2">
         {specs.map((sp) => <a key={sp.slug} href={`#${sp.slug}`} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium text-navy hover:border-navy">{pick(sp, "name", lang)}</a>)}
       </nav>
@@ -56,7 +56,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
           </section>
         );
       })}
-      <section className="inset-x-panel mt-20">
+      <section className="container-x mt-20">
         <div className="panel bg-white px-5 py-12 shadow-[var(--shadow-card)] md:px-12">
           <SectionHeading eyebrow={t.home.symptomEyebrow} title={t.home.symptomTitle} body={t.home.symptomBody} />
           <div className="mt-10"><SymptomFinder lang={lang} services={Object.fromEntries(trs.map((x) => [x.slug, { title: pick(x, "short_title", lang), href: h(`/${x.slug}/`) }]))} specialities={Object.fromEntries(specs.map((x) => [x.slug, { name: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }]))} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} /></div>

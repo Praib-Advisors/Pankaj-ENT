@@ -24,7 +24,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
   return (
     <>
       <JsonLd data={hospitalJsonLd(hp, await siteUrl())} />
-      <PageBanner title={L("Contact & Directions", "संपर्क एवं रास्ता")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/hospital-side-view.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
+      <PageBanner title={L("Contact & Directions", "संपर्क एवं रास्ता")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/photo-exterior.webp" imageAlt={L("Pankaj ENT Hospital building, Singar Nagar, Alambagh", "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
       <section className="container-x mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: MapPin, title: L("Address", "पता"), body: <address className="not-italic">{lang === "hi" ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city}, ${hp.state} ${hp.pincode}`}</address>, action: <a href={hp.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-1 underline">{t.cta.directions}</a> },
@@ -33,7 +33,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
           { icon: Clock, title: L("OPD timings", "ओपीडी समय"), body: <p>{lang === "hi" ? s.opdHours.hi : s.opdHours.en}</p>, action: null },
         ].map((c) => <div key={c.title} className="reveal card p-6"><span className="grid size-12 place-items-center rounded-full bg-teal/15 text-teal-strong"><c.icon className="size-6" aria-hidden /></span><h2 className="mt-4 text-[19px] font-semibold text-ink">{c.title}</h2><div className="mt-2 text-[15px] leading-7">{c.body}</div>{c.action && <div className="mt-3 text-[14.5px]">{c.action}</div>}</div>)}
       </section>
-      <section className="container-x mt-6"><p className="flex items-center gap-3 rounded-[12px] bg-[#fff5f5] p-4 text-[15px] text-[#7a1010]"><Siren className="size-5 shrink-0" aria-hidden />{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></section>
+      <section className="container-x mt-6"><p className="flex items-center gap-3 rounded-[12px] border border-lavender-2 bg-white p-4 text-[15px] text-ink"><Siren className="size-5 shrink-0 text-navy" aria-hidden />{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></section>
       <section className="container-x mt-12 grid gap-8 lg:grid-cols-2">
         <div className="overflow-hidden rounded-[16px] bg-white shadow-[var(--shadow-card)]">
           <iframe title={L("Map showing Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का नक्शा")} src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`} className="h-[420px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />

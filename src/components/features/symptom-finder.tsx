@@ -31,7 +31,7 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
             </button>
           ))}
         </div>
-        <div className="mt-5 rounded-[10px] border border-[#f5c2c2] bg-[#fff5f5] p-4 text-[14px] leading-6 text-[#7a1010]" role="note">
+        <div className="mt-5 rounded-[10px] border border-lavender-2 bg-page p-4 text-[14px] leading-6 text-ink" role="note">
           <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" aria-hidden />{hi ? "तुरंत 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग जाएँ यदि:" : "Call 112 or go to the nearest emergency department now if there is:"}</p>
           <ul className="mt-2 list-disc pl-5">{RED_FLAGS.map((r) => <li key={r.en}>{hi ? r.hi : r.en}</li>)}</ul>
         </div>

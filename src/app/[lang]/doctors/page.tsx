@@ -18,11 +18,11 @@ export default async function Doctors({ params }: { params: Promise<{ lang: Lang
   const [doctors, schedules, map, specs] = await Promise.all([getDoctors(db), getDoctorSchedules(db), getDoctorSpecialityMap(db), getSpecialities(db)]);
   return (
     <>
-      <PageBanner title={L("Doctors & OPD Schedule", "डॉक्टर एवं ओपीडी समय")} subtitle={L("Verified doctor profiles and OPD timings maintained in one place.", "सत्यापित डॉक्टर प्रोफ़ाइल और ओपीडी समय एक ही स्थान पर।")} image="/media/surgical-team.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors }]} />
+      <PageBanner title={L("Doctors & OPD Schedule", "डॉक्टर एवं ओपीडी समय")} subtitle={L("Verified doctor profiles and OPD timings maintained in one place.", "सत्यापित डॉक्टर प्रोफ़ाइल और ओपीडी समय एक ही स्थान पर।")} image="/media/photo-team.webp" imageAlt={L("Dr. Pankaj Srivastava with members of the hospital team", "डॉ. पंकज श्रीवास्तव अस्पताल टीम के साथ")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors }]} />
       <div className="container-x mt-14 space-y-8">
         {doctors.map((d) => (
           <article key={d.id} className="reveal grid overflow-hidden rounded-[18px] bg-white shadow-[var(--shadow-card)] md:grid-cols-[320px_1fr]">
-            <div className="relative aspect-[442/580] md:aspect-auto md:min-h-[420px]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="320px" className="object-cover object-top" /></div>
+            <div className="relative aspect-[442/580] md:aspect-auto md:min-h-[420px]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="320px" className="object-cover object-[50%_20%]" /></div>
             <div className="min-w-0 p-6 md:p-9">
               <h2 className="text-[28px] font-semibold text-ink">{pick(d, "full_name", lang)}</h2>
               <p className="mt-1 text-[17px] font-medium text-teal-strong">{d.qualifications}</p>

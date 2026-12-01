@@ -54,10 +54,10 @@ export const FEATURE_FLAGS: Array<{ key: string; enabled: boolean; description: 
 ];
 
 export const SPECIALITIES = [
-  { slug: "ear-hearing-balance", name: "Ear, Hearing & Balance", nameHi: "कान, श्रवण एवं संतुलन", icon: "ear", image: "/media/ot-microscope-surgery.webp", summary: "Ear surgery, hearing tests, hearing aids, cochlear implants and vertigo evaluation.", summaryHi: "कान की सर्जरी, श्रवण जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट और वर्टिगो जाँच।" },
-  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक एवं साइनस", icon: "wind", image: "/media/endoscopy-system.webp", summary: "Nasal endoscopy, septoplasty, sinus surgery and allergy care.", summaryHi: "नाक की एंडोस्कोपी, सेप्टोप्लास्टी, साइनस सर्जरी और एलर्जी देखभाल।" },
-  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ एवं वाणी", icon: "mic-vocal", image: "/media/ot-throat-surgery.webp", summary: "Tonsil and laryngeal surgery, laser procedures, voice clinic and speech therapy.", summaryHi: "टॉन्सिल व स्वर तंत्र सर्जरी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी।" },
-  { slug: "head-neck", name: "Head & Neck", nameHi: "सिर एवं गर्दन", icon: "shield-plus", image: "/media/ot-head-neck-surgery.webp", summary: "Neck lump evaluation, head and neck tumour surgery and salivary gland procedures.", summaryHi: "गर्दन की गांठ की जाँच, सिर-गर्दन ट्यूमर सर्जरी और लार ग्रंथि प्रक्रियाएँ।" },
+  { slug: "ear-hearing-balance", name: "Ear, Hearing & Balance", nameHi: "कान, श्रवण एवं संतुलन", icon: "ear", image: "/media/photo-head-light-exam.webp", summary: "Ear surgery, hearing tests, hearing aids, cochlear implants and vertigo evaluation.", summaryHi: "कान की सर्जरी, श्रवण जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट और वर्टिगो जाँच।" },
+  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक एवं साइनस", icon: "wind", image: "/media/procedure-room.webp", summary: "Nasal endoscopy, septoplasty, sinus surgery and allergy care.", summaryHi: "नाक की एंडोस्कोपी, सेप्टोप्लास्टी, साइनस सर्जरी और एलर्जी देखभाल।" },
+  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ एवं वाणी", icon: "mic-vocal", image: "/media/ot-wide.webp", summary: "Tonsil and laryngeal surgery, laser procedures, voice clinic and speech therapy.", summaryHi: "टॉन्सिल व स्वर तंत्र सर्जरी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी।" },
+  { slug: "head-neck", name: "Head & Neck", nameHi: "सिर एवं गर्दन", icon: "shield-plus", image: "/media/surgical-team-crop.webp", summary: "Neck lump evaluation, head and neck tumour surgery and salivary gland procedures.", summaryHi: "गर्दन की गांठ की जाँच, सिर-गर्दन ट्यूमर सर्जरी और लार ग्रंथि प्रक्रियाएँ।" },
 ];
 
 export const DOCTORS = [
@@ -69,8 +69,8 @@ export const DOCTORS = [
     designationHi: "निदेशक, पंकज ईएनटी अस्पताल · वरिष्ठ परामर्शदाता ईएनटी एवं सिर-गर्दन सर्जन",
     qualifications: "M.B.B.S., M.S. (ENT)",
     languages: "Hindi, English",
-    photo: "/media/dr-pankaj-srivastava.webp",
-    photoAlt: "Dr. Pankaj Srivastava, ENT and Head & Neck Surgeon, seated in his consultation room",
+    photo: "/media/photo-director.webp",
+    photoAlt: "Dr. Pankaj Srivastava, Director, in his ENT consultation room",
     status: "active" as const,
     specialities: ["ear-hearing-balance", "nose-sinus", "throat-voice-speech", "head-neck"],
     verificationNote: "Medical registration (SMR/NMR) number, OPD days/timings and the single spelling of the surname (Srivastava/Shrivastava) to be confirmed by the hospital (PDF-A #6, PDF-B p.4). Experience shown as qualification year to avoid the 25+/30+ conflict on the live site.",
@@ -132,10 +132,10 @@ export const DOCTORS = [
 ];
 
 export const FACILITIES = [
-  { slug: "audiology", name: "Audiology & Hearing Assessment", nameHi: "ऑडियोलॉजी एवं श्रवण जाँच", category: "diagnostic", image: "/media/audiometry-booth.webp", summary: "Sound-treated testing for Pure Tone Audiometry, impedance, free-field audiometry, OAE and BERA, including hearing assessment of newborn infants." },
+  { slug: "audiology", name: "Audiology & Hearing Assessment", nameHi: "ऑडियोलॉजी एवं श्रवण जाँच", category: "diagnostic", image: "/media/photo-audiometry.webp", summary: "Sound-treated testing for Pure Tone Audiometry, impedance, free-field audiometry, OAE and BERA, including hearing assessment of newborn infants." },
   { slug: "vertigo-clinic", name: "Vertigo Clinic", nameHi: "वर्टिगो क्लिनिक", category: "clinic", image: "/media/vertigo-clinic-room.webp", summary: "A complete work-up for patients with vertigo and balance problems." },
-  { slug: "endoscopy", name: "Endoscopy Unit", nameHi: "एंडोस्कोपी यूनिट", category: "diagnostic", image: "/media/endoscopy-system.webp", summary: "Diagnostic ENT endoscopy with an HD camera system for the nose, sinuses, ear, throat and voice box." },
-  { slug: "operation-theatre", name: "Operation Theatre", nameHi: "ऑपरेशन थिएटर", category: "surgical", image: "/media/ot-wide.webp", summary: "ENT operation theatre with operating microscopes, endoscopic systems, anaesthesia workstation and patient monitoring." },
+  { slug: "endoscopy", name: "Endoscopy Unit", nameHi: "एंडोस्कोपी यूनिट", category: "diagnostic", image: "/media/photo-endoscopy-unit.webp", summary: "Diagnostic ENT endoscopy with an HD camera system for the nose, sinuses, ear, throat and voice box." },
+  { slug: "operation-theatre", name: "Operation Theatre", nameHi: "ऑपरेशन थिएटर", category: "surgical", image: "/media/photo-operation-theatre.webp", summary: "ENT operation theatre with operating microscopes, endoscopic systems, anaesthesia workstation and patient monitoring." },
   { slug: "speech-therapy", name: "Speech Therapy & AVT", nameHi: "स्पीच थेरेपी एवं AVT", category: "clinic", image: "/media/illus-ent-exam-child.webp", summary: "Speech therapist and auditory verbal trainer for speech, language and post-implant rehabilitation." },
   { slug: "voice-clinic", name: "Voice Clinic", nameHi: "वॉइस क्लिनिक", category: "clinic", image: "/media/illus-voice.webp", summary: "Evaluation of voice and vocal cord disorders including stroboscopy." },
   { slug: "allergy-clinic", name: "Allergy Clinic", nameHi: "एलर्जी क्लिनिक", category: "clinic", image: "/media/illus-nose-exam.webp", summary: "Evaluation and management of nasal allergy." },
@@ -150,8 +150,8 @@ export const EQUIPMENT = [
   { slug: "operating-microscopes", facility: "operation-theatre", name: "Operating microscopes with multiple display units", manufacturer: "Carl Zeiss", description: "Surgical microscopes providing magnified, illuminated views for microscopic ear and laryngeal surgery, with display units for the surgical team.", usedFor: "Micro-ear surgery, microlaryngeal surgery", image: "/media/ot-microscope-surgery.webp", sourceNote: "Listed as 'Carl Zeis sensara operating microscopes with multiple display unit' — exact model to be confirmed" },
   { slug: "endoscopic-system", facility: "endoscopy", name: "Endoscopic system with HD camera", manufacturer: "KARL STORZ", description: "Rigid endoscopes, light source, HD camera and monitor for diagnostic endoscopy and endoscopic sinus surgery.", usedFor: "Nasal, sinus, ear and laryngeal endoscopy; FESS", image: "/media/endoscopy-system.webp", sourceNote: "Listed as 'STORZ TOPLINE endoscopic system with monitor Spykar HD Camera System' — camera model to be confirmed" },
   { slug: "microdebrider", facility: "operation-theatre", name: "Microdebrider for sinus surgery", manufacturer: "Medtronic", description: "A powered instrument that removes soft tissue such as polyps with precision during endoscopic sinus surgery.", usedFor: "Endoscopic sinus surgery, polypectomy", image: "/media/ot-complete.webp", sourceNote: "Listed as 'Medtronic microdebrider for Sinus surgeries'" },
-  { slug: "stroboscope", facility: "voice-clinic", name: "Stroboscope", manufacturer: "KARL STORZ", description: "Uses synchronised flashing light to show vocal fold vibration in slow motion for voice assessment.", usedFor: "Voice clinic evaluation", image: "/media/endoscopy-system.webp", sourceNote: "Listed as 'STORZ Stroboscope'" },
-  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", image: "/media/ot-wide.webp", sourceNote: "Listed as 'System Coblator Units' — manufacturer to be confirmed" },
+  { slug: "stroboscope", facility: "voice-clinic", name: "Stroboscope", manufacturer: "KARL STORZ", description: "Uses synchronised flashing light to show vocal fold vibration in slow motion for voice assessment.", usedFor: "Voice clinic evaluation", image: null, sourceNote: "Listed as 'STORZ Stroboscope'" },
+  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", image: null, sourceNote: "Listed as 'System Coblator Units' — manufacturer to be confirmed" },
   { slug: "co2-laser", facility: "operation-theatre", name: "CO₂ laser with micromanipulator", manufacturer: null, description: "Surgical CO₂ laser coupled to the operating microscope through a micromanipulator for precise laryngeal and selected nasal procedures.", usedFor: "Laser microlaryngeal surgery", image: "/media/laser-unit.webp", sourceNote: "Listed as 'LOKTAL radiofrequency CO2 Laser with micromanupulator' — manufacturer/model to be confirmed" },
 ];
 
@@ -173,7 +173,7 @@ export const GENERAL_FAQS: FaqSeed[] = [
 ];
 
 export const BANNERS = [
-  { eyebrow: "पंकज नाक, कान एवं गला अस्पताल", eyebrowHi: "पंकज नाक, कान एवं गला अस्पताल", title: "Dedicated ENT Hospital in Alambagh, Lucknow", titleHi: "आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल", subtitle: "Ear, nose, throat and head & neck care with audiology, speech therapy, endoscopy and operation theatre facilities under one roof.", subtitleHi: "ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी और ऑपरेशन थिएटर सुविधाओं के साथ कान, नाक, गला व सिर-गर्दन की देखभाल एक ही स्थान पर।", image: "/media/hospital-exterior-wide.webp", imageMobile: "/media/hospital-facade.webp", alt: "Pankaj ENT Hospital building in Singar Nagar, Alambagh, Lucknow", cta: ["Book Appointment", "अपॉइंटमेंट बुक करें", "/book-appointment/"], cta2: ["Explore Specialities", "विभाग देखें", "/specialities/"] },
+  { eyebrow: "Pankaj Ear, Nose & Throat Hospital", eyebrowHi: "पंकज नाक, कान एवं गला अस्पताल", title: "Dedicated ENT Hospital in Alambagh, Lucknow", titleHi: "आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल", subtitle: "Ear, nose, throat and head & neck care with audiology, speech therapy, endoscopy and operation theatre facilities under one roof.", subtitleHi: "ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी और ऑपरेशन थिएटर सुविधाओं के साथ कान, नाक, गला व सिर-गर्दन की देखभाल एक ही स्थान पर।", image: "/media/photo-exterior.webp", imageMobile: "/media/photo-exterior.webp", alt: "Pankaj ENT Hospital building, Singar Nagar, Alambagh, Lucknow", cta: ["Book Appointment", "अपॉइंटमेंट बुक करें", "/book-appointment/"], cta2: ["Explore Specialities", "विभाग देखें", "/specialities/"] },
   { eyebrow: "Diagnosis & surgical care", eyebrowHi: "निदान एवं सर्जिकल देखभाल", title: "ENT Diagnosis and Surgical Care", titleHi: "ईएनटी निदान एवं सर्जिकल देखभाल", subtitle: "Microscope- and endoscope-assisted ear, nose and throat procedures, planned after careful evaluation and explained clearly before treatment.", subtitleHi: "माइक्रोस्कोप व एंडोस्कोप की सहायता से कान, नाक व गले की प्रक्रियाएँ — सावधानीपूर्वक जाँच के बाद और इलाज से पहले स्पष्ट जानकारी के साथ।", image: "/media/ot-microscope-surgery.webp", imageMobile: "/media/ot-portrait.webp", alt: "ENT surgical team operating with an operating microscope at Pankaj ENT Hospital", cta: ["View Treatments", "उपचार देखें", "/specialities/"], cta2: ["Facilities & Diagnostics", "सुविधाएँ एवं जाँच", "/facilities-diagnostics/"] },
   { eyebrow: "Hearing care", eyebrowHi: "श्रवण देखभाल", title: "Hearing Care from Tests to Cochlear Implants", titleHi: "श्रवण जाँच से कॉक्लियर इम्प्लांट तक", subtitle: "Audiometry, OAE and BERA, hearing aids, speech therapy and cochlear implant evaluation for children and adults.", subtitleHi: "बच्चों व वयस्कों के लिए ऑडियोमेट्री, OAE, BERA, हियरिंग एड, स्पीच थेरेपी और कॉक्लियर इम्प्लांट मूल्यांकन।", image: "/media/audiometry-booth.webp", imageMobile: "/media/audiometry-booth.webp", alt: "Audiologist conducting a hearing test in the sound-treated audiometry booth", cta: ["Hearing Care", "श्रवण देखभाल", "/cochlear-implant-surgery-in-lucknow/"], cta2: ["Hearing Questionnaire", "श्रवण प्रश्नावली", "/hearing-check/"] },
   { eyebrow: "Insurance guidance", eyebrowHi: "बीमा मार्गदर्शन", title: "Insurance, TPA & Ayushman Bharat Guidance", titleHi: "बीमा, टीपीए एवं आयुष्मान भारत मार्गदर्शन", subtitle: "Our insurance desk helps you understand cashless and reimbursement options. Coverage and eligibility are subject to insurer, TPA and scheme verification.", subtitleHi: "हमारी बीमा डेस्क कैशलेस व प्रतिपूर्ति विकल्प समझने में मदद करती है। कवरेज व पात्रता बीमा कंपनी, टीपीए और योजना के सत्यापन पर निर्भर है।", image: "/media/hospital-entrance.webp", imageMobile: "/media/hospital-entrance-close.webp", alt: "Main entrance of Pankaj ENT Hospital", cta: ["Insurance & TPA", "बीमा एवं टीपीए", "/insurance-tpa/"], cta2: ["Ayushman Bharat", "आयुष्मान भारत", "/ayushman-bharat/"] },
@@ -218,6 +218,29 @@ export const GALLERY: Array<{ url: string; alt: string; category: string; repres
   { url: "/media/vertigo-clinic-room.webp", alt: "Vertigo clinic walkthrough (video)", category: "video", video: "/media/video/vertigo-clinic.mp4", title: "Vertigo clinic walkthrough" },
   { url: "/media/endoscopy-system.webp", alt: "ENT endoscopy view (video)", category: "video", video: "/media/video/ent-endoscopy.mp4", title: "ENT endoscopy view" },
   { url: "/media/waiting-area.webp", alt: "OPD consultation (video)", category: "video", video: "/media/video/opd-consultation.mp4", title: "OPD consultation" },
+];
+
+// November 2026 photo shoot (scripts/export-photos.mjs). One frame per subject; burst repeats and "- Copy" files are excluded.
+// Patient-identifiable frames are listed in docs/photo-shoot-content.md and need written consent before publication.
+export const SHOOT_GALLERY: Array<{ name: string; alt: string; altHi: string; category: string }> = [
+  { name: "photo-exterior", alt: "Pankaj ENT Hospital building, Singar Nagar, Alambagh", altHi: "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग", category: "hospital" },
+  { name: "photo-entrance", alt: "Glass entrance doors leading into the hospital lobby", altHi: "अस्पताल लॉबी का काँच का प्रवेश द्वार", category: "hospital" },
+  { name: "photo-reception", alt: "Reception desk of Pankaj ENT Hospital", altHi: "पंकज ईएनटी अस्पताल का रिसेप्शन", category: "hospital" },
+  { name: "photo-lobby", alt: "Ground-floor lobby with the registration counter and seating", altHi: "भूतल लॉबी, पंजीकरण काउंटर व बैठने की जगह", category: "facilities" },
+  { name: "photo-waiting-hall", alt: "OPD waiting hall with patient seating", altHi: "ओपीडी प्रतीक्षा कक्ष", category: "facilities" },
+  { name: "photo-lounge", alt: "Lounge with the hospital's certificates and awards", altHi: "प्रमाणपत्रों व सम्मानों वाला लाउंज", category: "facilities" },
+  { name: "photo-director", alt: "Dr. Pankaj Srivastava, Director, in his ENT consultation room", altHi: "डॉ. पंकज श्रीवास्तव, निदेशक, अपने परामर्श कक्ष में", category: "doctors" },
+  { name: "photo-ent-examination", alt: "Dr. Pankaj Srivastava examining a patient's ear with an otoscope", altHi: "डॉ. पंकज श्रीवास्तव ओटोस्कोप से कान की जाँच करते हुए", category: "doctors" },
+  { name: "photo-consultation", alt: "Dr. Pankaj Srivastava explaining findings to a patient", altHi: "डॉ. पंकज श्रीवास्तव मरीज़ को जाँच के परिणाम समझाते हुए", category: "doctors" },
+  { name: "photo-head-light-exam", alt: "ENT examination using an LED headlight", altHi: "एलईडी हेडलाइट से ईएनटी जाँच", category: "doctors" },
+  { name: "photo-team", alt: "Dr. Pankaj Srivastava with members of the hospital team", altHi: "डॉ. पंकज श्रीवास्तव अस्पताल टीम के साथ", category: "events" },
+  { name: "photo-audiometry", alt: "Hearing test in the sound-treated audiometry booth", altHi: "ध्वनि-रोधी ऑडियोमेट्री बूथ में श्रवण जाँच", category: "equipment" },
+  { name: "photo-audiometer", alt: "Audiometer console used for hearing tests", altHi: "श्रवण जाँच हेतु ऑडियोमीटर", category: "equipment" },
+  { name: "photo-hearing-aid-counselling", alt: "Hearing-aid counselling at the audiology desk", altHi: "ऑडियोलॉजी डेस्क पर हियरिंग एड परामर्श", category: "facilities" },
+  { name: "photo-hearing-aid-fitting", alt: "Behind-the-ear hearing aid fitted on a patient", altHi: "मरीज़ को लगाया गया कान के पीछे वाला हियरिंग एड", category: "equipment" },
+  { name: "photo-endoscopy-unit", alt: "ENT endoscopy unit with HD camera tower and examination chair", altHi: "एचडी कैमरा टावर व जाँच कुर्सी वाली ईएनटी एंडोस्कोपी यूनिट", category: "equipment" },
+  { name: "photo-operation-theatre", alt: "Operation theatre with operating table and ceiling lights", altHi: "ऑपरेशन टेबल व सीलिंग लाइट वाला ऑपरेशन थिएटर", category: "operation_theatre" },
+  { name: "photo-ward", alt: "In-patient room with electric beds and bedside monitoring", altHi: "इलेक्ट्रिक बेड व मॉनिटरिंग वाला भर्ती कक्ष", category: "facilities" },
 ];
 
 export const NOTIFICATION_TEMPLATES = [

@@ -257,5 +257,149 @@
     "height": 600,
     "kind": "illustrative",
     "source": "assets/originals/treatments/3641-Nose-Surgery-in-Lucknow.webp"
+  },
+  "photo-ent-examination": {
+    "src": "/media/photo-ent-examination.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4340.JPG",
+    "alt": "Dr. Pankaj Srivastava examining a patient's ear with an otoscope in the ENT consultation room"
+  },
+  "photo-consultation": {
+    "src": "/media/photo-consultation.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4364.JPG",
+    "alt": "Dr. Pankaj Srivastava explaining findings to a patient at his consultation desk"
+  },
+  "photo-director": {
+    "src": "/media/photo-director.webp",
+    "width": 2413,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4357.JPG",
+    "alt": "Dr. Pankaj Srivastava, Director, in his ENT consultation room"
+  },
+  "photo-team": {
+    "src": "/media/photo-team.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4368.JPG",
+    "alt": "Dr. Pankaj Srivastava with members of the Pankaj ENT Hospital team"
+  },
+  "photo-head-light-exam": {
+    "src": "/media/photo-head-light-exam.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4361.JPG",
+    "alt": "ENT examination using an LED headlight"
+  },
+  "photo-reception": {
+    "src": "/media/photo-reception.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4311.JPG",
+    "alt": "Reception desk of Pankaj ENT Hospital"
+  },
+  "photo-entrance": {
+    "src": "/media/photo-entrance.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4310.JPG",
+    "alt": "Glass entrance doors leading into the hospital lobby"
+  },
+  "photo-lobby": {
+    "src": "/media/photo-lobby.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4307.JPG",
+    "alt": "Ground-floor lobby with the registration counter and seating"
+  },
+  "photo-waiting-hall": {
+    "src": "/media/photo-waiting-hall.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4315.JPG",
+    "alt": "OPD waiting hall with patient seating"
+  },
+  "photo-lounge": {
+    "src": "/media/photo-lounge.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4392.JPG",
+    "alt": "Lounge with the hospital's certificates and awards"
+  },
+  "photo-ward": {
+    "src": "/media/photo-ward.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4389.JPG",
+    "alt": "In-patient room with an electric bed and bedside monitoring"
+  },
+  "photo-audiometry": {
+    "src": "/media/photo-audiometry.webp",
+    "width": 4032,
+    "height": 2688,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/iphone/IMG_6358.HEIC",
+    "alt": "Audiologist conducting a hearing test in the sound-treated audiometry booth"
+  },
+  "photo-audiometer": {
+    "src": "/media/photo-audiometer.webp",
+    "width": 3024,
+    "height": 2268,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/iphone/IMG_6365.HEIC",
+    "alt": "Audiometer console used for hearing tests"
+  },
+  "photo-hearing-aid-counselling": {
+    "src": "/media/photo-hearing-aid-counselling.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4328.JPG",
+    "alt": "Hearing-aid counselling at the audiology desk"
+  },
+  "photo-hearing-aid-fitting": {
+    "src": "/media/photo-hearing-aid-fitting.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4324.JPG",
+    "alt": "Behind-the-ear hearing aid fitted on a patient"
+  },
+  "photo-endoscopy-unit": {
+    "src": "/media/photo-endoscopy-unit.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4372.JPG",
+    "alt": "ENT endoscopy unit with the HD camera tower and examination chair"
+  },
+  "photo-operation-theatre": {
+    "src": "/media/photo-operation-theatre.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4379.JPG",
+    "alt": "Operation theatre with operating table and ceiling lights"
+  },
+  "photo-exterior": {
+    "src": "/media/photo-exterior.webp",
+    "width": 4032,
+    "height": 2688,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/iphone/IMG_6312.HEIC",
+    "alt": "Pankaj ENT Hospital building, Singar Nagar, Alambagh"
   }
 }

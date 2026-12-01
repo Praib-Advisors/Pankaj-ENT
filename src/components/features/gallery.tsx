@@ -16,6 +16,8 @@ export function Gallery({ items, categories, limit, labels }: { items: GalleryIt
   const filtered = items.filter((i) => cat === "all" || i.category === cat);
   const visible = filtered.slice(0, shown);
   const cur = open !== null ? filtered[open] : null;
+  // A video whose poster is also shown as a photo gets a plain tile, so the same photograph never appears twice.
+  const photoUrls = new Set(items.filter((i) => !i.video).map((i) => i.url));
 
   useEffect(() => {
     if (open === null) return;
@@ -42,7 +44,9 @@ export function Gallery({ items, categories, limit, labels }: { items: GalleryIt
         {visible.map((it, i) => (
           <li key={it.id}>
             <button type="button" onClick={(e) => { lastFocus.current = e.currentTarget; setOpen(i); }} className="group relative block aspect-[16/11] w-full overflow-hidden rounded-[12px] bg-lavender shadow-[0_8px_18px_-12px_rgb(25_34_115/0.5)]" aria-label={`${it.video ? "Play video: " : "Open image: "}${it.title ?? it.alt}`}>
-              <Image src={it.url} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              {it.video && photoUrls.has(it.url)
+                ? <span className="absolute inset-0 bg-gradient-to-br from-navy to-blue-1" aria-hidden><span className="absolute inset-x-3 bottom-3 text-left text-[13.5px] font-medium leading-snug text-white">{it.title ?? it.alt}</span></span>
+                : <Image src={it.url} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
               {it.video && <span className="absolute inset-0 grid place-items-center bg-navy/30"><span className="grid size-14 place-items-center rounded-full bg-white/95 text-navy shadow-lg"><Play className="ml-0.5 size-6" aria-hidden /></span></span>}
               {it.representative && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{labels.representative}</span>}
             </button>

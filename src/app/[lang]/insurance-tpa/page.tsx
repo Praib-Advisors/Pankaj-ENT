@@ -7,6 +7,7 @@ import { PageBanner, SectionHeading, Notice } from "@/components/site/blocks";
 import { InsuranceDirectory } from "@/components/features/insurance-directory";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
+import { TPA_BOARD } from "@/content/hospital-boards";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -19,7 +20,7 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
   const [insurers, faqs] = await Promise.all([getInsurers(db), getFaqs(db, "insurance")]);
   return (
     <>
-      <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/hospital-entrance.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
+      <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/photo-reception.webp" imageAlt={L("Reception desk of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का रिसेप्शन")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
       <div className="container-x mt-12">
         <Notice tone="warn"><strong>{L("Important:", "महत्वपूर्ण:")}</strong> {L("The insurance desk is a facilitator. Approval, eligibility and the amount covered are decided by your insurer or TPA, and a request can be declined or partially approved. Please check before planned treatment.", "बीमा डेस्क केवल सहायक है। स्वीकृति, पात्रता और कवर राशि आपकी बीमा कंपनी/टीपीए तय करती है; अनुरोध अस्वीकार या आंशिक रूप से स्वीकृत हो सकता है।")}</Notice>
       </div>
@@ -53,7 +54,13 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
         <SectionHeading id="dir-h" eyebrow={L("Directory", "सूची")} title={L("Insurers & TPAs", "बीमा कंपनियाँ एवं टीपीए")} body={L("Text list maintained by hospital staff. For reference only — verify with your insurer/TPA and our desk.", "अस्पताल स्टाफ़ द्वारा अद्यतन सूची। केवल संदर्भ हेतु — बीमा कंपनी/टीपीए व डेस्क से पुष्टि करें।")} />
         <div className="mt-8">
           {insurers.length ? <InsuranceDirectory items={insurers} hi={hi} /> : (
-            <div className="card flex flex-col items-center gap-3 p-8 text-center"><ShieldAlert className="size-10 text-teal-strong" aria-hidden /><p className="max-w-2xl text-[16px] leading-7">{L("The current insurer and TPA empanelment list is being confirmed in writing with the hospital and will appear here once verified. Please call the insurance desk to check your policy.", "वर्तमान बीमा कंपनी व टीपीए सूची की अस्पताल से लिखित पुष्टि की जा रही है और सत्यापन के बाद यहाँ दिखेगी। कृपया बीमा डेस्क को कॉल करें।")}</p></div>
+            <div className="card p-6 md:p-8">
+              <h3 className="text-[19px] font-semibold text-ink">{L("Listed on the hospital's TPA board", "अस्पताल के टीपीए बोर्ड पर सूचीबद्ध")}</h3>
+              <ul className="mt-5 grid gap-x-6 gap-y-2.5 text-[15px] text-ink sm:grid-cols-2 lg:grid-cols-3">
+                {TPA_BOARD.map((n) => <li key={n} className="flex items-start gap-2.5 rounded-[8px] bg-page px-3 py-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />{n}</li>)}
+              </ul>
+              <p className="mt-5 flex gap-2.5 text-[14px] leading-6 text-body"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#8a5a00]" aria-hidden />{L("Empanelments change from time to time. Please confirm that your insurer or TPA is currently accepted, and whether cashless treatment applies, with the insurance desk before planned treatment.", "सूचीकरण समय-समय पर बदलता है। योजनाबद्ध उपचार से पहले बीमा डेस्क से पुष्टि करें कि आपकी बीमा कंपनी/टीपीए वर्तमान में स्वीकार्य है और कैशलेस सुविधा लागू है या नहीं।")}</p>
+            </div>
           )}
         </div>
       </section>

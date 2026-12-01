@@ -6,12 +6,11 @@ import { getDict, href, pick, type Lang } from "@/i18n/dictionaries";
 import { getDb } from "@/lib/server/db";
 import { getSettings } from "@/lib/server/context";
 import * as C from "@/lib/server/content";
-import { HeroSlider } from "@/components/features/hero-slider";
+import { HomeHero } from "@/components/site/home-hero";
 import { SpecialityExplorer } from "@/components/features/speciality-explorer";
 import { SymptomFinder } from "@/components/features/symptom-finder";
 import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { MissionTabs } from "@/components/features/mission-tabs";
-import { Gallery } from "@/components/features/gallery";
 import { BookingFlow } from "@/components/features/booking-flow";
 import { ClickVideo } from "@/components/features/click-video";
 import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
@@ -27,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
     lang, path: "/",
     title: lang === "hi" ? "पंकज ईएनटी अस्पताल, आलमबाग, लखनऊ" : "Pankaj ENT Hospital, Alambagh, Lucknow | Ear, Nose & Throat Care",
     description: lang === "hi" ? "कान, नाक, गला व सिर-गर्दन की देखभाल, ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी और ऑनलाइन अपॉइंटमेंट अनुरोध।" : "Dedicated ENT hospital in Singar Nagar, Alambagh, Lucknow: ear, nose, throat and head & neck care, audiology, speech therapy, endoscopy and online appointment requests.",
-    image: "/media/hospital-exterior-wide.webp",
+    image: "/media/photo-exterior.webp",
   });
 }
 
@@ -40,9 +39,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const h = (p: string) => href(lang, p);
   const db = await getDb();
   const s = await getSettings();
-  const [banners, specialities, treatments, doctors, schedules, docSpecs, facilities, equipment, faqs, insurers, gallery, articles, testimonials] = await Promise.all([
+  const [banners, specialities, treatments, doctors, schedules, docSpecs, facilities, equipment, faqs, insurers, articles, testimonials] = await Promise.all([
     C.getBanners(db), C.getSpecialities(db), C.getPublishedTreatments(db), C.getDoctors(db), C.getDoctorSchedules(db), C.getDoctorSpecialityMap(db),
-    C.getFacilities(db), C.getEquipment(db), C.getFaqs(db), C.getInsurers(db), C.getGallery(db), C.getArticles(db),
+    C.getFacilities(db), C.getEquipment(db), C.getFaqs(db), C.getInsurers(db), C.getArticles(db),
     s.flags.testimonials_public ? C.getTestimonials(db) : Promise.resolve([]),
   ]);
   const hosp = s.hospital;
@@ -51,6 +50,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const specMap = Object.fromEntries(specialities.map((sp) => [sp.slug, { name: pick(sp, "name", lang), href: h("/specialities/") }]));
   const showAccreditation = accreditationIsDisplayable(s, todayIST());
   const base = await siteUrl();
+  const hero = banners[0];
+  // Photographs placed in this page's own sections (each used once on the page; the full collection is on /gallery/).
+  const HOME_PHOTOS = { about: "/media/photo-reception.webp", hearing: "/media/photo-hearing-aid-counselling.webp", hearingDetail: "/media/photo-hearing-aid-fitting.webp", mission: "/media/photo-team.webp", values: "/media/photo-waiting-hall.webp", contact: "/media/photo-entrance.webp" };
 
   const highlights = [
     { icon: Hospital, title: hi ? "समर्पित ईएनटी अस्पताल" : "Dedicated ENT hospital", href: h("/about-us/") },
@@ -88,15 +90,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     <>
       <JsonLd data={hospitalJsonLd(hosp, base)} />
 
-      {/* 04 — Hero slider */}
-      <HeroSlider
-        slides={banners.map((b) => ({ id: b.id, eyebrow: pick(b, "eyebrow", lang) || null, title: pick(b, "title", lang), subtitle: pick(b, "subtitle", lang) || null, image: b.image_desktop, imageMobile: b.image_mobile, alt: b.image_alt, cta: b.cta_href ? { label: pick(b, "cta_label", lang), href: h(b.cta_href) } : null, cta2: b.cta2_href ? { label: pick(b, "cta2_label", lang), href: h(b.cta2_href) } : null }))}
-        doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}`, photo: director.photo ?? "/media/dr-pankaj-srivastava.webp" } : null}
-        labels={{ prev: hi ? "पिछली स्लाइड" : "Previous slide", next: hi ? "अगली स्लाइड" : "Next slide", pause: hi ? "स्लाइड रोकें" : "Pause slideshow", play: hi ? "स्लाइड चलाएँ" : "Play slideshow", slide: hi ? "स्लाइड" : "Slide" }}
-      />
+      {/* 04 — Hero: copy and appointment button left, hospital photograph right (stacked on phones) */}
+      {hero && (
+        <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={pick(hero, "title", lang)} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
+          cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
+          doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null} />
+      )}
 
       {/* 05 — Hospital highlights (IMCH "Advanced Medical Care" panel) */}
-      <section className="inset-x-panel mt-16 md:mt-24" aria-labelledby="hl-title">
+      <section className="container-x mt-16 md:mt-24" aria-labelledby="hl-title">
         <div className="panel lavender-lines bg-lavender px-5 py-10 md:px-12 md:py-14">
           <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.4fr]">
             <div className="reveal">
@@ -121,11 +123,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 06 — About */}
       <section className="container-x mt-20 md:mt-28" aria-labelledby="about-title">
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
-          <div className="reveal relative min-h-[380px] lg:min-h-[560px]">
-            <Image src="/media/hospital-entrance.webp" alt={hi ? "पंकज ईएनटी अस्पताल का मुख्य प्रवेश द्वार" : "Main entrance of Pankaj ENT Hospital, Singar Nagar, Alambagh"} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-            <div className="absolute bottom-0 right-0 m-4 max-w-[260px] rounded-[14px] bg-gradient-to-br from-[#2fc7b6] to-[#11a99b] p-5 text-white shadow-xl lg:m-0 lg:rounded-none lg:rounded-tl-[18px]">
-              <p className="text-[30px] font-semibold leading-none">M.S. (ENT)</p>
-              <p className="mt-2 text-[15px] leading-6 text-white/95">{hi ? "निदेशक डॉ. पंकज श्रीवास्तव — केजीएमसी, लखनऊ (1997)" : "Director Dr. Pankaj Srivastava — King George's Medical College, Lucknow (1997)"}</p>
+          <div className="reveal flex flex-col gap-4 p-4 pb-0 md:p-5 md:pb-0 lg:self-center lg:pb-5 lg:pr-0">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[12px]">
+            <Image src={HOME_PHOTOS.about} alt={hi ? "पंकज ईएनटी अस्पताल का रिसेप्शन" : "Reception desk of Pankaj ENT Hospital"} fill sizes="(min-width:1290px) 620px, (min-width:1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: "50% 45%" }} />
+            </div>
+            {/* Kept beside the photo, not over it, so the reception signage stays visible. */}
+            <div className="flex flex-col gap-2 rounded-[12px] bg-gradient-to-br from-[#2fc7b6] to-[#11a99b] px-5 py-4 text-white sm:flex-row sm:items-center sm:gap-4">
+              <p className="shrink-0 text-[24px] font-semibold leading-none">M.S. (ENT)</p>
+              <p className="text-[14.5px] leading-6 text-white/95">{hi ? "निदेशक डॉ. पंकज श्रीवास्तव — केजीएमसी, लखनऊ (1997)" : "Director Dr. Pankaj Srivastava — King George's Medical College, Lucknow (1997)"}</p>
             </div>
           </div>
           <div className="reveal p-7 md:p-12">
@@ -164,7 +169,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 08 — Smart symptom finder */}
-      <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="sf-title">
+      <section className="container-x mt-24 md:mt-32" aria-labelledby="sf-title">
         <div className="panel bg-white px-5 py-12 shadow-[var(--shadow-card)] md:px-12 md:py-16">
           <SectionHeading id="sf-title" eyebrow={t.home.symptomEyebrow} title={t.home.symptomTitle} body={t.home.symptomBody} />
           <div className="mt-10"><SymptomFinder lang={lang} services={svcMap} specialities={specMap} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} /></div>
@@ -197,7 +202,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 09 — Facilities & technology */}
-      <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="tech-title">
+      <section className="container-x mt-24 md:mt-32" aria-labelledby="tech-title">
         <div className="panel bg-white px-5 py-12 md:px-12 md:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading id="tech-title" align="left" eyebrow={t.home.techEyebrow} title={t.home.techTitle} body={hi ? "अस्पताल की मौजूदा 'केस डिटेल्स' सूची के अनुसार; मॉडल की पुष्टि अस्पताल द्वारा की जानी है।" : "As listed on the hospital's existing facilities page; individual models are subject to hospital confirmation."} />
@@ -221,12 +226,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 10 — Meet our doctors (single-doctor showcase: photo and details side by side, equal height) */}
       {director && (
-        <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="doc-title">
+        <section className="container-x mt-24 md:mt-32" aria-labelledby="doc-title">
           <div className="panel overflow-hidden bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
             <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
             <div className="mx-auto mt-8 grid max-w-[1120px] overflow-hidden rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
-              <div className="relative mx-auto aspect-[442/560] w-full max-w-[440px] bg-[#eef6f6] lg:aspect-auto lg:h-full lg:max-w-none">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[440px] self-center bg-[#eef6f6] lg:max-w-none">
                 <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="440px" className="object-cover object-[50%_20%]" />
               </div>
               <div className="min-w-0 p-5 md:p-8">
@@ -258,7 +263,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 12 — Cochlear implant & hearing care */}
-      <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="hear-title">
+      <section className="container-x mt-24 md:mt-32" aria-labelledby="hear-title">
         <div className="panel overflow-hidden bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-5 py-12 md:px-12 md:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="reveal">
@@ -278,13 +283,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               </div>
             </div>
             <div className="reveal grid gap-4 sm:grid-cols-2">
-              <div className="relative aspect-[3/4] overflow-hidden rounded-[16px] sm:row-span-2">
-                <Image src="/media/audiometry-booth.webp" alt={hi ? "ऑडियोमेट्री साउंड बूथ में श्रवण परीक्षण" : "Hearing test in the sound-treated audiometry booth"} fill sizes="(min-width:1024px) 300px, 50vw" className="object-cover" />
+              <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] sm:col-span-2">
+                <Image src={HOME_PHOTOS.hearing} alt={hi ? "ऑडियोलॉजी डेस्क पर हियरिंग एड परामर्श" : "Hearing-aid counselling at the audiology desk"} fill sizes="(min-width:1290px) 600px, (min-width:1024px) 46vw, 100vw" className="object-cover" />
               </div>
               <ClickVideo src="/media/video/speech-therapy.mp4" poster="/media/illus-ent-exam-child.webp" title={hi ? "स्पीच थेरेपी सत्र" : "Speech therapy session"} />
               <div className="relative aspect-video overflow-hidden rounded-[14px]">
-                <Image src="/media/illus-cochlear-adult.webp" alt={hi ? "कॉक्लियर इम्प्लांट प्रोसेसर (प्रतीकात्मक चित्र)" : "Cochlear implant sound processor (representative image)"} fill sizes="300px" className="object-cover" />
-                <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{t.common.representative}</span>
+                <Image src={HOME_PHOTOS.hearingDetail} alt={hi ? "मरीज़ को लगाया गया कान के पीछे वाला हियरिंग एड" : "Behind-the-ear hearing aid fitted on a patient"} fill sizes="(min-width:1024px) 300px, 50vw" className="object-cover" style={{ objectPosition: "60% 40%" }} />
               </div>
             </div>
           </div>
@@ -308,14 +312,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 13 — Mission / approach / values tabs */}
-      <section className="inset-x-panel mt-24 md:mt-32" aria-labelledby="mission-title">
+      <section className="container-x mt-24 md:mt-32" aria-labelledby="mission-title">
         <div className="panel wave-bg bg-navy px-5 py-14 md:px-12 md:py-20">
           <SectionHeading id="mission-title" light eyebrow={t.home.missionEyebrow} title={t.home.missionTitle} />
           <div className="mt-12">
             <MissionTabs tabs={[
-              { title: hi ? "हमारा मिशन" : "Our Mission", image: "/media/surgical-team.webp", alt: hi ? "पंकज ईएनटी अस्पताल की सर्जिकल टीम" : "The surgical team at Pankaj ENT Hospital", body: hi ? ["हमारा मिशन एक ही छत के नीचे सुलभ, नैतिक और उच्च-गुणवत्ता वाली ईएनटी देखभाल प्रदान करना है।", "हम विशेषज्ञता, नवाचार और उत्कृष्टता के प्रति प्रतिबद्धता के माध्यम से मरीज़ों के स्वास्थ्य को बेहतर बनाने के लिए समर्पित हैं।"] : ["Our mission is to provide accessible, ethical, and high-quality ENT care under one roof.", "We are dedicated to improving patient health through expertise, innovation, and commitment to excellence."], source: hi ? "स्रोत: pankajent.com/about-us" : "Source: pankajent.com/about-us" },
+              { title: hi ? "हमारा मिशन" : "Our Mission", image: HOME_PHOTOS.mission, alt: hi ? "डॉ. पंकज श्रीवास्तव अस्पताल टीम के साथ" : "Dr. Pankaj Srivastava with members of the hospital team", body: hi ? ["हमारा मिशन एक ही छत के नीचे सुलभ, नैतिक और उच्च-गुणवत्ता वाली ईएनटी देखभाल प्रदान करना है।", "हम विशेषज्ञता, नवाचार और उत्कृष्टता के प्रति प्रतिबद्धता के माध्यम से मरीज़ों के स्वास्थ्य को बेहतर बनाने के लिए समर्पित हैं।"] : ["Our mission is to provide accessible, ethical, and high-quality ENT care under one roof.", "We are dedicated to improving patient health through expertise, innovation, and commitment to excellence."], source: hi ? "स्रोत: pankajent.com/about-us" : "Source: pankajent.com/about-us" },
               { title: hi ? "हमारा दृष्टिकोण" : "Our Approach", image: "/media/ot-microscope-surgery.webp", alt: hi ? "ऑपरेटिंग माइक्रोस्कोप से सर्जरी" : "Surgery with an operating microscope", body: hi ? ["डॉ. पंकज श्रीवास्तव के नेतृत्व में हम व्यक्तिगत आवश्यकताओं के अनुसार सटीक निदान और प्रभावी उपचार योजना पर ध्यान देते हैं।", "हर प्रक्रिया से पहले निदान, विकल्प, अपेक्षित रिकवरी और लागत स्पष्ट रूप से समझाई जाती है।"] : ["Under the leadership of Dr. Pankaj Srivastava, we focus on accurate diagnosis and effective treatment plans tailored to individual needs.", "Before any procedure, the diagnosis, options, expected recovery and costs are explained clearly."], source: hi ? "स्रोत: pankajent.com/about-us एवं सेवा पृष्ठ" : "Source: pankajent.com/about-us and service pages" },
-              { title: hi ? "हमारे मूल्य" : "Our Values", image: "/media/waiting-area.webp", alt: hi ? "मरीज़ प्रतीक्षा क्षेत्र" : "Patient waiting area", body: hi ? ["हम मानते हैं कि गुणवत्तापूर्ण स्वास्थ्य सेवा उपचार से आगे है — इसलिए हम करुणामय देखभाल, पारदर्शी संवाद और लंबे समय तक चलने वाले रोगी संबंधों पर ज़ोर देते हैं।", "परामर्श से रिकवरी तक, हमारी टीम एक सहज और सहयोगी अनुभव सुनिश्चित करती है।"] : ["We believe that quality healthcare goes beyond treatment. That is why we emphasise compassionate care, transparent communication, and long-term patient relationships.", "From consultation to recovery, our team works to make the experience smooth and supportive."], source: hi ? "स्रोत: pankajent.com/about-us" : "Source: pankajent.com/about-us" },
+              { title: hi ? "हमारे मूल्य" : "Our Values", image: HOME_PHOTOS.values, alt: hi ? "ओपीडी प्रतीक्षा कक्ष" : "OPD waiting hall", body: hi ? ["हम मानते हैं कि गुणवत्तापूर्ण स्वास्थ्य सेवा उपचार से आगे है — इसलिए हम करुणामय देखभाल, पारदर्शी संवाद और लंबे समय तक चलने वाले रोगी संबंधों पर ज़ोर देते हैं।", "परामर्श से रिकवरी तक, हमारी टीम एक सहज और सहयोगी अनुभव सुनिश्चित करती है।"] : ["We believe that quality healthcare goes beyond treatment. That is why we emphasise compassionate care, transparent communication, and long-term patient relationships.", "From consultation to recovery, our team works to make the experience smooth and supportive."], source: hi ? "स्रोत: pankajent.com/about-us" : "Source: pankajent.com/about-us" },
             ]} />
           </div>
         </div>
@@ -359,17 +363,6 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         </div>
       </section>
 
-      {/* 15 — Gallery */}
-      <section className="container-x mt-24 md:mt-32" aria-labelledby="gal-title">
-        <SectionHeading id="gal-title" eyebrow={t.home.galleryEyebrow} title={t.home.galleryTitle} body={hi ? "अस्पताल भवन, सुविधाएँ, उपकरण, ऑपरेशन थिएटर और वीडियो।" : "The hospital building, facilities, equipment, operation theatre and videos."} />
-        <div className="mt-10">
-          <Gallery limit={8}
-            items={gallery.map((g) => ({ id: g.id, url: g.url, alt: pick(g, "alt", lang), category: g.category, video: g.video_url, title: g.title, representative: g.is_representative === 1 }))}
-            categories={[{ id: "hospital", label: hi ? "अस्पताल" : "Hospital" }, { id: "facilities", label: hi ? "सुविधाएँ" : "Facilities" }, { id: "equipment", label: hi ? "उपकरण" : "Equipment" }, { id: "operation_theatre", label: hi ? "ऑपरेशन थिएटर" : "Operation theatre" }, { id: "doctors", label: hi ? "डॉक्टर" : "Doctors" }, { id: "events", label: hi ? "टीम" : "Team" }, { id: "video", label: hi ? "वीडियो" : "Videos" }]}
-            labels={{ all: hi ? "सभी" : "All", close: t.nav.close, prev: hi ? "पिछला" : "Previous", next: hi ? "अगला" : "Next", loadMore: hi ? "और देखें" : "Load more", representative: t.common.representative }} />
-        </div>
-      </section>
-
       {/* 16 — Testimonials: only consented, published entries and only when enabled (NMC guideline review required) */}
       {testimonials.length > 0 && (
         <section className="container-x mt-24 md:mt-32" aria-labelledby="tst-title">
@@ -408,7 +401,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 18 — Appointment booking */}
-      <section id="book" className="inset-x-panel mt-24 md:mt-32" aria-labelledby="book-title">
+      <section id="book" className="container-x mt-24 md:mt-32" aria-labelledby="book-title">
         <div className="panel lavender-lines bg-lavender px-4 py-12 md:px-12 md:py-16">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
@@ -430,11 +423,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 19 — Contact strip (footer follows in layout) */}
       <section className="container-x mt-24" aria-labelledby="contact-title">
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] md:grid-cols-[1.1fr_1fr]">
-          <div className="relative min-h-[260px]"><Image src="/media/hospital-exterior-dusk.webp" alt={hi ? "शाम के समय अस्पताल भवन" : "Hospital building at dusk"} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /></div>
+          <div className="relative min-h-[260px]"><Image src={HOME_PHOTOS.contact} alt={hi ? "अस्पताल लॉबी का काँच का प्रवेश द्वार" : "Glass entrance doors leading into the hospital lobby"} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /></div>
           <div className="p-7 md:p-10">
             <h2 id="contact-title" className="text-[28px] font-normal text-ink">{hi ? "हम तक पहुँचें" : "Visit or Contact Us"}</h2>
             <p className="mt-3 text-[15.5px] leading-7">{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city}, ${hosp.state} ${hosp.pincode}`}</p>
-            <p className="mt-3 rounded-[10px] bg-[#fff5f5] p-3 text-[14px] text-[#7a1010]">{hi ? s.emergency.hi : s.emergency.en}</p>
+            <p className="mt-3 rounded-[10px] border border-lavender-2 bg-page p-3 text-[14px] text-ink">{hi ? s.emergency.hi : s.emergency.en}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={hosp.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-pill primary"><MapPin className="size-4" aria-hidden />{t.cta.directions}</a>
               <a href={`tel:${hosp.phone}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{t.cta.call}</a>

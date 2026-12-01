@@ -22,25 +22,34 @@ export function SplitButton({ href, children, variant = "primary", external }: {
 
 export interface Crumb { label: string; href?: string }
 
-/** Inner-page banner (IMCH: rounded image panel, navy overlay, centred title, teal breadcrumb pill). */
-export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "" }: { title: string; subtitle?: string; image: string; crumbs: Crumb[]; imageAlt?: string }) {
+/**
+ * Inner-page banner: copy on the left, the hospital photograph on the right, inside the content grid (no full-bleed
+ * image). On phones the photograph sits below the copy. Pages without a dedicated photograph get a text-only banner
+ * rather than repeating a photo used elsewhere on the page.
+ */
+export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "", imagePosition = "50% 50%" }: { title: string; subtitle?: string; image?: string | null; crumbs: Crumb[]; imageAlt?: string; imagePosition?: string }) {
   return (
-    <section className="inset-x-panel relative mt-3 overflow-hidden rounded-[var(--radius-panel)] lg:mt-5" aria-labelledby="page-title">
-      <Image src={image} alt={imageAlt} fill priority sizes="(max-width: 767px) 220vw, 100vw" className="object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-b from-navy/35 via-navy/55 to-navy/80 md:bg-gradient-to-r md:from-navy/85 md:via-navy/65 md:to-navy/30" aria-hidden />
-      <div className="container-x relative flex min-h-[260px] flex-col items-center justify-center py-14 text-center md:min-h-[340px]">
-        <h1 id="page-title" className="text-balance [text-shadow:0_2px_14px_rgb(10_14_50/0.65)] text-[clamp(1.9rem,1.2rem+3vw,3.6rem)] font-semibold leading-tight text-white">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-3xl text-[15px] leading-7 text-white [text-shadow:0_1px_10px_rgb(10_14_50/0.75)] md:text-[17px]">{subtitle}</p>}
-        <nav aria-label="Breadcrumb" className="mt-6">
-          <ol className="flex flex-wrap items-center justify-center gap-1 rounded-full bg-teal-deep/95 px-5 py-2 text-[13.5px] font-medium text-white">
-            {crumbs.map((c, i) => (
-              <li key={i} className="flex items-center gap-1">
-                {i > 0 && <ChevronRight className="size-3.5 opacity-80" aria-hidden />}
-                {c.href ? <Link href={c.href} className="hover:underline">{c.label}</Link> : <span aria-current="page">{c.label}</span>}
-              </li>
-            ))}
-          </ol>
-        </nav>
+    <section className="container-x mt-4 lg:mt-6" aria-labelledby="page-title">
+      <div className={cn("grid items-center gap-6 overflow-hidden rounded-[var(--radius-panel)] bg-white p-4 shadow-[var(--shadow-card)] sm:p-5 md:p-6", image && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10")}>
+        <div className={cn("min-w-0 px-1 py-2 md:px-4", image ? "lg:py-6" : "py-6 md:py-10")}>
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1 text-[13.5px] font-medium text-teal-strong">
+              {crumbs.map((c, i) => (
+                <li key={i} className="flex items-center gap-1">
+                  {i > 0 && <ChevronRight className="size-3.5 text-body" aria-hidden />}
+                  {c.href ? <Link href={c.href} className="hover:underline">{c.label}</Link> : <span aria-current="page" className="text-body">{c.label}</span>}
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <h1 id="page-title" className="mt-3 text-balance text-[clamp(1.8rem,1.3rem+2vw,3rem)] font-semibold leading-[1.15] text-ink">{title}</h1>
+          {subtitle && <p className="mt-4 max-w-2xl text-[15.5px] leading-7 text-body md:text-[17px]">{subtitle}</p>}
+        </div>
+        {image && (
+          <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[12px] bg-lavender">
+            <Image src={image} alt={imageAlt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 640px, (min-width:1024px) 52vw, calc(100vw - 72px)" className="object-cover" style={{ objectPosition: imagePosition }} />
+          </div>
+        )}
       </div>
     </section>
   );

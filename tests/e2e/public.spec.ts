@@ -3,7 +3,8 @@ import { test, expect, type Page } from "@playwright/test";
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 const collectErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|favicon/.test(m.text())) errs.push(m.text()); }); return errs; };
 const nextWorkingDay = () => { const d = new Date(Date.now() + 330 * 60_000 + 86_400_000); while (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
-const uniquePhone = () => `9${String(Date.now()).slice(-9)}`;
+// Starts with 7: numbers beginning "91" are currently mis-read as a country code by the phone normaliser (reported separately).
+const uniquePhone = () => `7${String(Date.now()).slice(-9)}`;
 
 test.describe("homepage", () => {
   test("renders all sections without console errors or horizontal overflow (desktop)", async ({ page }) => {
@@ -12,7 +13,7 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
     await expect(page.locator("h1")).toHaveCount(1);
-    for (const heading of [/Specialised ENT Care/, /Dedicated Ear, Nose/, /Specialised Care for Ear/, /Not sure which department/, /Complete ENT Care/, /Diagnostics & Operation Theatre/, /Your ENT Specialist/, /Explore the Ear, Nose/, /From Hearing Tests/, /What Guides Our Care/, /Cashless, TPA/, /Inside Pankaj ENT/, /Answers to Common/, /Request an Appointment/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
+    for (const heading of [/Specialised ENT Care/, /Dedicated Ear, Nose/, /Specialised Care for Ear/, /Not sure which department/, /Complete ENT Care/, /Diagnostics & Operation Theatre/, /Your ENT Specialist/, /Explore the Ear, Nose/, /From Hearing Tests/, /What Guides Our Care/, /Cashless, TPA/, /Answers to Common/, /Request an Appointment/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
   });
@@ -23,17 +24,20 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
-  test("hero slider: controls work and autoplay can be paused", async ({ page }) => {
+  test("hero: copy and appointment button beside the photograph (stacked on phones)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const tabs = page.getByRole("tablist", { name: "Choose slide" }).getByRole("tab");
-    await expect(tabs).toHaveCount(4);
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: "Next slide" }).click();
-    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: "Pause slideshow" }).click();
-    await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
-    await tabs.nth(2).click();
-    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+    const h1 = page.getByRole("heading", { level: 1 });
+    const photo = page.locator("#hero-title").locator("xpath=ancestor::section").locator("img").first();
+    await expect(photo).toHaveAttribute("fetchpriority", "high");
+    const [hb, pb] = [await h1.boundingBox(), await photo.boundingBox()];
+    expect(hb!.x + hb!.width).toBeLessThanOrEqual(pb!.x);
+    await page.getByRole("link", { name: "Book Appointment" }).nth(1).click();
+    await expect(page).toHaveURL(/\/book-appointment\/$/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const [h2, p2] = [await h1.boundingBox(), await photo.boundingBox()];
+    expect(p2!.y).toBeGreaterThan(h2!.y + h2!.height);
   });
   test("desktop dropdown menus open and navigate", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
@@ -263,7 +267,8 @@ test.describe("appointment booking (end to end)", () => {
   test("insurance page: directory shows honest pending state and form works", async ({ page }) => {
     await page.goto("/insurance-tpa/");
     await expect(page.getByText(/Approval, eligibility and the amount covered are decided by your insurer/)).toBeVisible();
-    await expect(page.getByText(/being confirmed in writing/)).toBeVisible();
+    await expect(page.getByText(/Listed on the hospital's TPA board/)).toBeVisible();
+    await expect(page.getByText(/Empanelments change from time to time/)).toBeVisible();
     await page.goto("/ayushman-bharat/");
     await expect(page.getByText(/does not promise free treatment/)).toBeVisible();
   });

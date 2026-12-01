@@ -53,6 +53,10 @@ export default async function TreatmentPage({ params }: Params) {
   const doctor = doctors[0];
   const title = pick(tr, "title", lang);
   const base = await siteUrl();
+  // Each photograph appears once per page: the banner photo is not repeated as the article figure, video poster or facility tile.
+  const heroImg = tr.hero_image ?? null;
+  const showCard = Boolean(tr.card_image && tr.card_image !== heroImg);
+  const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
   const kindLabel = { treatment: hi ? "उपचार" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 
   return (
@@ -62,7 +66,7 @@ export default async function TreatmentPage({ params }: Params) {
         { "@context": "https://schema.org", "@type": "MedicalWebPage", name: tr.title, url: `${base}${h(`/${tr.slug}/`)}`, description: tr.summary, inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: tr.short_title }, publisher: { "@id": `${base}/#hospital` } },
         ...(faqs.length ? [faqJsonLd(faqs)] : []),
       ]} />
-      <PageBanner title={title} subtitle={pick(tr, "summary", lang)} image={tr.hero_image ?? "/media/ot-wide.webp"} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
+      <PageBanner title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} imageAlt={tr.image_is_representative ? "" : `${tr.short_title} at Pankaj ENT Hospital`} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
 
       <div className="container-x mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
         <article className="min-w-0">
@@ -71,7 +75,7 @@ export default async function TreatmentPage({ params }: Params) {
             {spec && <Link href={h("/specialities/")} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(spec, "name", lang)}</Link>}
           </div>
           {hi && <Notice className="mb-8">{t.common.hindiNotice}</Notice>}
-          {tr.card_image && (
+          {showCard && tr.card_image && (
             <figure className="reveal relative mb-10 aspect-[16/8] overflow-hidden rounded-[16px]">
               <Image src={tr.card_image} alt={tr.image_is_representative ? `${tr.short_title} (representative image)` : `${tr.short_title} at Pankaj ENT Hospital`} fill sizes="(min-width:1024px) 860px, 100vw" className="object-cover" />
               {tr.image_is_representative === 1 && <figcaption className="absolute bottom-3 left-3 rounded bg-black/60 px-2.5 py-1 text-[12px] text-white">{t.common.representative}</figcaption>}
@@ -82,7 +86,7 @@ export default async function TreatmentPage({ params }: Params) {
           {tr.video && (
             <section className="mt-12" aria-labelledby="video-h">
               <h2 id="video-h" className="mb-4 text-[24px] font-semibold text-ink">{hi ? "वीडियो" : "Video"}</h2>
-              <ClickVideo src={tr.video} poster={tr.hero_image ?? "/media/ot-wide.webp"} title={`${tr.short_title} — Pankaj ENT Hospital`} />
+              <ClickVideo src={tr.video} poster={null} title={`${tr.short_title} — Pankaj ENT Hospital`} />
             </section>
           )}
 
@@ -92,7 +96,7 @@ export default async function TreatmentPage({ params }: Params) {
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {facs.map((f) => (
                   <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
-                    <div className="relative aspect-[16/10]"><Image src={f.image ?? "/media/ot-wide.webp"} alt="" fill sizes="300px" className="object-cover" /></div>
+                    {f.image && !onPage.has(f.image) && <div className="relative aspect-[16/10]"><Image src={f.image} alt="" fill sizes="300px" className="object-cover" /></div>}
                     <p className="p-4 text-[15.5px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</p>
                   </Link>
                 ))}
