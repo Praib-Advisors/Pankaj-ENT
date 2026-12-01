@@ -30,6 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   });
 }
 
+// English hero artwork. Link boxes are fractions of each artwork (left, top, width, height) over its painted buttons;
+// update them whenever the artwork is replaced (scripts/export-hero-banners.mjs prints the file sizes it writes).
+const heroLinks = (h: (p: string) => string, boxes: [number, number, number, number][]) => [
+  { label: "Book Appointment", href: h("/book-appointment/"), box: boxes[0]! },
+  { label: "Explore Specialities", href: h("/specialities/"), box: boxes[1]! },
+];
+
 const KIND_LABEL = { en: { treatment: "Treatment", clinic: "Clinic", diagnostic: "Diagnostic" }, hi: { treatment: "उपचार", clinic: "क्लिनिक", diagnostic: "जाँच" } };
 
 export default async function Home({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -51,6 +58,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const showAccreditation = accreditationIsDisplayable(s, todayIST());
   const base = await siteUrl();
   const hero = banners[0];
+  const HERO_BANNER_EN = {
+    alt: "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow. Dr. Pankaj Srivastava, M.B.B.S., M.S. (ENT), Director.",
+    desktop: { src: "/media/banner-hero-en.webp", width: 1920, height: 800, links: heroLinks(h, [[0.021, 0.64, 0.205, 0.085], [0.24, 0.64, 0.202, 0.085]]) },
+    mobile: null,
+  };
   // Photographs placed in this page's own sections (each used once on the page; the full collection is on /gallery/).
   const HOME_PHOTOS = { about: "/media/photo-reception.webp", hearing: "/media/photo-hearing-aid-counselling.webp", hearingDetail: "/media/photo-hearing-aid-fitting.webp", mission: "/media/photo-team.webp", values: "/media/photo-waiting-hall.webp", contact: "/media/photo-entrance.webp" };
 
@@ -95,8 +107,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={pick(hero, "title", lang)} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null}
-          banner={hi ? null : { src: "/media/banner-hero-en.webp", width: 1920, height: 800, alt: "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow. Dr. Pankaj Srivastava, M.B.B.S., M.S. (ENT), Director.",
-            links: [{ label: "Book Appointment", href: h("/book-appointment/"), box: [0.021, 0.64, 0.205, 0.085] }, { label: "Explore Specialities", href: h("/specialities/"), box: [0.24, 0.64, 0.202, 0.085] }] }} />
+          banner={hi ? null : HERO_BANNER_EN} />
       )}
 
       {/* 05 — Hospital highlights (IMCH "Advanced Medical Care" panel) */}

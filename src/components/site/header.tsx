@@ -40,6 +40,20 @@ export function Header(p: Props) {
   const [mobileOpen, setMobileOpen] = useState<number | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Publishes the real height of the top bar + header (bottom edge of the header at scroll 0) as --site-header-h,
+  // so the home hero can fill exactly the viewport space below it at any width or browser zoom.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const update = () => document.documentElement.style.setProperty("--site-header-h", `${Math.round(el.offsetTop + el.offsetHeight)}px`);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
 
   useEffect(() => {
     let last = false;
@@ -188,7 +202,7 @@ export function Header(p: Props) {
 
       {/* Phones/tablets: white bar with logo, call, book and menu. Desktop: one navy bar with the logo beside the menu
           (Book Appointment lives in the hero and the phone number in the top bar, so they are not repeated here). */}
-      <header className="relative z-40">
+      <header ref={headerRef} className="relative z-40">
         <div className="inset-x-panel mt-0 bg-white lg:mt-2 lg:bg-transparent">
           <div className="container-x flex h-[70px] items-center justify-between gap-3 lg:hidden">
             {renderLogo()}

@@ -9,28 +9,60 @@ import { SplitButton } from "@/components/site/blocks";
  * is reserved before it loads (no layout shift).
  */
 /**
- * Optional designed banner (desktop only). Its buttons are painted into the image, so real links are laid over them;
- * positions are fractions of the 1920×800 artwork. The coded hero below remains for phones/tablets and other languages.
+ * Designed hero banner (artwork with the text and buttons painted in). Real links are laid over the painted buttons;
+ * their boxes are fractions of the artwork. Desktop fills the full width and the full viewport height left below the
+ * top bar and navbar (--site-header-h, measured by the header). The artwork is scaled like object-fit: cover but anchored
+ * to its left edge, where the text and buttons are, so only photo area is ever cropped and the links stay aligned.
+ * A mobile artwork, when supplied, is shown at its own aspect ratio (no cropping); otherwise phones get the coded hero.
  */
-export interface HeroBanner { src: string; width: number; height: number; alt: string; links: { label: string; href: string; box: [number, number, number, number] }[] }
+export interface BannerArt { src: string; width: number; height: number; links: { label: string; href: string; box: [number, number, number, number] }[] }
+export interface HeroBanner { alt: string; desktop: BannerArt; mobile?: BannerArt | null }
+
+function ArtStage({ art, alt, sizes, anchorLeft }: { art: BannerArt; alt: string; sizes: string; anchorLeft: boolean }) {
+  const r = art.width / art.height;
+  const style = anchorLeft
+    ? { width: `max(100cqw, calc(100cqh * ${r}))`, height: `max(100cqh, calc(100cqw / ${r}))`, left: 0, top: "50%", transform: "translateY(-50%)" }
+    : { inset: 0 };
+  return (
+    <div className="absolute" style={style}>
+      <Image src={art.src} alt={alt} fill loading="eager" fetchPriority="high" sizes={sizes} className="object-cover" />
+      {art.links.map((l) => (
+        <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
+      ))}
+    </div>
+  );
+}
 
 export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner }: {
   eyebrow: string | null; title: string; subtitle: string | null; image: string; alt: string;
   cta: { label: string; href: string } | null; cta2: { label: string; href: string } | null;
   doctorLine: { name: string; quals: string } | null; banner?: HeroBanner | null;
 }) {
-  return (
-    <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title">
-      {banner && (
-        <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
-          <h1 id="hero-title-banner" className="sr-only">{title}</h1>
-          <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
-          {banner.links.map((l) => (
-            <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
-          ))}
+  if (banner) {
+    const m = banner.mobile;
+    return (
+      <section aria-labelledby="hero-title-banner">
+        <h1 id="hero-title-banner" className="sr-only max-lg:hidden">{title}</h1>
+        <div className="inset-x-panel relative mt-2 hidden overflow-hidden rounded-[var(--radius-panel)] bg-[#e9f1ff] shadow-[var(--shadow-card)] [container-type:size] lg:block"
+          style={{ height: "max(440px, calc(100svh - var(--site-header-h, 118px) - 10px))" }}>
+          <ArtStage art={banner.desktop} alt={banner.alt} anchorLeft sizes="100vw" />
         </div>
-      )}
-      <div className={banner ? "lg:hidden" : undefined}>
+        {m ? (
+          <div className="inset-x-panel relative mt-2 overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:hidden" style={{ aspectRatio: `${m.width} / ${m.height}` }}>
+            <ArtStage art={m} alt={banner.alt} anchorLeft={false} sizes="100vw" />
+          </div>
+        ) : (
+          <div className="container-x mt-4 lg:hidden">{coded(false)}</div>
+        )}
+      </section>
+    );
+  }
+  return <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title">{coded(true)}</section>;
+
+  function coded(withH1: boolean) {
+    const H = withH1 ? "h1" : "p";
+    return (
+      <>
       <div className="relative grid overflow-hidden rounded-[var(--radius-panel)] bg-gradient-to-br from-[#f1f6ff] via-[#e9f1ff] to-[#dce8ff] shadow-[var(--shadow-card)] lg:min-h-[470px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)]">
         {/* soft decorative circles, as in the banner design */}
         <span className="pointer-events-none absolute -left-20 -top-24 size-72 rounded-full bg-[#cfe0ff]/70" aria-hidden />
@@ -40,7 +72,7 @@ export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doct
           {eyebrow && (
             <p className="inline-flex max-w-full self-start rounded-full bg-gradient-to-r from-[#1b6f64] via-[#2a8f80] to-[#4fb3a3] px-5 py-2.5 text-[clamp(1rem,0.8rem+0.9vw,1.55rem)] font-bold leading-tight text-white shadow-[0_10px_24px_-12px_rgb(15_110_99/0.8)] ring-2 ring-white/70">{eyebrow}</p>
           )}
-          <h1 id="hero-title" className="mt-6 text-balance text-[clamp(1.8rem,1.2rem+2.1vw,2.9rem)] font-bold leading-[1.15] text-navy">{title}</h1>
+          <H id="hero-title" role={withH1 ? undefined : "heading"} aria-level={withH1 ? undefined : 1} className="mt-6 text-balance text-[clamp(1.8rem,1.2rem+2.1vw,2.9rem)] font-bold leading-[1.15] text-navy">{title}</H>
           <span className="mt-4 block h-[3px] w-24 rounded-full bg-teal" aria-hidden />
           {subtitle && <p className="mt-4 max-w-[540px] text-[15.5px] leading-[1.7] text-body md:text-[16.5px]">{subtitle}</p>}
           <div className="mt-6 flex flex-wrap gap-3 sm:gap-4">
@@ -65,7 +97,7 @@ export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doct
           </svg>
         </div>
       </div>
-      </div>
-    </section>
-  );
+      </>
+    );
+  }
 }
