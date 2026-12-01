@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Phone } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 import { REGIONS, type Region } from "@/content/anatomy";
 import { cn } from "@/lib/utils";
 import type { Lang } from "@/i18n/dictionaries";
@@ -81,49 +82,85 @@ function Diagram({ organ, active, onPick, label }: { organ: Organ; active: strin
   );
 }
 
-export function AnatomyExplorer({ lang, services }: { lang: Lang; services: Record<string, { title: string; href: string }> }) {
+export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; services: Record<string, { title: string; href: string }>; phone?: string }) {
   const [organ, setOrgan] = useState<Organ>("ear");
   const [active, setActive] = useState<string>("middle-ear");
   const hi = lang === "hi";
   const regions = REGIONS.filter((r) => r.organ === organ);
   const cur: Region = REGIONS.find((r) => r.id === active) ?? regions[0]!;
+  const idx = Math.max(0, regions.findIndex((r) => r.id === cur.id));
   const name = (id: string) => { const r = REGIONS.find((x) => x.id === id); return r ? (hi ? r.nameHi : r.name) : id; };
-  const organs: { id: Organ; label: string; first: string }[] = [
-    { id: "ear", label: hi ? "कान" : "Ear", first: "middle-ear" },
-    { id: "nose", label: hi ? "नाक" : "Nose", first: "septum" },
-    { id: "throat", label: hi ? "गला" : "Throat", first: "larynx" },
+  const organs: { id: Organ; label: string; sub: string; icon: string; first: string }[] = [
+    { id: "ear", label: hi ? "कान" : "Ear", sub: hi ? "सुनना एवं संतुलन" : "Hearing & balance", icon: "ear", first: "middle-ear" },
+    { id: "nose", label: hi ? "नाक" : "Nose", sub: hi ? "साँस एवं साइनस" : "Breathing & sinuses", icon: "wind", first: "septum" },
+    { id: "throat", label: hi ? "गला" : "Throat", sub: hi ? "आवाज़, निगलना एवं गर्दन" : "Voice, swallowing & neck", icon: "mic-vocal", first: "larynx" },
   ];
+  const go = (d: number) => setActive(regions[(idx + d + regions.length) % regions.length]!.id);
+  const organLabel = organs.find((o) => o.id === organ)!.label;
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
-      <div>
-        <div role="tablist" aria-label="Organ" className="mb-4 inline-flex rounded-[10px] bg-white p-1 shadow-[var(--shadow-card)]">
-          {organs.map((o) => (
-            <button key={o.id} role="tab" type="button" aria-selected={organ === o.id} onClick={() => { setOrgan(o.id); setActive(o.first); }}
-              className={cn("rounded-[8px] px-6 py-2.5 text-[15px] font-semibold", organ === o.id ? "bg-navy text-white" : "text-navy hover:bg-page")}>{o.label}</button>
-          ))}
-        </div>
-        <div className="card overflow-hidden p-2"><Diagram organ={organ} active={active} onPick={setActive} label={name} /></div>
-        <p className="mt-2 text-[12.5px] text-muted">{hi ? "सरलीकृत शैक्षिक चित्र (पैमाने के अनुसार नहीं)।" : "Simplified educational illustration, not to scale."}</p>
+    <div>
+      {/* Organ selector */}
+      <div role="tablist" aria-label={hi ? "अंग चुनें" : "Choose an organ"} className="grid gap-3 sm:grid-cols-3">
+        {organs.map((o) => {
+          const on = organ === o.id;
+          return (
+            <button key={o.id} role="tab" type="button" aria-selected={on} onClick={() => { setOrgan(o.id); setActive(o.first); }}
+              className={cn("flex items-center gap-4 rounded-[14px] border-2 p-4 text-left transition-all", on ? "border-navy bg-navy text-white shadow-[var(--shadow-card)]" : "border-lavender-2 bg-white text-ink hover:border-blue-2")}>
+              <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", on ? "bg-white/15 text-teal" : "bg-lavender text-navy")}><Icon name={o.icon} className="size-6" /></span>
+              <span className="min-w-0"><span className="block text-[18px] font-semibold">{o.label}</span><span className={cn("block text-[13.5px]", on ? "text-white/80" : "text-body")}>{o.sub} · {REGIONS.filter((r) => r.organ === o.id).length} {hi ? "भाग" : "parts"}</span></span>
+            </button>
+          );
+        })}
       </div>
-      <div>
-        <p className="mb-2 text-[14px] font-medium text-ink" id="region-list-label">{hi ? "भाग चुनें" : "Choose a part"}</p>
-        <ul className="mb-5 flex flex-wrap gap-2" aria-labelledby="region-list-label">
-          {regions.map((r) => (
-            <li key={r.id}><button type="button" aria-pressed={active === r.id} onClick={() => setActive(r.id)} className={cn("rounded-[8px] border px-3 py-2 text-[14px] font-medium", active === r.id ? "border-teal bg-teal/10 text-teal-strong" : "border-lavender-2 bg-white text-ink")}>{hi ? r.nameHi : r.name}</button></li>
-          ))}
-        </ul>
-        <div className="card p-6" aria-live="polite">
-          <h3 className="text-[22px] font-semibold text-navy">{hi ? cur.nameHi : cur.name}</h3>
-          <p className="mt-3 text-[15.5px] leading-7">{hi ? cur.textHi : cur.text}</p>
-          <p className="mt-4 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित स्थितियाँ" : "Related conditions"}</p>
-          <ul className="tick-list mt-2 space-y-1.5 text-[15px]">{cur.conditions.map((c) => <li key={c}>{c}</li>)}</ul>
-          <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "उपलब्ध सेवाएँ" : "Available services"}</p>
-          <ul className="mt-2 space-y-2">
-            {cur.services.filter((s) => services[s]).map((s) => (
-              <li key={s}><Link href={services[s]!.href} className="group flex items-center justify-between rounded-[8px] bg-page px-4 py-2.5 text-[15px] font-medium text-ink hover:bg-lavender">{services[s]!.title}<ArrowRight className="size-4 text-teal-strong" aria-hidden /></Link></li>
-            ))}
-          </ul>
-          <Link href={hi ? "/hi/book-appointment/" : "/book-appointment/"} className="btn-pill primary mt-5">{hi ? "अपॉइंटमेंट का अनुरोध" : "Request appointment"}</Link>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        {/* Diagram + numbered parts */}
+        <div className="panel bg-gradient-to-br from-[#eef3ff] via-white to-[#e9fbf8] p-4 shadow-[var(--shadow-card)] md:p-6">
+          <div className="overflow-hidden rounded-[14px] bg-white p-2 ring-1 ring-lavender"><Diagram organ={organ} active={cur.id} onPick={setActive} label={name} /></div>
+          <p className="mt-2 text-[12.5px] text-muted">{hi ? "सरलीकृत शैक्षिक चित्र (पैमाने के अनुसार नहीं)। किसी भाग पर टैप करें।" : "Simplified educational illustration, not to scale. Tap a part to learn more."}</p>
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2" aria-label={hi ? "भाग चुनें" : "Choose a part"}>
+            {regions.map((r, n) => {
+              const on = cur.id === r.id;
+              return (
+                <li key={r.id}>
+                  <button type="button" aria-pressed={on} onClick={() => setActive(r.id)}
+                    className={cn("flex w-full items-center gap-3 rounded-[10px] border-2 px-3 py-2.5 text-left text-[14.5px] font-medium transition-all", on ? "border-teal bg-teal/10 text-teal-deep" : "border-transparent bg-white text-ink hover:border-lavender-2")}>
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold", on ? "bg-teal text-white" : "bg-lavender text-navy")}>{n + 1}</span>
+                    {hi ? r.nameHi : r.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Details */}
+        <div className="overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:self-start" aria-live="polite">
+          <div className="wave-bg bg-navy px-6 py-5 text-white">
+            <p className="text-[13px] font-semibold uppercase tracking-wide text-teal">{organLabel} · {idx + 1} / {regions.length}</p>
+            <h3 className="mt-1 text-[24px] font-semibold leading-snug !text-white">{hi ? cur.nameHi : cur.name}</h3>
+          </div>
+          <div className="p-6">
+            <p className="text-[15.5px] leading-7">{hi ? cur.textHi : cur.text}</p>
+            <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित स्थितियाँ" : "Related conditions"}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">{cur.conditions.map((c) => <li key={c} className="rounded-full bg-lavender px-3 py-1 text-[13.5px] font-medium text-navy">{c}</li>)}</ul>
+            {cur.services.some((x) => services[x]) && <>
+              <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "उपलब्ध सेवाएँ" : "Available services"}</p>
+              <ul className="mt-2 space-y-2">
+                {cur.services.filter((x) => services[x]).map((x) => (
+                  <li key={x}><Link href={services[x]!.href} className="group flex items-center justify-between rounded-[10px] border border-lavender bg-page px-4 py-3 text-[15px] font-medium text-ink hover:border-blue-2 hover:bg-lavender">{services[x]!.title}<ArrowRight className="size-4 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden /></Link></li>
+                ))}
+              </ul>
+            </>}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={hi ? "/hi/book-appointment/" : "/book-appointment/"} className="btn-pill primary">{hi ? "अपॉइंटमेंट का अनुरोध" : "Request appointment"}</Link>
+              {phone && <a href={`tel:${phone}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{hi ? "कॉल करें" : "Call"}</a>}
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-lavender pt-4">
+              <button type="button" onClick={() => go(-1)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-medium text-navy hover:bg-page"><ChevronLeft className="size-4" aria-hidden />{hi ? "पिछला भाग" : "Previous part"}</button>
+              <button type="button" onClick={() => go(1)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-medium text-navy hover:bg-page">{hi ? "अगला भाग" : "Next part"}<ChevronRight className="size-4" aria-hidden /></button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

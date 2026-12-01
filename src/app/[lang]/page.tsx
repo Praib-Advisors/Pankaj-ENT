@@ -280,7 +280,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 11 — Interactive anatomy explorer */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="anat-title">
         <SectionHeading id="anat-title" eyebrow={t.home.anatomyEyebrow} title={t.home.anatomyTitle} body={hi ? "किसी भाग को चुनें और उससे जुड़ी शैक्षिक जानकारी व सेवाएँ देखें।" : "Select a part to see educational information and the related services available at the hospital."} />
-        <div className="mt-12"><AnatomyExplorer lang={lang} services={svcMap} /></div>
+        <div className="mt-12"><AnatomyExplorer lang={lang} services={svcMap} phone={hosp.phone} /></div>
       </section>
 
       {/* 12 — Cochlear implant & hearing care */}

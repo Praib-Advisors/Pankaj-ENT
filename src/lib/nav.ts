@@ -1,7 +1,7 @@
 import type { Dict, Lang } from "@/i18n/dictionaries";
 import { href } from "@/i18n/dictionaries";
 
-export interface NavLink { label: string; href: string; description?: string }
+export interface NavLink { label: string; href: string; description?: string; badge?: string }
 export interface NavItem { label: string; short?: string; href: string; children?: NavLink[]; groups?: { title: string; links: NavLink[] }[] }
 
 export interface NavTreatment { slug: string; short_title: string; short_title_hi: string | null; speciality_id: string | null }
@@ -47,7 +47,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
         { label: t.nav.appointmentStatus, href: h("/appointment-status/") },
         { label: t.nav.opdQueue, href: h("/opd-queue/") },
         { label: t.nav.insurance, href: h("/insurance-tpa/") },
-        { label: t.nav.ayushman, href: h("/ayushman-bharat/") },
+        { label: t.nav.ayushman, href: h("/ayushman-bharat/"), badge: "PM-JAY" },
         { label: t.nav.patientInfo, href: h("/patient-information/") },
         { label: t.nav.portal, href: "/portal/" },
       ],

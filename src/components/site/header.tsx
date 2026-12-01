@@ -132,8 +132,8 @@ export function Header(p: Props) {
                       <ul className={cn(mega && "col-span-4 mt-1 flex justify-end border-t border-lavender pt-3")}>
                         {item.children.map((c) => (
                           <li key={c.href}>
-                            <Link href={c.href} className={cn("flex items-center justify-between gap-2 rounded-md px-3 py-2 text-[14px] text-ink hover:bg-page hover:text-navy", mega && "font-medium text-navy")}>
-                              {c.label} <ArrowRight className="size-3.5 text-teal" aria-hidden />
+                            <Link href={c.href} className={cn("flex items-center justify-between gap-2 rounded-md px-3 py-2 text-[14px] text-ink hover:bg-page hover:text-navy", mega && "font-medium text-navy", c.badge && "my-0.5 border border-[#f2c48d] bg-gradient-to-r from-[#fff4e6] to-[#ecf9f0] font-semibold text-navy")}>
+                              <span className="flex items-center gap-2">{c.label}{c.badge && <span className="rounded-full bg-gradient-to-r from-[#f7941d] to-[#2e9e4f] px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-white">{c.badge}</span>}</span> <ArrowRight className="size-3.5 text-teal" aria-hidden />
                             </Link>
                           </li>
                         ))}
@@ -249,7 +249,7 @@ export function Header(p: Props) {
                       </div>
                       {mobileOpen === i && (
                         <ul className="mb-2 ml-3 border-l-2 border-teal/40 pl-2">
-                          {links.map((l) => <li key={l.href}><Link href={l.href} className="block px-3 py-2.5 text-[14.5px] text-body">{l.label}</Link></li>)}
+                          {links.map((l) => <li key={l.href}><Link href={l.href} className={cn("flex items-center gap-2 px-3 py-2.5 text-[14.5px] text-body", "badge" in l && l.badge && "font-semibold text-navy")}>{l.label}{"badge" in l && l.badge && <span className="rounded-full bg-gradient-to-r from-[#f7941d] to-[#2e9e4f] px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-white">{l.badge}</span>}</Link></li>)}
                         </ul>
                       )}
                     </li>
