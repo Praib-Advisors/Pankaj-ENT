@@ -14,7 +14,8 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
   specialities: Record<string, { name: string; href: string }>;
   phone: string; phoneDisplay: string; compact?: boolean;
 }) {
-  const [sel, setSel] = useState<string | null>(null);
+  // One concern is pre-selected so visitors immediately see how the finder works.
+  const [sel, setSel] = useState<string | null>(CONCERNS[0]?.id ?? null);
   const c = CONCERNS.find((x) => x.id === sel) ?? null;
   const hi = lang === "hi";
   const bookHref = hi ? "/hi/book-appointment/" : "/book-appointment/";
