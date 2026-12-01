@@ -409,5 +409,12 @@
     "kind": "banner",
     "source": "Downloads/1 DEC POST.jpg.jpeg (designed English hero banner, supplied 1 Dec 2026)",
     "alt": "Pankaj Ear, Nose & Throat Hospital — dedicated ENT hospital in Alambagh, Lucknow"
+  },
+  "banner-hero-en-mobile": {
+    "src": "/media/banner-hero-en-mobile.webp",
+    "width": 1086,
+    "height": 1448,
+    "kind": "banner",
+    "source": "Mobile hero banner pasted in chat 1 Dec 2026 (recovered copy saved as Downloads/hero-mobile-en (recovered from chat).jpg)"
   }
 }
