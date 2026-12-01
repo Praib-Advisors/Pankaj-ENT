@@ -120,7 +120,7 @@ export function Header(p: Props) {
                   <div className={cn("animate-fade-up rounded-[14px] border border-lavender bg-white p-3 shadow-[0_24px_60px_-20px_rgb(25_34_115/0.35)]", mega ? "grid w-[min(880px,calc(100vw-48px))] grid-cols-4 gap-4 p-5" : "w-64")}>
                     {item.groups?.map((g) => (
                       <div key={g.title}>
-                        <p className="mb-2 border-b border-lavender pb-2 text-[13px] font-semibold text-navy">{g.title}</p>
+                        {g.href ? <Link href={g.href} className="mb-2 flex items-center justify-between gap-2 border-b border-lavender pb-2 text-[13px] font-semibold text-navy hover:text-blue-1">{g.title}<ArrowRight className="size-3.5 text-teal" aria-hidden /></Link> : <p className="mb-2 border-b border-lavender pb-2 text-[13px] font-semibold text-navy">{g.title}</p>}
                         <ul className="space-y-0.5">
                           {g.links.map((l) => (
                             <li key={l.href}><Link href={l.href} className="block rounded-md px-2 py-1.5 text-[14px] text-body hover:bg-page hover:text-navy">{l.label}</Link></li>

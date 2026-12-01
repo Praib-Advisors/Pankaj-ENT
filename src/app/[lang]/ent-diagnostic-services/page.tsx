@@ -1,0 +1,98 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight, Ear, Wind, MicVocal, Activity, Phone } from "lucide-react";
+import { pick, type Lang } from "@/i18n/dictionaries";
+import { pageCtx } from "@/lib/server/page";
+import { getPublishedTreatments, getFacilities } from "@/lib/server/content";
+import { PageBanner, SectionHeading, SplitButton, Notice } from "@/components/site/blocks";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  const { lang } = await params;
+  return pageMetadata({ lang, path: "/ent-diagnostic-services/", title: lang === "hi" ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services in Lucknow", description: "ENT tests at Pankaj ENT Hospital, Lucknow: audiometry, impedance, OAE, BERA, nasal and flexible endoscopy, laryngoscopy, stroboscopy, VNG, allergy test and sleep study.", image: "/media/photo-audiometer.webp" });
+}
+
+// Tests listed on the hospital's services board (DSC_4316). Charges are not published until confirmed by the hospital.
+const TESTS = (L: (en: string, hi: string) => string) => [
+  { icon: Ear, title: L("Hearing & ear", "श्रवण एवं कान"), items: [
+    [L("Pure tone audiometry (PTA)", "प्योर टोन ऑडियोमेट्री (PTA)"), L("Measures hearing at different pitches.", "अलग-अलग आवृत्तियों पर सुनने की क्षमता मापता है।")],
+    [L("Impedance audiometry", "इम्पीडेंस ऑडियोमेट्री"), L("Checks middle-ear and eardrum function.", "मध्य कान और कान के पर्दे की कार्यक्षमता जाँचता है।")],
+    [L("OAE", "OAE"), L("Quick hearing screen, used for newborns and children.", "त्वरित श्रवण जाँच, नवजात व बच्चों हेतु।")],
+    [L("BERA", "BERA"), L("Tests the hearing nerve pathway; useful in infants.", "श्रवण तंत्रिका मार्ग की जाँच; शिशुओं में उपयोगी।")],
+    [L("Hearing assessment & tinnitus matching", "श्रवण मूल्यांकन एवं टिनिटस मैचिंग"), L("Detailed hearing evaluation and assessment of ringing in the ears.", "विस्तृत श्रवण मूल्यांकन और कान में आवाज़ की जाँच।")],
+    [L("Otoendoscopy", "ओटोएंडोस्कोपी"), L("Magnified camera view of the ear canal and eardrum.", "कान की नली व पर्दे का कैमरे से बड़ा दृश्य।")],
+  ] },
+  { icon: Activity, title: L("Balance", "संतुलन"), items: [
+    [L("VNG / ENG", "VNG / ENG"), L("Records eye movements to assess the balance system in vertigo.", "वर्टिगो में संतुलन तंत्र जाँचने हेतु आँखों की गति रिकॉर्ड करता है।")],
+  ] },
+  { icon: Wind, title: L("Nose, sinus & sleep", "नाक, साइनस एवं नींद"), items: [
+    [L("Nasal endoscopy", "नाक की एंडोस्कोपी"), L("Camera examination of the nose and sinus openings.", "नाक और साइनस के मार्गों की कैमरे से जाँच।")],
+    [L("Allergy test", "एलर्जी टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "नाक की एलर्जी के कारक पहचानता है।")],
+    [L("Sleep study", "स्लीप स्टडी"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे व स्लीप एपनिया हेतु नींद में साँस व ऑक्सीजन रिकॉर्ड करता है।")],
+  ] },
+  { icon: MicVocal, title: L("Throat & voice", "गला एवं आवाज़"), items: [
+    [L("Laryngoscopy", "लैरिंगोस्कोपी"), L("Examination of the voice box and vocal cords.", "स्वरयंत्र और स्वर तंतुओं की जाँच।")],
+    [L("Flexible endoscopy", "फ्लेक्सिबल एंडोस्कोपी"), L("Thin flexible camera through the nose to view the throat.", "गले को देखने हेतु नाक से पतला लचीला कैमरा।")],
+    [L("Stroboscopy", "स्ट्रोबोस्कोपी"), L("Shows vocal cord vibration in slow motion.", "स्वर तंतुओं के कंपन को धीमी गति में दिखाता है।")],
+    [L("Pan endoscopy", "पैन एंडोस्कोपी"), L("Combined endoscopic examination of the upper airway.", "ऊपरी श्वास मार्ग की संयुक्त एंडोस्कोपिक जाँच।")],
+  ] },
+];
+
+export default async function Diagnostics({ params }: { params: Promise<{ lang: Lang }> }) {
+  const { lang } = await params;
+  const { db, s, t, h, L } = await pageCtx(lang);
+  const [trs, facilities] = await Promise.all([getPublishedTreatments(db), getFacilities(db)]);
+  const services = trs.filter((x) => x.kind === "diagnostic" || ["vertigo-clinic", "voice-clinic", "allergy-clinic"].includes(x.slug));
+  const facs = facilities.filter((f) => f.category === "diagnostic");
+  return (
+    <>
+      <PageBanner title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "श्रवण, संतुलन, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही स्थान पर।")} image="/media/photo-audiometer.webp" imageAlt={L("Audiometer console used for hearing tests", "श्रवण जाँच हेतु ऑडियोमीटर")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
+
+      <section className="container-x mt-12" aria-labelledby="tests-h">
+        <SectionHeading id="tests-h" eyebrow={L("Tests available", "उपलब्ध जाँचें")} title={L("ENT Tests at the Hospital", "अस्पताल में ईएनटी जाँचें")} body={L("Your doctor advises which tests you need after examining you.", "जाँच के बाद डॉक्टर बताते हैं कि आपको कौन-सी जाँच चाहिए।")} />
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {TESTS(L).map((g) => (
+            <div key={g.title} className="reveal card p-6">
+              <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-teal/15 text-teal-strong"><g.icon className="size-5" aria-hidden /></span><h3 className="text-[20px] font-semibold text-ink">{g.title}</h3></div>
+              <dl className="mt-4 divide-y divide-lavender">
+                {g.items.map(([a, b]) => <div key={a} className="py-3"><dt className="text-[15.5px] font-semibold text-navy">{a}</dt><dd className="mt-0.5 text-[14.5px] leading-6">{b}</dd></div>)}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {facs.length > 0 && (
+        <section className="container-x mt-16" aria-labelledby="fac-h">
+          <SectionHeading id="fac-h" align="left" eyebrow={t.nav.facilities} title={L("Diagnostic Facilities", "जाँच सुविधाएँ")} />
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {facs.map((f) => (
+              <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
+                <div className="relative aspect-[3/2]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1024px) 400px, 100vw" className="object-cover" /></div>
+                <div className="p-5"><h3 className="text-[18px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3><p className="mt-2 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p></div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {services.length > 0 && (
+        <section className="container-x mt-16" aria-labelledby="svc-h">
+          <SectionHeading id="svc-h" align="left" eyebrow={L("Learn more", "और जानें")} title={L("Diagnostic Clinics & Services", "जाँच क्लिनिक एवं सेवाएँ")} />
+          <ul className="mt-8 grid gap-3 md:grid-cols-2">
+            {services.map((x) => <li key={x.slug}><Link href={h(`/${x.slug}/`)} className="group flex items-center justify-between gap-3 rounded-[12px] bg-white p-4 text-[16px] font-semibold text-ink shadow-sm hover:shadow-[var(--shadow-card)]"><span>{pick(x, "short_title", lang)}<span className="mt-0.5 block text-[14px] font-normal text-body">{pick(x, "summary", lang)}</span></span><ArrowRight className="size-5 shrink-0 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden /></Link></li>)}
+          </ul>
+        </section>
+      )}
+
+      <section className="container-x mt-14">
+        <div className="panel wave-bg flex flex-col items-start justify-between gap-5 bg-navy p-6 text-white md:flex-row md:items-center md:p-8">
+          <div><h2 className="text-[22px] font-semibold !text-white">{L("Need a test?", "जाँच करानी है?")}</h2><p className="mt-1 text-[15px] text-white/85">{L("Request an appointment; tests are done as advised after consultation.", "अपॉइंटमेंट का अनुरोध करें; परामर्श के बाद सलाह अनुसार जाँच होती है।")}</p></div>
+          <div className="flex flex-wrap gap-3"><SplitButton href={h("/book-appointment/")} variant="light">{t.cta.book}</SplitButton><a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a></div>
+        </div>
+        <Notice className="mt-6">{t.common.educational}</Notice>
+      </section>
+    </>
+  );
+}

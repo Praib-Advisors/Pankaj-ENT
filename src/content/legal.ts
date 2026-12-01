@@ -44,4 +44,15 @@ export const LEGAL: LegalDoc[] = [
       { h: "Testimonials", p: ["The hospital publishes a patient's words or video only with their written consent, which can be withdrawn."] },
     ],
   },
+  {
+    slug: "medical-disclaimer", title: "Medical Disclaimer", titleHi: "चिकित्सा अस्वीकरण",
+    sections: [
+      { h: "Information only", p: ["The content on this website — including treatment pages, the symptom finder, the anatomy explorer, the hearing questionnaire, articles and FAQs — is general health information. It is not a diagnosis and is not a substitute for a consultation and examination by a qualified doctor."] },
+      { h: "No doctor–patient relationship", p: ["Reading this website, using its tools or submitting a form does not create a doctor–patient relationship. Advice about your condition is given only after a consultation."] },
+      { h: "Emergencies", p: ["Do not use this website for emergencies. In a life-threatening emergency, call 112 or go to the nearest emergency department immediately."] },
+      { h: "Results vary", p: ["Treatment outcomes differ between patients. Descriptions of procedures, recovery times and benefits are typical information only and are not a promise of any particular result."] },
+      { h: "Images", p: ["Some images are representative illustrations and are labelled as such. Photographs of the hospital are of its own premises and equipment."] },
+      { h: "External links", p: ["Links to other websites, such as government scheme portals, are provided for convenience. The hospital is not responsible for their content."] },
+    ],
+  },
 ];

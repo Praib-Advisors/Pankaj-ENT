@@ -1,4 +1,4 @@
-// Educational anatomy explorer content (general anatomy; not diagnostic). Original SVG diagrams in components/features/anatomy.tsx.
+// Educational anatomy explorer content (general anatomy; not diagnostic). Shown as text cards in components/features/anatomy-explorer.tsx.
 export interface Region { id: string; organ: "ear" | "nose" | "throat"; name: string; nameHi: string; text: string; textHi: string; conditions: string[]; services: string[] }
 
 export const REGIONS: Region[] = [

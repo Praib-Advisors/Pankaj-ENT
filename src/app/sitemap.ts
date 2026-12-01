@@ -4,7 +4,8 @@ import { getPublishedTreatments, getDoctors, getArticles } from "@/lib/server/co
 
 export const dynamic = "force-dynamic";
 
-const STATIC = ["/", "/about-us/", "/specialities/", "/doctors/", "/facilities-diagnostics/", "/patient-information/", "/insurance-tpa/", "/ayushman-bharat/", "/gallery/", "/health-education/", "/faqs/", "/symptom-guide/", "/ent-anatomy/", "/hearing-check/", "/book-appointment/", "/contact-us/"];
+const STATIC = ["/", "/about-us/", "/specialities/", "/doctors/", "/facilities-diagnostics/", "/patient-information/", "/insurance-tpa/", "/ayushman-bharat/", "/gallery/", "/health-education/", "/faqs/", "/symptom-guide/", "/ent-anatomy/", "/hearing-check/", "/book-appointment/", "/contact-us/", "/ent-diagnostic-services/", "/patient-testimonials/", "/sitemap/",
+  "/specialities/ear-hearing-balance/", "/specialities/nose-sinus/", "/specialities/throat-voice-speech/", "/specialities/head-neck/"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const env = await getEnv();

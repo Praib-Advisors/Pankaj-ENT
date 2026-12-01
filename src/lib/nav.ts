@@ -2,7 +2,7 @@ import type { Dict, Lang } from "@/i18n/dictionaries";
 import { href } from "@/i18n/dictionaries";
 
 export interface NavLink { label: string; href: string; description?: string; badge?: string }
-export interface NavItem { label: string; short?: string; href: string; children?: NavLink[]; groups?: { title: string; links: NavLink[] }[] }
+export interface NavItem { label: string; short?: string; href: string; children?: NavLink[]; groups?: { title: string; href?: string; links: NavLink[] }[] }
 
 export interface NavTreatment { slug: string; short_title: string; short_title_hi: string | null; speciality_id: string | null }
 export interface NavSpeciality { id: string; name: string; name_hi: string | null; slug: string }
@@ -27,6 +27,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
       groups: [
         ...specialities.map((s) => ({
           title: lang === "hi" && s.name_hi ? s.name_hi : s.name,
+          href: h(`/specialities/${s.slug}/`),
           links: treatments.filter((tr) => tr.speciality_id === s.id).map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: h(`/${tr.slug}/`) })),
         })),
       ],
@@ -39,6 +40,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
         { label: t.nav.equipment, href: h("/facilities-diagnostics/#equipment") },
         { label: "Audiometry", href: h("/audiometry-in-lucknow/") },
         { label: "ENT Endoscopy", href: h("/endoscopy/") },
+        { label: lang === "hi" ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", href: h("/ent-diagnostic-services/") },
       ],
     },
     {
@@ -49,6 +51,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
         { label: t.nav.insurance, href: h("/insurance-tpa/") },
         { label: t.nav.ayushman, href: h("/ayushman-bharat/"), badge: "PM-JAY" },
         { label: t.nav.patientInfo, href: h("/patient-information/") },
+        { label: lang === "hi" ? "मरीज़ों के अनुभव" : "Patient Testimonials", href: h("/patient-testimonials/") },
         { label: t.nav.portal, href: "/portal/" },
       ],
     },

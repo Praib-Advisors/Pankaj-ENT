@@ -39,6 +39,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
             {[
               [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
               [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.healthEducation, "/health-education/"], [t.nav.faqs, "/faqs/"], [t.nav.contact, "/contact-us/"],
+              [lang === "hi" ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [lang === "hi" ? "मरीज़ों के अनुभव" : "Patient Testimonials", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
             ].map(([label, p]) => <li key={p}><Link href={h(p!)} className="text-white/85 hover:text-teal">{label}</Link></li>)}
           </ul>
         </div>
@@ -60,6 +61,8 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
             <li><Link href={h("/terms/")} className="hover:text-white">{t.footer.terms}</Link></li>
             <li><Link href={h("/cancellation-policy/")} className="hover:text-white">{t.footer.cancellation}</Link></li>
             <li><Link href={h("/patient-consent/")} className="hover:text-white">{t.footer.consent}</Link></li>
+            <li><Link href={h("/medical-disclaimer/")} className="hover:text-white">{lang === "hi" ? "चिकित्सा अस्वीकरण" : "Medical Disclaimer"}</Link></li>
+            <li><Link href={h("/sitemap/")} className="hover:text-white">{lang === "hi" ? "साइटमैप" : "Sitemap"}</Link></li>
           </ul>
         </div>
       </div>

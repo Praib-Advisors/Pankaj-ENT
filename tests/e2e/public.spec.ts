@@ -159,7 +159,7 @@ test.describe("interactive features", () => {
     await page.getByRole("tab", { name: "Nose" }).click();
     await page.getByRole("button", { name: "Paranasal sinuses" }).last().click();
     await expect(page.getByRole("heading", { name: "Paranasal sinuses" }).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Text version" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "All parts at a glance" })).toBeVisible();
   });
   test("gallery filter and lightbox (keyboard accessible)", async ({ page }) => {
     await page.goto("/gallery/");
@@ -283,7 +283,7 @@ test.describe("appointment booking (end to end)", () => {
     await expect(page.getByText(/Listed on the hospital's TPA board/)).toBeVisible();
     await expect(page.getByText(/Empanelments change from time to time/)).toBeVisible();
     await page.goto("/ayushman-bharat/");
-    await expect(page.getByText(/does not promise free treatment/)).toBeVisible();
+    await expect(page.getByText(/Ayushman Card Accepted/).first()).toBeVisible();
   });
   test("patient portal is honest when OTP provider is not configured", async ({ page }) => {
     await page.goto("/portal/");

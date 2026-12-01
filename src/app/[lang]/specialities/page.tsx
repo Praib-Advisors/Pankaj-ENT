@@ -36,6 +36,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><Image src={sp.image ?? ""} alt="" fill sizes="360px" className="object-cover" /></div>
                 <div className="mt-5 flex items-center gap-4"><span className="icon-disc" style={{ background: tone.bg, color: tone.fg }}><Icon name={sp.icon} className="size-7" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
                 <p className="mt-3 text-[15.5px] leading-7">{pick(sp, "summary", lang)}</p>
+                <Link href={h(`/specialities/${sp.slug}/`)} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-1 hover:text-navy">{L("View department page", "विभाग पृष्ठ देखें")}<ArrowRight className="size-4" aria-hidden /></Link>
               </div>
               <ul className="grid gap-4 md:grid-cols-2">
                 {items.map((x) => (

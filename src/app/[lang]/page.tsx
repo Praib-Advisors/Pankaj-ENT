@@ -78,7 +78,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     { icon: Hospital, title: hi ? "समर्पित ईएनटी अस्पताल" : "Dedicated ENT hospital", href: h("/about-us/") },
     { icon: AudioLines, title: hi ? "ऑडियोलॉजी व स्पीच थेरेपी" : "Audiology & speech therapy", href: h("/audiometry-in-lucknow/") },
     { icon: CreditCard, title: hi ? "कैशलेस व बीमा सहायता" : "Cashless & insurance help desk", href: h("/insurance-tpa/") },
-    { icon: BadgeCheck, title: hi ? "आयुष्मान भारत मार्गदर्शन" : "Ayushman Bharat guidance", href: h("/ayushman-bharat/") },
+    { icon: BadgeCheck, title: hi ? "आयुष्मान कार्ड स्वीकार" : "Ayushman card accepted", href: h("/ayushman-bharat/") },
     { icon: Ambulance, title: hi ? "एम्बुलेंस (उपलब्धता हेतु कॉल करें)" : "Ambulance (call for availability)", href: h("/patient-information/#ambulance") },
     showAccreditation
       ? { icon: ShieldCheck, title: `${s.accreditation.body} ${s.accreditation.programme} accredited`, href: h("/about-us/#accreditation") }
