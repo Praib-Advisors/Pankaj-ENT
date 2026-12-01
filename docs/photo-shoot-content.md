@@ -120,12 +120,3 @@ Identifiable people appear in these photographs. Written consent is needed from 
    - The older board lists 100 / 101 / 102.
 
    The site keeps "call 112".
-
-## Home hero banner (English, desktop)
-- The desktop hero is the designed banner artwork, full width and filling the viewport height below the top bar and navbar. That height is measured live by the header as `--site-header-h`.
-- The artwork is scaled like `object-fit: cover`, anchored to its left edge, so only the photo side is ever cropped. The clickable "Book Appointment" / "Explore Specialities" links sit over the painted buttons (boxes in `HERO_BANNER_EN`, `src/app/[lang]/page.tsx`).
-- Phones, tablets, browser zoom ≥150% on smaller screens, and the Hindi site use the coded hero until a mobile / Hindi artwork is supplied.
-- Current artwork: `1 DEC POST.jpg.jpeg` (1920×800). To install the 1920×900 desktop and 1080×1350 mobile versions:
-  1. Run `node scripts/export-hero-banners.mjs <desktop> <mobile>`.
-  2. Update the `width`/`height` and the button `box` fractions in `HERO_BANNER_EN`.
-  3. Set its `mobile` entry. The mobile artwork is shown at its own aspect ratio, with no cropping.

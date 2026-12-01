@@ -27,10 +27,9 @@ test.describe("homepage", () => {
   test("hero: desktop banner with working buttons; coded hero stacked on phones and in Hindi", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    // Desktop banner: exactly one exposed H1 (screen-reader only, the visible title is in the artwork).
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator("h1:visible")).toHaveCount(0); // desktop banner: heading is screen-reader only
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Dedicated ENT Hospital/);
-    const banner = page.locator("#hero-title-banner + div"); // full-height desktop banner
+    const banner = page.locator("#hero-title-banner").locator("xpath=..");
     await expect(banner.locator("img")).toHaveAttribute("fetchpriority", "high");
     await banner.getByRole("link", { name: "Book Appointment" }).click();
     await expect(page).toHaveURL(/\/book-appointment\/$/);
