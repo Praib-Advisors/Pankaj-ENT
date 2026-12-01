@@ -24,24 +24,23 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
-  test("hero: desktop banner with working buttons; coded hero stacked on phones and in Hindi", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await expect(page.locator("h1:visible")).toHaveCount(0); // desktop banner: heading is screen-reader only
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Dedicated ENT Hospital/);
-    const banner = page.locator("#hero-title-banner").locator("xpath=..");
-    await expect(banner.locator("img")).toHaveAttribute("fetchpriority", "high");
-    await banner.getByRole("link", { name: "Book Appointment" }).click();
-    await expect(page).toHaveURL(/\/book-appointment\/$/);
-    await page.goto("/");
-    await banner.getByRole("link", { name: "Explore Specialities" }).click();
-    await expect(page).toHaveURL(/\/specialities\/$/);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    const h1 = page.locator("#hero-title");
-    const photo = h1.locator("xpath=ancestor::section").locator("img:visible").first();
-    const [h2, p2] = [await h1.boundingBox(), await photo.boundingBox()];
-    expect(p2!.y).toBeGreaterThan(h2!.y + h2!.height);
+  test("hero: desktop and mobile banners with working buttons; coded hero in Hindi", async ({ page }) => {
+    // One exposed H1 (screen-reader only; the visible title is part of the artwork).
+    const heading = page.getByRole("heading", { level: 1 });
+    for (const [w, h, sel] of [[1440, 900, "#hero-title-banner + div"], [390, 844, "#hero-title-banner + div + div"]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/");
+      await expect(heading).toHaveCount(1);
+      await expect(heading).toHaveText(/Dedicated ENT Hospital/);
+      const art = page.locator(sel);
+      await expect(art).toBeVisible();
+      await expect(art.locator("img")).toHaveAttribute("fetchpriority", "high");
+      await art.getByRole("link", { name: "Book Appointment" }).click();
+      await expect(page).toHaveURL(/\/book-appointment\/$/);
+      await page.goto("/");
+      await art.getByRole("link", { name: "Explore Specialities" }).click();
+      await expect(page).toHaveURL(/\/specialities\/$/);
+    }
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/hi/");
     await expect(page.locator("#hero-title")).toBeVisible();
