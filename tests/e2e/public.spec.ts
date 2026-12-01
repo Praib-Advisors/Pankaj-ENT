@@ -24,10 +24,22 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
+  test("hero slider: second slide shows the medical team with working buttons (EN/HI)", async ({ page }) => {
+    for (const [path, heading, team, book, url] of [["/", /Dedicated Team/, "Meet Our Team", "Book Appointment", /\/doctors\/$/], ["/hi/", /समर्पित चिकित्सा टीम/, "हमारी टीम से मिलें", "अपॉइंटमेंट बुक करें", /\/hi\/doctors\/$/]] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await page.getByRole("button", { name: path === "/" ? "Next slide" : "अगली स्लाइड" }).click();
+      const slide = page.locator('[data-slide="team"]');
+      await expect(slide.getByRole("heading", { level: 2, name: heading }).first()).toBeVisible();
+      await expect(slide.getByRole("link", { name: book }).first()).toBeVisible();
+      await slide.getByRole("link", { name: team }).first().click();
+      await expect(page).toHaveURL(url);
+    }
+  });
   test("hero: desktop and mobile banners in English and Hindi with working buttons", async ({ page }) => {
     // One exposed H1 (screen-reader only; the visible title is part of the artwork).
     const heading = page.getByRole("heading", { level: 1 });
-    for (const [w, h, sel] of [[1440, 900, "#hero-title-banner + div"], [390, 844, "#hero-title-banner + div + div"]] as const) {
+    for (const [w, h, sel] of [[1440, 900, '[data-slide="banner"] > div >> nth=0'], [390, 844, '[data-slide="banner"] > div >> nth=1']] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/");
       await expect(heading).toHaveCount(1);
@@ -42,7 +54,7 @@ test.describe("homepage", () => {
       await expect(page).toHaveURL(/\/specialities\/$/);
     }
     // Hindi: its own banner artwork, Hindi heading and working links to the Hindi pages.
-    for (const [w, h, sel] of [[1440, 900, "#hero-title-banner + div"], [390, 844, "#hero-title-banner + div + div"]] as const) {
+    for (const [w, h, sel] of [[1440, 900, '[data-slide="banner"] > div >> nth=0'], [390, 844, '[data-slide="banner"] > div >> nth=1']] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/hi/");
       await expect(heading).toHaveText(/समर्पित ईएनटी अस्पताल/);

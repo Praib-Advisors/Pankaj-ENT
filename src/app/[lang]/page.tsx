@@ -115,7 +115,17 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={pick(hero, "title", lang)} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null}
-          banner={heroBanner(lang, h)} />
+          banner={heroBanner(lang, h)}
+          team={{
+            title: hi ? ["अनुभवी चिकित्सक एवं", "समर्पित चिकित्सा टीम"] : ["Experienced Doctors &", "Dedicated Team"],
+            description: hi ? "विशेषज्ञता, विश्वास और व्यक्तिगत उपचार के साथ कान, नाक एवं गले की संवेदनशील चिकित्सा सेवा के लिए समर्पित।" : "Committed to compassionate ENT care with expertise, trust and personalised treatment.",
+            cta: { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/") },
+            cta2: { label: hi ? "हमारी टीम से मिलें" : "Meet Our Team", href: h("/doctors/") },
+            image: { src: "/media/banner-hero-team.webp", width: 1920, height: 800 },
+            imageMobile: { src: "/media/banner-hero-team-mobile.webp", width: 1248, height: 800 },
+            alt: hi ? "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल की चिकित्सा टीम के साथ" : "Dr. Pankaj Srivastava with the medical team of Pankaj ENT Hospital",
+          }}
+          carouselLabels={{ prev: hi ? "पिछली स्लाइड" : "Previous slide", next: hi ? "अगली स्लाइड" : "Next slide", pause: hi ? "स्लाइड रोकें" : "Pause slideshow", play: hi ? "स्लाइड चलाएँ" : "Play slideshow", slide: hi ? "स्लाइड" : "Slide", region: hi ? "मुख्य झलकियाँ" : "Highlights" }} />
       )}
 
       {/* 05 — Hospital highlights (IMCH "Advanced Medical Care" panel) */}

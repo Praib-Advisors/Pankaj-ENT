@@ -429,5 +429,19 @@
     "height": 800,
     "kind": "banner",
     "source": "scripts/hero-banners/render.mjs from Downloads/1 DEC POST.jpg.jpeg (designer pill and headline kept; buttons and director line re-set)"
+  },
+  "banner-hero-team": {
+    "src": "/media/banner-hero-team.webp",
+    "width": 1920,
+    "height": 800,
+    "kind": "banner",
+    "source": "Downloads/1 dec 2 post.jpg.jpeg (team banner, supplied 1 Dec 2026)"
+  },
+  "banner-hero-team-mobile": {
+    "src": "/media/banner-hero-team-mobile.webp",
+    "width": 1248,
+    "height": 800,
+    "kind": "banner",
+    "source": "Crop x672–1920 of Downloads/1 dec 2 post.jpg.jpeg (team only, unscaled)"
   }
 }

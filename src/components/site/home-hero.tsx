@@ -1,5 +1,46 @@
 import Image from "next/image";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { SplitButton } from "@/components/site/blocks";
+import { HeroCarousel } from "@/components/features/hero-carousel";
+
+/** Second hero slide: the supplied team photograph with real HTML text in its empty left area (desktop), photo above text (mobile). */
+export interface TeamSlideContent {
+  title: [string, string]; description: string;
+  cta: { label: string; href: string }; cta2: { label: string; href: string };
+  image: { src: string; width: number; height: number }; imageMobile: { src: string; width: number; height: number }; alt: string;
+}
+export interface CarouselLabels { prev: string; next: string; pause: string; play: string; slide: string; region: string }
+
+function TeamSlide({ c }: { c: TeamSlideContent }) {
+  const btn = "inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold transition-colors";
+  const text = (center: boolean) => (
+    <>
+      <h2 className="text-balance text-[clamp(1.55rem,0.85rem+1.85vw,3rem)] font-bold leading-[1.14] text-[#0B2B66]">{c.title[0]}<br /><span className="text-[#0878D1]">{c.title[1]}</span></h2>
+      <p className={cn("mt-[clamp(0.5rem,0.25rem+0.6vw,1rem)] max-w-[34rem] text-[clamp(0.9rem,0.78rem+0.3vw,1.08rem)] leading-[1.65] text-[#4B5563]", center && "mx-auto")}>{c.description}</p>
+      <div className={cn("mt-[clamp(0.9rem,0.5rem+1vw,1.6rem)] flex flex-wrap gap-2.5 lg:flex-nowrap", center && "justify-center")}>
+        <Link href={c.cta.href} className={cn(btn, "h-[clamp(2.6rem,2.2rem+0.8vw,3.1rem)] bg-[#075CCB] px-[clamp(0.8rem,0.55rem+0.9vw,1.6rem)] text-[clamp(0.8rem,0.74rem+0.25vw,0.98rem)] text-white shadow-[0_10px_20px_-10px_rgb(7_92_203/0.8)] hover:bg-[#064BA6]")}>{c.cta.label}</Link>
+        <Link href={c.cta2.href} className={cn(btn, "h-[clamp(2.6rem,2.2rem+0.8vw,3.1rem)] border-2 border-[#075CCB] bg-transparent px-[clamp(0.8rem,0.55rem+0.9vw,1.6rem)] text-[clamp(0.8rem,0.74rem+0.25vw,0.98rem)] text-[#0B2B66] hover:bg-[#075CCB]/10")}>{c.cta2.label}</Link>
+      </div>
+    </>
+  );
+  return (
+    <>
+      {/* Desktop: full artwork (same 1920×800 shape as slide 1, nothing cropped); text in its empty left area */}
+      <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] lg:block" style={{ aspectRatio: `${c.image.width} / ${c.image.height}` }}>
+        <Image src={c.image.src} alt={c.alt} fill loading="lazy" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
+        <div className="absolute inset-y-0 left-0 flex w-[34%] flex-col justify-center pb-[4.5%] pl-[4.2%]">{text(false)}</div>
+      </div>
+      {/* Mobile/tablet: team photograph on top (whole team, no faces cut), centred text below */}
+      <div className="mx-auto flex h-full max-w-[560px] flex-col overflow-hidden bg-gradient-to-b from-[#eef6fd] to-white sm:rounded-[var(--radius-panel)] lg:hidden">
+        <div className="relative w-full flex-1" style={{ aspectRatio: `${c.imageMobile.width} / ${c.imageMobile.height}`, minHeight: 0 }}>
+          <Image src={c.imageMobile.src} alt={c.alt} fill loading="lazy" sizes="(min-width:600px) 560px, 100vw" className="object-cover object-[50%_35%]" />
+        </div>
+        <div className="px-5 pb-6 pt-5 text-center">{text(true)}</div>
+      </div>
+    </>
+  );
+}
 
 /**
  * Home hero, built from the approved banner design: light-blue panel with the hospital-name pill, headline, appointment
@@ -44,25 +85,31 @@ function LinkOverlays({ links }: { links: HeroLink[] }) {
   })}</>;
 }
 
-export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner }: {
+export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner, team, carouselLabels }: {
   eyebrow: string | null; title: string; subtitle: string | null; image: string; alt: string;
   cta: { label: string; href: string } | null; cta2: { label: string; href: string } | null;
   doctorLine: { name: string; quals: string } | null; banner?: HeroBanner | null;
+  team?: TeamSlideContent | null; carouselLabels?: CarouselLabels;
 }) {
   const m = banner?.mobile;
   if (banner && m) {
     // Artwork on every screen size: one screen-reader heading, desktop and mobile artwork with clickable button overlays.
     return (
-      <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title-banner">
+      <section className="container-x mt-2 max-sm:!px-0 lg:mt-5" aria-labelledby="hero-title-banner">
         <h1 id="hero-title-banner" className="sr-only">{title}</h1>
-        <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
-          <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
-          <LinkOverlays links={banner.links} />
-        </div>
-        <div className="relative mx-auto max-w-[560px] overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:hidden" style={{ aspectRatio: `${m.width} / ${m.height}` }}>
-          <Image src={m.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:600px) 560px, calc(100vw - 32px)" className="object-cover" />
-          <LinkOverlays links={m.links} />
-        </div>
+        <HeroCarousel labels={carouselLabels ?? { prev: "Previous slide", next: "Next slide", pause: "Pause slideshow", play: "Play slideshow", slide: "Slide", region: "Highlights" }}>
+          <div data-slide="banner">
+            <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
+              <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
+              <LinkOverlays links={banner.links} />
+            </div>
+            <div className="relative mx-auto max-w-[560px] overflow-hidden sm:rounded-[var(--radius-panel)] lg:hidden" style={{ aspectRatio: `${m.width} / ${m.height}` }}>
+              <Image src={m.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:600px) 560px, 100vw" className="object-cover" />
+              <LinkOverlays links={m.links} />
+            </div>
+          </div>
+          {team && <div data-slide="team"><TeamSlide c={team} /></div>}
+        </HeroCarousel>
       </section>
     );
   }

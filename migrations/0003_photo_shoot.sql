@@ -37,7 +37,7 @@ UPDATE treatments SET hero_image = '/media/illus-ent-exam-child.webp', card_imag
 UPDATE treatments SET hero_image = '/media/illus-nose-exam.webp', card_image = '/media/illus-nose-exam.webp', image_is_representative = 1 WHERE id = 'trt-allergy-clinic';
 UPDATE treatments SET hero_image = '/media/endoscopy-system.webp', card_image = '/media/endoscopy-system.webp', image_is_representative = 0 WHERE id = 'trt-endoscopy';
 UPDATE treatments SET hero_image = '/media/photo-endoscopy-unit.webp', card_image = '/media/photo-endoscopy-unit.webp', image_is_representative = 0 WHERE id = 'trt-sinus-surgery-in-lucknow';
-UPDATE treatments SET hero_image = '/media/illus-nose-exam.webp', card_image = '/media/illus-nose-exam.webp', image_is_representative = 1 WHERE id = 'trt-rhinoplasty-in-lucknow';
+UPDATE treatments SET hero_image = '/media/photo-head-light-exam.webp', card_image = '/media/photo-head-light-exam.webp', image_is_representative = 0 WHERE id = 'trt-rhinoplasty-in-lucknow';
 UPDATE treatments SET hero_image = '/media/photo-consultation.webp', card_image = '/media/photo-consultation.webp', image_is_representative = 0 WHERE id = 'trt-snoring-sleep-apnea-treatment-in-lucknow';
 UPDATE treatments SET hero_image = '/media/illus-ent-exam-child.webp', card_image = '/media/illus-ent-exam-child.webp', image_is_representative = 1 WHERE id = 'trt-paediatric-ent-in-lucknow';
 UPDATE homepage_banners SET eyebrow = 'Pankaj Ear, Nose & Throat Hospital', eyebrow_hi = 'पंकज नाक, कान एवं गला अस्पताल', image_desktop = '/media/photo-exterior.webp', image_mobile = '/media/photo-exterior.webp', image_alt = 'Pankaj ENT Hospital building, Singar Nagar, Alambagh, Lucknow' WHERE id = 'banner-1';

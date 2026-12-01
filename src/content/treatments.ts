@@ -847,9 +847,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Surgery to change the shape of the nose or correct breathing problems from its structure, planned after a detailed consultation.",
     summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या ठीक करने हेतु सर्जरी, विस्तृत परामर्श के बाद नियोजित।",
     icon: "wind",
-    heroImage: "/media/illus-nose-exam.webp",
-    cardImage: "/media/illus-nose-exam.webp",
-    representative: true,
+    heroImage: "/media/photo-head-light-exam.webp",
+    cardImage: "/media/photo-head-light-exam.webp",
+    representative: false,
     seoTitle: "Rhinoplasty (Cosmetic & Functional Nose Surgery) in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Consultation for cosmetic and functional rhinoplasty at Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
     sections: [
