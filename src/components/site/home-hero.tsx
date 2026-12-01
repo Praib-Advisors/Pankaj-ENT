@@ -12,15 +12,36 @@ import { SplitButton } from "@/components/site/blocks";
  * Optional designed banner (desktop only). Its buttons are painted into the image, so real links are laid over them;
  * positions are fractions of the 1920×800 artwork. The coded hero below remains for phones/tablets and other languages.
  */
-export interface HeroLink { label: string; href: string; box: [number, number, number, number] }
+export interface HeroLink { label: string; href: string; box: [number, number, number, number]; arrow?: [number, number, number, number]; animate?: "always" | "hover" }
 /** Optional phone/tablet artwork (shown below lg at its own aspect ratio, so nothing is cropped). */
 export interface HeroMobileArt { src: string; width: number; height: number; links: HeroLink[] }
 export interface HeroBanner { src: string; width: number; height: number; alt: string; links: HeroLink[]; mobile?: HeroMobileArt | null }
 
+const pct = (b: [number, number, number, number]) => ({ left: `${b[0] * 100}%`, top: `${b[1] * 100}%`, width: `${b[2] * 100}%`, height: `${b[3] * 100}%` });
+
+/**
+ * Clickable areas over the painted buttons. Where the artwork's teal arrow pill position is known, a live copy of the
+ * pill is laid exactly over it so the arrow can move: continuously for the primary action, on hover for the other.
+ * The animation is switched off for visitors who prefer reduced motion (globals.css).
+ */
 function LinkOverlays({ links }: { links: HeroLink[] }) {
-  return <>{links.map((l) => (
-    <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full transition-[box-shadow,background-color] duration-200 hover:bg-white/10 hover:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85),0_12px_28px_-8px_rgb(25_34_115/0.6)] focus-visible:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85)] focus-visible:outline-none" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
-  ))}</>;
+  return <>{links.map((l) => {
+    const [bx, by, bw, bh] = l.box;
+    // arrow box relative to the link box
+    const a = l.arrow ? ([(l.arrow[0] - bx) / bw, (l.arrow[1] - by) / bh, l.arrow[2] / bw, l.arrow[3] / bh] as [number, number, number, number]) : null;
+    return (
+      <a key={l.href} href={l.href} aria-label={l.label} style={pct(l.box)}
+        className="group absolute rounded-full transition-[box-shadow,background-color] duration-200 hover:bg-white/10 hover:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85),0_12px_28px_-8px_rgb(25_34_115/0.6)] focus-visible:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85)] focus-visible:outline-none">
+        {a && (
+          <span aria-hidden className="pointer-events-none absolute grid place-items-center overflow-hidden rounded-full border border-[#17a88f] bg-gradient-to-b from-[#45e0c4] to-[#22c3a6]" style={pct(a)}>
+            <svg viewBox="0 0 48 24" className={`h-[42%] w-auto ${l.animate === "always" ? "animate-arrow-nudge" : "transition-transform duration-300 group-hover:translate-x-[18%]"}`}>
+              <path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="#0b1530" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        )}
+      </a>
+    );
+  })}</>;
 }
 
 export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner }: {

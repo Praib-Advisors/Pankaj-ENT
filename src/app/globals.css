@@ -34,11 +34,13 @@
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-bounce-dot: bounce-dot 1.2s infinite ease-in-out both;
   --animate-orbit: orbit 40s linear infinite;
+  --animate-arrow-nudge: arrow-nudge 1.4s ease-in-out infinite;
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes bounce-dot { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 @keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes arrow-nudge { 0%, 100% { transform: translateX(-14%); } 50% { transform: translateX(14%); } }
 @keyframes loader-out { 0%, 70% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
 

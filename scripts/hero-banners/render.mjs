@@ -65,7 +65,7 @@ ${withHeadline ? `<div class="pill">${t.pill}</div><div class="h">${t.h1.join("<
 
 function mobileHtml(t) {
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
-body{position:relative;width:1086px;height:1448px;background:linear-gradient(180deg,#f2f7ff 0%,#e8f0fd 55%,#dfeafb 100%);font-family:${t.font},sans-serif}
+body.m{position:relative;width:1086px;height:1448px;background:linear-gradient(180deg,#f2f7ff 0%,#e8f0fd 55%,#dfeafb 100%);font-family:${t.font},sans-serif}
 .c{position:absolute;border-radius:50%;background:#cfe3fb}
 .plus{position:absolute;right:92px;top:22px;width:90px;height:90px;opacity:.9}
 .plus:before,.plus:after{content:"";position:absolute;background:#bcd8f6;border-radius:4px}
@@ -77,11 +77,15 @@ body{position:relative;width:1086px;height:1448px;background:linear-gradient(180
 .h{position:relative;margin-top:30px;font-size:60px}
 .rule{position:relative;margin-top:22px;width:200px}
 .btns{position:relative;margin-top:34px;flex-direction:column;gap:20px;align-items:center}
-.btn{gap:14px}
-.lbl{height:90px;padding:0 44px;font-size:${t === T.hi ? 42 : 44}px;min-width:560px}
-.arr{width:132px;height:84px}
+/* Mobile: each button is one wide pill with the arrow circle inside (bigger tap target, cleaner on phones). */
+.m .btn{width:780px;height:104px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
+.m .solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #0e176a;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}
+.m .outline{background:#fff;border:4px solid #1d2c8f;box-shadow:0 12px 24px -12px rgba(14,23,106,.6)}
+.m .btn .lbl{background:none;border:0;box-shadow:none;height:auto;padding:0;min-width:0;flex:1;justify-content:center;font-size:${t === T.hi ? 44 : 46}px}
+.m .solid .lbl{color:#fff}.m .outline .lbl{color:#1a2890}
+.m .arr{width:78px;height:78px;flex:none}
 .dr{position:relative;margin-top:26px;padding-left:16px;font-size:30px;line-height:1.3;text-align:left}
-</style></head><body>
+</style></head><body class="m">
 <div class="c" style="left:-120px;top:-150px;width:420px;height:300px"></div>
 <div class="c" style="left:-140px;top:610px;width:360px;height:300px;opacity:.8"></div>
 <div class="plus"></div>
@@ -106,10 +110,12 @@ async function render(name, html, w, h) {
   await page.goto(url(file), { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   const boxes = await page.evaluate(([W, H]) => ["b1", "b2"].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); const f = (v, d) => Math.round((v / d) * 1000) / 1000; return [f(r.left - 4, W), f(r.top - 4, H), f(r.width + 8, W), f(r.height + 8, H)]; }), [w, h]);
+  // Exact boxes of the painted teal arrow pills, so the site can lay an animated arrow over them.
+  const arrows = await page.evaluate(([W, H]) => ["b1", "b2"].map((id) => { const r = document.querySelector(`#${id} .arr`).getBoundingClientRect(); const f = (v, d) => Math.round((v / d) * 10000) / 10000; return [f(r.left, W), f(r.top, H), f(r.width, W), f(r.height, H)]; }), [w, h]);
   const png = path.join(TMP, `${name}.png`);
   await page.screenshot({ path: png });
   await page.close();
-  results[name] = { width: w, height: h, src: `/media/banner-hero-${name}.webp`, boxes };
+  results[name] = { width: w, height: h, src: `/media/banner-hero-${name}.webp`, boxes, arrows };
   return png;
 }
 const outputs = {
