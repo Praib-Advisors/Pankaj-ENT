@@ -19,7 +19,7 @@ export interface HeroBanner { src: string; width: number; height: number; alt: s
 
 function LinkOverlays({ links }: { links: HeroLink[] }) {
   return <>{links.map((l) => (
-    <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
+    <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full transition-[box-shadow,background-color] duration-200 hover:bg-white/10 hover:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85),0_12px_28px_-8px_rgb(25_34_115/0.6)] focus-visible:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85)] focus-visible:outline-none" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
   ))}</>;
 }
 

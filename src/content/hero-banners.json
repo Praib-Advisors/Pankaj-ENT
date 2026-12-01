@@ -1,0 +1,78 @@
+{
+  "desktop-en": {
+    "width": 1920,
+    "height": 800,
+    "src": "/media/banner-hero-desktop-en.webp",
+    "boxes": [
+      [
+        0.108,
+        0.613,
+        0.284,
+        0.095
+      ],
+      [
+        0.108,
+        0.72,
+        0.284,
+        0.095
+      ]
+    ]
+  },
+  "desktop-hi": {
+    "width": 1920,
+    "height": 800,
+    "src": "/media/banner-hero-desktop-hi.webp",
+    "boxes": [
+      [
+        0.108,
+        0.613,
+        0.269,
+        0.095
+      ],
+      [
+        0.108,
+        0.72,
+        0.269,
+        0.095
+      ]
+    ]
+  },
+  "mobile-en": {
+    "width": 1086,
+    "height": 1448,
+    "src": "/media/banner-hero-mobile-en.webp",
+    "boxes": [
+      [
+        0.171,
+        0.285,
+        0.657,
+        0.068
+      ],
+      [
+        0.171,
+        0.361,
+        0.657,
+        0.068
+      ]
+    ]
+  },
+  "mobile-hi": {
+    "width": 1086,
+    "height": 1448,
+    "src": "/media/banner-hero-mobile-hi.webp",
+    "boxes": [
+      [
+        0.171,
+        0.285,
+        0.657,
+        0.068
+      ],
+      [
+        0.171,
+        0.361,
+        0.657,
+        0.068
+      ]
+    ]
+  }
+}

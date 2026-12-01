@@ -24,7 +24,7 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
-  test("hero: desktop and mobile banners with working buttons; coded hero in Hindi", async ({ page }) => {
+  test("hero: desktop and mobile banners in English and Hindi with working buttons", async ({ page }) => {
     // One exposed H1 (screen-reader only; the visible title is part of the artwork).
     const heading = page.getByRole("heading", { level: 1 });
     for (const [w, h, sel] of [[1440, 900, "#hero-title-banner + div"], [390, 844, "#hero-title-banner + div + div"]] as const) {
@@ -41,9 +41,16 @@ test.describe("homepage", () => {
       await art.getByRole("link", { name: "Explore Specialities" }).click();
       await expect(page).toHaveURL(/\/specialities\/$/);
     }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/hi/");
-    await expect(page.locator("#hero-title")).toBeVisible();
+    // Hindi: its own banner artwork, Hindi heading and working links to the Hindi pages.
+    for (const [w, h, sel] of [[1440, 900, "#hero-title-banner + div"], [390, 844, "#hero-title-banner + div + div"]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/hi/");
+      await expect(heading).toHaveText(/समर्पित ईएनटी अस्पताल/);
+      const art = page.locator(sel);
+      await expect(art.locator("img")).toHaveAttribute("src", /banner-hero-(desktop|mobile)-hi/);
+      await art.getByRole("link", { name: "अपॉइंटमेंट बुक करें" }).click();
+      await expect(page).toHaveURL(/\/hi\/book-appointment\/$/);
+    }
   });
   test("desktop dropdown menus open and navigate", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
