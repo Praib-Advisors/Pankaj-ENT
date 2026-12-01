@@ -12,22 +12,46 @@ import { SplitButton } from "@/components/site/blocks";
  * Optional designed banner (desktop only). Its buttons are painted into the image, so real links are laid over them;
  * positions are fractions of the 1920×800 artwork. The coded hero below remains for phones/tablets and other languages.
  */
-export interface HeroBanner { src: string; width: number; height: number; alt: string; links: { label: string; href: string; box: [number, number, number, number] }[] }
+export interface HeroLink { label: string; href: string; box: [number, number, number, number] }
+/** Optional phone/tablet artwork (shown below lg at its own aspect ratio, so nothing is cropped). */
+export interface HeroMobileArt { src: string; width: number; height: number; links: HeroLink[] }
+export interface HeroBanner { src: string; width: number; height: number; alt: string; links: HeroLink[]; mobile?: HeroMobileArt | null }
+
+function LinkOverlays({ links }: { links: HeroLink[] }) {
+  return <>{links.map((l) => (
+    <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
+  ))}</>;
+}
 
 export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner }: {
   eyebrow: string | null; title: string; subtitle: string | null; image: string; alt: string;
   cta: { label: string; href: string } | null; cta2: { label: string; href: string } | null;
   doctorLine: { name: string; quals: string } | null; banner?: HeroBanner | null;
 }) {
+  const m = banner?.mobile;
+  if (banner && m) {
+    // Artwork on every screen size: one screen-reader heading, desktop and mobile artwork with clickable button overlays.
+    return (
+      <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title-banner">
+        <h1 id="hero-title-banner" className="sr-only">{title}</h1>
+        <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
+          <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
+          <LinkOverlays links={banner.links} />
+        </div>
+        <div className="relative mx-auto max-w-[560px] overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:hidden" style={{ aspectRatio: `${m.width} / ${m.height}` }}>
+          <Image src={m.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:600px) 560px, calc(100vw - 32px)" className="object-cover" />
+          <LinkOverlays links={m.links} />
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title">
       {banner && (
         <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
           <h1 id="hero-title-banner" className="sr-only">{title}</h1>
           <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
-          {banner.links.map((l) => (
-            <a key={l.href} href={l.href} aria-label={l.label} className="absolute rounded-full outline-offset-4 focus-visible:outline-3 focus-visible:outline-teal" style={{ left: `${l.box[0] * 100}%`, top: `${l.box[1] * 100}%`, width: `${l.box[2] * 100}%`, height: `${l.box[3] * 100}%` }} />
-          ))}
+          <LinkOverlays links={banner.links} />
         </div>
       )}
       <div className={banner ? "lg:hidden" : undefined}>

@@ -96,7 +96,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null}
           banner={hi ? null : { src: "/media/banner-hero-en.webp", width: 1920, height: 800, alt: "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow. Dr. Pankaj Srivastava, M.B.B.S., M.S. (ENT), Director.",
-            links: [{ label: "Book Appointment", href: h("/book-appointment/"), box: [0.021, 0.64, 0.205, 0.085] }, { label: "Explore Specialities", href: h("/specialities/"), box: [0.24, 0.64, 0.202, 0.085] }] }} />
+            links: [{ label: "Book Appointment", href: h("/book-appointment/"), box: [0.021, 0.64, 0.205, 0.085] }, { label: "Explore Specialities", href: h("/specialities/"), box: [0.24, 0.64, 0.202, 0.085] }],
+            // Phone/tablet artwork (1086×1448). Boxes are fractions of the artwork over its painted buttons.
+            mobile: { src: "/media/banner-hero-en-mobile.webp", width: 1086, height: 1448, links: [{ label: "Book Appointment", href: h("/book-appointment/"), box: [0.244, 0.32, 0.51, 0.058] }, { label: "Explore Specialities", href: h("/specialities/"), box: [0.24, 0.39, 0.52, 0.058] }] } }} />
       )}
 
       {/* 05 — Hospital highlights (IMCH "Advanced Medical Care" panel) */}
