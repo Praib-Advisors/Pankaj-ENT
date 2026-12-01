@@ -33,10 +33,10 @@ function TeamSlide({ c }: { c: TeamSlideContent }) {
       </div>
       {/* Mobile/tablet: team photograph on top (whole team, no faces cut), centred text below */}
       <div className="mx-auto flex h-full max-w-[560px] flex-col overflow-hidden bg-gradient-to-b from-[#eef6fd] to-white sm:rounded-[var(--radius-panel)] lg:hidden">
-        <div className="relative w-full flex-1" style={{ aspectRatio: `${c.imageMobile.width} / ${c.imageMobile.height}`, minHeight: 0 }}>
-          <Image src={c.imageMobile.src} alt={c.alt} fill loading="lazy" sizes="(min-width:600px) 560px, 100vw" className="object-cover object-[50%_35%]" />
+        <div className="relative w-full shrink-0" style={{ aspectRatio: `${c.imageMobile.width} / ${c.imageMobile.height}` }}>
+          <Image src={c.imageMobile.src} alt={c.alt} fill loading="lazy" sizes="(min-width:600px) 560px, 100vw" className="object-cover" />
         </div>
-        <div className="px-5 pb-6 pt-5 text-center">{text(true)}</div>
+        <div className="flex flex-1 flex-col justify-center px-5 pb-6 pt-5 text-center">{text(true)}</div>
       </div>
     </>
   );
