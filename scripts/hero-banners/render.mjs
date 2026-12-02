@@ -16,6 +16,7 @@ const SRC = process.argv[2];
 if (!SRC || !fs.existsSync(SRC)) { console.error("Usage: node scripts/hero-banners/render.mjs <english-desktop-banner>"); process.exit(1); }
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "hero-banners-"));
 // Hindi: all English text removed. English: only the buttons and director line removed (designer's pill and headline kept).
+// The director line is not re-drawn (removed at the hospital's request, Dec 2026).
 const plate = path.join(TMP, "plate.png");
 const plateBtn = path.join(TMP, "plate-buttons.png");
 execFileSync(process.execPath, [path.resolve("scripts/hero-banners/clean-plate.mjs"), SRC, plate, "full"], { stdio: "inherit" });
@@ -59,8 +60,7 @@ body{width:1920px;height:800px;background:url('${url(bg)}') 0 0/1920px 800px no-
 </style></head><body>
 ${withHeadline ? `<div class="pill">${t.pill}</div><div class="h">${t.h1.join("<br>")}</div><div class="rule"></div>` : ""}
 <div class="btns"><a class="btn solid" id="b1"><span class="lbl">${t.book}</span><span class="arr">${ARROW}</span></a>
-<a class="btn outline" id="b2"><span class="lbl">${t.explore}</span><span class="arr">${ARROW}</span></a></div>
-<div class="dr"><b>${t.dr}</b>${t.quals}</div></body></html>`;
+<a class="btn outline" id="b2"><span class="lbl">${t.explore}</span><span class="arr">${ARROW}</span></a></div></body></html>`;
 }
 
 function mobileHtml(t) {
@@ -97,8 +97,7 @@ body.m{position:relative;width:1086px;height:1448px;background:linear-gradient(1
 </svg>
 <div class="col"><div class="pill">${t.pill}</div><div class="h">${t.h1.join("<br>")}</div><div class="rule"></div>
 <div class="btns"><a class="btn solid" id="b1"><span class="lbl">${t.book}</span><span class="arr">${ARROW}</span></a>
-<a class="btn outline" id="b2"><span class="lbl">${t.explore}</span><span class="arr">${ARROW}</span></a></div>
-<div class="dr"><b>${t.dr}</b>${t.quals}</div></div></body></html>`;
+<a class="btn outline" id="b2"><span class="lbl">${t.explore}</span><span class="arr">${ARROW}</span></a></div></div></body></html>`;
 }
 
 const browser = await chromium.launch();

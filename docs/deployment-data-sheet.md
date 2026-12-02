@@ -211,7 +211,7 @@ Abhi `hospital` me ye bhara hai. Sahi hai ya nahi, mark karein:
 | Address | 56-C, Singar Nagar, Alambagh, Lucknow 226005 | |
 | Landmark | Near Puran Nagar chauraha | |
 | Google Maps link | https://maps.app.goo.gl/R5QhmUrmXgFtfi856 | |
-| Facebook / Instagram | facebook.com/pankajent, instagram.com/pankajenthospital_lucknow | |
+| Facebook / Instagram | facebook.com/pankajent, instagram.com/drpankajsrivastavaentlucknow | |
 
 ### F3. Doctors
 Admin → **Doctors**. Dr. Pankaj Srivastava ki profile bhari hai, lekin **registration council aur number khali** hain. Dr. Ayush Agrawal **draft** me hain aur public nahi dikhte, kyunki unki details publish nahi mili.

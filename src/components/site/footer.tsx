@@ -1,69 +1,128 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Phone, Mail, ArrowRight } from "lucide-react";
+import { MapPin, Phone, Mail, ArrowRight, ArrowUpRight, ChevronRight, CalendarCheck, Sparkles } from "lucide-react";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Dict, Lang } from "@/i18n/dictionaries";
 import { href } from "@/i18n/dictionaries";
 import type { HospitalInfo } from "@/lib/server/settings";
 
+function ColHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="mb-5 text-[19px] font-semibold text-white">
+      {children}
+      <span className="mt-2.5 flex gap-1" aria-hidden><span className="h-[3px] w-8 rounded-full bg-teal" /><span className="h-[3px] w-2 rounded-full bg-teal/50" /></span>
+    </h3>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="group inline-flex items-start gap-1.5 text-white/80 transition-colors hover:text-teal">
+      <ChevronRight className="mt-[5px] size-3.5 shrink-0 text-teal/70 transition-transform group-hover:translate-x-0.5" aria-hidden />
+      <span>{children}</span>
+    </Link>
+  );
+}
+
 export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dict; hospital: HospitalInfo; specialities: { label: string; href: string }[] }) {
   const h = (p: string) => href(lang, p);
-  const address = lang === "hi" ? `${hospital.addressLineHi}, ${hospital.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hospital.pincode}` : `${hospital.addressLine}, ${hospital.landmark}, ${hospital.city}, ${hospital.state} ${hospital.pincode}`;
+  const hi = lang === "hi";
+  const address = hi ? `${hospital.addressLineHi}, ${hospital.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hospital.pincode}` : `${hospital.addressLine}, ${hospital.landmark}, ${hospital.city}, ${hospital.state} ${hospital.pincode}`;
+  const social = "grid size-10 place-items-center rounded-full border border-white/20 bg-white/10 transition-colors hover:border-teal hover:bg-teal";
+
   return (
+    // Bottom padding on phones keeps the last row clear of the fixed mobile action bar.
     <footer className="wave-bg mt-24 bg-navy pb-28 text-white md:pb-0" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">Footer</h2>
-      <div className="container-x grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.25fr]">
-        <div>
-          <Link href={h("/")} className="inline-block rounded-[10px] bg-white px-4 py-3" aria-label="Pankaj ENT Hospital — home">
+
+      {/* Appointment call-to-action band */}
+      <div className="container-x pt-12 md:pt-14">
+        <div className="flex flex-col items-start gap-5 rounded-[18px] border border-white/15 bg-gradient-to-r from-white/[0.09] to-teal/[0.12] p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <div>
+            <p className="text-[clamp(1.25rem,1.05rem+0.8vw,1.65rem)] font-semibold leading-snug">{hi ? "कान, नाक या गले की समस्या? आज ही परामर्श लें।" : "Ear, nose or throat trouble? Consult a specialist today."}</p>
+            <p className="mt-1.5 text-[15px] text-white/75">{hi ? "अपॉइंटमेंट बुक करें या सीधे अस्पताल को कॉल करें।" : "Book an appointment online or call the hospital directly."}</p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <a href={`tel:${hospital.phone}`} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-white/30 px-6 text-[15px] font-semibold transition-colors hover:border-teal hover:text-teal"><Phone className="size-4" aria-hidden />{hospital.phoneDisplay}</a>
+            <Link href={h("/book-appointment/")} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-teal px-6 text-[15px] font-semibold text-navy transition-colors hover:bg-white"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-x grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1.1fr_1.3fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link href={h("/")} className="inline-block rounded-[12px] bg-white px-4 py-3 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]" aria-label="Pankaj ENT Hospital — home">
             <Image src="/media/brand/logo.webp" alt="Pankaj ENT Hospital" width={239} height={62} unoptimized className="h-12 w-auto" />
           </Link>
           <p className="mt-5 max-w-sm text-[15px] leading-7 text-white/80">
-            {lang === "hi" ? "आलमबाग, लखनऊ में कान, नाक, गला और सिर-गर्दन की देखभाल हेतु समर्पित अस्पताल।" : "A dedicated hospital for ear, nose, throat and head & neck care in Alambagh, Lucknow."}
+            {hi ? "आलमबाग, लखनऊ में कान, नाक, गला और सिर-गर्दन की देखभाल हेतु समर्पित अस्पताल।" : "A dedicated hospital for ear, nose, throat and head & neck care in Alambagh, Lucknow."}
           </p>
           <div className="mt-6 flex gap-3">
-            {hospital.social.facebook && <a href={hospital.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid size-10 place-items-center rounded-full bg-white/15 hover:bg-teal"><FacebookIcon className="size-4" /></a>}
-            {hospital.social.instagram && <a href={hospital.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid size-10 place-items-center rounded-full bg-white/15 hover:bg-teal"><InstagramIcon className="size-4" /></a>}
-            <a href={`https://wa.me/${hospital.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid size-10 place-items-center rounded-full bg-white/15 hover:bg-teal"><WhatsAppIcon className="size-4" /></a>
+            {hospital.social.facebook && <a href={hospital.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={social}><FacebookIcon className="size-4" /></a>}
+            {hospital.social.instagram && <a href={hospital.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={social}><InstagramIcon className="size-4" /></a>}
+            <a href={`https://wa.me/${hospital.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className={social}><WhatsAppIcon className="size-4" /></a>
           </div>
-          <Link href={h("/book-appointment/")} className="mt-7 inline-flex h-12 items-center gap-3 rounded-md bg-teal-deep px-6 text-[15px] font-semibold uppercase tracking-wide hover:bg-teal-strong">{t.cta.book}</Link>
         </div>
-        <div>
-          <h3 className="mb-5 text-xl font-semibold text-white">{t.footer.specialities}</h3>
-          <ul className="space-y-2.5 text-[15px]">
-            {specialities.slice(0, 8).map((s) => <li key={s.href}><Link href={s.href} className="text-white/85 hover:text-teal">{s.label}</Link></li>)}
-          </ul>
+
+        {/* Two link columns sit side by side on phones too, so the footer stays short. */}
+        <div className="grid grid-cols-2 gap-6 sm:col-span-2 lg:col-span-2 lg:gap-8">
+          <div>
+            <ColHeading>{t.footer.specialities}</ColHeading>
+            <ul className="space-y-2.5 text-[14.5px] md:text-[15px]">
+              {specialities.slice(0, 8).map((s) => <li key={s.href}><FooterLink href={s.href}>{s.label}</FooterLink></li>)}
+            </ul>
+          </div>
+          <div>
+            <ColHeading>{t.footer.quickLinks}</ColHeading>
+            <ul className="space-y-2.5 text-[14.5px] md:text-[15px]">
+              {[
+                [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
+                [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.healthEducation, "/health-education/"], [t.nav.faqs, "/faqs/"], [t.nav.contact, "/contact-us/"],
+                [hi ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [hi ? "मरीज़ों के अनुभव" : "Patient Testimonials", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
+              ].map(([label, p]) => <li key={p}><FooterLink href={h(p!)}>{label}</FooterLink></li>)}
+            </ul>
+          </div>
         </div>
-        <div>
-          <h3 className="mb-5 text-xl font-semibold text-white">{t.footer.quickLinks}</h3>
-          <ul className="space-y-2.5 text-[15px]">
-            {[
-              [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
-              [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.healthEducation, "/health-education/"], [t.nav.faqs, "/faqs/"], [t.nav.contact, "/contact-us/"],
-              [lang === "hi" ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [lang === "hi" ? "मरीज़ों के अनुभव" : "Patient Testimonials", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
-            ].map(([label, p]) => <li key={p}><Link href={h(p!)} className="text-white/85 hover:text-teal">{label}</Link></li>)}
-          </ul>
-        </div>
-        <div>
-          <h3 className="mb-5 text-xl font-semibold text-white">{t.footer.contact}</h3>
+
+        <div className="sm:col-span-2 lg:col-span-1">
+          <ColHeading>{t.footer.contact}</ColHeading>
           <ul className="space-y-4 text-[15px] text-white/90">
-            <li className="flex gap-3"><MapPin className="mt-1 size-5 shrink-0 text-teal" aria-hidden /><address className="not-italic leading-7">{address}</address></li>
-            <li className="flex gap-3"><Phone className="mt-0.5 size-5 shrink-0 text-teal" aria-hidden /><span><a href={`tel:${hospital.phone}`} className="hover:text-teal">{hospital.phoneDisplay}</a><br /><a href={`tel:${hospital.landline}`} className="hover:text-teal">{hospital.landlineDisplay}</a></span></li>
-            <li className="flex gap-3"><Mail className="mt-0.5 size-5 shrink-0 text-teal" aria-hidden /><a href={`mailto:${hospital.email}`} className="hover:text-teal">{hospital.email}</a></li>
+            <li className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><MapPin className="size-[18px] text-teal" aria-hidden /></span><address className="not-italic leading-7">{address}</address></li>
+            <li className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><Phone className="size-[18px] text-teal" aria-hidden /></span><span className="leading-7"><a href={`tel:${hospital.phone}`} className="hover:text-teal">{hospital.phoneDisplay}</a><br /><a href={`tel:${hospital.landline}`} className="hover:text-teal">{hospital.landlineDisplay}</a></span></li>
+            <li className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><Mail className="size-[18px] text-teal" aria-hidden /></span><a href={`mailto:${hospital.email}`} className="break-all hover:text-teal">{hospital.email}</a></li>
             <li><a href={hospital.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-teal hover:text-white">{t.cta.directions}<ArrowRight className="size-4" aria-hidden /></a></li>
           </ul>
         </div>
       </div>
+
       <div className="border-t border-white/15">
-        <div className="container-x flex flex-col gap-4 py-6 text-[13.5px] text-white/75 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Pankaj ENT Hospital, Lucknow. {t.footer.rights}</p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="container-x flex flex-col gap-3 py-6 text-[13.5px] text-white/70 md:items-center md:text-center">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 md:justify-center">
             <li><Link href={h("/privacy-policy/")} className="hover:text-white">{t.footer.privacy}</Link></li>
             <li><Link href={h("/terms/")} className="hover:text-white">{t.footer.terms}</Link></li>
             <li><Link href={h("/cancellation-policy/")} className="hover:text-white">{t.footer.cancellation}</Link></li>
             <li><Link href={h("/patient-consent/")} className="hover:text-white">{t.footer.consent}</Link></li>
-            <li><Link href={h("/medical-disclaimer/")} className="hover:text-white">{lang === "hi" ? "चिकित्सा अस्वीकरण" : "Medical Disclaimer"}</Link></li>
-            <li><Link href={h("/sitemap/")} className="hover:text-white">{lang === "hi" ? "साइटमैप" : "Sitemap"}</Link></li>
+            <li><Link href={h("/medical-disclaimer/")} className="hover:text-white">{hi ? "चिकित्सा अस्वीकरण" : "Medical Disclaimer"}</Link></li>
+            <li><Link href={h("/sitemap/")} className="hover:text-white">{hi ? "साइटमैप" : "Sitemap"}</Link></li>
           </ul>
+          <p className="text-white/60">© {new Date().getFullYear()} Pankaj ENT Hospital, Lucknow. {t.footer.rights}</p>
+        </div>
+      </div>
+
+      {/* Developer credit */}
+      <div className="container-x pb-8">
+        <div className="mx-auto w-fit max-w-full rounded-full bg-gradient-to-r from-teal via-[#6f8bff] to-teal p-px shadow-[0_0_24px_-6px_rgb(26_204_191/0.55)]">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-navy-deep px-5 py-2.5 text-center text-[13px] text-white/75 md:text-[13.5px]">
+            <Sparkles className="size-3.5 shrink-0 text-teal" aria-hidden />
+            <span>{hi ? "डिज़ाइन एवं विकास" : "Designed & Developed by"}</span>
+            <a href="https://www.praibadvisorsllp.com" target="_blank" rel="noopener" aria-label="Praib Advisors LLP (opens in a new tab)"
+              className="group inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-0.5 font-semibold tracking-wide text-white ring-1 ring-white/20 transition-all hover:bg-teal hover:text-navy hover:ring-teal">
+              Praib Advisors LLP
+              <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
+            </a>
+            <span className="hidden text-white/35 sm:inline" aria-hidden>|</span>
+            <span className="italic text-teal">{hi ? "विश्वसनीय डिजिटल समाधान" : "Crafting Trusted Digital Experiences"}</span>
+          </p>
         </div>
       </div>
     </footer>

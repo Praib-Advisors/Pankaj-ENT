@@ -23,7 +23,7 @@ export const HOSPITAL = {
   pincode: "226005",
   mapUrl: "https://maps.app.goo.gl/R5QhmUrmXgFtfi856",
   geo: { lat: 26.8080041, lng: 80.8964313 },
-  social: { facebook: "https://www.facebook.com/pankajent", instagram: "https://www.instagram.com/pankajenthospital_lucknow/" },
+  social: { facebook: "https://www.facebook.com/pankajent", instagram: "https://www.instagram.com/drpankajsrivastavaentlucknow/" },
 };
 
 export const SETTINGS: Array<{ key: string; value: unknown; description: string; verified: boolean }> = [

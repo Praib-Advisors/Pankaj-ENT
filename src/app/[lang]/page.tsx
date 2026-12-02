@@ -45,8 +45,8 @@ function heroBanner(lang: Lang, h: (p: string) => string) {
   ];
   return {
     src: d.src, width: d.width, height: d.height, links: links(d),
-    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल — आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल। डॉ. पंकज श्रीवास्तव, M.B.B.S., M.S. (ENT), निदेशक।"
-      : "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow. Dr. Pankaj Srivastava, M.B.B.S., M.S. (ENT), Director.",
+    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल — आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल।"
+      : "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow.",
     mobile: { src: m.src, width: m.width, height: m.height, links: links(m) },
   };
 }

@@ -21,7 +21,7 @@ Source keys: **PDF-A** = INTERNAL research checklist · **PDF-B** = PRAIB propos
 | Email | info@pankajent.com | WEB:/ , /contact-us/, brief | ✅ |
 | Address | 56-C, Singar Nagar, Alambagh, Lucknow, Uttar Pradesh 226005 (near 200 m from Puran Nagar chauraha) | WEB:/ (Manak Nagar Station Rd), WEB:/contact-us/ (Seth Ghannumal Road), brief | 🟡 **two street names published**; only common parts shown |
 | Map | https://maps.app.goo.gl/R5QhmUrmXgFtfi856 ; geo 26.8080041, 80.8964313 | WEB:/ , JSON-LD | ✅ |
-| Social | facebook.com/pankajent ; instagram.com/pankajenthospital_lucknow | WEB footer, JSON-LD `sameAs` | ✅ (X/LinkedIn links point to root domains → omitted) |
+| Social | facebook.com/pankajent ; instagram.com/drpankajsrivastavaentlucknow | WEB footer, JSON-LD `sameAs` | ✅ (X/LinkedIn links point to root domains → omitted) |
 | OPD timings | **Not published** anywhere | — | ❌ shown as "to be confirmed" |
 | Consultation fee | Brief states ₹800; **not found** on pankajent.com or PDFs | brief only | ❌ not published; DEV-only seed uses ₹800 |
 | 24×7 emergency | Site/JSON-LD claim "24×7 emergency ENT"; PDF-A open decision #9: approval pending | WEB, PDF-A | ❌ not shown as 24×7 |
