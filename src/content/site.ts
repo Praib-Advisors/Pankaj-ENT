@@ -78,7 +78,7 @@ export const DOCTORS = [
     bioHi: "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल के निदेशक तथा लखनऊ में वरिष्ठ परामर्शदाता ईएनटी एवं सिर-गर्दन सर्जन हैं। उन्होंने किंग जॉर्ज मेडिकल कॉलेज, लखनऊ से एमबीबीएस और एमएस (ईएनटी) किया।",
     profile: {
       education: [
-        { degree: "M.B.B.S.", institution: "King George's Medical College, Lucknow", note: "Four silver medals and one gold medal during MBBS (as stated on pankajent.com/about-us)" },
+        { degree: "M.B.B.S.", institution: "King George's Medical College, Lucknow", note: "Four silver medals and one gold medal during MBBS" },
         { degree: "M.S. (ENT)", institution: "King George's Medical College, Lucknow", year: 1997, note: "Best Postgraduate Student of the Year, 1997; subsequently Chief Resident, ENT Department" },
       ],
       training: [
@@ -97,8 +97,8 @@ export const DOCTORS = [
         "AOI Lucknow – Secretary (2014), later Vice President",
       ],
       academic: [
-        "Presented 12 research papers at conferences (as stated on pankajent.com/about-us)",
-        "More than 30 scientific articles published in national journals (as stated on pankajent.com/about-us)",
+        "Presented 12 research papers at conferences",
+        "More than 30 scientific articles published in national journals",
         "Faculty and speaker at national workshops on cochlear implants and sialendoscopy",
         "Participated in over 100 national and international workshops and conferences",
       ],
