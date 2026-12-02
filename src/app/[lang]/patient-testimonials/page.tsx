@@ -40,8 +40,8 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
         <section className="container-x mt-12">
           <div className="card flex flex-col items-center gap-3 p-8 text-center md:p-12">
             <span className="grid size-16 place-items-center rounded-full bg-teal/15 text-teal-strong"><MessageSquareHeart className="size-8" aria-hidden /></span>
-            <h2 className="text-[24px] font-semibold text-ink">{L("Patient stories are coming soon", "मरीज़ों के अनुभव जल्द आएँगे")}</h2>
-            <p className="max-w-2xl text-[16px] leading-7">{L("We publish a patient's words or video only with their written consent. Approved experiences will appear here.", "हम किसी मरीज़ के शब्द या वीडियो केवल उनकी लिखित सहमति से प्रकाशित करते हैं। स्वीकृत अनुभव यहाँ दिखेंगे।")}</p>
+            <h2 className="text-[24px] font-semibold text-ink">{L("Share Your Experience", "अपना अनुभव साझा करें")}</h2>
+            <p className="max-w-2xl text-[16px] leading-7">{L("Tell us about your visit to Pankaj ENT Hospital, or read what patients say about us on Google.", "पंकज ईएनटी अस्पताल में अपने अनुभव के बारे में बताएँ, या गूगल पर मरीज़ों की समीक्षाएँ पढ़ें।")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-3">
               <SplitButton href={h("/contact-us/")}>{L("Share your experience", "अपना अनुभव साझा करें")}</SplitButton>
               <a href={s.hospital.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-pill outline"><MapPin className="size-4" aria-hidden />{L("Reviews on Google", "गूगल पर समीक्षाएँ")}</a>

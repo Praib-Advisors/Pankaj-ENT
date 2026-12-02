@@ -33,7 +33,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
 
   const q = message.toLowerCase();
   const intents: Array<{ re: RegExp; reply: () => AssistantReply }> = [
-    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `ओपीडी समय की पुष्टि की जा रही है। कृपया आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `OPD timings are being confirmed. Please call ${h.phoneDisplay} before visiting.`), links: [callLink, { label: hi ? "डॉक्टर व ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
+    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `वर्तमान ओपीडी समय के लिए आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `Please call ${h.phoneDisplay} for current OPD timings before visiting.`), links: [callLink, { label: hi ? "डॉक्टर व ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
     { re: /(where|address|location|direction|map|reach|पता|कहाँ|रास्ता)/i, reply: () => ({ kind: "intent", answer: hi ? `${h.addressLineHi}, ${h.landmarkHi}, लखनऊ ${h.pincode}।` : `${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}.`, links: [{ label: hi ? "रास्ता देखें" : "Get directions", href: h.mapUrl }, { label: hi ? "संपर्क" : "Contact page", href: `${pre}/contact-us/` }] }) },
     { re: /(book|appointment|consult|बुक|अपॉइंटमेंट)/i, reply: () => ({ kind: "intent", answer: hi ? "आप ऑनलाइन अपॉइंटमेंट का अनुरोध कर सकते हैं। आपको रेफरेंस नंबर मिलेगा और रिसेप्शन पुष्टि के लिए कॉल करेगा।" : "You can request an appointment online. You'll get a reference number immediately and reception will call to confirm.", links: [{ label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` }, { label: hi ? "स्थिति देखें" : "Check status", href: `${pre}/appointment-status/` }] }) },
     { re: /(contact|phone|call|number|email|whatsapp|संपर्क|फ़ोन|नंबर)/i, reply: () => ({ kind: "intent", answer: hi ? `फ़ोन: ${h.phoneDisplay}, ${h.landlineDisplay} · ईमेल: ${h.email}` : `Phone: ${h.phoneDisplay} or ${h.landlineDisplay} · Email: ${h.email}`, links: [callLink, waLink] }) },
@@ -126,7 +126,7 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
   const lines = [
     "WEBSITE SUMMARY",
     `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Phone ${h.phoneDisplay}, landline ${h.landlineDisplay}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
-    `OPD timings: ${s.opdHours.verified ? s.opdHours.en : "being confirmed by the hospital; visitors should call before visiting"}.`,
+    `OPD timings: ${s.opdHours.verified ? s.opdHours.en : "visitors should call the hospital for current timings before visiting"}.`,
     `Consultation fee: ${s.consultationFeePaise ? `Rs ${s.consultationFeePaise / 100} (confirmed by reception)` : "not published; confirmed by reception"}.`,
     `Emergency: ${s.emergency.en}`,
     "Appointments: request online on the Book Appointment page (department, doctor, date, session), get a reference number immediately; reception calls to confirm. Status can be checked on the Appointment Status page with reference and mobile number. Booking also by phone or WhatsApp.",

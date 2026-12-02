@@ -53,7 +53,7 @@ export async function POST(req: Request) {
           await db.prepare("UPDATE patients SET notify_whatsapp = 1, updated_at = ? WHERE phone = ?").bind(nowISO(), phone).run();
           await send(env, m.from, { type: "text", text: { body: "You are opted in to appointment messages on WhatsApp. Reply STOP anytime to opt out." } });
         } else if (pick === "timings") {
-          await send(env, m.from, { type: "text", text: { body: s.opdHours.verified ? s.opdHours.en : `OPD timings are being confirmed. Please call ${h.phoneDisplay}.` } });
+          await send(env, m.from, { type: "text", text: { body: s.opdHours.verified ? s.opdHours.en : `Please call ${h.phoneDisplay} for current OPD timings.` } });
         } else if (pick === "insurance") {
           await send(env, m.from, { type: "text", text: { body: "We help with cashless and reimbursement guidance. Approval and eligibility are decided by your insurer/TPA. Call our insurance desk to check your policy: " + h.phoneDisplay } });
         } else if (pick === "book") {

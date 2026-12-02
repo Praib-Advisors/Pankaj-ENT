@@ -17,7 +17,7 @@ export default async function HearingCheck({ params }: { params: Promise<{ lang:
     <>
       <PageBanner title={t.nav.hearingCheck} subtitle={L("A short self-reflection on everyday listening. Not a hearing test.", "रोज़मर्रा सुनने पर एक छोटी आत्म-जाँच। यह श्रवण परीक्षण नहीं है।")} image="/media/audiometry-booth.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.hearingCheck }]} />
       <div className="container-x mt-12">
-        {s.flags.hearing_questionnaire ? <HearingQuestionnaire lang={lang} audioScreeningEnabled={Boolean(s.flags.hearing_audio_screening)} /> : <p className="card p-8 text-center">{L("This tool is currently unavailable.", "यह उपकरण अभी उपलब्ध नहीं है।")}</p>}
+        {s.flags.hearing_questionnaire ? <HearingQuestionnaire lang={lang} /> : <p className="card p-8 text-center">{L("This tool is currently unavailable.", "यह उपकरण अभी उपलब्ध नहीं है।")}</p>}
       </div>
     </>
   );

@@ -6,7 +6,7 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getPublishedTreatments, getFacilities, getFaqDigest } from "@/lib/server/content";
 import { FaqSection } from "@/components/site/faq-section";
-import { PageBanner, SectionHeading, SplitButton, Notice, JsonLd } from "@/components/site/blocks";
+import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { pageMetadata, faqJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
@@ -96,7 +96,6 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
           <div><h2 className="text-[22px] font-semibold !text-white">{L("Need a test?", "जाँच करानी है?")}</h2><p className="mt-1 text-[15px] text-white/85">{L("Request an appointment; tests are done as advised after consultation.", "अपॉइंटमेंट का अनुरोध करें; परामर्श के बाद सलाह अनुसार जाँच होती है।")}</p></div>
           <div className="flex flex-wrap gap-3"><SplitButton href={h("/book-appointment/")} variant="light">{t.cta.book}</SplitButton><a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a></div>
         </div>
-        <Notice className="mt-6">{t.common.educational}</Notice>
       </section>
     </>
   );

@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getArticles, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
-import { PageBanner, SectionHeading, Notice } from "@/components/site/blocks";
+import { PageBanner, SectionHeading } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
@@ -22,7 +22,6 @@ export default async function HealthEducation({ params }: { params: Promise<{ la
     <>
       <PageBanner title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} image="/media/procedure-room.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
       <section className="container-x mt-12">
-        <Notice>{L("Medical articles are published only after review and approval by a clinician at the hospital. Each article shows its review status and date.", "चिकित्सा लेख अस्पताल के चिकित्सक की समीक्षा व स्वीकृति के बाद ही प्रकाशित होते हैं। प्रत्येक लेख पर समीक्षा स्थिति व तारीख दिखाई जाती है।")}</Notice>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <Link key={a.slug} href={h(`/health-education/${a.slug}/`)} className="reveal group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">

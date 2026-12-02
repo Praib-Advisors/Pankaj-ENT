@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getFacilities, getEquipment } from "@/lib/server/content";
-import { PageBanner, SectionHeading, Notice, SplitButton } from "@/components/site/blocks";
+import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { ClickVideo } from "@/components/features/click-video";
 import { pageMetadata } from "@/lib/seo";
 
@@ -53,7 +53,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
 
       <section id="equipment" className="container-x mt-20 scroll-mt-28">
         <div className="panel bg-white px-5 py-12 md:px-12">
-          <SectionHeading eyebrow={t.nav.equipment} title={L("Operation Theatre & Endoscopy Equipment", "ऑपरेशन थिएटर एवं एंडोस्कोपी उपकरण")} body={L("Equipment listed on the hospital's existing website. Each item will be marked as confirmed once the hospital verifies the current make and model.", "अस्पताल की वेबसाइट पर सूचीबद्ध उपकरण। अस्पताल द्वारा वर्तमान मेक व मॉडल की पुष्टि पर प्रत्येक को 'पुष्ट' चिह्नित किया जाएगा।")} />
+          <SectionHeading eyebrow={t.nav.equipment} title={L("Operation Theatre & Endoscopy Equipment", "ऑपरेशन थिएटर एवं एंडोस्कोपी उपकरण")} />
           <div className="mt-10 space-y-5">
             {equipment.map((e, i) => (
               <article key={e.slug} id={e.slug} className={`reveal grid scroll-mt-28 items-center gap-6 rounded-[14px] border border-lavender p-4 ${e.image ? (i % 2 ? "md:grid-cols-[1fr_280px]" : "md:grid-cols-[280px_1fr]") : ""}`}>
@@ -66,7 +66,6 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
               </article>
             ))}
           </div>
-          <Notice className="mt-8">{L("Photographs show the hospital's facilities; they are not necessarily images of the specific device described alongside.", "चित्र अस्पताल की सुविधाओं के हैं; ज़रूरी नहीं कि वे साथ वर्णित विशिष्ट उपकरण के हों।")}</Notice>
           <div className="mt-8 text-center"><SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton></div>
         </div>
       </section>

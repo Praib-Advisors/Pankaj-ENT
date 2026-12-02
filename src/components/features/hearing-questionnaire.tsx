@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Ear, Info } from "lucide-react";
+import { Ear } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 
 // Educational self-reflection questionnaire. Answers stay in the browser (never sent or stored).
@@ -18,7 +18,7 @@ const QUESTIONS = [
   { en: "Have you noticed hearing that is better in one ear than the other?", hi: "क्या एक कान से दूसरे की तुलना में बेहतर सुनाई देता है?" },
 ];
 
-export function HearingQuestionnaire({ lang, audioScreeningEnabled }: { lang: Lang; audioScreeningEnabled: boolean }) {
+export function HearingQuestionnaire({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const [ans, setAns] = useState<Record<number, "yes" | "no" | "unsure">>({});
   const [done, setDone] = useState(false);
@@ -27,7 +27,6 @@ export function HearingQuestionnaire({ lang, audioScreeningEnabled }: { lang: La
   return (
     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
       <form className="card p-5 md:p-8" onSubmit={(e) => { e.preventDefault(); setDone(true); }}>
-        <p className="mb-5 flex gap-2 rounded-[10px] bg-page p-3 text-[14px]"><Info className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden />{hi ? "यह कोई चिकित्सकीय श्रवण परीक्षण नहीं है और निदान नहीं करता। आपके उत्तर इस डिवाइस से बाहर नहीं भेजे जाते।" : "This is not a clinical hearing test and does not diagnose hearing loss. Your answers never leave this device."}</p>
         <ol className="space-y-5">
           {QUESTIONS.map((q, i) => (
             <li key={i}>
@@ -70,12 +69,6 @@ export function HearingQuestionnaire({ lang, audioScreeningEnabled }: { lang: La
             </div>
           </div>
         )}
-        <div className="card p-6">
-          <h3 className="text-[18px] font-semibold text-ink">{hi ? "ऑनलाइन टोन स्क्रीनिंग" : "Online tone screening"}</h3>
-          <p className="mt-2 text-[14.5px] leading-6">{audioScreeningEnabled
-            ? (hi ? "सक्रिय।" : "Enabled.")
-            : (hi ? "हेडफ़ोन आधारित टोन स्क्रीनिंग अभी बंद है। डिवाइस व हेडफ़ोन कैलिब्रेशन के बिना ऑनलाइन टोन मान्य परिणाम नहीं देते, इसलिए यह सुविधा केवल चिकित्सकीय समीक्षा के बाद ही सक्रिय की जाएगी।" : "Headphone-based tone screening is currently disabled. Online tones cannot give valid results without calibrated devices and headphones, so this feature will only be enabled after clinical review.")}</p>
-        </div>
       </div>
     </div>
   );

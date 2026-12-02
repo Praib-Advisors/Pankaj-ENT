@@ -69,7 +69,7 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-2 font-semibold">{hi ? "ईएनटी एआई सहायक" : "ENT AI Assistant"}<span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-medium"><span className="size-1.5 rounded-full bg-[#4ade80] animate-pulse" />{hi ? "ऑनलाइन" : "Online"}</span></span>
-              <span className="block text-[12.5px] text-white/80">{hi ? "स्वचालित सूचना सहायक — चिकित्सा सलाह नहीं" : "Automated information assistant — not medical advice"}</span>
+              <span className="block text-[12.5px] text-white/80">{hi ? "सेवाएँ, समय व अपॉइंटमेंट के बारे में पूछें" : "Ask about services, timings and appointments"}</span>
             </span>
           </header>
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-page/50 p-3" aria-live="polite">

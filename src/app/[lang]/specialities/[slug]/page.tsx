@@ -7,7 +7,7 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getSpecialities, getPublishedTreatments, getDoctors, getFaqDigest } from "@/lib/server/content";
 import { FaqSection } from "@/components/site/faq-section";
-import { PageBanner, SectionHeading, SplitButton, Notice, JsonLd } from "@/components/site/blocks";
+import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { Icon } from "@/components/ui/icon";
 import { CONCERNS } from "@/content/symptoms";
 import { SPECIALITY_PAGES } from "@/content/pages";
@@ -105,7 +105,6 @@ export default async function SpecialityPage({ params }: Params) {
           </div>
         </div>
       </section>
-      <div className="container-x mt-8"><Notice>{t.common.educational}</Notice></div>
     </>
   );
 }

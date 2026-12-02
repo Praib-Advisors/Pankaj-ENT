@@ -66,7 +66,6 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
             </div>
           </div>
         )}
-        <p className="mt-5 border-t border-lavender pt-3 text-[12.5px] leading-5 text-muted">{hi ? "यह उपकरण केवल सही विभाग तक पहुँचने में मदद करता है। यह निदान, दवा या उपचार की सलाह नहीं देता। नियम अस्पताल की चिकित्सकीय समीक्षा के अधीन हैं।" : "This tool only helps you find the right department. It does not diagnose, recommend medicines or predict outcomes. Rules are subject to the hospital's clinical review."}</p>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
-import { PageBanner, Notice } from "@/components/site/blocks";
+import { PageBanner } from "@/components/site/blocks";
 import { OpdBoard } from "@/components/features/opd-board";
 import { pageMetadata } from "@/lib/seo";
 
@@ -18,7 +18,6 @@ export default async function Queue({ params }: { params: Promise<{ lang: Lang }
       <PageBanner title={t.nav.opdQueue} subtitle={L("Token numbers only — no personal details are shown.", "केवल टोकन नंबर — कोई निजी विवरण नहीं दिखाया जाता।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.opdQueue }]} />
       <div className="container-x mt-12 space-y-6">
         <OpdBoard hi={hi} />
-        <Notice>{L("Your token number is shown on the Appointment Status page after check-in at reception. Waiting times are not estimated because consultation lengths vary.", "रिसेप्शन पर चेक-इन के बाद आपका टोकन नंबर अपॉइंटमेंट स्थिति पेज पर दिखता है। परामर्श की अवधि अलग-अलग होने से प्रतीक्षा समय का अनुमान नहीं दिखाया जाता।")}</Notice>
       </div>
     </>
   );

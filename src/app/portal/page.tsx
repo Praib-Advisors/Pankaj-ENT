@@ -38,7 +38,6 @@ export default async function Portal({ searchParams }: { searchParams: SP }) {
         <div className="mt-3 flex flex-wrap gap-5 text-sm">{[["sms", "SMS", prefs?.notify_sms], ["whatsapp", "WhatsApp (only if enabled by the hospital)", prefs?.notify_whatsapp], ["email", "Email", prefs?.notify_email]].map(([n, l, v]) => <label key={n as string} className="flex items-center gap-2"><input type="checkbox" name={n as string} defaultChecked={v === 1} className="size-4 accent-[#192273]" />{l as string}</label>)}
           <label className="flex items-center gap-2">Language <select name="lang" defaultValue={prefs?.preferred_language ?? "en"} className="field !h-9 !w-auto"><option value="en">English</option><option value="hi">हिन्दी</option></select></label></div>
         <button className="btn-pill primary mt-4 !h-10">Save preferences</button></form>
-      <Notice>Reports: online report access is not available. Reports are shared by the hospital team; access through the portal will be offered only via an approved, secure report-management workflow.</Notice>
     </div>
   );
 }

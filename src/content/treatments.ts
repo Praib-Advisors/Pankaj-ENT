@@ -154,7 +154,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         { title: "Septoplasty", text: "Correction of a deviated septum through the nostrils, without external cuts." },
         { title: "Functional Endoscopic Sinus Surgery (FESS)", text: "Opening blocked sinus pathways using an endoscope through the nostrils to restore drainage." },
         { title: "Nasal polypectomy", text: "Endoscopic removal of nasal polyps, often combined with sinus surgery." },
-        { title: "Microdebrider-assisted surgery", text: "The hospital's operation theatre lists a Medtronic microdebrider for sinus surgery (subject to hospital confirmation)." },
+        { title: "Microdebrider-assisted surgery", text: "The hospital's operation theatre has a Medtronic microdebrider for sinus surgery." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Avoid blowing your nose during the first few days.",
@@ -210,14 +210,14 @@ export const TREATMENTS: TreatmentSeed[] = [
       ] },
       { type: "steps", heading: "Diagnostic evaluation", items: [
         { title: "Endoscopic throat examination", text: "Visualisation of the throat and voice box in the OPD." },
-        { title: "Stroboscopy for voice problems", text: "The hospital lists a STORZ stroboscope for detailed vocal fold assessment (subject to hospital confirmation)." },
+        { title: "Stroboscopy for voice problems", text: "The hospital has a STORZ stroboscope for detailed vocal fold assessment." },
         { title: "Treatment planning", text: "The diagnosis, procedure, expected results and recovery timeline are explained before surgery." },
       ] },
       { type: "cards", heading: "Available treatment approaches", intro: EVALUATION_NOTE, items: [
         { title: "Tonsillectomy", text: "Removal of infected or enlarged tonsils causing recurrent infection or obstruction." },
         { title: "Microlaryngeal surgery", text: "Removal of nodules, polyps or lesions from the vocal cords using specialised instruments." },
         { title: "Laryngeal procedures", text: "Procedures for structural or functional problems of the voice box and airway." },
-        { title: "Coblation-assisted procedures", text: "The hospital's theatre lists coblator units, used in some tonsil and airway procedures (subject to hospital confirmation)." },
+        { title: "Coblation-assisted procedures", text: "The hospital's theatre has coblator units, used in some tonsil and airway procedures." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Take medicines exactly as advised.",
@@ -255,7 +255,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", paragraphs: [
         "Laser surgery uses focused energy to treat selected ENT conditions where precision near delicate structures matters. It is one of several surgical options and is chosen only when an evaluation shows it is suitable.",
-        "The hospital's operation theatre lists a CO₂ laser with micromanipulator (subject to hospital confirmation of the current model).",
+        "The hospital's operation theatre has a CO₂ laser with micromanipulator.",
       ] },
       { type: "list", heading: "Conditions where laser may be considered", items: [
         "Vocal cord nodules, polyps and lesions",
@@ -331,7 +331,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         { title: "Modified radical neck dissection", text: "Removal of multiple lymph node levels while preserving key nerves and vessels where possible." },
         { title: "Primary tumour removal", text: "Removal of the tumour with clear margins, planned to preserve swallowing, breathing and voice where possible." },
         { title: "Excision biopsy", text: "When initial tests are inconclusive, removal of the lump establishes a definitive diagnosis." },
-        { title: "Thyroid surgery (thyroidectomy)", text: "The previous website listed a thyroidectomy page; availability and scope are to be confirmed by the hospital." },
+        { title: "Thyroid surgery (thyroidectomy)", text: "Removal of part or all of the thyroid gland for selected thyroid swellings, planned after evaluation." },
       ] },
       { type: "list", heading: "Recovery", items: [
         "Hospital stay is typically a few days, depending on the procedure.",
@@ -425,7 +425,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Sudden or gradual hearing loss — sudden loss needs urgent attention",
         "Concerns about a child's response to sound or speech development",
       ] },
-      { type: "cards", heading: "Hearing tests available", intro: "Listed on the hospital's existing Facilities page (Case Details). Test selection depends on age, symptoms and examination.", items: [
+      { type: "cards", heading: "Hearing tests available", intro: "Test selection depends on age, symptoms and examination.", items: [
         { title: "Pure Tone Audiometry (PTA)", text: "Measures hearing thresholds across frequencies using air and bone conduction." },
         { title: "Speech audiometry", text: "Assesses how clearly words are heard and understood." },
         { title: "Impedance audiometry (tympanometry)", text: "Assesses eardrum movement and middle-ear pressure." },
@@ -531,7 +531,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", heading: "Understanding vertigo", paragraphs: [
         "Vertigo is a false sense that you or your surroundings are spinning. It is a symptom, not a disease, and can come from the inner ear (the balance organ) or, less commonly, from the brain.",
-        "The hospital's existing Facilities page states that a complete work-up is provided for patients with vertigo. The clinic focuses on finding the cause through history, examination and tests.",
+        "A complete work-up is provided for patients with vertigo. The clinic focuses on finding the cause through history, examination and tests.",
       ] },
       { type: "list", heading: "Symptoms evaluated", items: [
         "Spinning sensation, especially with head movement",
@@ -578,7 +578,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", heading: "Your voice and the larynx", paragraphs: [
         "Your voice is produced by vibration of the vocal folds in the larynx (voice box). Hoarseness, strain or a weak voice can result from overuse, inflammation, nodules, polyps or other lesions.",
-        "The homepage of the existing website lists a Voice Clinic for vocal cord disorders and laryngeal conditions. Evaluation uses the hospital's endoscopy and stroboscopy equipment.",
+        "The hospital's Voice Clinic evaluates vocal cord disorders and laryngeal conditions. Evaluation uses the hospital's endoscopy and stroboscopy equipment.",
       ] },
       { type: "list", heading: "Who should get a voice evaluation", items: [
         "Hoarseness lasting more than two to three weeks",
@@ -628,7 +628,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", paragraphs: [
         "Hearing aids amplify sound for people with hearing loss that cannot be corrected medically or surgically. Choosing the right device starts with an accurate hearing assessment.",
-        "The existing website lists a hearing-aid shop and digital hearing aids, including models that connect to smartphones by Bluetooth for calls and media.",
+        "The hospital has a hearing-aid shop with digital hearing aids, including models that connect to smartphones by Bluetooth for calls and media.",
       ] },
       { type: "steps", heading: "Hearing aid process", items: [
         { title: "Ear examination", text: "To exclude wax, infection or other treatable causes." },
@@ -674,7 +674,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", paragraphs: [
         "Speech therapy helps children and adults with difficulties in speech, language, voice, communication and swallowing.",
-        "The hospital's existing Facilities page lists a Speech Therapist and an Auditory Verbal Trainer (AVT), and the NABH scope listing includes Speech & Language Therapy.",
+        "The hospital has a Speech Therapist and an Auditory Verbal Trainer (AVT), and Speech & Language Therapy is part of its services.",
       ] },
       { type: "list", heading: "Who may benefit", items: [
         "Children with delayed speech or language",
@@ -717,7 +717,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", paragraphs: [
         "Allergic rhinitis is inflammation of the nasal lining triggered by allergens such as dust mites, pollen, mould or animal dander. It can cause sneezing, a runny or blocked nose and itching, and may worsen sinus problems and sleep.",
-        "The existing website lists an Allergy Clinic among the hospital's departments. The specific allergy tests offered are to be confirmed by the hospital.",
+        "The Allergy Clinic is one of the hospital's departments.",
       ] },
       { type: "list", heading: "Common symptoms", items: [
         "Repeated sneezing, especially in the morning",
@@ -758,7 +758,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     sections: [
       { type: "intro", paragraphs: [
         "Endoscopy uses a thin telescope with a camera to see inside the nose, sinuses, ear, throat and voice box. It is usually performed in the OPD and helps your doctor make an accurate diagnosis.",
-        "The hospital's existing Facilities page lists a STORZ TOPLINE endoscopic system with an HD camera (subject to hospital confirmation of the current model).",
+        "The hospital has a STORZ TOPLINE endoscopic system with an HD camera.",
       ] },
       { type: "list", heading: "Common uses", items: [
         "Nasal blockage, sinus disease and polyps",
@@ -848,7 +848,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या ठीक करने हेतु सर्जरी, विस्तृत परामर्श के बाद नियोजित।",
     icon: "wind",
     heroImage: "/media/photo-head-light-exam.webp",
-    cardImage: "/media/photo-ent-examination.webp",
+    cardImage: "/media/photo-head-light-exam.webp",
     representative: false,
     seoTitle: "Rhinoplasty (Cosmetic & Functional Nose Surgery) in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Consultation for cosmetic and functional rhinoplasty at Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",

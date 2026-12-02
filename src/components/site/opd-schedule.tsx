@@ -4,12 +4,12 @@ import type { Lang } from "@/i18n/dictionaries";
 const DAYS = { en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] };
 const fmt = (t: string) => { const [h, m] = t.split(":").map(Number); return `${((h ?? 0) % 12) || 12}:${String(m).padStart(2, "0")} ${(h ?? 0) >= 12 ? "PM" : "AM"}`; };
 
-/** OPD timetable built from doctor_schedules (single source of truth; PDF-B p.4). Shows an honest notice when unverified. */
-export function OpdSchedule({ lang, schedules, note }: { lang: Lang; schedules: { weekday: number; session: string; start_time: string; end_time: string }[]; note: { verified: boolean; en: string; hi: string } }) {
+/** OPD timetable built from doctor_schedules (single source of truth; PDF-B p.4). */
+export function OpdSchedule({ lang, schedules }: { lang: Lang; schedules: { weekday: number; session: string; start_time: string; end_time: string }[] }) {
   const hi = lang === "hi";
   const title = hi ? "ओपीडी समय" : "OPD schedule";
   if (schedules.length === 0) {
-    return <p className="flex items-start gap-2 text-[14.5px]"><Clock className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden /><span><strong className="text-ink">{title}:</strong> {hi ? note.hi || "पुष्टि होनी है — कृपया कॉल करें।" : note.en || "To be confirmed — please call the hospital."}</span></p>;
+    return <p className="flex items-start gap-2 text-[14.5px]"><Clock className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden /><span><strong className="text-ink">{title}:</strong> {hi ? "ओपीडी समय के लिए कृपया अस्पताल को कॉल करें।" : "Please call the hospital for current OPD timings."}</span></p>;
   }
   const sessions = [...new Set(schedules.map((s) => `${s.start_time}-${s.end_time}`))];
   return (
@@ -32,7 +32,6 @@ export function OpdSchedule({ lang, schedules, note }: { lang: Lang; schedules: 
           </tbody>
         </table>
       </div>
-      {!note.verified && <p className="mt-2 text-[12.5px] text-[#8a5a00]">{hi ? note.hi : note.en}</p>}
     </div>
   );
 }

@@ -247,7 +247,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="container-x mt-24 md:mt-32" aria-labelledby="tech-title">
         <div className="panel bg-white px-5 py-12 md:px-12 md:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading id="tech-title" align="left" eyebrow={t.home.techEyebrow} title={t.home.techTitle} body={hi ? "अस्पताल की मौजूदा 'केस डिटेल्स' सूची के अनुसार; मॉडल की पुष्टि अस्पताल द्वारा की जानी है।" : "As listed on the hospital's existing facilities page; individual models are subject to hospital confirmation."} />
+            <SectionHeading id="tech-title" align="left" eyebrow={t.home.techEyebrow} title={t.home.techTitle} />
             <SplitButton href={h("/facilities-diagnostics/")} variant="outline">{t.nav.facilities}</SplitButton>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -283,7 +283,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                   <p className="mt-2 text-[15.5px] font-medium text-ink">{pick(director, "designation", lang)}</p>
                 </div>
                 <p className="mt-3 text-[14.5px] leading-[1.7] text-body">{pick(director, "bio", lang)}</p>
-                <div className="mt-4 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} note={s.opdHours} /></div>
+                <div className="mt-4 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} /></div>
                 <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
                   <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
                   <SplitButton href={h(`/doctors/${director.slug}/`)} variant="outline">{t.cta.viewProfile}</SplitButton>
@@ -402,7 +402,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           ) : (
             <div className="flex flex-col items-start gap-4 md:flex-row md:items-center">
               <Image src="/media/brand/ayushman-pmjay.webp" alt="" width={120} height={60} unoptimized className="h-14 w-auto opacity-90" />
-              <p className="flex-1 text-[15px] leading-7">{hi ? "बीमा कंपनियों व टीपीए की सूची अस्पताल से लिखित पुष्टि के बाद यहाँ प्रकाशित की जाएगी। तब तक कृपया अपनी पॉलिसी के लिए बीमा डेस्क से संपर्क करें।" : "The insurer and TPA list will be published here once the hospital confirms its current empanelments in writing. Until then, please contact the insurance desk to check your policy."}</p>
+              <p className="flex-1 text-[15px] leading-7">{hi ? "कैशलेस इलाज व अपनी पॉलिसी की जानकारी के लिए हमारे बीमा डेस्क से संपर्क करें।" : "Contact our insurance desk for cashless treatment and help with your policy."}</p>
               <a href={`tel:${hosp.phone}`} className="btn-pill outline shrink-0"><Phone className="size-4" aria-hidden />{hosp.phoneDisplay}</a>
             </div>
           )}

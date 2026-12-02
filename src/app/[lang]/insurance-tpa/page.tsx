@@ -3,7 +3,7 @@ import { FileText, Phone, ShieldAlert } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getInsurers, getFaqs } from "@/lib/server/content";
-import { PageBanner, SectionHeading, Notice } from "@/components/site/blocks";
+import { PageBanner, SectionHeading } from "@/components/site/blocks";
 import { InsuranceDirectory } from "@/components/features/insurance-directory";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
@@ -22,7 +22,6 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
     <>
       <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/photo-reception.webp" imageAlt={L("Reception desk of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का रिसेप्शन")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
       <div className="container-x mt-12">
-        <Notice tone="warn"><strong>{L("Important:", "महत्वपूर्ण:")}</strong> {L("The insurance desk is a facilitator. Approval, eligibility and the amount covered are decided by your insurer or TPA, and a request can be declined or partially approved. Please check before planned treatment.", "बीमा डेस्क केवल सहायक है। स्वीकृति, पात्रता और कवर राशि आपकी बीमा कंपनी/टीपीए तय करती है; अनुरोध अस्वीकार या आंशिक रूप से स्वीकृत हो सकता है।")}</Notice>
       </div>
       <section className="container-x mt-14 grid gap-10 lg:grid-cols-2">
         <div>

@@ -8,7 +8,7 @@ import { getDict, href, pick, type Lang } from "@/i18n/dictionaries";
 import { getDb } from "@/lib/server/db";
 import { getSettings } from "@/lib/server/context";
 import { getTreatmentBySlug, getTreatmentFaqs, getRedirect, getDoctors, getPublishedTreatments, getFacilities, getSpecialities } from "@/lib/server/content";
-import { PageBanner, Notice, JsonLd } from "@/components/site/blocks";
+import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { TreatmentBody } from "@/components/site/treatment-body";
 import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
@@ -75,7 +75,6 @@ export default async function TreatmentPage({ params }: Params) {
             <span className="rounded-full bg-teal/15 px-3 py-1 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{kindLabel}</span>
             {spec && <Link href={h("/specialities/")} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(spec, "name", lang)}</Link>}
           </div>
-          {hi && <Notice className="mb-8">{t.common.hindiNotice}</Notice>}
           {showCard && tr.card_image && (
             <figure className="reveal relative mb-10 aspect-[16/8] overflow-hidden rounded-[16px]">
               <Image src={tr.card_image} alt={tr.image_is_representative ? `${tr.short_title} (representative image)` : `${tr.short_title} at Pankaj ENT Hospital`} fill sizes="(min-width:1024px) 860px, 100vw" className="object-cover" />
@@ -119,12 +118,6 @@ export default async function TreatmentPage({ params }: Params) {
           )}
 
           <FaqSection faqs={faqs} lang={lang} title={hi ? "सामान्य प्रश्न" : "Frequently asked questions"} />
-
-          <div className="mt-10 space-y-3">
-            <Notice tone={tr.clinical_reviewed_at ? "info" : "warn"}>
-              {tr.clinical_reviewed_at ? <>{t.common.reviewedBy} {tr.clinical_reviewer} · {tr.clinical_reviewed_at.slice(0, 10)}</> : t.common.reviewPending} {t.common.educational}
-            </Notice>
-          </div>
         </article>
 
         <aside className="space-y-6 lg:sticky lg:top-[110px] lg:self-start">

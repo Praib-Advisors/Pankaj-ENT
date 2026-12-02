@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function DoctorProfile({ params }: P) {
   const { lang, slug } = await params;
-  const { db, s, t, h, L } = await pageCtx(lang);
+  const { db, t, h, L } = await pageCtx(lang);
   const d = await getDoctorBySlug(db, slug);
   if (!d) notFound();
   const p = d.profile;
@@ -47,7 +47,7 @@ export default async function DoctorProfile({ params }: P) {
           <div className="relative aspect-[442/580] overflow-hidden rounded-[18px] shadow-[var(--shadow-card)]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>
           <div className="card p-5 text-[14.5px]">
             <p><strong className="text-ink">{L("Languages", "भाषाएँ")}:</strong> {d.languages}</p>
-            <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number ?? L("To be confirmed by the hospital", "पुष्टि होनी है")}</p>
+            {d.registration_number && <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number}</p>}
             <div className="mt-3 flex flex-wrap gap-2">{d.specialities.map((x) => <Link key={x.id} href={h(`/specialities/#${x.slug}`)} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(x, "name", lang)}</Link>)}</div>
           </div>
           <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
@@ -55,7 +55,7 @@ export default async function DoctorProfile({ params }: P) {
         <div className="min-w-0">
           <h2 className="text-[26px] font-semibold text-ink">{L("Profile", "परिचय")}</h2>
           <p className="lead mt-4">{pick(d, "bio", lang)}</p>
-          <div className="mt-8 rounded-[14px] border border-lavender bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} note={s.opdHours} /></div>
+          <div className="mt-8 rounded-[14px] border border-lavender bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} /></div>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {blocks.map((b) => (
               <section key={b.title} className="reveal card p-6">

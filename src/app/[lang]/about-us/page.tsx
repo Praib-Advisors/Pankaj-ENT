@@ -46,7 +46,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
 
       <section id="journey" className="container-x mt-20 scroll-mt-28">
         <div className="panel lavender-lines bg-lavender px-5 py-12 md:px-12">
-          <SectionHeading eyebrow={t.nav.journey} title={L("Our Journey", "हमारी यात्रा")} body={L("Key milestones documented on the hospital's website. Founding year and further milestones will be added once confirmed by the hospital.", "अस्पताल की वेबसाइट पर दर्ज प्रमुख पड़ाव। स्थापना वर्ष व अन्य पड़ाव अस्पताल की पुष्टि के बाद जोड़े जाएँगे।")} />
+          <SectionHeading eyebrow={t.nav.journey} title={L("Our Journey", "हमारी यात्रा")} />
           <ol className="relative mx-auto mt-12 max-w-3xl space-y-8 border-l-2 border-teal/40 pl-8">
             {[
               [L("1997", "1997"), L("Dr. Pankaj Srivastava completes M.S. (ENT) at King George's Medical College, Lucknow, awarded Best Postgraduate Student of the Year; later Chief Resident, ENT Department.", "डॉ. पंकज श्रीवास्तव ने केजीएमसी, लखनऊ से एमएस (ईएनटी) पूरा किया; वर्ष के सर्वश्रेष्ठ स्नातकोत्तर छात्र पुरस्कार; बाद में ईएनटी विभाग में चीफ़ रेज़िडेंट।")],
@@ -106,10 +106,8 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
           <div className="card p-6">
             <ShieldCheck className="size-9 text-teal-strong" aria-hidden />
             <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Accreditation", "मान्यता")}</h3>
-            {showAcc ? (
+            {showAcc && (
               <p className="mt-2 text-[15.5px] leading-7">{acc.body} {acc.programme} — {acc.entity}. {L("Certificate", "प्रमाणपत्र")} {acc.certificate}, {L("valid", "मान्य")} {acc.valid_from} – {acc.valid_to}. {L("Scope", "दायरा")}: {acc.scope.join(", ")}.</p>
-            ) : (
-              <p className="mt-2 text-[15.5px] leading-7">{L("Accreditation details will be displayed here with the certificate number, validity and scope once the hospital provides its current certificate.", "वर्तमान प्रमाणपत्र मिलने पर प्रमाणपत्र संख्या, वैधता और दायरे सहित मान्यता का विवरण यहाँ दिखाया जाएगा।")}</p>
             )}
           </div>
           <div className="card p-6">
