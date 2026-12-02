@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronDown, Menu, X, Phone, ArrowRight, Mail, Clock, Languages } from "lucide-react";
 import { FacebookIcon as Facebook, InstagramIcon as Instagram } from "@/components/ui/brand-icons";
@@ -30,7 +30,6 @@ function otherLangPath(pathname: string, lang: Lang): string {
 
 export function Header(p: Props) {
   const pathname = usePathname() || "/";
-  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -53,12 +52,7 @@ export function Header(p: Props) {
     return () => { window.removeEventListener("scroll", onScroll); clearTimeout(t); };
   }, []);
 
-  // Language preference persistence: remembered choice is applied when a visitor lands on the English home page.
-  useEffect(() => {
-    try {
-      if (p.lang === "en" && pathname === "/" && localStorage.getItem("pent_lang") === "hi" && !document.referrer.includes(location.host)) router.replace("/hi/");
-    } catch { /* storage unavailable */ }
-  }, [p.lang, pathname, router]);
+  // English is always the default: the home page is never redirected to Hindi based on an earlier visit's choice.
 
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) { setLastPath(pathname); setDrawer(false); setOpen(null); setPinned(false); }
@@ -91,7 +85,6 @@ export function Header(p: Props) {
   }, [drawer, closeDrawer]);
 
   const switchHref = otherLangPath(pathname, p.lang);
-  const rememberLang = () => { try { localStorage.setItem("pent_lang", p.lang === "en" ? "hi" : "en"); } catch { /* ignore */ } };
   const isActive = (h: string) => (h === p.homeHref ? pathname === h : pathname.startsWith(h.split("#")[0]!));
 
   // `sticky` is the copy shown after scrolling. Both sit on navy, so the menu is always high-contrast.
@@ -177,7 +170,7 @@ export function Header(p: Props) {
           </div>
           <div className="flex shrink-0 items-center gap-4">
             <span className="whitespace-nowrap text-white/85">{p.labels.emergency}</span>
-            <Link href={switchHref} onClick={rememberLang} hrefLang={p.lang === "en" ? "hi" : "en"} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-medium hover:bg-white/20" lang={p.lang === "en" ? "hi" : "en"}>
+            <Link href={switchHref} hrefLang={p.lang === "en" ? "hi" : "en"} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-medium hover:bg-white/20" lang={p.lang === "en" ? "hi" : "en"}>
               <Languages className="size-4 text-teal" aria-hidden />{p.labels.switchTo}
             </Link>
             {p.social.facebook && <a href={p.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-teal hover:text-white"><Facebook className="size-4" /></a>}
@@ -260,7 +253,7 @@ export function Header(p: Props) {
             <div className="space-y-3 border-t border-lavender p-4">
               <Link href={p.bookHref} className="btn-pill primary w-full justify-center">{p.labels.book}</Link>
               <a href={`tel:${p.phone}`} className="btn-pill outline w-full justify-center"><Phone className="size-4" aria-hidden />{p.phoneDisplay}</a>
-              <Link href={switchHref} onClick={rememberLang} className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium text-navy" lang={p.lang === "en" ? "hi" : "en"}><Languages className="size-4" aria-hidden />{p.labels.switchTo}</Link>
+              <Link href={switchHref} className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium text-navy" lang={p.lang === "en" ? "hi" : "en"}><Languages className="size-4" aria-hidden />{p.labels.switchTo}</Link>
             </div>
           </div>
         </div>

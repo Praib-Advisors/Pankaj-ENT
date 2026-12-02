@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Send, X, Phone, Loader2 } from "lucide-react";
+import { Send, X, Phone, Loader2, Sparkles } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
@@ -46,19 +46,36 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
           <WhatsAppIcon className="size-7" />
         </a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="assistant-panel"
-          className="grid size-11 place-items-center rounded-full bg-teal-deep text-white shadow-lg ring-4 ring-teal/25 md:size-[54px]" aria-label={hi ? "सहायता" : "Need help? Open information assistant"}>
-          {open ? <X className="size-6" /> : <Bot className="size-6" />}
+          className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:self-start md:rounded-[16px]",
+            open ? "w-11 md:w-[54px]" : "animate-ai-float gap-1.5 px-3 md:gap-2 md:px-4")}
+          aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ईएनटी एआई सहायक खोलें" : "Open ENT AI Assistant")}>
+          {open ? <X className="size-6" /> : (
+            <>
+              {/* soft pulse ring and a light sweep, so the launcher reads as "live" without being distracting */}
+              <span className="absolute inset-0 -z-10 rounded-[inherit] bg-teal/60 animate-ai-ping" aria-hidden />
+              <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden><span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ai-shine" /></span>
+              <Sparkles className="size-4 shrink-0 text-[#c8fff6] animate-ai-twinkle md:size-[18px]" aria-hidden />
+              <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>
+              <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[10px] font-extrabold leading-none text-navy md:text-[11px]" aria-hidden>AI</span>
+            </>
+          )}
         </button>
       </div>
       {open && (
-        <section id="assistant-panel" aria-label={hi ? "सूचना सहायक" : "Information assistant"} className="fixed bottom-[130px] left-3 right-3 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_30px_80px_-20px_rgb(25_34_115/0.5)] md:bottom-24 md:left-4 md:right-auto md:w-[380px]">
-          <header className="bg-navy px-4 py-3 text-white">
-            <p className="font-semibold">{hi ? "सहायता चाहिए?" : "Need help?"}</p>
-            <p className="text-[12.5px] text-white/80">{hi ? "स्वचालित सूचना सहायक — चिकित्सा सलाह नहीं" : "Automated information assistant — not medical advice"}</p>
+        <section id="assistant-panel" aria-label={hi ? "सूचना सहायक" : "Information assistant"} className="animate-ai-pop fixed bottom-[130px] left-3 right-3 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_30px_80px_-20px_rgb(25_34_115/0.5)] md:bottom-24 md:left-4 md:right-auto md:w-[380px]">
+          <header className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-[12px] bg-gradient-to-br from-teal to-teal-strong text-[12.5px] font-extrabold tracking-[0.06em] ring-1 ring-white/40" aria-hidden>
+              ENT
+              <span className="absolute -bottom-1 -right-1 rounded-[5px] bg-white px-1 text-[9px] font-extrabold leading-[14px] text-navy">AI</span>
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 font-semibold">{hi ? "ईएनटी एआई सहायक" : "ENT AI Assistant"}<span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-medium"><span className="size-1.5 rounded-full bg-[#4ade80] animate-pulse" />{hi ? "ऑनलाइन" : "Online"}</span></span>
+              <span className="block text-[12.5px] text-white/80">{hi ? "स्वचालित सूचना सहायक — चिकित्सा सलाह नहीं" : "Automated information assistant — not medical advice"}</span>
+            </span>
           </header>
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-page/50 p-3" aria-live="polite">
             {[{ from: "bot", text: greeting } as Msg, ...msgs].map((m, i) => (
-              <div key={i} className={cn("max-w-[88%] rounded-[12px] px-3 py-2 text-[14.5px] leading-6", m.from === "me" ? "ml-auto bg-navy text-white" : "bg-white text-ink shadow-sm")}>
+              <div key={i} className={cn("animate-ai-msg max-w-[88%] rounded-[12px] px-3 py-2 text-[14.5px] leading-6", m.from === "me" ? "ml-auto bg-navy text-white" : "bg-white text-ink shadow-sm")}>
                 <p className="whitespace-pre-line">{m.text}</p>
                 {m.links && m.links.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{m.links.map((l) => <a key={l.href + l.label} href={l.href} className="rounded-full bg-lavender px-2.5 py-1 text-[12.5px] font-medium text-navy hover:bg-lavender-2" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a>)}</div>}
               </div>
