@@ -1,6 +1,6 @@
 // Renders the home-hero banner artwork variants in the same design as the supplied English desktop banner:
 //   desktop-hi  (1920×800)  — the English artwork with its text removed (clean-plate.mjs), re-lettered in Hindi
-//   mobile-en / mobile-hi (1086×1640) — portrait layout: text panel on top, wave, the banner's building photo below
+//   mobile-en / mobile-hi (1086×1448) — portrait layout: text panel on top, wave, the banner's building photo below
 //   (photo tall enough that the whole building, top floors included, shows below the wave)
 // The building photograph is taken from the supplied banner (correct signage). Text is set in Poppins / Noto Sans
 // Devanagari. For every variant the rendered positions of the two buttons are measured and written to
@@ -36,8 +36,9 @@ const T = {
   en: { pill: "Pankaj Ear, Nose &amp; Throat Hospital", h1: ["Dedicated ENT Hospital", "in Alambagh, Lucknow"], book: "Book Appointment", explore: "Explore Specialities", dr: "Dr. Pankaj Srivastava", quals: "M.B.B.S., M.S. (ENT) · Director", font: "'Poppins'" },
   hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["आलमबाग, लखनऊ में", "समर्पित ईएनटी अस्पताल"], book: "अपॉइंटमेंट बुक करें", explore: "विभाग देखें", dr: "डॉ. पंकज श्रीवास्तव", quals: "M.B.B.S., M.S. (ENT) · निदेशक", font: "'Noto Sans Devanagari','Poppins'" },
 };
-// Mobile canvas and photo heights (px).
-const MH = 1640, PH = 1000;
+// Mobile canvas and photo heights (px). 1086×1448 matches the supplied phone artwork of the second (team) slide, so
+// both slides are the same height; the copy is compact so the photo still shows the whole building below the wave.
+const MH = 1448, PH = 960, WAVE = 130;
 const ARROW = `<svg viewBox="0 0 48 24" width="50" height="26"><path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="#0b1530" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const FONTS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Poppins:wght@500;600;700&display=block">`;
 const BASE_CSS = `*{box-sizing:border-box;margin:0}body{overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -79,23 +80,23 @@ body.m{position:relative;width:1086px;height:${MH}px;background:linear-gradient(
 .plus:before,.plus:after{content:"";position:absolute;background:#bcd8f6;border-radius:4px}
 .plus:before{left:30px;top:0;width:30px;height:90px}.plus:after{left:0;top:30px;width:90px;height:30px}
 .photo{position:absolute;left:0;right:0;bottom:0;height:${PH}px;background:url('${url(photo)}') 50% 100%/cover no-repeat}
-.wave{position:absolute;left:0;top:${MH - PH - 32}px;width:1086px;height:170px}
-.col{position:absolute;left:0;right:0;top:98px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.pill{position:relative;height:90px;padding:0 34px;font-size:${t === T.hi ? 44 : 42}px;font-weight:${t === T.hi ? 700 : 600}}
-.h{position:relative;margin-top:30px;font-size:60px}
-.rule{position:relative;margin-top:22px;width:200px}
-.btns{position:relative;margin-top:34px;flex-direction:column;gap:20px;align-items:center}
+.wave{position:absolute;left:0;top:${MH - PH - 26}px;width:1086px;height:${WAVE}px}
+.col{position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pill{position:relative;height:80px;padding:0 32px;font-size:${t === T.hi ? 40 : 38}px;font-weight:${t === T.hi ? 700 : 600}}
+.h{position:relative;margin-top:20px;font-size:54px}
+.rule{position:relative;margin-top:16px;width:200px}
+.btns{position:relative;margin-top:24px;flex-direction:column;gap:14px;align-items:center}
 /* Mobile: each button is one wide pill with the arrow circle inside (bigger tap target, cleaner on phones). */
-.m .btn{width:780px;height:104px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
+.m .btn{width:780px;height:92px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
 .m .solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #0e176a;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}
 .m .outline{background:#fff;border:4px solid #1d2c8f;box-shadow:0 12px 24px -12px rgba(14,23,106,.6)}
-.m .btn .lbl{background:none;border:0;box-shadow:none;height:auto;padding:0;min-width:0;flex:1;justify-content:center;font-size:${t === T.hi ? 44 : 46}px}
+.m .btn .lbl{background:none;border:0;box-shadow:none;height:auto;padding:0;min-width:0;flex:1;justify-content:center;font-size:${t === T.hi ? 40 : 42}px}
 .m .solid .lbl{color:#fff}.m .outline .lbl{color:#1a2890}
-.m .arr{width:78px;height:78px;flex:none}
+.m .arr{width:70px;height:70px;flex:none}
 .dr{position:relative;margin-top:26px;padding-left:16px;font-size:30px;line-height:1.3;text-align:left}
 </style></head><body class="m">
 <div class="c" style="left:-120px;top:-150px;width:420px;height:300px"></div>
-<div class="c" style="left:-140px;top:610px;width:360px;height:300px;opacity:.8"></div>
+<div class="c" style="left:-140px;top:420px;width:300px;height:240px;opacity:.8"></div>
 <div class="plus"></div>
 <div class="photo"></div>
 <svg class="wave" viewBox="0 0 1086 170" preserveAspectRatio="none">
