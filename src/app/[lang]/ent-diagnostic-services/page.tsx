@@ -4,9 +4,10 @@ import type { Metadata } from "next";
 import { ArrowRight, Ear, Wind, MicVocal, Activity, Phone } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
-import { getPublishedTreatments, getFacilities } from "@/lib/server/content";
-import { PageBanner, SectionHeading, SplitButton, Notice } from "@/components/site/blocks";
-import { pageMetadata } from "@/lib/seo";
+import { getPublishedTreatments, getFacilities, getFaqDigest } from "@/lib/server/content";
+import { FaqSection } from "@/components/site/faq-section";
+import { PageBanner, SectionHeading, SplitButton, Notice, JsonLd } from "@/components/site/blocks";
+import { pageMetadata, faqJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -45,8 +46,10 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
   const [trs, facilities] = await Promise.all([getPublishedTreatments(db), getFacilities(db)]);
   const services = trs.filter((x) => x.kind === "diagnostic" || ["vertigo-clinic", "voice-clinic", "allergy-clinic"].includes(x.slug));
   const facs = facilities.filter((f) => f.category === "diagnostic");
+  const faqs = await getFaqDigest(db, services.map((x) => x.id));
   return (
     <>
+      {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
       <PageBanner title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "श्रवण, संतुलन, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही स्थान पर।")} image="/media/photo-audiometer.webp" imageAlt={L("Audiometer console used for hearing tests", "श्रवण जाँच हेतु ऑडियोमीटर")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
 
       <section className="container-x mt-12" aria-labelledby="tests-h">
@@ -85,6 +88,8 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
           </ul>
         </section>
       )}
+
+      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "सामान्य प्रश्न")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी प्रश्न") }} /></div>
 
       <section className="container-x mt-14">
         <div className="panel wave-bg flex flex-col items-start justify-between gap-5 bg-navy p-6 text-white md:flex-row md:items-center md:p-8">

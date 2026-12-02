@@ -5,13 +5,14 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Phone } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
-import { getSpecialities, getPublishedTreatments, getDoctors } from "@/lib/server/content";
+import { getSpecialities, getPublishedTreatments, getDoctors, getFaqDigest } from "@/lib/server/content";
+import { FaqSection } from "@/components/site/faq-section";
 import { PageBanner, SectionHeading, SplitButton, Notice, JsonLd } from "@/components/site/blocks";
 import { Icon } from "@/components/ui/icon";
 import { CONCERNS } from "@/content/symptoms";
 import { SPECIALITY_PAGES } from "@/content/pages";
 import { getDb } from "@/lib/server/db";
-import { pageMetadata, siteUrl, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 
 type Params = { params: Promise<{ lang: Lang; slug: string }> };
 
@@ -33,6 +34,7 @@ export default async function SpecialityPage({ params }: Params) {
   const sp = specs.find((x) => x.slug === slug);
   if (!sp) notFound();
   const items = trs.filter((x) => x.speciality_id === sp.id);
+  const faqs = await getFaqDigest(db, items.map((x) => x.id));
   const concerns = CONCERNS.filter((c) => c.speciality === slug);
   const kinds = { treatment: L("Treatment", "उपचार"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   const doctor = doctors[0];
@@ -41,7 +43,7 @@ export default async function SpecialityPage({ params }: Params) {
 
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }])} />
+      <JsonLd data={[breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs)] : [])]} />
       <PageBanner title={title} subtitle={hi ? page.introHi : page.intro} image={sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
@@ -79,6 +81,8 @@ export default async function SpecialityPage({ params }: Params) {
           </div>
         </section>
       )}
+
+      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "सामान्य प्रश्न")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी प्रश्न") }} /></div>
 
       <section className="container-x mt-16 grid gap-6 lg:grid-cols-[1fr_1fr]">
         {doctor && (

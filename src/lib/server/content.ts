@@ -48,6 +48,12 @@ export const getFaqs = (db: Db, category?: string) =>
     ? all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND category = ? ORDER BY sort_order", category)
     : all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id IS NULL ORDER BY category, sort_order");
 export const getTreatmentFaqs = (db: Db, treatmentId: string) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' AND treatment_id = ? ORDER BY sort_order", treatmentId);
+/** A digest for hub pages: the first published FAQ of each listed treatment, in the order given, capped at `limit`. */
+export async function getFaqDigest(db: Db, treatmentIds: string[], limit = 8): Promise<FaqRow[]> {
+  if (!treatmentIds.length) return [];
+  const rows = await all<FaqRow>(db, `SELECT * FROM faqs WHERE status = 'published' AND treatment_id IN (${treatmentIds.map(() => "?").join(", ")}) ORDER BY sort_order`, ...treatmentIds);
+  return treatmentIds.map((id) => rows.find((r) => r.treatment_id === id)).filter((r): r is FaqRow => Boolean(r)).slice(0, limit);
+}
 export const getAllPublishedFaqs = (db: Db) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' ORDER BY category, sort_order");
 export const getInsurers = (db: Db) => all<InsurerRow>(db, "SELECT id, name, type, logo, cashless, notes FROM insurance_providers WHERE status = 'published' ORDER BY sort_order, name");
 export const getGallery = (db: Db) => all<MediaRow>(db, "SELECT id, url, alt, alt_hi, title, category, is_representative, video_url FROM media_assets WHERE in_gallery = 1 ORDER BY sort_order, created_at");

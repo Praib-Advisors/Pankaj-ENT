@@ -7,6 +7,7 @@ English URLs are unprefixed; every public page also exists under `/hi/`. ✅ = i
 /                                   ✅ Home (19 sections)
 ├─ /about-us/                       ✅ About the hospital · journey · director · mission/approach/values · accreditation · why choose
 ├─ /specialities/                   ✅ 4 specialities → all services (+ symptom finder)
+│   ├─ /specialities/{ear-hearing-balance,nose-sinus,throat-voice-speech,head-neck}/  ✅ department hubs (Ear / Nose / Throat Care, Head & Neck Surgery) with FAQ digest
 │   ├─ /ear-surgery-in-lucknow/                    ✅ (preserved URL)
 │   ├─ /audiometry-in-lucknow/                     ✅ (preserved URL)
 │   ├─ /cochlear-implant-surgery-in-lucknow/       ✅ (preserved URL)
@@ -20,10 +21,16 @@ English URLs are unprefixed; every public page also exists under `/hi/`. ✅ = i
 │   ├─ /voice-clinic/                              ✅ new
 │   ├─ /speech-therapy/                            ✅ new
 │   ├─ /neck-cancer-surgery-in-lucknow/            ✅ (preserved URL; shown as Head & Neck)
-│   └─ /sialendoscopy-in-lucknow/                  ✅ (preserved URL)
+│   ├─ /sialendoscopy-in-lucknow/                  ✅ (preserved URL)
+│   ├─ /sinus-surgery-in-lucknow/                  ✅ new
+│   ├─ /rhinoplasty-in-lucknow/                    ✅ new
+│   ├─ /snoring-sleep-apnea-treatment-in-lucknow/  ✅ new
+│   └─ /paediatric-ent-in-lucknow/                 ✅ new
 ├─ /doctors/                        ✅ listing + OPD timetable
 │   └─ /doctors/dr-pankaj-srivastava/              ✅ profile (Physician schema)
 ├─ /facilities-diagnostics/         ✅ (was /case-details/) facilities + per-equipment detail (#equipment, #<slug>)
+├─ /ent-diagnostic-services/        ✅ test list · diagnostic facilities · FAQ digest
+├─ /patient-testimonials/          ✅
 ├─ /book-appointment/               ✅ 5-step booking flow
 ├─ /appointment-status/             🔒 ✅ lookup · cancel · reschedule · pay (⚙)
 ├─ /opd-queue/                      🔒 ✅ token board
@@ -38,7 +45,8 @@ English URLs are unprefixed; every public page also exists under `/hi/`. ✅ = i
 ├─ /ent-anatomy/                    ✅ SVG explorer + text version
 ├─ /hearing-check/                  ✅ questionnaire (audio screening ⚙ off)
 ├─ /contact-us/                     ✅ details · map · enquiry form
-├─ /privacy-policy/ /terms/ /cancellation-policy/ /patient-consent/   ✅ drafts pending approval (noindex)
+├─ /privacy-policy/ /terms/ /cancellation-policy/ /patient-consent/ /medical-disclaimer/   ✅ drafts pending approval (noindex)
+├─ /sitemap/                        ✅ human-readable sitemap
 ├─ /portal/                         🔒 ✅ patient portal (OTP ⚙ needs SMS provider)
 ├─ /offline/                        ✅ PWA offline fallback
 ├─ /sitemap.xml  /robots.txt  /manifest.webmanifest  /sw.js             ✅

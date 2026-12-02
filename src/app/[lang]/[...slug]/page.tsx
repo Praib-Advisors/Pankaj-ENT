@@ -10,6 +10,7 @@ import { getSettings } from "@/lib/server/context";
 import { getTreatmentBySlug, getTreatmentFaqs, getRedirect, getDoctors, getPublishedTreatments, getFacilities, getSpecialities } from "@/lib/server/content";
 import { PageBanner, Notice, JsonLd } from "@/components/site/blocks";
 import { TreatmentBody } from "@/components/site/treatment-body";
+import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
 import { Icon } from "@/components/ui/icon";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
@@ -117,19 +118,7 @@ export default async function TreatmentPage({ params }: Params) {
             </section>
           )}
 
-          {faqs.length > 0 && (
-            <section className="mt-12" aria-labelledby="faq-h">
-              <h2 id="faq-h" className="text-[24px] font-semibold text-ink">{hi ? "सामान्य प्रश्न" : "Frequently asked questions"}</h2>
-              <div className="mt-5 space-y-3">
-                {faqs.map((f) => (
-                  <details key={f.id} className="group rounded-[12px] bg-white shadow-sm open:shadow-[var(--shadow-card)]">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-[16px] font-semibold text-ink">{pick(f, "question", lang)}<span className="grid size-8 shrink-0 place-items-center rounded-full bg-page text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
-                    <p className="px-5 pb-5 text-[15.5px] leading-7">{pick(f, "answer", lang)}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )}
+          <FaqSection faqs={faqs} lang={lang} title={hi ? "सामान्य प्रश्न" : "Frequently asked questions"} />
 
           <div className="mt-10 space-y-3">
             <Notice tone={tr.clinical_reviewed_at ? "info" : "warn"}>
