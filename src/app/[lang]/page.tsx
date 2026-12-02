@@ -152,14 +152,6 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         </div>
       </section>
 
-      {/* Hospital film — plays muted only while on screen; nothing downloads until the visitor scrolls near it. */}
-      <section className="container-x mt-20 md:mt-28" aria-labelledby="film-title">
-        <SectionHeading id="film-title" eyebrow={hi ? "वीडियो" : "Video"} title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
-        <div className="reveal mx-auto mt-10 max-w-[960px]">
-          <ScrollVideo src="/media/video/pankaj-ent-intro.mp4" poster="/media/pankaj-ent-intro-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
-        </div>
-      </section>
-
       {/* 06 — About */}
       <section className="container-x mt-20 md:mt-28" aria-labelledby="about-title">
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
@@ -281,11 +273,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                   <p className="mt-2 text-[15.5px] font-medium text-ink">{pick(director, "designation", lang)}</p>
                 </div>
                 <p className="mt-3 text-[14.5px] leading-[1.7] text-body">{pick(director, "bio", lang)}</p>
-                <dl className="mt-4 grid grid-cols-2 gap-3 text-[13.5px]">
-                  <div className="rounded-[10px] border border-lavender bg-page/60 px-3 py-2"><dt className="text-body">{hi ? "भाषाएँ" : "Languages"}</dt><dd className="font-semibold text-ink">{director.languages}</dd></div>
-                  <div className="rounded-[10px] border border-lavender bg-page/60 px-3 py-2"><dt className="text-body">{hi ? "पंजीकरण संख्या" : "Medical registration no."}</dt><dd className="font-semibold text-ink">{director.registration_number ?? (hi ? "पुष्टि होनी है" : "To be confirmed by the hospital")}</dd></div>
-                </dl>
-                <div className="mt-3 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} note={s.opdHours} /></div>
+                <div className="mt-4 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} note={s.opdHours} /></div>
                 <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
                   <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
                   <SplitButton href={h(`/doctors/${director.slug}/`)} variant="outline">{t.cta.viewProfile}</SplitButton>
@@ -295,6 +283,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           </div>
         </section>
       )}
+
+      {/* Hospital film — plays muted only while on screen; nothing downloads until the visitor scrolls near it. */}
+      <section className="container-x mt-24 md:mt-32" aria-labelledby="film-title">
+        <SectionHeading id="film-title" eyebrow={hi ? "वीडियो" : "Video"} title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
+        <div className="reveal mx-auto mt-10 max-w-[960px]">
+          <ScrollVideo src="/media/video/pankaj-ent-intro.mp4" poster="/media/pankaj-ent-intro-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
+        </div>
+      </section>
 
       {/* 11 — Interactive anatomy explorer */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="anat-title">
