@@ -9,6 +9,8 @@ export interface TeamSlideContent {
   title: [string, string]; description: string;
   cta: { label: string; href: string }; cta2: { label: string; href: string };
   image: { src: string; width: number; height: number }; imageMobile: { src: string; width: number; height: number }; alt: string;
+  /** Designed phone artwork with painted buttons; when set it replaces the photo + text layout below lg. */
+  mobileArt?: HeroMobileArt | null;
 }
 export interface CarouselLabels { prev: string; next: string; pause: string; play: string; slide: string; region: string }
 
@@ -31,13 +33,20 @@ function TeamSlide({ c }: { c: TeamSlideContent }) {
         <Image src={c.image.src} alt={c.alt} fill loading="lazy" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
         <div className="absolute inset-y-0 left-0 flex w-[34%] flex-col justify-center pb-[4.5%] pl-[4.2%]">{text(false)}</div>
       </div>
-      {/* Mobile/tablet: team photograph on top (whole team, no faces cut), centred text below */}
+      {c.mobileArt ? (
+        <div className="relative mx-auto max-w-[560px] overflow-hidden sm:rounded-[var(--radius-panel)] lg:hidden" style={{ aspectRatio: `${c.mobileArt.width} / ${c.mobileArt.height}` }}>
+          <Image src={c.mobileArt.src} alt={c.alt} fill loading="lazy" sizes="(min-width:600px) 560px, 100vw" className="object-cover" />
+          <LinkOverlays links={c.mobileArt.links} />
+        </div>
+      ) : (
+      /* Mobile/tablet: team photograph on top (whole team, no faces cut), centred text below */
       <div className="mx-auto flex h-full max-w-[560px] flex-col overflow-hidden bg-gradient-to-b from-[#eef6fd] to-white sm:rounded-[var(--radius-panel)] lg:hidden">
         <div className="relative w-full shrink-0" style={{ aspectRatio: `${c.imageMobile.width} / ${c.imageMobile.height}` }}>
           <Image src={c.imageMobile.src} alt={c.alt} fill loading="lazy" sizes="(min-width:600px) 560px, 100vw" className="object-cover" />
         </div>
         <div className="flex flex-1 flex-col justify-center px-5 pb-6 pt-5 text-center">{text(true)}</div>
       </div>
+      )}
     </>
   );
 }
@@ -53,7 +62,7 @@ function TeamSlide({ c }: { c: TeamSlideContent }) {
  * Optional designed banner (desktop only). Its buttons are painted into the image, so real links are laid over them;
  * positions are fractions of the 1920×800 artwork. The coded hero below remains for phones/tablets and other languages.
  */
-export interface HeroLink { label: string; href: string; box: [number, number, number, number]; arrow?: [number, number, number, number]; animate?: "always" | "hover" }
+export interface HeroLink { label: string; href: string; box: [number, number, number, number]; arrow?: [number, number, number, number]; animate?: "always" | "hover"; /** CSS radius when the painted button is not a full pill */ radius?: string }
 /** Optional phone/tablet artwork (shown below lg at its own aspect ratio, so nothing is cropped). */
 export interface HeroMobileArt { src: string; width: number; height: number; links: HeroLink[] }
 export interface HeroBanner { src: string; width: number; height: number; alt: string; links: HeroLink[]; mobile?: HeroMobileArt | null }
@@ -71,7 +80,7 @@ function LinkOverlays({ links }: { links: HeroLink[] }) {
     // arrow box relative to the link box
     const a = l.arrow ? ([(l.arrow[0] - bx) / bw, (l.arrow[1] - by) / bh, l.arrow[2] / bw, l.arrow[3] / bh] as [number, number, number, number]) : null;
     return (
-      <a key={l.href} href={l.href} aria-label={l.label} style={pct(l.box)}
+      <a key={l.href} href={l.href} aria-label={l.label} style={{ ...pct(l.box), ...(l.radius ? { borderRadius: l.radius } : {}) }}
         className="group absolute rounded-full transition-[box-shadow,background-color] duration-200 hover:bg-white/10 hover:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85),0_12px_28px_-8px_rgb(25_34_115/0.6)] focus-visible:shadow-[0_0_0_3px_rgb(255_255_255/0.95),0_0_0_6px_rgb(49_210_181/0.85)] focus-visible:outline-none">
         {a && (
           <span aria-hidden className="pointer-events-none absolute grid place-items-center overflow-hidden rounded-full border border-[#17a88f] bg-gradient-to-b from-[#45e0c4] to-[#22c3a6]" style={pct(a)}>
