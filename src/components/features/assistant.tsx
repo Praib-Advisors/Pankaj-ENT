@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Send, X, Phone, Loader2, Sparkles } from "lucide-react";
+import { Send, X, Phone, Loader2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
@@ -40,13 +40,13 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
 
   return (
     <>
-      <div className="fixed bottom-[76px] right-3 z-40 flex flex-col gap-3 md:bottom-6 md:left-4 md:right-auto">
+      <div className="fixed bottom-[76px] right-3 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-4">
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to enquire about an appointment.")}`} target="_blank" rel="noopener noreferrer"
           className="hidden size-[54px] place-items-center rounded-full bg-whatsapp text-white shadow-lg ring-4 ring-whatsapp/25 md:grid" aria-label="WhatsApp">
           <WhatsAppIcon className="size-7" />
         </a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="assistant-panel"
-          className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:self-start md:rounded-[16px]",
+          className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
             open ? "w-11 md:w-[54px]" : "animate-ai-float gap-1.5 px-3 md:gap-2 md:px-4")}
           aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ईएनटी एआई सहायक खोलें" : "Open ENT AI Assistant")}>
           {open ? <X className="size-6" /> : (
@@ -54,7 +54,6 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
               {/* soft pulse ring and a light sweep, so the launcher reads as "live" without being distracting */}
               <span className="absolute inset-0 -z-10 rounded-[inherit] bg-teal/60 animate-ai-ping" aria-hidden />
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden><span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ai-shine" /></span>
-              <Sparkles className="size-4 shrink-0 text-[#c8fff6] animate-ai-twinkle md:size-[18px]" aria-hidden />
               <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>
               <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[10px] font-extrabold leading-none text-navy md:text-[11px]" aria-hidden>AI</span>
             </>
@@ -62,7 +61,7 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
         </button>
       </div>
       {open && (
-        <section id="assistant-panel" aria-label={hi ? "सूचना सहायक" : "Information assistant"} className="animate-ai-pop fixed bottom-[130px] left-3 right-3 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_30px_80px_-20px_rgb(25_34_115/0.5)] md:bottom-24 md:left-4 md:right-auto md:w-[380px]">
+        <section id="assistant-panel" aria-label={hi ? "सूचना सहायक" : "Information assistant"} className="animate-ai-pop fixed bottom-[130px] left-3 right-3 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_30px_80px_-20px_rgb(25_34_115/0.5)] md:bottom-24 md:left-auto md:right-4 md:w-[380px]">
           <header className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
             <span className="relative grid size-11 shrink-0 place-items-center rounded-[12px] bg-gradient-to-br from-teal to-teal-strong text-[12.5px] font-extrabold tracking-[0.06em] ring-1 ring-white/40" aria-hidden>
               ENT
