@@ -13,6 +13,7 @@ import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { MissionTabs } from "@/components/features/mission-tabs";
 import { BookingFlow } from "@/components/features/booking-flow";
 import { ClickVideo } from "@/components/features/click-video";
+import { ScrollVideo } from "@/components/features/scroll-video";
 import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { Icon, DISC_TONES } from "@/components/ui/icon";
 import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
@@ -148,6 +149,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               ))}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* Hospital film — plays muted only while on screen; nothing downloads until the visitor scrolls near it. */}
+      <section className="container-x mt-20 md:mt-28" aria-labelledby="film-title">
+        <SectionHeading id="film-title" eyebrow={hi ? "वीडियो" : "Video"} title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
+        <div className="reveal mx-auto mt-10 max-w-[960px]">
+          <ScrollVideo src="/media/video/pankaj-ent-intro.mp4" poster="/media/pankaj-ent-intro-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
         </div>
       </section>
 
