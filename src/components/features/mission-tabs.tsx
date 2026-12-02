@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ICONS = [Target, Compass, ShieldCheck];
 
 /** IMCH "Foundation of our work" tabs: navy panel, three tab buttons (active = teal), text left + image right. */
-export function MissionTabs({ tabs }: { tabs: { title: string; body: string[]; image: string; alt: string; source?: string }[] }) {
+export function MissionTabs({ tabs }: { tabs: { title: string; body: string[]; image: string; alt: string }[] }) {
   const [i, setI] = useState(0);
   const cur = tabs[i]!;
   return (
@@ -28,7 +28,6 @@ export function MissionTabs({ tabs }: { tabs: { title: string; body: string[]; i
       <div id={`mp-${i}`} role="tabpanel" aria-labelledby={`mt-${i}`} className="mt-10 grid items-center gap-8 lg:grid-cols-2">
         <div className="animate-fade-up space-y-5 text-[17px] leading-[1.85] text-white md:text-[19px]" key={i}>
           {cur.body.map((p) => <p key={p}>{p}</p>)}
-          {cur.source && <p className="text-[13px] text-white/60">{cur.source}</p>}
         </div>
         <div className="relative aspect-[16/10] overflow-hidden rounded-[14px]">
           <Image key={cur.image} src={cur.image} alt={cur.alt} fill sizes="(min-width:1024px) 640px, 100vw" className="object-cover animate-fade-up" />

@@ -22,7 +22,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
   const kinds = { treatment: L("Treatment", "उपचार"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   return (
     <>
-      <PageBanner title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी क्रम में जैसे मरीज़ देखभाल खोजते हैं।")} image="/media/photo-consultation.webp" imageAlt={L("Dr. Pankaj Srivastava explaining findings to a patient", "डॉ. पंकज श्रीवास्तव मरीज़ को जाँच के परिणाम समझाते हुए")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
+      <PageBanner title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी क्रम में जैसे मरीज़ देखभाल खोजते हैं।")} image="/media/photo-team.webp" imageAlt={L("Dr. Pankaj Srivastava with the hospital team", "डॉ. पंकज श्रीवास्तव अस्पताल टीम के साथ")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
       <nav aria-label={L("Departments", "विभाग")} className="container-x mt-10 flex flex-wrap justify-center gap-2">
         {specs.map((sp) => <a key={sp.slug} href={`#${sp.slug}`} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium text-navy hover:border-navy">{pick(sp, "name", lang)}</a>)}
       </nav>
@@ -32,7 +32,8 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
         return (
           <section key={sp.slug} id={sp.slug} className="container-x mt-16 scroll-mt-28" aria-labelledby={`h-${sp.slug}`}>
             <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
-              <div className="reveal">
+              {/* On desktop the department panel stays pinned while its own service cards scroll past; it releases at the section's end. */}
+              <div className="reveal lg:sticky lg:top-[110px] lg:self-start">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><Image src={sp.image ?? ""} alt="" fill sizes="360px" className="object-cover" /></div>
                 <div className="mt-5 flex items-center gap-4"><span className="icon-disc" style={{ background: tone.bg, color: tone.fg }}><Icon name={sp.icon} className="size-7" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
                 <p className="mt-3 text-[15.5px] leading-7">{pick(sp, "summary", lang)}</p>

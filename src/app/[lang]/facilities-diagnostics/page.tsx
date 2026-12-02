@@ -29,7 +29,6 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
           <span className="eyebrow">{L("Audiology & vertigo", "ऑडियोलॉजी एवं वर्टिगो")}</span>
           <h2 className="h-section">{L("Evaluation for hearing-impaired and vertigo patients", "श्रवण-बाधित व वर्टिगो मरीज़ों का मूल्यांकन")}</h2>
           <p className="lead mt-5">{L("The hospital offers Pure Tone Audiometry (PTA), impedance and free-field audiometry, Otoacoustic Emissions (OAE) and BERA to evaluate hearing problems, including hearing assessment of newborn infants, and a complete work-up for patients with vertigo. A Speech Therapist and an Auditory Verbal Trainer (AVT) are part of the team.", "अस्पताल में प्योर टोन ऑडियोमेट्री, इम्पीडेंस व फ्री-फ़ील्ड ऑडियोमेट्री, OAE और BERA जाँच उपलब्ध है, नवजात शिशुओं की श्रवण जाँच सहित, तथा वर्टिगो की पूरी जाँच। टीम में स्पीच थेरेपिस्ट और ऑडिटरी वर्बल ट्रेनर हैं।")}</p>
-          <p className="mt-3 text-[13px] text-muted">{L("Source: pankajent.com/case-details/ (former 'Case Details' page).", "स्रोत: pankajent.com/case-details/")}</p>
         </div>
         <ClickVideo src="/media/video/vertigo-clinic.mp4" poster="/media/procedure-room.webp" title={L("Vertigo clinic walkthrough", "वर्टिगो क्लिनिक")} />
       </section>
@@ -63,7 +62,6 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
                   <h3 className="text-[21px] font-semibold text-ink">{e.name}{e.manufacturer && <span className="text-[16px] font-medium text-teal-strong"> · {e.manufacturer}</span>}</h3>
                   <p className="mt-2 text-[15.5px] leading-7">{e.description}</p>
                   {e.used_for && <p className="mt-2 flex items-center gap-2 text-[14.5px] text-ink"><Check className="size-4 text-teal-strong" aria-hidden />{L("Used for", "उपयोग")}: {e.used_for}</p>}
-                  <p className="mt-2 text-[12.5px] text-muted">{e.hospital_confirmed ? L("Confirmed by the hospital.", "अस्पताल द्वारा पुष्ट।") : `${L("Source", "स्रोत")}: ${e.source_note}`}</p>
                 </div>
               </article>
             ))}

@@ -5,7 +5,7 @@ import type { Lang } from "@/i18n/dictionaries";
 import { pick } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getFacilities } from "@/lib/server/content";
-import { PageBanner, SectionHeading, SplitButton, Notice } from "@/components/site/blocks";
+import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
 import { accreditationIsDisplayable } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
@@ -36,7 +36,6 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
             <p>{L("Pankaj ENT Hospital is a complete Ear, Nose and Throat hospital in Lucknow for the diagnosis and treatment of diseases of the ear, nose and throat. It has its own Audiology department, Speech Therapy, Medical Store, Endoscopy unit, Allergy clinic, Vertigo clinic and hearing-aid services.", "पंकज ईएनटी अस्पताल लखनऊ में कान, नाक व गले के रोगों के निदान एवं उपचार हेतु एक संपूर्ण अस्पताल है, जिसमें ऑडियोलॉजी विभाग, स्पीच थेरेपी, मेडिकल स्टोर, एंडोस्कोपी यूनिट, एलर्जी क्लिनिक, वर्टिगो क्लिनिक और हियरिंग-एड सेवाएँ हैं।")}</p>
             <p>{L("Our centre is equipped with diagnostic and surgical technology to manage conditions such as sinus disorders, hearing loss, sleep-related breathing problems, vertigo, throat infections and other ENT conditions — for adults and children.", "हमारा केंद्र साइनस, श्रवण हानि, वर्टिगो, गले के संक्रमण और अन्य ईएनटी समस्याओं के निदान एवं सर्जिकल उपचार हेतु सुसज्जित है — वयस्कों व बच्चों दोनों के लिए।")}</p>
           </div>
-          <p className="mt-4 text-[13px] text-muted">{L("Source: pankajent.com (About Us and Home), November 2026.", "स्रोत: pankajent.com, नवंबर 2026")}</p>
         </div>
         <div className="reveal grid grid-cols-2 gap-4">
           <div className="relative col-span-2 aspect-[3/2] overflow-hidden rounded-[16px]"><Image src="/media/photo-exterior.webp" alt={L("Pankaj ENT Hospital building, Singar Nagar, Alambagh", "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग")} fill sizes="(min-width:1024px) 600px, 100vw" className="object-cover" /></div>
@@ -74,8 +73,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
             <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications}</p>
             <p className="mt-1 text-[16px] text-ink">{pick(d, "designation", lang)}</p>
             <p className="lead mt-5">{pick(d, "bio", lang)}</p>
-            {s.directorMessage.verified ? <blockquote className="mt-6 border-l-4 border-teal pl-5 text-[17px] italic text-ink">{lang === "hi" ? s.directorMessage.hi : s.directorMessage.en}</blockquote>
-              : <Notice className="mt-6">{L("The Director's message will be published here once provided and approved by the hospital.", "निदेशक का संदेश अस्पताल द्वारा उपलब्ध व स्वीकृत होने पर यहाँ प्रकाशित किया जाएगा।")}</Notice>}
+            {s.directorMessage.verified && <blockquote className="mt-6 border-l-4 border-teal pl-5 text-[17px] italic text-ink">{lang === "hi" ? s.directorMessage.hi : s.directorMessage.en}</blockquote>}
             <div className="mt-7"><SplitButton href={h(`/doctors/${d.slug}/`)}>{t.cta.viewProfile}</SplitButton></div>
           </div>
         </section>

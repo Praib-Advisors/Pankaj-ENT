@@ -66,7 +66,6 @@ export default async function DoctorProfile({ params }: P) {
             ))}
           </div>
           {p.other_roles?.length ? <p className="mt-6 text-[14px] text-muted">{p.other_roles.join(" ")}</p> : null}
-          <p className="mt-4 text-[13px] text-muted">{L("Profile details as published on pankajent.com/about-us; to be re-confirmed by the hospital before launch.", "प्रोफ़ाइल विवरण pankajent.com/about-us के अनुसार; लॉन्च से पहले अस्पताल द्वारा पुनः पुष्टि।")}</p>
         </div>
       </div>
     </>
