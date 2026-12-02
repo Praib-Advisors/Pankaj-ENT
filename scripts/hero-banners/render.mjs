@@ -1,10 +1,13 @@
 // Renders the home-hero banner artwork variants in the same design as the supplied English desktop banner:
 //   desktop-hi  (1920×800)  — the English artwork with its text removed (clean-plate.mjs), re-lettered in Hindi
-//   mobile-en / mobile-hi (1086×1448) — portrait layout: text panel on top, wave, the banner's building photo below
+//   mobile-en / mobile-hi (1086×1640) — portrait layout: text panel on top, wave, the banner's building photo below
+//   (photo tall enough that the whole building, top floors included, shows below the wave)
 // The building photograph is taken from the supplied banner (correct signage). Text is set in Poppins / Noto Sans
 // Devanagari. For every variant the rendered positions of the two buttons are measured and written to
 // src/content/hero-banners.json, so the clickable links on the site sit exactly over the painted buttons.
 //   node scripts/hero-banners/render.mjs <english-desktop-banner>
+//   node scripts/hero-banners/render.mjs public/media/w1920/banner-hero-desktop-en.webp --mobile-only
+//     re-renders only the two mobile banners (the photo side of the rendered desktop banner is untouched artwork)
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -13,14 +16,17 @@ import sharp from "sharp";
 import { chromium } from "@playwright/test";
 
 const SRC = process.argv[2];
-if (!SRC || !fs.existsSync(SRC)) { console.error("Usage: node scripts/hero-banners/render.mjs <english-desktop-banner>"); process.exit(1); }
+if (!SRC || !fs.existsSync(SRC)) { console.error("Usage: node scripts/hero-banners/render.mjs <english-desktop-banner> [--mobile-only]"); process.exit(1); }
+const MOBILE_ONLY = process.argv.includes("--mobile-only");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "hero-banners-"));
 // Hindi: all English text removed. English: only the buttons and director line removed (designer's pill and headline kept).
 // The director line is not re-drawn (removed at the hospital's request, Dec 2026).
 const plate = path.join(TMP, "plate.png");
 const plateBtn = path.join(TMP, "plate-buttons.png");
-execFileSync(process.execPath, [path.resolve("scripts/hero-banners/clean-plate.mjs"), SRC, plate, "full"], { stdio: "inherit" });
-execFileSync(process.execPath, [path.resolve("scripts/hero-banners/clean-plate.mjs"), SRC, plateBtn, "buttons"], { stdio: "inherit" });
+if (!MOBILE_ONLY) {
+  execFileSync(process.execPath, [path.resolve("scripts/hero-banners/clean-plate.mjs"), SRC, plate, "full"], { stdio: "inherit" });
+  execFileSync(process.execPath, [path.resolve("scripts/hero-banners/clean-plate.mjs"), SRC, plateBtn, "buttons"], { stdio: "inherit" });
+}
 // Building photograph for the portrait layout: the photo side of the desktop banner (right of the wave).
 const photo = path.join(TMP, "photo.png");
 await sharp(SRC).extract({ left: 1066, top: 0, width: 854, height: 800 }).png().toFile(photo);
@@ -30,6 +36,8 @@ const T = {
   en: { pill: "Pankaj Ear, Nose &amp; Throat Hospital", h1: ["Dedicated ENT Hospital", "in Alambagh, Lucknow"], book: "Book Appointment", explore: "Explore Specialities", dr: "Dr. Pankaj Srivastava", quals: "M.B.B.S., M.S. (ENT) · Director", font: "'Poppins'" },
   hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["आलमबाग, लखनऊ में", "समर्पित ईएनटी अस्पताल"], book: "अपॉइंटमेंट बुक करें", explore: "विभाग देखें", dr: "डॉ. पंकज श्रीवास्तव", quals: "M.B.B.S., M.S. (ENT) · निदेशक", font: "'Noto Sans Devanagari','Poppins'" },
 };
+// Mobile canvas and photo heights (px).
+const MH = 1640, PH = 1000;
 const ARROW = `<svg viewBox="0 0 48 24" width="50" height="26"><path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="#0b1530" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const FONTS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&family=Poppins:wght@500;600;700&display=block">`;
 const BASE_CSS = `*{box-sizing:border-box;margin:0}body{overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -65,13 +73,13 @@ ${withHeadline ? `<div class="pill">${t.pill}</div><div class="h">${t.h1.join("<
 
 function mobileHtml(t) {
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
-body.m{position:relative;width:1086px;height:1448px;background:linear-gradient(180deg,#f2f7ff 0%,#e8f0fd 55%,#dfeafb 100%);font-family:${t.font},sans-serif}
+body.m{position:relative;width:1086px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#e8f0fd 55%,#dfeafb 100%);font-family:${t.font},sans-serif}
 .c{position:absolute;border-radius:50%;background:#cfe3fb}
 .plus{position:absolute;right:92px;top:22px;width:90px;height:90px;opacity:.9}
 .plus:before,.plus:after{content:"";position:absolute;background:#bcd8f6;border-radius:4px}
 .plus:before{left:30px;top:0;width:30px;height:90px}.plus:after{left:0;top:30px;width:90px;height:30px}
-.photo{position:absolute;left:0;right:0;bottom:0;height:690px;background:url('${url(photo)}') 50% 100%/cover no-repeat}
-.wave{position:absolute;left:0;top:726px;width:1086px;height:170px}
+.photo{position:absolute;left:0;right:0;bottom:0;height:${PH}px;background:url('${url(photo)}') 50% 100%/cover no-repeat}
+.wave{position:absolute;left:0;top:${MH - PH - 32}px;width:1086px;height:170px}
 .col{position:absolute;left:0;right:0;top:98px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pill{position:relative;height:90px;padding:0 34px;font-size:${t === T.hi ? 44 : 42}px;font-weight:${t === T.hi ? 700 : 600}}
 .h{position:relative;margin-top:30px;font-size:60px}
@@ -118,10 +126,12 @@ async function render(name, html, w, h) {
   return png;
 }
 const outputs = {
-  "desktop-en": await render("desktop-en", desktopHtml(T.en, plateBtn, false), 1920, 800),
-  "desktop-hi": await render("desktop-hi", desktopHtml(T.hi, plate, true), 1920, 800),
-  "mobile-en": await render("mobile-en", mobileHtml(T.en), 1086, 1448),
-  "mobile-hi": await render("mobile-hi", mobileHtml(T.hi), 1086, 1448),
+  ...(MOBILE_ONLY ? {} : {
+    "desktop-en": await render("desktop-en", desktopHtml(T.en, plateBtn, false), 1920, 800),
+    "desktop-hi": await render("desktop-hi", desktopHtml(T.hi, plate, true), 1920, 800),
+  }),
+  "mobile-en": await render("mobile-en", mobileHtml(T.en), 1086, MH),
+  "mobile-hi": await render("mobile-hi", mobileHtml(T.hi), 1086, MH),
 };
 await browser.close();
 
@@ -133,5 +143,7 @@ for (const [name, png] of Object.entries(outputs)) {
   fs.copyFileSync(png, path.join(process.env.HERO_PREVIEW_DIR ?? TMP, `banner-hero-${name}.png`));
   console.log(name, `${meta.width}×${meta.height}`, JSON.stringify(results[name].boxes));
 }
-fs.writeFileSync(path.resolve("src/content/hero-banners.json"), JSON.stringify(results, null, 2) + "\n");
+const jsonPath = path.resolve("src/content/hero-banners.json");
+const merged = MOBILE_ONLY ? { ...JSON.parse(fs.readFileSync(jsonPath, "utf8")), ...results } : results;
+fs.writeFileSync(jsonPath, JSON.stringify(merged, null, 2) + "\n");
 console.log("wrote src/content/hero-banners.json; previews in", process.env.HERO_PREVIEW_DIR ?? TMP);
