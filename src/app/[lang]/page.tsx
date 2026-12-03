@@ -200,7 +200,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           {treatments.map((tr, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;
             return (
-              <li key={tr.slug} className="reveal basis-1/2 px-2 text-center sm:basis-1/3 lg:basis-[calc(100%/7)]" style={{ transitionDelay: `${(i % 7) * 50}ms` }}>
+              <li key={tr.slug} className="reveal basis-1/2 px-2 text-center sm:basis-1/3 lg:basis-1/6" style={{ transitionDelay: `${(i % 6) * 50}ms` }}>
                 <Link href={h(`/${tr.slug}/`)} className="group inline-flex flex-col items-center gap-3">
                   <span className="icon-disc transition-transform group-hover:-translate-y-1" style={{ background: tone.bg, color: tone.fg }}><Icon name={tr.icon} className="size-7" /></span>
                   <span className="text-[14.5px] font-medium leading-snug text-ink group-hover:text-navy">{pick(tr, "short_title", lang)}</span>
