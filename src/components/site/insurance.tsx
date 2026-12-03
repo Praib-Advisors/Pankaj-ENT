@@ -55,7 +55,7 @@ export function AyushmanBanner({ lang, phone, phoneDisplay, whatsapp, headingId 
           <p className="mt-4 text-balance text-[clamp(1.2rem,1rem+0.9vw,1.65rem)] font-semibold leading-snug text-[#1f6f5c]">{L("Ear, nose and throat conditions are treated at our hospital under the Ayushman scheme.", "हमारे यहाँ आयुष्मान योजना के अंतर्गत कान, नाक व गले की बीमारियों का इलाज किया जाता है।")}</p>
         </div>
       </div>
-      <ul className="relative grid gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-10">
+      <ul className="m-slide relative grid gap-3 px-5 md:grid-cols-3 md:gap-4 md:px-10">
         {points.map((x) => (
           <li key={x.title} className="flex gap-4 rounded-[14px] border border-[#f2dcc0] bg-white p-5">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f7941d] to-[#2e9e4f] text-white"><x.icon className="size-6" aria-hidden /></span>

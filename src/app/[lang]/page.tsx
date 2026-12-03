@@ -329,7 +329,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <SplitButton href={h("/contact-us/?topic=hearing_care")} variant="outline">{hi ? "श्रवण देखभाल पूछताछ" : "Hearing care enquiry"}</SplitButton>
               </div>
             </div>
-            <div className="m-slide reveal grid gap-4 max-md:items-start sm:grid-cols-2 lg:sticky lg:top-[90px] lg:self-start">
+            <div className="m-slide reveal grid min-w-0 gap-4 max-md:items-start sm:grid-cols-2 lg:sticky lg:top-[90px] lg:self-start">
               <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] sm:col-span-2">
                 <Image src={HOME_PHOTOS.hearing} alt={hi ? "ऑडियोलॉजी डेस्क पर हियरिंग एड परामर्श" : "Hearing-aid counselling at the audiology desk"} fill sizes="(min-width:1290px) 600px, (min-width:1024px) 46vw, 100vw" className="object-cover" />
               </div>
@@ -408,7 +408,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 17 — Health awareness & FAQs */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="faq-title">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
-          <div className="lg:sticky lg:top-[90px] lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-[90px] lg:self-start">
             <SectionHeading id="faq-title" align="left" eyebrow={t.home.faqEyebrow} title={t.home.faqTitle} />
             <ul className="m-slide mt-8 space-y-4 max-md:gap-3">
               {articles.slice(0, 3).map((a) => (
