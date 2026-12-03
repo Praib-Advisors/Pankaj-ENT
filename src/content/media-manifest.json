@@ -484,14 +484,6 @@
     "source": "media-pack/vertigo-clinic-walkthrough.mp4 (frame at 8.5s, no caption)",
     "alt": "Vertigo clinic room with the examination couch and the eye-movement (VNG) monitor"
   },
-  "photo-ot-table": {
-    "src": "/media/photo-ot-table.webp",
-    "width": 3016,
-    "height": 4528,
-    "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4380.JPG",
-    "alt": "Operation table under the surgical lights in the ENT operation theatre"
-  },
   "photo-ot-ready": {
     "src": "/media/photo-ot-ready.webp",
     "width": 4528,
@@ -523,5 +515,13 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/DSC_4338.JPG",
     "alt": "Dr. Pankaj Srivastava talking with a patient in the ENT consultation room"
+  },
+  "photo-ot-close": {
+    "src": "/media/photo-ot-close.webp",
+    "width": 3016,
+    "height": 2490,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4380.JPG",
+    "alt": "Operation table and surgical lights in the ENT operation theatre"
   }
 }

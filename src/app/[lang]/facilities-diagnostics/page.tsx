@@ -22,6 +22,9 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
   const groups = [
     { id: "diagnostic", title: L("Diagnostics", "जाँच") }, { id: "clinic", title: L("Clinics", "क्लिनिक") }, { id: "surgical", title: L("Surgical", "सर्जिकल") }, { id: "support", title: L("Patient support", "मरीज़ सहायता") },
   ];
+  const cards = groups.flatMap((g) => facilities.filter((f) => f.category === g.id && f.slug !== "medical-store").map((f) => ({ f, g })));
+  // Wide screens: five or three per row, whichever divides the count, so the last row is full.
+  const wide = cards.length % 5 === 0 ? "xl:basis-[calc((100%-5rem)/5)]" : cards.length % 4 === 0 ? "xl:basis-[calc((100%-3.75rem)/4)]" : "lg:basis-[calc((100%-2.5rem)/3)]";
   return (
     <>
       <PageBanner {...pageBanner("facilities", lang, s.hospital)} title={t.nav.facilities} subtitle={L("Hearing and balance testing, endoscopy, and an equipped ENT operation theatre.", "श्रवण व संतुलन जाँच, एंडोस्कोपी और सुसज्जित ईएनटी ऑपरेशन थिएटर।")} image="/media/photo-head-light-exam.webp" imageAlt={L("ENT examination using an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच")} imagePosition="50% 35%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.facilities }]} />
@@ -39,8 +42,9 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
       <section className="container-x mt-16" aria-labelledby="fac-title">
         <SectionHeading id="fac-title" eyebrow={L("Facilities", "सुविधाएँ")} title={L("Diagnostics, Clinics & Surgical Care", "जाँच, क्लिनिक एवं सर्जिकल देखभाल")} />
         <div className="mt-10 flex flex-wrap justify-center gap-5">
-          {groups.flatMap((g) => facilities.filter((f) => f.category === g.id).map((f) => ({ f, g }))).map(({ f, g }) => (
-            <article key={f.slug} id={f.slug} className="reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] xl:basis-[calc((100%-5rem)/5)]">
+          {/* The medical store has no photograph, so it is not shown as a picture card here (the hospital asked for this). */}
+          {cards.map(({ f, g }) => (
+            <article key={f.slug} id={f.slug} className={`reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] ${wide}`}>
               <div className="relative aspect-[4/3]"><CardPic src={f.image} alt={pick(f, "name", lang)} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>
               <div className="flex-1 p-5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
