@@ -54,7 +54,7 @@ export function ScrollVideo({ src, poster, title, soundLabel }: { src: string; p
       />
       {muted && (
         <button type="button" onClick={() => { const v = ref.current; if (!v) return; v.muted = false; setMuted(false); userPaused.current = false; v.play().catch(() => {}); }}
-          className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-2 text-[13.5px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/75">
+          className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-2 text-[13.5px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/75">
           <VolumeX className="size-4" aria-hidden />{soundLabel}
         </button>
       )}

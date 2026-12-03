@@ -299,7 +299,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="container-x mt-24 md:mt-32" aria-labelledby="film-title">
         <SectionHeading id="film-title" title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
         <div className="reveal mx-auto mt-10 max-w-[960px]">
-          <ScrollVideo src="/media/video/pankaj-ent-intro.mp4" poster="/media/pankaj-ent-intro-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
+          <ScrollVideo src="/media/video/pankaj-ent-hospital-tour.mp4" poster="/media/pankaj-ent-tour-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
         </div>
       </section>
 
