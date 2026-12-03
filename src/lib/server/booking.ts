@@ -60,6 +60,12 @@ function expand(session: string, start: string, end: string, slotMinutes: number
   return out;
 }
 
+/** Used only when a doctor has no weekly schedule at all, so a date is never left without an OPD request option. */
+const DEFAULT_SESSIONS: ScheduleRow[] = [
+  { session: "morning", start_time: "10:00", end_time: "14:00", slot_minutes: null, capacity: 20 },
+  { session: "evening", start_time: "17:00", end_time: "19:00", slot_minutes: null, capacity: 10 },
+];
+
 /** Computes bookable slots for a doctor on a date. Only aggregate counts are returned — never patient data. */
 export async function getAvailability(db: Db, doctorId: string, date: string, rules: BookingRules, now = new Date()): Promise<Slot[]> {
   if (!isValidDate(date)) throw new BookingError("invalid_input", "Invalid date");
@@ -80,6 +86,21 @@ export async function getAvailability(db: Db, doctorId: string, date: string, ru
               ORDER BY start_time`)
     .bind(doctorId, weekdayOf(date), date, date)
     .all<ScheduleRow>()).results;
+  // The hospital asked that patients can request any open date (Dec 2026). When this weekday has no schedule, offer the
+  // doctor's usual sessions from other days (or a standard morning/evening OPD); reception confirms the exact time.
+  // Closures and leave entered by staff above still block the date.
+  if (schedules.length === 0) {
+    const usual = (await db
+      .prepare(`SELECT session, start_time, end_time, slot_minutes, capacity FROM doctor_schedules
+                WHERE doctor_id = ? AND active = 1 AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)
+                ORDER BY weekday, start_time`)
+      .bind(doctorId, date, date)
+      .all<ScheduleRow>()).results;
+    const seen = new Set<string>();
+    for (const u of usual) if (!seen.has(u.session)) { seen.add(u.session); schedules.push(u); }
+    if (schedules.length === 0) schedules.push(...DEFAULT_SESSIONS);
+    schedules.sort((x, y) => x.start_time.localeCompare(y.start_time));
+  }
 
   const overrides = exceptions.filter((e) => e.kind === "override" && e.doctor_id === doctorId && e.session && e.start_time && e.end_time);
   let raw: RawSlot[] = [];

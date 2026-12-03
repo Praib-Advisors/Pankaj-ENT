@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, Loader2, Phone, CalendarDays, Sun, Moon, Sunset } from "lucide-react";
@@ -40,9 +39,8 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
   const captcha = useTurnstile(lang);
 
   useEffect(() => { idem.current = crypto.randomUUID() + "-" + Date.now().toString(36); }, []);
-  const docsForSpec = useMemo(() => doctors.filter((d) => !spec || d.specialityIds.includes(spec)), [doctors, spec]);
-  const autoDoc = step === 2 && docsForSpec.length === 1 && !doc ? docsForSpec[0]!.id : null;
-  if (autoDoc) setDoc(autoDoc);
+  // No "choose a doctor" step: the department's consultant (or the first listed doctor) is assigned automatically.
+  const pickDoctor = (specId: string) => (doctors.find((d) => d.specialityIds.includes(specId)) ?? doctors[0])?.id ?? "";
   useEffect(() => { if (step > 1) headingRef.current?.focus(); }, [step]);
 
   const days = useMemo(() => Array.from({ length: Math.min(advanceDays, 21) + 1 }, (_, i) => addDays(istToday(), i)), [advanceDays]);
@@ -55,7 +53,10 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
     queueMicrotask(() => { if (!cancelled) { setLoadingSlots(true); setSlots(null); setSlot(null); } });
     apiFetch<{ slots?: Slot[] }>(`/api/public/availability?doctor=${encodeURIComponent(doc)}&date=${date}`).then((r) => {
       if (cancelled) return;
-      setSlots(r.ok ? (r.data.slots ?? []) : []);
+      const list = r.ok ? (r.data.slots ?? []) : [];
+      setSlots(list);
+      // Picking a date is enough to continue: the first open session is preselected and can still be changed.
+      setSlot(list.find((x) => x.available) ?? null);
       setLoadingSlots(false);
     });
     return () => { cancelled = true; };
@@ -82,9 +83,9 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
     if (!r.ok) captcha.reset();
     if (!r.ok) {
       if (r.status === 0) { setApiError(hi ? "नेटवर्क त्रुटि। कृपया दोबारा प्रयास करें; एक ही अनुरोध दोबारा नहीं बनेगा।" : "Network error. Please try again — your request will not be duplicated."); return; }
-      if (r.error.issues) { setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message]))); setStep(4); }
+      if (r.error.issues) { setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message]))); setStep(3); }
       setApiError(r.error.message || t.unavailable);
-      if (r.error.code === "slot_full" || r.error.code === "slot_unavailable") { setStep(3); setDate(""); }
+      if (r.error.code === "slot_full" || r.error.code === "slot_unavailable" || r.error.code === "doctor_unavailable") { setStep(2); setDate(""); }
       return;
     }
     setResult(r.data);
@@ -122,7 +123,7 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
     );
   }
 
-  const steps = [t.speciality, t.doctor, t.date, t.details, t.review];
+  const steps = [t.speciality, t.date, t.details, t.review];
   const SessionIcon = ({ s }: { s: string }) => (s === "morning" ? <Sun className="size-5" aria-hidden /> : s === "evening" ? <Moon className="size-5" aria-hidden /> : <Sunset className="size-5" aria-hidden />);
 
   return (
@@ -144,33 +145,16 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {specialities.map((s) => (
                 <label key={s.id} className={cn("flex cursor-pointer items-center gap-3 rounded-[10px] border p-4 text-[15.5px] font-medium transition-colors", spec === s.id ? "border-navy bg-navy/5 text-navy" : "border-lavender-2 hover:border-blue-2")}>
-                  <input type="radio" name="spec" value={s.id} checked={spec === s.id} onChange={() => { setSpec(s.id); setDoc(""); }} className="size-4 accent-[#192273]" />
+                  <input type="radio" name="spec" value={s.id} checked={spec === s.id} onChange={() => { setSpec(s.id); if (!preselect?.doctorId) setDoc(pickDoctor(s.id)); }} className="size-4 accent-[#192273]" />
                   {s.name}
                 </label>
               ))}
             </div>
-            <div className="mt-7 flex justify-end"><button type="button" className="btn-pill primary" disabled={!spec} onClick={() => setStep(2)}>{t.next}</button></div>
+            <div className="mt-7 flex justify-end"><button type="button" className="btn-pill primary" disabled={!spec} onClick={() => { if (!doc) setDoc(pickDoctor(spec)); setStep(2); }}>{t.next}</button></div>
           </fieldset>
         )}
 
         {step === 2 && (
-          <fieldset>
-            <legend><h3 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">{t.chooseDoctor}</h3></legend>
-            <div className="mt-5 grid gap-3">
-              {docsForSpec.length === 0 && <p>{t.unavailable}</p>}
-              {docsForSpec.map((d) => (
-                <label key={d.id} className={cn("flex cursor-pointer items-center gap-4 rounded-[12px] border p-3 transition-colors", doc === d.id ? "border-navy bg-navy/5" : "border-lavender-2 hover:border-blue-2")}>
-                  <input type="radio" name="doc" value={d.id} checked={doc === d.id} onChange={() => setDoc(d.id)} className="size-4 accent-[#192273]" />
-                  {d.photo && <Image src={d.photo} alt="" width={64} height={64} className="size-16 rounded-full object-cover object-top" />}
-                  <span><span className="block text-[17px] font-semibold text-ink">{d.name}</span><span className="block text-[14px] text-body">{d.qualifications}</span><span className="block text-[13px] text-muted">{d.designation}</span></span>
-                </label>
-              ))}
-            </div>
-            <div className="mt-7 flex justify-between"><button type="button" className="btn-pill outline" onClick={() => setStep(1)}><ChevronLeft className="size-4" />{t.back}</button><button type="button" className="btn-pill primary" disabled={!doc} onClick={() => setStep(3)}>{t.next}</button></div>
-          </fieldset>
-        )}
-
-        {step === 3 && (
           <div>
             <h3 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">{t.chooseDate}</h3>
             <div className="scrollbar-none -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0" role="radiogroup" aria-label={t.date}>
@@ -213,12 +197,12 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
                 {slots && slots.some((s) => minutesBetween(s.start, s.end) >= 60) && <p className="mt-3 text-[13.5px] text-muted">{t.sessionRequestNote}</p>}
               </div>
             )}
-            <div className="mt-7 flex justify-between"><button type="button" className="btn-pill outline" onClick={() => setStep(2)}><ChevronLeft className="size-4" />{t.back}</button><button type="button" className="btn-pill primary" disabled={!slot} onClick={() => setStep(4)}>{t.next}</button></div>
+            <div className="mt-7 flex justify-between"><button type="button" className="btn-pill outline" onClick={() => setStep(1)}><ChevronLeft className="size-4" />{t.back}</button><button type="button" className="btn-pill primary" disabled={!slot} onClick={() => setStep(3)}>{t.next}</button></div>
           </div>
         )}
 
-        {step === 4 && (
-          <form noValidate onSubmit={(e) => { e.preventDefault(); if (validateDetails()) setStep(5); }}>
+        {step === 3 && (
+          <form noValidate onSubmit={(e) => { e.preventDefault(); if (validateDetails()) setStep(4); }}>
             <h3 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">{t.details}</h3>
             <p className="mt-1 text-[14px] text-muted">{t.noReports}</p>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -249,11 +233,11 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
               </fieldset>
               <div className="hidden" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div>
             </div>
-            <div className="mt-7 flex justify-between"><button type="button" className="btn-pill outline" onClick={() => setStep(3)}><ChevronLeft className="size-4" />{t.back}</button><button type="submit" className="btn-pill primary">{t.next}</button></div>
+            <div className="mt-7 flex justify-between"><button type="button" className="btn-pill outline" onClick={() => setStep(2)}><ChevronLeft className="size-4" />{t.back}</button><button type="submit" className="btn-pill primary">{t.next}</button></div>
           </form>
         )}
 
-        {step === 5 && slot && doctor && (
+        {step === 4 && slot && doctor && (
           <div>
             <h3 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">{t.review}</h3>
             <dl className="mt-5 grid gap-x-6 gap-y-3 rounded-[12px] bg-page p-5 text-[15px] sm:grid-cols-[160px_1fr]">
@@ -272,7 +256,7 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
             {errors.consent && <p id="bk-consent-e" className="mt-1 text-[13.5px] text-alert">{errors.consent}</p>}
             {captcha.widget}
             <div className="mt-7 flex justify-between gap-3">
-              <button type="button" className="btn-pill outline" onClick={() => setStep(4)}><ChevronLeft className="size-4" />{t.back}</button>
+              <button type="button" className="btn-pill outline" onClick={() => setStep(3)}><ChevronLeft className="size-4" />{t.back}</button>
               <button type="button" className="btn-pill primary" disabled={submitting || !captcha.ready} onClick={submit} aria-busy={submitting}>{submitting ? <><Loader2 className="size-4 animate-spin" aria-hidden />{t.submitting}</> : t.submit}</button>
             </div>
           </div>

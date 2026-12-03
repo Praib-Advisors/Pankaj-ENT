@@ -42,8 +42,12 @@ describe("availability", () => {
     expect(slots.map((s) => s.session)).toEqual(["morning", "evening"]);
     expect(slots[0]).toMatchObject({ start: "10:00", capacity: 20, remaining: 20 });
   });
-  it("returns nothing on Sunday, past dates, beyond the advance window, or for draft doctors", async () => {
-    expect(await getAvailability(db, DOC, SUN, RULES, NOW)).toEqual([]);
+  it("offers the doctor's usual sessions on a day without a schedule (any open date can be requested)", async () => {
+    expect((await getAvailability(db, DOC, SUN, RULES, NOW)).map((s) => [s.session, s.start])).toEqual([["morning", "10:00"], ["evening", "17:00"]]);
+    db.raw.exec(`DELETE FROM doctor_schedules WHERE doctor_id = '${DOC}'`);
+    expect((await getAvailability(db, DOC, TUE, RULES, NOW)).map((s) => s.session)).toEqual(["morning", "evening"]);
+  });
+  it("returns nothing on past dates, beyond the advance window, or for draft doctors", async () => {
     expect(await getAvailability(db, DOC, addDays(todayIST(NOW), -1), RULES, NOW)).toEqual([]);
     expect(await getAvailability(db, DOC, addDays(todayIST(NOW), 45), RULES, NOW)).toEqual([]);
     expect(await getAvailability(db, "doc-dr-ayush-agrawal", TUE, RULES, NOW)).toEqual([]);

@@ -218,10 +218,9 @@ test.describe("appointment booking (end to end)", () => {
     await page.goto("/book-appointment/");
     await page.getByLabel("Ear, Hearing & Balance").check();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /Dr. Pankaj Srivastava/ }).check();
-    await page.getByRole("button", { name: "Continue" }).click();
+    // No doctor step: the date screen comes next and the first open session is preselected.
     await page.getByLabel("Or pick a date:").fill(nextWorkingDay());
-    await page.getByRole("radio", { name: /Morning/ }).click();
+    await expect(page.getByRole("radio", { name: /Morning/ })).toHaveAttribute("aria-checked", "true");
     await page.getByRole("button", { name: "Continue" }).click();
     // validation first
     await page.getByLabel(/Patient's full name/).fill("Test Patient");
