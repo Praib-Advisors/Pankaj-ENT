@@ -12,7 +12,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   return (
     <html lang="en" className={poppins.variable}>
       <body className="min-h-screen bg-page antialiased">
-        <header className="bg-white shadow-sm"><div className="container-x flex h-16 items-center justify-between"><Link href="/" aria-label="Pankaj ENT Hospital home"><Image src="/media/brand/logo.webp" alt="Pankaj ENT Hospital" width={239} height={62} unoptimized className="h-10 w-auto" /></Link><Link href="/" className="text-sm font-medium text-blue-1">← Back to website</Link></div></header>
+        <header className="bg-white shadow-sm"><div className="container-x flex h-16 items-center justify-between"><Link href="/" aria-label="Pankaj ENT Hospital home"><Image src="/media/brand/pankaj-ent-logo.webp" alt="Pankaj ENT Hospital" width={889} height={240} unoptimized className="h-10 w-auto" /></Link><Link href="/" className="text-sm font-medium text-blue-1">← Back to website</Link></div></header>
         <main className="container-x py-10" id="main">{children}</main>
       </body>
     </html>

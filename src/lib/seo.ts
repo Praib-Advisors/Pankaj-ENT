@@ -48,7 +48,7 @@ export function hospitalJsonLd(h: HospitalInfo, base: string) {
     name: h.name,
     alternateName: h.nameHi,
     url: `${base}/`,
-    logo: `${base}/media/brand/logo.webp`,
+    logo: `${base}/media/brand/pankaj-ent-logo.webp`,
     image: `${base}/media/w1200/hospital-exterior-wide.webp`,
     telephone: h.phone,
     email: h.email,

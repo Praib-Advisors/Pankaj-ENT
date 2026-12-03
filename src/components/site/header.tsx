@@ -144,7 +144,7 @@ export function Header(p: Props) {
 
   const renderLogo = (inverse?: boolean) => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
-      <Image src={p.lang === "hi" ? "/media/brand/logo-hindi.png" : "/media/brand/logo.webp"} alt="Pankaj ENT Hospital" width={p.lang === "hi" ? 269 : 239} height={62} priority unoptimized className={cn("w-auto", inverse ? "h-9 brightness-0 invert min-[1200px]:h-10" : "h-11 md:h-[50px]")} />
+      <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? "h-[48px] rounded-[8px] bg-white px-3 py-1.5" : "h-11 md:h-[50px]")} />
     </Link>
   );
 
@@ -207,7 +207,7 @@ export function Header(p: Props) {
         <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-[translate,visibility] duration-500 lg:block", scrolled ? "visible translate-y-0" : "invisible -translate-y-full")}>
           <div className="inset-x-panel rounded-b-[18px] bg-navy shadow-[var(--shadow-header)]">
             <div className="container-x flex h-[58px] max-w-[1420px] items-stretch justify-center gap-3 py-[8px] min-[1440px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
-              <div className="hidden items-center min-[1440px]:flex">{renderLogo(true)}</div>
+              <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[42px] [&_img]:!py-1">{renderLogo(true)}</div>
               {renderNav(true)}
               <div className="hidden items-center min-[1440px]:flex">
                 <Link href={p.bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
@@ -223,7 +223,7 @@ export function Header(p: Props) {
           <button type="button" className="absolute inset-0 bg-navy/50 backdrop-blur-[2px]" aria-label={p.labels.close} onClick={closeDrawer} tabIndex={-1} />
           <div ref={drawerRef} className="absolute inset-y-0 right-0 flex w-[min(92vw,380px)] flex-col overflow-y-auto bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-lavender px-4 py-3">
-              <Image src="/media/brand/logo.webp" alt="Pankaj ENT Hospital" width={239} height={62} unoptimized className="h-10 w-auto" />
+              <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className="h-10 w-auto" />
               <button type="button" onClick={closeDrawer} className="grid size-11 place-items-center rounded-full bg-page text-navy" aria-label={p.labels.close}><X className="size-6" /></button>
             </div>
             <nav aria-label="Mobile" className="flex-1 px-2 py-2">

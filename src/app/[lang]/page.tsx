@@ -238,7 +238,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <div className="absolute inset-[22px] rounded-full bg-gradient-to-b from-blue-1 to-[#a6b5ff] p-[22px]"><div className="size-full rounded-full bg-page" /></div>
             <div className="absolute inset-0 animate-orbit">{[0, 60, 120, 180, 240, 300].map((d) => <span key={d} className="absolute left-1/2 top-1/2 size-3 rounded-full bg-navy" style={{ transform: `rotate(${d}deg) translate(176px) ` }} />)}</div>
             <div className="absolute inset-[110px] grid place-items-center rounded-full bg-white shadow-[0_0_0_14px_rgb(97_138_251/0.18),0_20px_40px_-10px_rgb(52_65_184/0.5)]">
-              <Image src="/media/brand/mark.webp" alt="" width={73} height={62} unoptimized className="h-14 w-auto" />
+              <Image src="/media/brand/pankaj-ent-mark.webp" alt="" width={262} height={240} unoptimized className="h-14 w-auto" />
             </div>
           </div>
         </div>
