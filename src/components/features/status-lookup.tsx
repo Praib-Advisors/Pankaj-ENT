@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Search, CalendarX2, CalendarClock } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Search, CalendarX2, CalendarClock, CalendarPlus, Phone, Receipt, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/http";
 import type { Lang } from "@/i18n/dictionaries";
 
 interface Appt { payable?: boolean; feePaise?: number | null; paymentStatus?: string; reference: string; status: string; date: string; startTime: string; session: string; doctor: string; doctorId: string; department: string | null; name: string; token: { number: number; status: string } | null }
 interface Slot { session: string; start: string; end: string; remaining: number; available: boolean }
 
-export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnabled = false }: { lang: Lang; statusLabels: Record<string, string>; initialRef?: string; paymentsEnabled?: boolean }) {
+export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnabled = false, phoneNumber, phoneDisplay, bookHref }: { lang: Lang; statusLabels: Record<string, string>; initialRef?: string; paymentsEnabled?: boolean; phoneNumber?: string; phoneDisplay?: string; bookHref?: string }) {
   const hi = lang === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
   const [ref, setRef] = useState(initialRef);
@@ -71,8 +72,8 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
   const [today] = useState(() => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[400px_1fr]">
-      <form onSubmit={lookup} className="card h-fit p-6" noValidate>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+      <form onSubmit={lookup} className="card p-6 md:p-8 lg:sticky lg:top-[90px]" noValidate>
         <h2 className="text-[20px] font-semibold text-ink">{L("Find your appointment", "अपना अपॉइंटमेंट खोजें")}</h2>
         <label htmlFor="st-ref" className="label mt-5">{L("Reference number", "रेफरेंस नंबर")}</label>
         <input id="st-ref" className="field font-mono uppercase" placeholder="PEH-261201-AB3CD" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" required />
@@ -84,8 +85,40 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
       <div aria-live="polite">
         {err && <p role="alert" className="rounded-[10px] bg-[#fff1f1] p-4 text-[15px] text-[#9b1c1c]">{err}</p>}
         {msg && <p role="status" className="mb-4 rounded-[10px] bg-teal/10 p-4 text-[15px] text-teal-strong">{msg}</p>}
+        {!a && !err && (
+          // Before a lookup: what the reference looks like and what each status means, so the space beside the form is useful.
+          <div className="card overflow-hidden">
+            <div className="bg-gradient-to-br from-[#e8f4ff] via-white to-[#e2faf6] p-6 md:p-8">
+              <span className="grid size-12 place-items-center rounded-full bg-navy text-white"><Receipt className="size-6" aria-hidden /></span>
+              <h2 className="mt-4 text-[22px] font-semibold text-ink">{L("Where is my reference number?", "मेरा रेफरेंस नंबर कहाँ है?")}</h2>
+              <p className="mt-2 text-[15px] leading-7">{L("It is shown on screen as soon as you book online, in the format below. Enter it with the same mobile number you used for booking.", "ऑनलाइन बुकिंग करते ही यह स्क्रीन पर दिखता है, नीचे दिए प्रारूप में। इसे बुकिंग वाले मोबाइल नंबर के साथ लिखें।")}</p>
+              <p className="mt-4 inline-block rounded-[10px] border-2 border-dashed border-teal bg-white px-4 py-2 font-mono text-[18px] font-bold tracking-wider text-navy">PEH-261201-AB3CD</p>
+            </div>
+            <div className="p-6 md:p-8">
+              <h3 className="text-[17px] font-semibold text-ink">{L("What the status means", "स्थिति का अर्थ")}</h3>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+                {([
+                  ["requested", L("Your request has reached the hospital.", "आपका अनुरोध अस्पताल तक पहुँच गया है।")],
+                  ["confirmed", L("Reception has called you and fixed the time.", "रिसेप्शन ने कॉल कर समय तय कर दिया है।")],
+                  ["checked_in", L("You have arrived and received an OPD token.", "आप पहुँच गए हैं और ओपीडी टोकन मिल गया है।")],
+                  ["completed", L("Your consultation is complete.", "आपका परामर्श पूरा हो गया है।")],
+                ] as const).map(([k, text], i) => (
+                  <li key={k} className="flex gap-3 rounded-[12px] bg-page p-4">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-teal text-[14px] font-semibold text-white">{i + 1}</span>
+                    <span><span className="block text-[15px] font-semibold text-ink">{statusLabels[k] ?? k}</span><span className="mt-0.5 block text-[14px] leading-6">{text}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 flex items-start gap-2 text-[14px] text-body"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden />{L("You can cancel or reschedule from here until the appointment is checked in.", "चेक-इन से पहले तक आप यहीं से रद्द या समय बदल सकते हैं।")}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {bookHref && <Link href={bookHref} className="btn-pill primary"><CalendarPlus className="size-4" aria-hidden />{L("Book a new appointment", "नया अपॉइंटमेंट बुक करें")}</Link>}
+                {phoneNumber && <a href={`tel:${phoneNumber}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{phoneDisplay ?? phoneNumber}</a>}
+              </div>
+            </div>
+          </div>
+        )}
         {a && (
-          <div className="card p-6">
+          <div className="card p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-mono text-[20px] font-bold text-navy">{a.reference}</p>
               <span className="rounded-full bg-lavender px-3 py-1 text-[14px] font-semibold text-navy">{statusLabels[a.status] ?? a.status}</span>

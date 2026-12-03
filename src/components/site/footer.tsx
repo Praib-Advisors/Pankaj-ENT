@@ -52,7 +52,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
       <div className="container-x grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1.1fr_1.3fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link href={h("/")} className="inline-block rounded-[12px] bg-white px-4 py-3 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]" aria-label="Pankaj ENT Hospital — home">
-            <Image src={hi ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={hi ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={hi ? 600 : 889} height={240} unoptimized className="h-12 w-auto" />
+            <Image src={hi ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={hi ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={hi ? 600 : 889} height={240} unoptimized className={hi ? "h-[62px] w-auto" : "h-12 w-auto"} />
           </Link>
           <p className="mt-5 max-w-sm text-[15px] leading-7 text-white/80">
             {hi ? "आलमबाग, लखनऊ में कान, नाक, गला और सिर-गर्दन की देखभाल हेतु समर्पित अस्पताल।" : "A dedicated hospital for ear, nose, throat and head & neck care in Alambagh, Lucknow."}

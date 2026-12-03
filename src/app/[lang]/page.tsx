@@ -413,8 +413,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <ul className="m-slide mt-8 space-y-4 max-md:gap-3">
               {articles.slice(0, 3).map((a) => (
                 <li key={a.slug} className="reveal">
-                  <Link href={h(`/health-education/${a.slug}/`)} className="group flex h-full gap-4 rounded-[12px] bg-white p-3 shadow-sm hover:shadow-[var(--shadow-card)]">
-                    {a.cover_image && <span className="relative size-24 shrink-0 overflow-hidden rounded-[10px]"><Image src={a.cover_image} alt="" fill sizes="96px" className="object-cover" /></span>}
+                  <Link href={h(`/health-education/${a.slug}/`)} className="group flex h-full flex-col gap-3 rounded-[12px] bg-white p-3 shadow-sm hover:shadow-[var(--shadow-card)] md:flex-row md:gap-4">
+                    {a.cover_image && <span className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-[10px] md:aspect-square md:size-24"><Image src={a.cover_image} alt="" fill sizes="(min-width:768px) 96px, 85vw" className="object-cover" /></span>}
                     <span><span className="block text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "मरीज़ गाइड" : "Patient guide"}</span><span className="mt-1 block text-[16.5px] font-semibold text-ink group-hover:text-navy">{pick(a, "title", lang)}</span><span className="mt-1 line-clamp-2 block text-[14px]">{a.excerpt}</span></span>
                   </Link>
                 </li>

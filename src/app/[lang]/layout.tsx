@@ -61,7 +61,7 @@ export default async function LangLayout({ children, params }: { children: React
         {turnstileSiteKey && <meta name="turnstile-site-key" content={turnstileSiteKey} />}
         <div id="site-loader" className="site-loader" aria-hidden="true">
           <div className="flex flex-col items-center gap-5">
-            <Image src={lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt="" width={lang === "hi" ? 600 : 889} height={240} unoptimized priority className="h-14 w-auto" />
+            <Image src={lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt="" width={lang === "hi" ? 600 : 889} height={240} unoptimized priority className={lang === "hi" ? "h-[72px] w-auto" : "h-14 w-auto"} />
             <div className="flex gap-2">{[0, 1, 2].map((i) => <span key={i} className="size-3 rounded-full bg-teal animate-bounce-dot" style={{ animationDelay: `${i * 0.16}s` }} />)}</div>
           </div>
         </div>

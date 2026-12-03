@@ -23,11 +23,11 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
     <div className={cn("grid gap-6", !compact && "lg:grid-cols-[1.1fr_1fr]")}>
       <div>
         <p id="sf-q" className="mb-3 text-[15px] font-medium text-ink">{hi ? "आप क्या अनुभव कर रहे हैं?" : "What are you experiencing?"}</p>
-        <div role="radiogroup" aria-labelledby="sf-q" className="flex flex-wrap gap-2.5">
+        <div role="radiogroup" aria-labelledby="sf-q" className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap [&>:last-child:nth-child(odd)]:col-span-2">
           {CONCERNS.map((x) => (
             <button key={x.id} type="button" role="radio" aria-checked={sel === x.id} onClick={() => setSel(x.id)}
-              className={cn("flex items-center gap-2 rounded-[10px] border px-3.5 py-2.5 text-[14.5px] font-medium transition-all", sel === x.id ? "border-navy bg-navy text-white" : "border-lavender-2 bg-white text-ink hover:border-blue-2")}>
-              <Icon name={x.icon} className={cn("size-4", sel === x.id ? "text-teal" : "text-blue-1")} />
+              className={cn("flex min-h-[54px] items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13.5px] font-medium leading-snug transition-all sm:min-h-0 sm:px-3.5 sm:py-2.5 sm:text-[14.5px]", sel === x.id ? "border-navy bg-navy text-white" : "border-lavender-2 bg-white text-ink hover:border-blue-2")}>
+              <Icon name={x.icon} className={cn("size-4 shrink-0", sel === x.id ? "text-teal" : "text-blue-1")} />
               {hi ? x.labelHi : x.label}
             </button>
           ))}

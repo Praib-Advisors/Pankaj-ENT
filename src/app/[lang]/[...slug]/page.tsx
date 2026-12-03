@@ -13,6 +13,7 @@ import { TreatmentBody } from "@/components/site/treatment-body";
 import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
 import { Icon } from "@/components/ui/icon";
+import { TreatmentArt } from "@/components/site/banner-art";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { LegalPage, legalDoc } from "./legal";
 
@@ -55,8 +56,10 @@ export default async function TreatmentPage({ params }: Params) {
   const title = pick(tr, "title", lang);
   const base = await siteUrl();
   // Each photograph appears once per page: the banner photo is not repeated as the article figure, video poster or facility tile.
-  const heroImg = tr.hero_image ?? null;
-  const showCard = Boolean(tr.card_image && tr.card_image !== heroImg);
+  // Old stock pictures from the previous website (illus-*) look artificial in a banner: those pages get artwork instead.
+  const isStock = (src: string | null | undefined) => Boolean(src?.startsWith("/media/illus-"));
+  const heroImg = isStock(tr.hero_image) ? null : (tr.hero_image ?? null);
+  const showCard = Boolean(tr.card_image && tr.card_image !== tr.hero_image && !(heroImg === null && isStock(tr.card_image)));
   const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
   const kindLabel = { treatment: hi ? "उपचार" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 
@@ -67,7 +70,7 @@ export default async function TreatmentPage({ params }: Params) {
         { "@context": "https://schema.org", "@type": "MedicalWebPage", name: tr.title, url: `${base}${h(`/${tr.slug}/`)}`, description: tr.summary, inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: tr.short_title }, publisher: { "@id": `${base}/#hospital` } },
         ...(faqs.length ? [faqJsonLd(faqs)] : []),
       ]} />
-      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} caption={tr.image_is_representative === 1 ? t.common.representative : undefined} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} imageAlt={tr.image_is_representative ? "" : `${tr.short_title} at Pankaj ENT Hospital`} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
+      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} caption={heroImg && tr.image_is_representative === 1 ? t.common.representative : undefined} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative ? "" : `${tr.short_title} at Pankaj ENT Hospital`} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
 
       <div className="container-x mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
         <article className="min-w-0">
@@ -93,10 +96,13 @@ export default async function TreatmentPage({ params }: Params) {
           {facs.length > 0 && (
             <section className="mt-12" aria-labelledby="fac-h">
               <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Confirmed hospital facilities"}</h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm" : "sm:grid-cols-2 even-2-sm"}`}>
                 {facs.map((f) => (
                   <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
-                    {f.image && !onPage.has(f.image) && <div className="relative aspect-[16/10]"><Image src={f.image} alt="" fill sizes="300px" className="object-cover" /></div>}
+                    {/* Every tile has the same picture area: the facility photo, or (when it is already on this page or is an old stock picture) the treatment icon. */}
+                    {f.image && !onPage.has(f.image) && !isStock(f.image)
+                      ? <div className="relative aspect-[16/10]"><Image src={f.image} alt="" fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
+                      : <div className="relative grid aspect-[16/10] place-items-center overflow-hidden bg-gradient-to-br from-[#e8f4ff] via-[#f3f3ff] to-[#dcfaf5]" aria-hidden><span className="absolute -right-8 -top-8 size-32 rounded-full bg-white/60" /><span className="relative grid size-20 place-items-center rounded-full bg-white text-[#13609f] shadow-[0_18px_40px_-18px_rgb(19_96_159/0.6)]"><Icon name={tr.icon} className="size-10" strokeWidth={1.6} /></span></div>}
                     <p className="p-4 text-[15.5px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</p>
                   </Link>
                 ))}

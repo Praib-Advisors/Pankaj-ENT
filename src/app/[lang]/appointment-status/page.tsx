@@ -22,7 +22,7 @@ export default async function Status({ params, searchParams }: { params: Promise
   return (
     <>
       <PageBanner {...pageBanner("status", lang, st.hospital)} title={t.nav.appointmentStatus} subtitle={L("Check, cancel or reschedule using your reference number.", "रेफरेंस नंबर से स्थिति देखें, रद्द करें या समय बदलें।")} image="/media/hospital-entrance-close.webp" imageAlt={L("Main entrance of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का मुख्य द्वार")} imagePosition="50% 45%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.appointmentStatus }]} />
-      <div className="container-x mt-12"><StatusLookup lang={lang} statusLabels={t.status} initialRef={initialRef} paymentsEnabled={Boolean(st.flags.online_payment) && Boolean(creds)} /></div>
+      <div className="container-x mt-12"><StatusLookup lang={lang} statusLabels={t.status} initialRef={initialRef} paymentsEnabled={Boolean(st.flags.online_payment) && Boolean(creds)} phoneNumber={st.hospital.phone} phoneDisplay={st.hospital.phoneDisplay} bookHref={h("/book-appointment/")} /></div>
     </>
   );
 }
