@@ -4,7 +4,7 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getInsurers, getFaqs } from "@/lib/server/content";
 import { PageBanner, SectionHeading } from "@/components/site/blocks";
-import { InsuranceDirectory } from "@/components/features/insurance-directory";
+import { InsurancePanel } from "@/components/site/insurance";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
 import { TPA_BOARD } from "@/content/hospital-boards";
@@ -16,13 +16,16 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function Insurance({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, s, t, h, L, hi } = await pageCtx(lang);
+  const { db, s, t, h, L } = await pageCtx(lang);
   const [insurers, faqs] = await Promise.all([getInsurers(db), getFaqs(db, "insurance")]);
   return (
     <>
       <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/photo-reception.webp" imageAlt={L("Reception desk of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का रिसेप्शन")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
-      <div className="container-x mt-12">
-      </div>
+      {insurers.length > 0 && (
+        <section className="container-x mt-12" aria-labelledby="panel-h">
+          <InsurancePanel lang={lang} items={insurers} headingId="panel-h" />
+        </section>
+      )}
       <section className="container-x mt-14 grid gap-10 lg:grid-cols-2">
         <div>
           <SectionHeading align="left" eyebrow={L("Cashless", "कैशलेस")} title={L("How cashless treatment works", "कैशलेस उपचार कैसे होता है")} />
@@ -50,17 +53,13 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
         </div>
       </section>
       <section className="container-x mt-16" aria-labelledby="dir-h">
-        <SectionHeading id="dir-h" eyebrow={L("Directory", "सूची")} title={L("Insurers & TPAs", "बीमा कंपनियाँ एवं टीपीए")} body={L("Text list maintained by hospital staff. For reference only — verify with your insurer/TPA and our desk.", "अस्पताल स्टाफ़ द्वारा अद्यतन सूची। केवल संदर्भ हेतु — बीमा कंपनी/टीपीए व डेस्क से पुष्टि करें।")} />
-        <div className="mt-8">
-          {insurers.length ? <InsuranceDirectory items={insurers} hi={hi} /> : (
-            <div className="card p-6 md:p-8">
-              <h3 className="text-[19px] font-semibold text-ink">{L("Listed on the hospital's TPA board", "अस्पताल के टीपीए बोर्ड पर सूचीबद्ध")}</h3>
-              <ul className="mt-5 grid gap-x-6 gap-y-2.5 text-[15px] text-ink sm:grid-cols-2 lg:grid-cols-3">
-                {TPA_BOARD.map((n) => <li key={n} className="flex items-start gap-2.5 rounded-[8px] bg-page px-3 py-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />{n}</li>)}
-              </ul>
-              <p className="mt-5 flex gap-2.5 text-[14px] leading-6 text-body"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#8a5a00]" aria-hidden />{L("Empanelments change from time to time. Please confirm that your insurer or TPA is currently accepted, and whether cashless treatment applies, with the insurance desk before planned treatment.", "सूचीकरण समय-समय पर बदलता है। योजनाबद्ध उपचार से पहले बीमा डेस्क से पुष्टि करें कि आपकी बीमा कंपनी/टीपीए वर्तमान में स्वीकार्य है और कैशलेस सुविधा लागू है या नहीं।")}</p>
-            </div>
-          )}
+        <SectionHeading id="dir-h" eyebrow={L("Directory", "सूची")} title={L("Insurers & TPAs", "बीमा कंपनियाँ एवं टीपीए")} body={L("For reference only — verify with your insurer/TPA and our desk.", "केवल संदर्भ हेतु — बीमा कंपनी/टीपीए व डेस्क से पुष्टि करें।")} />
+        <div className="card mt-8 p-6 md:p-8">
+          <h3 className="text-[19px] font-semibold text-ink">{L("Listed on the hospital's TPA board", "अस्पताल के टीपीए बोर्ड पर सूचीबद्ध")}</h3>
+          <ul className="mt-5 grid gap-x-6 gap-y-2.5 text-[15px] text-ink sm:grid-cols-2 lg:grid-cols-3">
+            {TPA_BOARD.map((n) => <li key={n} className="flex items-start gap-2.5 rounded-[8px] bg-page px-3 py-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />{n}</li>)}
+          </ul>
+          <p className="mt-5 flex gap-2.5 text-[14px] leading-6 text-body"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#8a5a00]" aria-hidden />{L("Empanelments change from time to time. Please confirm that your insurer or TPA is currently accepted, and whether cashless treatment applies, with the insurance desk before planned treatment.", "सूचीकरण समय-समय पर बदलता है। योजनाबद्ध उपचार से पहले बीमा डेस्क से पुष्टि करें कि आपकी बीमा कंपनी/टीपीए वर्तमान में स्वीकार्य है और कैशलेस सुविधा लागू है या नहीं।")}</p>
         </div>
       </section>
       {faqs.length > 0 && (

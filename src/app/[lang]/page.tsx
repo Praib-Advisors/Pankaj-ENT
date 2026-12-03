@@ -20,6 +20,7 @@ import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { accreditationIsDisplayable } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
 import { OpdSchedule } from "@/components/site/opd-schedule";
+import { AyushmanBanner, InsurancePanel } from "@/components/site/insurance";
 import HERO_BANNERS from "@/content/hero-banners.json";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
@@ -164,8 +165,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 06 — About */}
       <section className="container-x mt-20 md:mt-28" aria-labelledby="about-title">
-        <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
-          <div className="reveal flex flex-col gap-4 p-4 pb-0 md:p-5 md:pb-0 lg:self-center lg:pb-5 lg:pr-0">
+        <div className="grid overflow-clip rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
+          <div className="reveal flex flex-col gap-4 p-4 pb-0 md:p-5 md:pb-0 lg:sticky lg:top-[90px] lg:self-start lg:pb-5 lg:pr-0">
             <div className="relative aspect-[3/2] overflow-hidden rounded-[12px]">
             <Image src={HOME_PHOTOS.about} alt={hi ? "पंकज ईएनटी अस्पताल का रिसेप्शन" : "Reception desk of Pankaj ENT Hospital"} fill sizes="(min-width:1290px) 620px, (min-width:1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: "50% 45%" }} />
             </div>
@@ -269,11 +270,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 10 — Meet our doctors (single-doctor showcase: photo and details side by side, equal height) */}
       {director && (
         <section className="container-x mt-24 md:mt-32" aria-labelledby="doc-title">
-          <div className="panel overflow-hidden bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
+          <div className="panel overflow-clip bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
             <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
-            <div className="mx-auto mt-8 grid max-w-[1120px] overflow-hidden rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+            <div className="mx-auto mt-8 grid max-w-[1120px] overflow-clip rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[440px] self-center bg-[#eef6f6] lg:max-w-none">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[440px] self-center bg-[#eef6f6] lg:sticky lg:top-[90px] lg:self-start lg:max-w-none">
                 <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="440px" className="object-cover object-[50%_20%]" />
               </div>
               <div className="min-w-0 p-5 md:p-8">
@@ -310,7 +311,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 12 — Cochlear implant & hearing care */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="hear-title">
-        <div className="panel overflow-hidden bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-5 py-12 md:px-12 md:py-16">
+        <div className="panel overflow-clip bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-5 py-12 md:px-12 md:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="reveal">
               <span className="eyebrow">{t.home.hearingEyebrow}</span>
@@ -328,7 +329,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <SplitButton href={h("/contact-us/?topic=hearing_care")} variant="outline">{hi ? "श्रवण देखभाल पूछताछ" : "Hearing care enquiry"}</SplitButton>
               </div>
             </div>
-            <div className="reveal grid gap-4 sm:grid-cols-2">
+            <div className="reveal grid gap-4 sm:grid-cols-2 lg:sticky lg:top-[90px] lg:self-start">
               <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] sm:col-span-2">
                 <Image src={HOME_PHOTOS.hearing} alt={hi ? "ऑडियोलॉजी डेस्क पर हियरिंग एड परामर्श" : "Hearing-aid counselling at the audiology desk"} fill sizes="(min-width:1290px) 600px, (min-width:1024px) 46vw, 100vw" className="object-cover" />
               </div>
@@ -371,42 +372,29 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         </div>
       </section>
 
-      {/* 14 — Insurance & Ayushman Bharat */}
+      {/* 14 — Insurance & TPA panel with the cashless steps */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="ins-title">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div className="reveal">
-            <span className="eyebrow">{t.home.insuranceEyebrow}</span>
-            <h2 id="ins-title" className="h-section">{t.home.insuranceTitle}</h2>
-            <p className="lead mt-4">{hi ? "अस्पताल के अनुसार यह कैशलेस एवं प्रतिपूर्ति सेवाओं हेतु कई बीमा कंपनियों और टीपीए से जुड़ा है। कवरेज व पात्रता की पुष्टि आपकी बीमा कंपनी/टीपीए और योजना द्वारा होती है।" : "The hospital states it is empanelled with a range of insurance companies and TPAs for cashless and reimbursement-based services. Coverage and eligibility are confirmed by your insurer/TPA or scheme — the hospital desk helps you through the process."}</p>
-            <div className="mt-7 flex flex-wrap gap-4">
-              <SplitButton href={h("/insurance-tpa/")}>{t.nav.insurance}</SplitButton>
-              <SplitButton href={h("/ayushman-bharat/")} variant="outline">{t.nav.ayushman}</SplitButton>
-            </div>
-          </div>
-          <div className="reveal grid gap-4 sm:grid-cols-2">
+        <InsurancePanel lang={lang} items={insurers} headingId="ins-title" body={hi ? "कैशलेस एवं प्रतिपूर्ति सेवाओं हेतु बीमा कंपनियाँ और टीपीए। कवरेज व पात्रता की पुष्टि आपकी बीमा कंपनी/टीपीए करती है — अस्पताल की डेस्क प्रक्रिया में मदद करती है।" : "Insurance companies and TPAs for cashless and reimbursement-based services. Coverage and eligibility are confirmed by your insurer/TPA — our hospital desk helps you through the process."}>
+          <ol className="reveal mx-auto mt-10 grid max-w-[1130px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { n: "01", title: hi ? "पॉलिसी विवरण साझा करें" : "Share policy details", text: hi ? "बीमा/टीपीए कार्ड व फोटो पहचान पत्र साथ लाएँ।" : "Bring your insurance/TPA card and photo ID." },
               { n: "02", title: hi ? "प्री-ऑथराइज़ेशन" : "Pre-authorisation", text: hi ? "डेस्क आपकी बीमा कंपनी/टीपीए को अनुरोध भेजती है।" : "The desk sends a request to your insurer/TPA." },
               { n: "03", title: hi ? "स्वीकृति" : "Approval", text: hi ? "स्वीकृति व राशि बीमा कंपनी तय करती है।" : "Approval and amount are decided by the insurer." },
               { n: "04", title: hi ? "डिस्चार्ज व निपटान" : "Discharge & settlement", text: hi ? "पॉलिसी में शामिल न होने वाली राशि का भुगतान आप करते हैं।" : "Amounts not covered by the policy are payable by you." },
             ].map((x) => (
-              <div key={x.n} className="card p-5"><p className="text-[28px] font-semibold text-teal">{x.n}</p><h3 className="mt-1 text-[17px] font-semibold text-ink">{x.title}</h3><p className="mt-1.5 text-[14.5px] leading-6">{x.text}</p></div>
+              <li key={x.n} className="card p-5"><p className="text-[28px] font-semibold text-teal-strong">{x.n}</p><h3 className="mt-1 text-[17px] font-semibold text-ink">{x.title}</h3><p className="mt-1.5 text-[14.5px] leading-6">{x.text}</p></li>
             ))}
+          </ol>
+          <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <SplitButton href={h("/insurance-tpa/")}>{t.nav.insurance}</SplitButton>
+            <a href={`tel:${hosp.phone}`} className="btn-pill outline h-[50px]"><Phone className="size-4" aria-hidden />{hosp.phoneDisplay}</a>
           </div>
-        </div>
-        <div className="reveal mt-8 rounded-[14px] border border-lavender bg-white p-5 md:p-7">
-          {insurers.length > 0 ? (
-            <ul className="grid grid-cols-3 items-center gap-4 sm:grid-cols-4 lg:grid-cols-6">
-              {insurers.map((p) => <li key={p.id} className="grid h-20 place-items-center rounded-[10px] border border-page p-2">{p.logo ? <Image src={p.logo} alt={p.name} width={140} height={60} unoptimized className="max-h-14 w-auto object-contain" /> : <span className="text-center text-[13px]">{p.name}</span>}</li>)}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-start gap-4 md:flex-row md:items-center">
-              <Image src="/media/brand/ayushman-pmjay.webp" alt="" width={120} height={60} unoptimized className="h-14 w-auto opacity-90" />
-              <p className="flex-1 text-[15px] leading-7">{hi ? "कैशलेस इलाज व अपनी पॉलिसी की जानकारी के लिए हमारे बीमा डेस्क से संपर्क करें।" : "Contact our insurance desk for cashless treatment and help with your policy."}</p>
-              <a href={`tel:${hosp.phone}`} className="btn-pill outline shrink-0"><Phone className="size-4" aria-hidden />{hosp.phoneDisplay}</a>
-            </div>
-          )}
-        </div>
+        </InsurancePanel>
+      </section>
+
+      {/* 15 — Ayushman Bharat (PM-JAY) */}
+      <section className="container-x mt-10 md:mt-14" aria-labelledby="ayushman-title">
+        <AyushmanBanner lang={lang} headingId="ayushman-title" phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
       </section>
 
       {/* 16 — Testimonials: only consented, published entries and only when enabled (NMC guideline review required) */}
@@ -420,7 +408,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 17 — Health awareness & FAQs */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="faq-title">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
-          <div>
+          <div className="lg:sticky lg:top-[90px] lg:self-start">
             <SectionHeading id="faq-title" align="left" eyebrow={t.home.faqEyebrow} title={t.home.faqTitle} />
             <ul className="mt-8 space-y-4">
               {articles.slice(0, 3).map((a) => (

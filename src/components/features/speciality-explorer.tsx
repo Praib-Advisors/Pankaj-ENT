@@ -15,7 +15,7 @@ export function SpecialityExplorer({ items, labels }: { items: ExplorerSpecialit
   const cur = items[active]!;
   return (
     <div className="mt-12 grid gap-6 lg:grid-cols-[380px_1fr]">
-      <div className="flex flex-col gap-3" role="tablist" aria-label="Departments" aria-orientation="vertical"
+      <div className="flex flex-col gap-3 lg:sticky lg:top-[90px] lg:self-start" role="tablist" aria-label="Departments" aria-orientation="vertical"
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); setActive((active + 1) % items.length); }
           if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); setActive((active - 1 + items.length) % items.length); }

@@ -72,7 +72,7 @@ BANNERS.forEach((b, i) => out.push(ins("homepage_banners", {
   image_desktop: b.image, image_mobile: b.imageMobile, image_alt: b.alt, cta_label: b.cta[0], cta_label_hi: b.cta[1], cta_href: b.cta[2],
   cta2_label: b.cta2[0], cta2_label_hi: b.cta2[1], cta2_href: b.cta2[2], sort_order: i, status: "published",
 })));
-INSURERS.forEach((p, i) => out.push(ins("insurance_providers", { id: `ins-${i + 1}`, name: p.name, type: p.type, logo: p.logo, cashless: "unknown", notes: "Logo displayed on pankajent.com (Nov 2026). Awaiting written empanelment list from the hospital (PDF-A #11).", status: "draft", sort_order: i })));
+INSURERS.forEach((p, i) => out.push(ins("insurance_providers", { id: `ins-${i + 1}`, name: p.name, type: p.type, logo: p.logo, cashless: "unknown", notes: "Logo from the Insurance & TPA Panel on the previous pankajent.com; published at the hospital's request (Dec 2026).", status: "published", sort_order: i })));
 GALLERY.forEach((g, i) => out.push(ins("media_assets", {
   id: `media-${i + 1}`, storage: "static", object_key: `static:${g.video ?? g.url}#${i}`, url: g.url, mime: g.video ? "video/mp4" : "image/webp", bytes: 0,
   alt: g.alt, title: g.title ?? null, category: g.category, is_representative: g.representative ?? false, in_gallery: 1, video_url: g.video ?? null, sort_order: i,

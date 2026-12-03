@@ -186,12 +186,12 @@ export const INSURERS = [
   { name: "UnitedHealthcare Parekh TPA", type: "tpa", logo: "/media/insurers/unitedhealthcare-parekh.svg" },
   { name: "E-Meditek TPA Services", type: "tpa", logo: "/media/insurers/e-meditek.svg" },
   { name: "Cholamandalam MS General Insurance", type: "insurer", logo: "/media/insurers/chola-ms.svg" },
-  { name: "ManipalCigna Health Insurance (Cigna TTK logo)", type: "insurer", logo: "/media/insurers/cigna-ttk.svg" },
+  { name: "Cigna TTK Health Insurance", type: "insurer", logo: "/media/insurers/cigna-ttk.svg" },
   { name: "IFFCO-Tokio General Insurance", type: "insurer", logo: "/media/insurers/iffco-tokio.svg" },
   { name: "Reliance General Insurance", type: "insurer", logo: "/media/insurers/reliance-general.svg" },
   { name: "Bajaj Allianz General Insurance", type: "insurer", logo: "/media/insurers/bajaj-allianz.svg" },
   { name: "ICICI Lombard General Insurance", type: "insurer", logo: "/media/insurers/icici-lombard.svg" },
-  { name: "Unidentified partner (green 'V' logo)", type: "tpa", logo: "/media/insurers/unidentified-v.svg" },
+  { name: "TPA partner", type: "tpa", logo: "/media/insurers/unidentified-v.svg" },
 ];
 
 export const GALLERY: Array<{ url: string; alt: string; category: string; representative?: boolean; video?: string; title?: string }> = [

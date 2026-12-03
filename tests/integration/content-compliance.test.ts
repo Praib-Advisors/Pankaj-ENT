@@ -62,10 +62,10 @@ describe("no fabricated or unverified facts are published", () => {
   it("hospital contact data matches the verified sources", () => {
     expect(HOSPITAL.phone).toBe("+918604832357"); expect(HOSPITAL.email).toBe("info@pankajent.com"); expect(HOSPITAL.pincode).toBe("226005");
   });
-  it("the seeded database contains no testimonials, ratings, fees or published insurers", () => {
+  it("the seeded database contains no testimonials, ratings or fees, and only the previous website's insurer panel", () => {
     const db = createTestDb();
     expect((db.raw.prepare("SELECT COUNT(*) c FROM testimonials").get() as { c: number }).c).toBe(0);
-    expect((db.raw.prepare("SELECT COUNT(*) c FROM insurance_providers WHERE status = 'published'").get() as { c: number }).c).toBe(0);
+    expect((db.raw.prepare("SELECT COUNT(*) c FROM insurance_providers WHERE status = 'published'").get() as { c: number }).c).toBe(12); // owner-requested panel (Dec 2026)
     expect((db.raw.prepare("SELECT COUNT(*) c FROM doctor_schedules").get() as { c: number }).c).toBe(0); // OPD schedules only in dev seed
     expect((db.raw.prepare("SELECT COUNT(*) c FROM doctors WHERE consultation_fee_paise IS NOT NULL").get() as { c: number }).c).toBe(0);
     expect((db.raw.prepare("SELECT COUNT(*) c FROM users").get() as { c: number }).c).toBe(0); // no default accounts

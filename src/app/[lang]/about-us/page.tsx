@@ -29,7 +29,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
       <PageBanner title={t.nav.about} subtitle={L("A dedicated Ear, Nose & Throat hospital in Alambagh, Lucknow", "आलमबाग, लखनऊ में समर्पित नाक, कान एवं गला अस्पताल")} image="/media/photo-lounge.webp" imageAlt={L("Lounge with the hospital's certificates and awards", "प्रमाणपत्रों व सम्मानों वाला लाउंज")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.about }]} />
 
       <section className="container-x mt-16 grid items-center gap-10 lg:grid-cols-2">
-        <div className="reveal">
+        <div className="reveal lg:sticky lg:top-[90px] lg:self-start">
           <span className="eyebrow">{t.nav.aboutHospital}</span>
           <h2 className="h-section">{L("Pankaj E.N.T. Hospital", "पंकज ई.एन.टी. अस्पताल")}</h2>
           <div className="lead mt-5 space-y-4">
@@ -66,8 +66,8 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
 
       {d && (
         <section className="container-x mt-20 grid items-center gap-10 lg:grid-cols-[360px_1fr]" aria-labelledby="dir-h">
-          <div className="reveal relative mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="360px" className="object-cover object-top" /></div>
-          <div className="reveal">
+          <div className="reveal relative mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)] lg:sticky lg:top-[90px] lg:self-start"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="360px" className="object-cover object-top" /></div>
+          <div className="reveal lg:sticky lg:top-[90px] lg:self-start">
             <span className="eyebrow">{t.nav.director}</span>
             <h2 id="dir-h" className="h-section">{pick(d, "full_name", lang)}</h2>
             <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications}</p>
