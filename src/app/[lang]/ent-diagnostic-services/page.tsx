@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Ear, Wind, MicVocal, Activity, Phone } from "lucide-react";
@@ -70,7 +71,7 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
       {facs.length > 0 && (
         <section className="container-x mt-16" aria-labelledby="fac-h">
           <SectionHeading id="fac-h" align="left" eyebrow={t.nav.facilities} title={L("Diagnostic Facilities", "जाँच सुविधाएँ")} />
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className={cn("mt-8 grid gap-5", cardGrid(facs.length))}>
             {facs.map((f) => (
               <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
                 <div className="relative aspect-[3/2]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1024px) 400px, 100vw" className="object-cover" /></div>
@@ -84,7 +85,7 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
       {services.length > 0 && (
         <section className="container-x mt-16" aria-labelledby="svc-h">
           <SectionHeading id="svc-h" align="left" eyebrow={L("Learn more", "और जानें")} title={L("Diagnostic Clinics & Services", "जाँच क्लिनिक एवं सेवाएँ")} />
-          <ul className="mt-8 grid gap-3 md:grid-cols-2">
+          <ul className="even-2-md mt-8 grid gap-3 md:grid-cols-2">
             {services.map((x) => <li key={x.slug}><Link href={h(`/${x.slug}/`)} className="group flex items-center justify-between gap-3 rounded-[12px] bg-white p-4 text-[16px] font-semibold text-ink shadow-sm hover:shadow-[var(--shadow-card)]"><span>{pick(x, "short_title", lang)}<span className="mt-0.5 block text-[14px] font-normal text-body">{pick(x, "summary", lang)}</span></span><ArrowRight className="size-5 shrink-0 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden /></Link></li>)}
           </ul>
         </section>

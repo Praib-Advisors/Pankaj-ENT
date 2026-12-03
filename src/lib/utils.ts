@@ -23,3 +23,13 @@ export function safeJsonParse<T>(text: string | null | undefined, fallback: T): 
   if (!text) return fallback;
   try { return JSON.parse(text) as T; } catch { return fallback; }
 }
+
+/** Column classes for a grid of picture cards, chosen from the card count so the last row is never left half-empty.
+    Text-only grids use the even-2-* / even-3 classes in globals.css instead. */
+export function cardGrid(n: number): string {
+  if (n <= 1) return "max-w-[440px]";
+  if (n === 2 || n === 4) return "md:grid-cols-2" + (n === 4 ? " xl:grid-cols-4" : "");
+  if (n % 3 === 0) return "md:grid-cols-2 lg:grid-cols-3 even-2-md";
+  if (n % 4 === 0) return "md:grid-cols-2 xl:grid-cols-4";
+  return "md:grid-cols-2 lg:grid-cols-3 even-2-md even-3";
+}

@@ -147,3 +147,16 @@
   .m-slide::-webkit-scrollbar { display: none; }
   .m-slide > * { flex: 0 0 var(--slide-w, 84%); min-width: 0; scroll-snap-align: start; margin-top: 0 !important; }
 }
+
+/* Even grids: the last row is always filled, never one lone card beside an empty gap.
+   even-2-sm / even-2-md: two columns from sm / md; an odd last item spans the full row.
+   even-3: three columns from lg (built on six tracks); one leftover spans the row, two leftovers share it. */
+@media (width >= 40rem) { .even-2-sm > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (width >= 48rem) { .even-2-md > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (width >= 64rem) {
+  .even-3 { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .even-3 > * { grid-column: span 2; }
+  .even-3 > :last-child:nth-child(3n) { grid-column: span 2; }
+  .even-3 > :last-child:nth-child(3n + 1) { grid-column: span 6; }
+  .even-3 > :last-child:nth-child(3n + 2), .even-3 > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
+}

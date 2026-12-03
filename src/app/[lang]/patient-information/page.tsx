@@ -39,7 +39,7 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
           <a href="tel:112" className="btn-pill primary">{L("Call 112", "112 पर कॉल करें")}</a>
         </div>
       </section>
-      <section className="container-x mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <section className="even-2-md even-3 container-x mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
           <article key={c.id} id={c.id} className="reveal card scroll-mt-28 p-6">
             <c.icon className="size-9 text-teal-strong" aria-hidden />

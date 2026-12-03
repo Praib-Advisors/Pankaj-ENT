@@ -196,11 +196,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="container-x mt-24 md:mt-32" aria-labelledby="spec-title">
         <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={t.home.specialitiesTitle} body={t.home.specialitiesBody} />
         <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang], services: hi ? "सेवाएँ" : "services" }} />
-        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-7">
+        <ul className="mt-12 flex flex-wrap justify-center gap-y-8">
           {treatments.map((tr, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;
             return (
-              <li key={tr.slug} className="reveal text-center" style={{ transitionDelay: `${(i % 7) * 50}ms` }}>
+              <li key={tr.slug} className="reveal basis-1/2 px-2 text-center sm:basis-1/3 lg:basis-[calc(100%/7)]" style={{ transitionDelay: `${(i % 7) * 50}ms` }}>
                 <Link href={h(`/${tr.slug}/`)} className="group inline-flex flex-col items-center gap-3">
                   <span className="icon-disc transition-transform group-hover:-translate-y-1" style={{ background: tone.bg, color: tone.fg }}><Icon name={tr.icon} className="size-7" /></span>
                   <span className="text-[14.5px] font-medium leading-snug text-ink group-hover:text-navy">{pick(tr, "short_title", lang)}</span>

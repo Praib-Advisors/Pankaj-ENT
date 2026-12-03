@@ -142,7 +142,7 @@ export function BookingFlow({ lang, t, specialities, doctors, defaultFeePaise, a
         {step === 1 && (
           <fieldset>
             <legend><h3 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">{t.chooseSpeciality}</h3></legend>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="even-2-sm mt-5 grid gap-3 sm:grid-cols-2">
               {specialities.map((s) => (
                 <label key={s.id} className={cn("flex cursor-pointer items-center gap-3 rounded-[10px] border p-4 text-[15.5px] font-medium transition-colors", spec === s.id ? "border-navy bg-navy/5 text-navy" : "border-lavender-2 hover:border-blue-2")}>
                   <input type="radio" name="spec" value={s.id} checked={spec === s.id} onChange={() => { setSpec(s.id); if (!preselect?.doctorId) setDoc(pickDoctor(s.id)); }} className="size-4 accent-[#192273]" />

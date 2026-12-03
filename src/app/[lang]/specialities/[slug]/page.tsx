@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function SpecialityPage({ params }: Params) {
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
         <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />
-        <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className={cn("mt-8 grid gap-5", cardGrid(items.length))}>
           {items.map((x) => (
             <li key={x.slug} className="reveal">
               <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
@@ -69,7 +70,7 @@ export default async function SpecialityPage({ params }: Params) {
         <section className="container-x mt-16" aria-labelledby="sym-h">
           <div className="panel lavender-lines bg-lavender px-5 py-10 md:px-10">
             <SectionHeading id="sym-h" align="left" eyebrow={L("When to see us", "कब दिखाएँ")} title={L("Common Symptoms We Evaluate", "सामान्य लक्षण जिनकी हम जाँच करते हैं")} />
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="even-2-sm even-3 mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {concerns.map((c) => (
                 <li key={c.id} className="flex items-start gap-3 rounded-[12px] bg-white p-4">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal/15 text-teal-strong"><Icon name={c.icon} className="size-5" /></span>

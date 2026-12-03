@@ -20,7 +20,7 @@ export function TreatmentBody({ sections }: { sections: BodySection[] }) {
               <section key={i} aria-labelledby={id} className="reveal">
                 <h2 id={id} className="text-[24px] font-semibold text-ink">{s.heading}</h2>
                 {s.intro && <p className="mt-3 text-[16px] leading-7">{s.intro}</p>}
-                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                <ul className="even-2-sm mt-5 grid gap-3 sm:grid-cols-2">
                   {s.items.map((it) => <li key={it} className="flex gap-3 rounded-[10px] bg-white p-4 text-[15.5px] leading-6 text-ink shadow-sm"><Check className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden />{it}</li>)}
                 </ul>
                 {s.outro && <p className="mt-4 text-[15.5px] leading-7">{s.outro}</p>}
