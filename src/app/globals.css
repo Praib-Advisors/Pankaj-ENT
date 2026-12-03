@@ -143,7 +143,7 @@
 /* Phones only: a stacked list becomes a left-to-right swipe row. The next card peeks in so the swipe is obvious.
    Wider screens keep the element's own grid. */
 @media (width < 48rem) {
-  .m-slide { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
+  .m-slide { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 6px 14px; }
   .m-slide::-webkit-scrollbar { display: none; }
   .m-slide > * { flex: 0 0 var(--slide-w, 84%); min-width: 0; scroll-snap-align: start; margin-top: 0 !important; }
 }

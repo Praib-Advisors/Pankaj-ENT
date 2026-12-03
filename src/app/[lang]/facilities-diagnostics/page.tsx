@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import { Check, Stethoscope } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getFacilities, getEquipment } from "@/lib/server/content";
@@ -34,35 +34,37 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
         <ClickVideo src="/media/video/vertigo-clinic.mp4" poster="/media/procedure-room.webp" title={L("Vertigo clinic walkthrough", "वर्टिगो क्लिनिक")} />
       </section>
 
-      {groups.map((g) => {
-        const items = facilities.filter((f) => f.category === g.id);
-        if (!items.length) return null;
-        return (
-          <section key={g.id} className="container-x mt-16" aria-labelledby={`g-${g.id}`}>
-            <h2 id={`g-${g.id}`} className="mb-6 text-[28px] font-normal text-ink">{g.title}</h2>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {items.map((f) => (
-                <article key={f.slug} id={f.slug} className="reveal scroll-mt-28 overflow-hidden rounded-[14px] bg-white shadow-sm">
-                  <div className="relative aspect-[3/2]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
-                  <div className="p-5"><h3 className="text-[19px] font-semibold text-ink">{pick(f, "name", lang)}</h3><p className="mt-2 text-[15px] leading-7">{pick(f, "summary", lang)}</p></div>
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {/* One even grid for every facility (grouped by category, labelled on each card), so no row is left half-empty. */}
+      <section className="container-x mt-16" aria-labelledby="fac-title">
+        <SectionHeading id="fac-title" eyebrow={L("Facilities", "सुविधाएँ")} title={L("Diagnostics, Clinics & Surgical Care", "जाँच, क्लिनिक एवं सर्जिकल देखभाल")} />
+        <div className="mt-10 flex flex-wrap justify-center gap-5">
+          {groups.flatMap((g) => facilities.filter((f) => f.category === g.id).map((f) => ({ f, g }))).map(({ f, g }) => (
+            <article key={f.slug} id={f.slug} className="reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] xl:basis-[calc((100%-5rem)/5)]">
+              <div className="relative aspect-[4/3]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" className="object-cover" /></div>
+              <div className="flex-1 p-5">
+                <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
+                <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink">{pick(f, "name", lang)}</h3>
+                <p className="mt-2 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section id="equipment" className="container-x mt-20 scroll-mt-28">
         <div className="panel bg-white px-5 py-12 md:px-12">
           <SectionHeading eyebrow={t.nav.equipment} title={L("Operation Theatre & Endoscopy Equipment", "ऑपरेशन थिएटर एवं एंडोस्कोपी उपकरण")} />
-          <div className="mt-10 space-y-5">
-            {equipment.map((e, i) => (
-              <article key={e.slug} id={e.slug} className={`reveal grid scroll-mt-28 items-center gap-6 rounded-[14px] border border-lavender p-4 ${e.image ? (i % 2 ? "md:grid-cols-[1fr_280px]" : "md:grid-cols-[280px_1fr]") : ""}`}>
-                {e.image && <div className={`relative aspect-[4/3] overflow-hidden rounded-[10px] ${i % 2 ? "md:order-2" : ""}`}><Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="280px" className="object-cover" /></div>}
-                <div>
-                  <h3 className="text-[21px] font-semibold text-ink">{e.name}{e.manufacturer && <span className="text-[16px] font-medium text-teal-strong"> · {e.manufacturer}</span>}</h3>
-                  <p className="mt-2 text-[15.5px] leading-7">{e.description}</p>
-                  {e.used_for && <p className="mt-2 flex items-center gap-2 text-[14.5px] text-ink"><Check className="size-4 text-teal-strong" aria-hidden />{L("Used for", "उपयोग")}: {e.used_for}</p>}
+          {/* Same layout for every item: picture (or icon) on the left, details on the right. */}
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            {equipment.map((e) => (
+              <article key={e.slug} id={e.slug} className="reveal grid scroll-mt-28 grid-cols-[110px_1fr] items-start gap-4 rounded-[14px] border border-lavender p-4 sm:grid-cols-[180px_1fr] sm:gap-5">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-lavender">
+                  {e.image ? <Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="180px" className="object-cover" /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{e.name}{e.manufacturer && <span className="text-[15px] font-medium text-teal-strong"> · {e.manufacturer}</span>}</h3>
+                  <p className="mt-2 text-[14.5px] leading-6 sm:text-[15.5px] sm:leading-7">{e.description}</p>
+                  {e.used_for && <p className="mt-2 flex items-start gap-2 text-[14px] text-ink"><Check className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Used for", "उपयोग")}: {e.used_for}</p>}
                 </div>
               </article>
             ))}
