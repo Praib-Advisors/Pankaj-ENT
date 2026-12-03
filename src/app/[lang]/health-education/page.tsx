@@ -7,6 +7,7 @@ import { pageCtx } from "@/lib/server/page";
 import { getArticles, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
 import { PageBanner, SectionHeading } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -15,12 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function HealthEducation({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const [articles, trs, specs] = await Promise.all([getArticles(db), getPublishedTreatments(db), getSpecialities(db)]);
   const cat: Record<string, string> = { patient_guide: L("Patient guide", "मरीज़ गाइड"), hearing: L("Hearing", "श्रवण"), ear: L("Ear", "कान"), nose_sinus: L("Nose & sinus", "नाक व साइनस"), throat_voice: L("Throat & voice", "गला व आवाज़"), vertigo: L("Vertigo", "वर्टिगो") };
   return (
     <>
-      <PageBanner title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} image="/media/procedure-room.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
+      <PageBanner {...pageBanner("education", lang, s.hospital)} title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} image="/media/dr-pankaj-srivastava-desk.webp" imageAlt={L("Dr. Pankaj Srivastava in his consultation room", "डॉ. पंकज श्रीवास्तव अपने परामर्श कक्ष में")} imagePosition="50% 25%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
       <section className="container-x mt-12">
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (

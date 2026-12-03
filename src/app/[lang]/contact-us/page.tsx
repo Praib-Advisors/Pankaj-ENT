@@ -6,6 +6,7 @@ import { pageCtx } from "@/lib/server/page";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata, hospitalJsonLd, siteUrl } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -24,7 +25,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
   return (
     <>
       <JsonLd data={hospitalJsonLd(hp, await siteUrl())} />
-      <PageBanner title={L("Contact & Directions", "संपर्क एवं रास्ता")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/photo-exterior.webp" imageAlt={L("Pankaj ENT Hospital building, Singar Nagar, Alambagh", "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
+      <PageBanner {...pageBanner("contact", lang, s.hospital)} title={L("Contact & Directions", "संपर्क एवं रास्ता")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/hospital-exterior-dusk.webp" imageAlt={L("Pankaj ENT Hospital building with the ambulance outside", "अस्पताल भवन और बाहर खड़ी एम्बुलेंस")} imagePosition="50% 70%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
       <section className="container-x mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: MapPin, title: L("Address", "पता"), body: <address className="not-italic">{lang === "hi" ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city}, ${hp.state} ${hp.pincode}`}</address>, action: <a href={hp.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-1 underline">{t.cta.directions}</a> },

@@ -10,6 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 import { accreditationIsDisplayable } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
 import { BOARD_STATEMENTS } from "@/content/hospital-boards";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -26,7 +27,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
 
   return (
     <>
-      <PageBanner title={t.nav.about} subtitle={L("A dedicated Ear, Nose & Throat hospital in Alambagh, Lucknow", "आलमबाग, लखनऊ में समर्पित नाक, कान एवं गला अस्पताल")} image="/media/photo-lounge.webp" imageAlt={L("Lounge with the hospital's certificates and awards", "प्रमाणपत्रों व सम्मानों वाला लाउंज")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.about }]} />
+      <PageBanner {...pageBanner("about", lang, s.hospital)} title={t.nav.about} subtitle={L("A dedicated Ear, Nose & Throat hospital in Alambagh, Lucknow", "आलमबाग, लखनऊ में समर्पित नाक, कान एवं गला अस्पताल")} image="/media/photo-lounge.webp" imageAlt={L("Lounge with the hospital's certificates and awards", "प्रमाणपत्रों व सम्मानों वाला लाउंज")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.about }]} />
 
       <section className="container-x mt-16 grid items-center gap-10 lg:grid-cols-2">
         <div className="reveal lg:sticky lg:top-[90px] lg:self-start">

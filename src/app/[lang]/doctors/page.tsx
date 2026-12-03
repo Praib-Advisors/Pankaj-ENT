@@ -6,6 +6,7 @@ import { getDoctors, getDoctorSchedules, getDoctorSpecialityMap, getSpecialities
 import { PageBanner, SplitButton } from "@/components/site/blocks";
 import { OpdSchedule } from "@/components/site/opd-schedule";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -14,11 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function Doctors({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const [doctors, schedules, map, specs] = await Promise.all([getDoctors(db), getDoctorSchedules(db), getDoctorSpecialityMap(db), getSpecialities(db)]);
   return (
     <>
-      <PageBanner title={L("Doctors & OPD Schedule", "डॉक्टर एवं ओपीडी समय")} subtitle={L("Verified doctor profiles and OPD timings maintained in one place.", "सत्यापित डॉक्टर प्रोफ़ाइल और ओपीडी समय एक ही स्थान पर।")} image="/media/photo-team.webp" imageAlt={L("Dr. Pankaj Srivastava with members of the hospital team", "डॉ. पंकज श्रीवास्तव अस्पताल टीम के साथ")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors }]} />
+      <PageBanner {...pageBanner("doctors", lang, s.hospital)} title={L("Doctors & OPD Schedule", "डॉक्टर एवं ओपीडी समय")} subtitle={L("Verified doctor profiles and OPD timings maintained in one place.", "सत्यापित डॉक्टर प्रोफ़ाइल और ओपीडी समय एक ही स्थान पर।")} image="/media/dr-pankaj-srivastava-scrubs.webp" imageAlt={L("Dr. Pankaj Srivastava in surgical scrubs", "डॉ. पंकज श्रीवास्तव सर्जिकल स्क्रब्स में")} imagePosition="50% 30%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors }]} />
       <div className="container-x mt-14 space-y-8">
         {doctors.map((d) => (
           <article key={d.id} className="reveal grid overflow-hidden rounded-[18px] bg-white shadow-[var(--shadow-card)] md:grid-cols-[320px_1fr]">

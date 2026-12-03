@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function DoctorProfile({ params }: P) {
   const { lang, slug } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const d = await getDoctorBySlug(db, slug);
   if (!d) notFound();
   const p = d.profile;
@@ -41,7 +41,7 @@ export default async function DoctorProfile({ params }: P) {
         { "@context": "https://schema.org", "@type": "Physician", name: d.full_name, image: d.photo ? `${base}/media/w828/${d.photo.replace("/media/", "")}` : undefined, medicalSpecialty: "Otolaryngologic", worksFor: { "@id": `${base}/#hospital` }, knowsLanguage: d.languages.split(",").map((x) => x.trim()), alumniOf: { "@type": "CollegeOrUniversity", name: "King George's Medical College, Lucknow" } },
         breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Doctors", path: h("/doctors/") }, { name: d.full_name, path: h(`/doctors/${d.slug}/`) }]),
       ]} />
-      <PageBanner title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
+      <PageBanner theme="teal" eyebrow={L("Doctor's Profile", "डॉक्टर प्रोफ़ाइल")} icon={<Stethoscope />} chips={d.specialities.map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, tone: "outline" }]} title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
       <div className="container-x mt-14 grid gap-10 lg:grid-cols-[360px_1fr]">
         <aside className="space-y-5 lg:sticky lg:top-[110px] lg:self-start">
           <div className="relative aspect-[442/580] overflow-hidden rounded-[18px] shadow-[var(--shadow-card)]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>

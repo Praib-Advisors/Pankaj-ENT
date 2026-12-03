@@ -8,6 +8,7 @@ import { getPublishedTreatments, getFacilities, getFaqDigest } from "@/lib/serve
 import { FaqSection } from "@/components/site/faq-section";
 import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { pageMetadata, faqJsonLd } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -50,7 +51,7 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
   return (
     <>
       {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
-      <PageBanner title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "श्रवण, संतुलन, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही स्थान पर।")} image="/media/photo-audiometer.webp" imageAlt={L("Audiometer console used for hearing tests", "श्रवण जाँच हेतु ऑडियोमीटर")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
+      <PageBanner {...pageBanner("diagnostics", lang, s.hospital)} title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "श्रवण, संतुलन, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही स्थान पर।")} image="/media/photo-audiometer.webp" imageAlt={L("Audiometer console used for hearing tests", "श्रवण जाँच हेतु ऑडियोमीटर")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
 
       <section className="container-x mt-12" aria-labelledby="tests-h">
         <SectionHeading id="tests-h" eyebrow={L("Tests available", "उपलब्ध जाँचें")} title={L("ENT Tests at the Hospital", "अस्पताल में ईएनटी जाँचें")} body={L("Your doctor advises which tests you need after examining you.", "जाँच के बाद डॉक्टर बताते हैं कि आपको कौन-सी जाँच चाहिए।")} />

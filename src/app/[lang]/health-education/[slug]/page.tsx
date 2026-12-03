@@ -27,7 +27,7 @@ export default async function Article({ params }: P) {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: a.title, datePublished: a.published_at, dateModified: a.updated_at, author: { "@type": "Organization", name: a.author ?? "Pankaj ENT Hospital" }, publisher: { "@id": `${base}/#hospital` }, ...(a.clinical_reviewer ? { reviewedBy: { "@type": "Person", name: a.clinical_reviewer }, lastReviewed: a.reviewed_at } : {}) }} />
-      <PageBanner title={pick(a, "title", lang)} subtitle={a.excerpt} image={a.cover_image ?? "/media/procedure-room.webp"} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.healthEducation, href: h("/health-education/") }, { label: pick(a, "title", lang) }]} />
+      <PageBanner theme="teal" compact eyebrow={t.nav.healthEducation} title={pick(a, "title", lang)} subtitle={a.excerpt} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.healthEducation, href: h("/health-education/") }, { label: pick(a, "title", lang) }]} />
       <article className="container-x mt-12 max-w-3xl">
         {a.cover_image && <div className="relative mb-8 aspect-[16/8] overflow-hidden rounded-[14px]"><Image src={a.cover_image} alt="" fill sizes="768px" className="object-cover" /></div>}
         <p className="mb-6 text-[14px] text-muted">{a.author} · {L("Published", "प्रकाशित")} {a.published_at?.slice(0, 10)}{a.clinical_reviewer ? ` · ${t.common.reviewedBy} ${a.clinical_reviewer}` : ""}</p>

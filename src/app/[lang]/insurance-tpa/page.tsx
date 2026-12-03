@@ -8,6 +8,7 @@ import { InsurancePanel } from "@/components/site/insurance";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
 import { TPA_BOARD } from "@/content/hospital-boards";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -20,7 +21,7 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
   const [insurers, faqs] = await Promise.all([getInsurers(db), getFaqs(db, "insurance")]);
   return (
     <>
-      <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/photo-reception.webp" imageAlt={L("Reception desk of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का रिसेप्शन")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
+      <PageBanner {...pageBanner("insurance", lang, s.hospital)} title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk.", "हमारी बीमा डेस्क से कैशलेस व प्रतिपूर्ति मार्गदर्शन।")} image="/media/photo-reception.webp" imageAlt={L("Reception desk of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का रिसेप्शन")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.insurance }]} />
       {insurers.length > 0 && (
         <section className="container-x mt-12" aria-labelledby="panel-h">
           <InsurancePanel lang={lang} items={insurers} headingId="panel-h" />

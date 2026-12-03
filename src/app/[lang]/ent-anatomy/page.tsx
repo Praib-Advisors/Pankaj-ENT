@@ -7,6 +7,7 @@ import { PageBanner } from "@/components/site/blocks";
 import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { REGIONS } from "@/content/anatomy";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -19,7 +20,7 @@ export default async function Anatomy({ params }: { params: Promise<{ lang: Lang
   const trs = await getPublishedTreatments(db);
   return (
     <>
-      <PageBanner title={t.nav.anatomy} subtitle={L("Explore how the ear, nose and throat work — for education only.", "कान, नाक और गला कैसे काम करते हैं — केवल शैक्षिक उद्देश्य हेतु।")} image="/media/procedure-room.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.anatomy }]} />
+      <PageBanner {...pageBanner("anatomy", lang, s.hospital)} title={t.nav.anatomy} subtitle={L("Explore how the ear, nose and throat work — for education only.", "कान, नाक और गला कैसे काम करते हैं — केवल शैक्षिक उद्देश्य हेतु।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.anatomy }]} />
       {/* How to use */}
       <section className="container-x mt-10" aria-label={L("How to use the explorer", "एक्सप्लोरर का उपयोग कैसे करें")}>
         <ol className="grid gap-3 md:grid-cols-3">

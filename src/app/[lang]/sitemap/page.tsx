@@ -7,6 +7,7 @@ import { PageBanner } from "@/components/site/blocks";
 import { SPECIALITY_PAGES } from "@/content/pages";
 import { LEGAL } from "@/content/legal";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 /** Human-readable sitemap built from live content, so new pages appear automatically. */
 export default async function Sitemap({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L, hi } = await pageCtx(lang);
+  const { s, db, t, h, L, hi } = await pageCtx(lang);
   const [trs, specs, docs, arts] = await Promise.all([getPublishedTreatments(db), getSpecialities(db), getDoctors(db), getArticles(db)]);
   const groups: { title: string; links: [string, string][] }[] = [
     { title: L("Hospital", "अस्पताल"), links: [
@@ -34,7 +35,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
   ];
   return (
     <>
-      <PageBanner title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पृष्ठ एक स्थान पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
+      <PageBanner {...pageBanner("sitemap", lang, s.hospital)} title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पृष्ठ एक स्थान पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
       <div className="container-x mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {groups.filter((g) => g.links.length).map((g) => (
           <section key={g.title} className="card p-6" aria-label={g.title}>

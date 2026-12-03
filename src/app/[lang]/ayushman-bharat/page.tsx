@@ -1,12 +1,12 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Phone, BadgeCheck, Wallet, Hospital, IdCard, MessageSquareText, CircleCheck } from "lucide-react";
-import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { Phone, BadgeCheck, Wallet, Hospital, IdCard } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { PageBanner, SectionHeading } from "@/components/site/blocks";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -37,32 +37,15 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
     L("Ration card or family ID", "राशन कार्ड या परिवार पहचान पत्र"),
   ];
 
+  const logo = (
+    <div className="mx-auto grid size-56 place-items-center rounded-full bg-white p-3 shadow-[0_24px_50px_-22px_rgb(247_148_29/0.75)] ring-8 ring-[#f7941d]/15 lg:size-[290px]">
+      <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat PM-JAY logo", "आयुष्मान भारत PM-JAY लोगो")} width={474} height={470} unoptimized priority className="h-auto w-full rounded-full" />
+    </div>
+  );
+
   return (
     <>
-      <PageBanner title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Ayushman Bharat – Pradhan Mantri Jan Arogya Yojana (PM-JAY)", "आयुष्मान भारत – प्रधानमंत्री जन आरोग्य योजना (PM-JAY)")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.ayushman }]} />
-
-      {/* Highlight panel in scheme colours */}
-      <section className="container-x mt-8" aria-labelledby="pmjay-h">
-        <div className="relative overflow-hidden rounded-[var(--radius-panel)] border-2 border-[#f2c48d] bg-gradient-to-br from-[#fff4e6] via-white to-[#e8f7ee] p-6 shadow-[var(--shadow-card)] md:p-10">
-          <span className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[#f7941d]/10" aria-hidden />
-          <span className="pointer-events-none absolute -bottom-20 -left-10 size-64 rounded-full bg-[#2e9e4f]/10" aria-hidden />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[auto_1fr]">
-            <div className="mx-auto grid size-40 place-items-center rounded-[24px] bg-white p-4 shadow-[0_14px_30px_-14px_rgb(247_148_29/0.6)] ring-2 ring-[#f7941d]/30 lg:size-48">
-              <Image src="/media/brand/ayushman-pmjay.webp" alt="Ayushman Bharat PM-JAY logo" width={180} height={90} unoptimized className="h-auto w-full" />
-            </div>
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#2e9e4f] px-4 py-1.5 text-[15px] font-bold text-white shadow-[0_8px_18px_-8px_rgb(46_158_79/0.8)]"><CircleCheck className="size-5" aria-hidden />{L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार किया जाता है")}</span>
-              <h2 id="pmjay-h" className="mt-4 text-balance text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] font-semibold leading-tight text-ink">{L("Cashless ENT treatment for Ayushman Bharat card holders", "आयुष्मान भारत कार्ड धारकों हेतु कैशलेस ईएनटी उपचार")}</h2>
-              <p className="mt-3 max-w-2xl text-[16.5px] leading-7">{L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme, with cover of up to ₹5 lakh per family per year as set by the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस उपचार मिलता है, योजना के अनुसार प्रति परिवार प्रति वर्ष ₹5 लाख तक के कवर के साथ।")}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href={`tel:${hp.phone}`} className="btn-pill primary h-[52px] px-6 text-[16px]"><Phone className="size-5" aria-hidden />{L("Call", "कॉल करें")} {hp.phoneDisplay}</a>
-                <a href={`https://wa.me/${hp.whatsapp}?text=${encodeURIComponent(L("Hello, I have an Ayushman Bharat card and would like ENT treatment at Pankaj ENT Hospital.", "नमस्ते, मेरे पास आयुष्मान भारत कार्ड है और मैं पंकज ईएनटी अस्पताल में ईएनटी उपचार कराना चाहता/चाहती हूँ।"))}`} target="_blank" rel="noopener noreferrer" className="btn-pill h-[52px] bg-whatsapp px-6 text-[16px] text-white"><WhatsAppIcon className="size-5" />WhatsApp</a>
-                <a href="#ayushman-enquiry" className="btn-pill outline h-[52px] px-6 text-[16px]"><MessageSquareText className="size-5" aria-hidden />{L("Send enquiry", "पूछताछ भेजें")}</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageBanner art={logo} {...pageBanner("ayushman", lang, s.hospital)} title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस उपचार मिलता है।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.ayushman }]} />
 
       {/* What patients get */}
       <section className="container-x mt-14" aria-labelledby="offer-h">

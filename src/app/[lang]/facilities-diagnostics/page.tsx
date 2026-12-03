@@ -7,6 +7,7 @@ import { getFacilities, getEquipment } from "@/lib/server/content";
 import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { ClickVideo } from "@/components/features/click-video";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -15,14 +16,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function Facilities({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const [facilities, equipment] = await Promise.all([getFacilities(db), getEquipment(db)]);
   const groups = [
     { id: "diagnostic", title: L("Diagnostics", "जाँच") }, { id: "clinic", title: L("Clinics", "क्लिनिक") }, { id: "surgical", title: L("Surgical", "सर्जिकल") }, { id: "support", title: L("Patient support", "मरीज़ सहायता") },
   ];
   return (
     <>
-      <PageBanner title={t.nav.facilities} subtitle={L("Hearing and balance testing, endoscopy, and an equipped ENT operation theatre.", "श्रवण व संतुलन जाँच, एंडोस्कोपी और सुसज्जित ईएनटी ऑपरेशन थिएटर।")} image="/media/photo-head-light-exam.webp" imageAlt={L("ENT examination using an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच")} imagePosition="50% 35%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.facilities }]} />
+      <PageBanner {...pageBanner("facilities", lang, s.hospital)} title={t.nav.facilities} subtitle={L("Hearing and balance testing, endoscopy, and an equipped ENT operation theatre.", "श्रवण व संतुलन जाँच, एंडोस्कोपी और सुसज्जित ईएनटी ऑपरेशन थिएटर।")} image="/media/photo-head-light-exam.webp" imageAlt={L("ENT examination using an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच")} imagePosition="50% 35%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.facilities }]} />
 
       <section className="container-x mt-14 grid items-center gap-10 lg:grid-cols-2">
         <div className="reveal">

@@ -5,6 +5,7 @@ import { pageCtx } from "@/lib/server/page";
 import { getTestimonials } from "@/lib/server/content";
 import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -21,7 +22,7 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
   const items = s.flags.testimonials_public ? await getTestimonials(db) : [];
   return (
     <>
-      <PageBanner title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
+      <PageBanner {...pageBanner("testimonials", lang, s.hospital)} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
 
       {items.length > 0 ? (
         <section className="container-x mt-12">

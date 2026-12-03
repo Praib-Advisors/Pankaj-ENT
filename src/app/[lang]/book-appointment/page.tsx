@@ -6,6 +6,7 @@ import { getSpecialities, getDoctors, getDoctorSpecialityMap } from "@/lib/serve
 import { PageBanner } from "@/components/site/blocks";
 import { BookingFlow } from "@/components/features/booking-flow";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -20,7 +21,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
   const valid = (id: string | undefined, list: { id: string }[]) => (id && list.some((x) => x.id === id) ? id : undefined);
   return (
     <>
-      <PageBanner title={t.booking.title} subtitle={L("Request an appointment in a few steps. Reception will call you to confirm.", "कुछ चरणों में अपॉइंटमेंट का अनुरोध करें। रिसेप्शन पुष्टि हेतु कॉल करेगा।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.book }]} />
+      <PageBanner {...pageBanner("book", lang, s.hospital)} title={t.booking.title} subtitle={L("Request an appointment in a few steps. Reception will call you to confirm.", "कुछ चरणों में अपॉइंटमेंट का अनुरोध करें। रिसेप्शन पुष्टि हेतु कॉल करेगा।")} image="/media/photo-waiting-hall.webp" imageAlt={L("OPD waiting hall", "ओपीडी प्रतीक्षा कक्ष")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.book }]} />
       <div className="container-x mt-12 grid gap-8 lg:grid-cols-[1fr_340px]">
         <BookingFlow lang={lang} t={t.booking}
           specialities={specs.map((x) => ({ id: x.id, name: pick(x, "name", lang) }))}

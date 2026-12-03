@@ -5,6 +5,7 @@ import { getGallery } from "@/lib/server/content";
 import { PageBanner, SectionHeading } from "@/components/site/blocks";
 import { Gallery } from "@/components/features/gallery";
 import { pageMetadata } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -13,11 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function GalleryPage({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const items = await getGallery(db);
   return (
     <>
-      <PageBanner title={t.nav.gallery} subtitle={L("Our building, facilities, equipment, operation theatre and videos.", "हमारा भवन, सुविधाएँ, उपकरण, ऑपरेशन थिएटर और वीडियो।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.gallery }]} />
+      <PageBanner {...pageBanner("gallery", lang, s.hospital)} title={t.nav.gallery} subtitle={L("Our building, facilities, equipment, operation theatre and videos.", "हमारा भवन, सुविधाएँ, उपकरण, ऑपरेशन थिएटर और वीडियो।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.gallery }]} />
       {/* Same presentation as the former home-page gallery section: heading, category tabs, 8 items, then "Load more". */}
       <section className="container-x mt-16 md:mt-20" aria-labelledby="gal-title">
         <SectionHeading id="gal-title" eyebrow={t.home.galleryEyebrow} title={t.home.galleryTitle} body={L("The hospital building, facilities, equipment, operation theatre and videos.", "अस्पताल भवन, सुविधाएँ, उपकरण, ऑपरेशन थिएटर और वीडियो।")} />

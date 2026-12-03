@@ -44,7 +44,7 @@ export default async function SpecialityPage({ params }: Params) {
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs)] : [])]} />
-      <PageBanner title={title} subtitle={hi ? page.introHi : page.intro} image={sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
         <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />

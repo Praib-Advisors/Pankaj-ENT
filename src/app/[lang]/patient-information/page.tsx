@@ -7,6 +7,7 @@ import { getFaqs } from "@/lib/server/content";
 import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { pageMetadata, faqJsonLd } from "@/lib/seo";
 import { GROUND_FLOOR, VISIT_NOTES, PATIENT_RIGHTS, PATIENT_RESPONSIBILITIES } from "@/content/hospital-boards";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -30,7 +31,7 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
   return (
     <>
       <JsonLd data={faqJsonLd(faqs.map((f) => ({ question: f.question, answer: f.answer })))} />
-      <PageBanner title={t.nav.patientInfo} subtitle={L("Everything you need to prepare for your visit.", "आपकी विज़िट की तैयारी के लिए आवश्यक जानकारी।")} image="/media/photo-lobby.webp" imageAlt={L("Ground-floor lobby with the registration counter and seating", "भूतल लॉबी, पंजीकरण काउंटर व बैठने की जगह")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.patientInfo }]} />
+      <PageBanner {...pageBanner("patientInfo", lang, s.hospital)} title={t.nav.patientInfo} subtitle={L("Everything you need to prepare for your visit.", "आपकी विज़िट की तैयारी के लिए आवश्यक जानकारी।")} image="/media/photo-lobby.webp" imageAlt={L("Ground-floor lobby with the registration counter and seating", "भूतल लॉबी, पंजीकरण काउंटर व बैठने की जगह")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.patientInfo }]} />
       <section id="emergency" className="container-x mt-12 scroll-mt-28">
         <div className="flex flex-col gap-4 rounded-[14px] border border-lavender-2 bg-white p-6 shadow-sm md:flex-row md:items-center">
           <Siren className="size-10 shrink-0 text-navy" aria-hidden />

@@ -5,6 +5,7 @@ import { pageCtx } from "@/lib/server/page";
 import { getAllPublishedFaqs, getPublishedTreatments } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { pageMetadata, faqJsonLd } from "@/lib/seo";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -13,14 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 export default async function Faqs({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const { db, t, h, L } = await pageCtx(lang);
+  const { s, db, t, h, L } = await pageCtx(lang);
   const [faqs, trs] = await Promise.all([getAllPublishedFaqs(db), getPublishedTreatments(db)]);
   const cats: [string, string][] = [["appointment", L("Appointments", "अपॉइंटमेंट")], ["timings", L("Timings", "समय")], ["location", L("Location", "स्थान")], ["insurance", L("Insurance", "बीमा")], ["departments", L("Departments", "विभाग")], ["patient_care", L("Patient care", "मरीज़ देखभाल")]];
   const general = faqs.filter((f) => !f.treatment_id);
   return (
     <>
       <JsonLd data={faqJsonLd(general.map((f) => ({ question: f.question, answer: f.answer })))} />
-      <PageBanner title={t.nav.faqs} subtitle={L("Practical answers about visiting and treatment at the hospital.", "अस्पताल में विज़िट व उपचार से जुड़े व्यावहारिक उत्तर।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.faqs }]} />
+      <PageBanner {...pageBanner("faqs", lang, s.hospital)} title={t.nav.faqs} subtitle={L("Practical answers about visiting and treatment at the hospital.", "अस्पताल में विज़िट व उपचार से जुड़े व्यावहारिक उत्तर।")} image="/media/photo-consultation.webp" imageAlt={L("Dr. Pankaj Srivastava explaining findings to a patient", "डॉ. पंकज श्रीवास्तव मरीज़ को जाँच के परिणाम समझाते हुए")} imagePosition="50% 30%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.faqs }]} />
       <div className="container-x mt-12 grid gap-10 lg:grid-cols-[260px_1fr]">
         <nav aria-label={L("FAQ categories", "श्रेणियाँ")} className="lg:sticky lg:top-[110px] lg:self-start">
           <ul className="flex flex-wrap gap-2 lg:flex-col">

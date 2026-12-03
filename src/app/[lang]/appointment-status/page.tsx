@@ -6,6 +6,7 @@ import { StatusLookup } from "@/components/features/status-lookup";
 import { pageMetadata } from "@/lib/seo";
 import { getEnv } from "@/lib/server/db";
 import { paymentCreds } from "@/lib/server/payments";
+import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -20,7 +21,7 @@ export default async function Status({ params, searchParams }: { params: Promise
   const creds = paymentCreds(await getEnv());
   return (
     <>
-      <PageBanner title={t.nav.appointmentStatus} subtitle={L("Check, cancel or reschedule using your reference number.", "रेफरेंस नंबर से स्थिति देखें, रद्द करें या समय बदलें।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.appointmentStatus }]} />
+      <PageBanner {...pageBanner("status", lang, st.hospital)} title={t.nav.appointmentStatus} subtitle={L("Check, cancel or reschedule using your reference number.", "रेफरेंस नंबर से स्थिति देखें, रद्द करें या समय बदलें।")} image="/media/hospital-entrance-close.webp" imageAlt={L("Main entrance of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का मुख्य द्वार")} imagePosition="50% 45%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.appointmentStatus }]} />
       <div className="container-x mt-12"><StatusLookup lang={lang} statusLabels={t.status} initialRef={initialRef} paymentsEnabled={Boolean(st.flags.online_payment) && Boolean(creds)} /></div>
     </>
   );
