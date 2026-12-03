@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";

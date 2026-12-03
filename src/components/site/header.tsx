@@ -144,7 +144,8 @@ export function Header(p: Props) {
 
   const renderLogo = (inverse?: boolean) => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
-      <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? cn("rounded-[8px] bg-white px-3", p.lang === "hi" ? "h-[56px] py-1" : "h-[48px] py-1.5") : p.lang === "hi" ? "h-[56px] md:h-[62px]" : "h-11 md:h-[50px]")} />
+      {/* Transparent logo. On the navy bars the light version is used (white lettering, brand colours kept). The Hindi logo is narrower, so it is drawn taller to look the same size. */}
+      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}${inverse ? "-light" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? (p.lang === "hi" ? "h-[52px]" : "h-[44px]") : p.lang === "hi" ? "h-[56px] md:h-[62px]" : "h-11 md:h-[50px]")} />
     </Link>
   );
 
@@ -207,7 +208,7 @@ export function Header(p: Props) {
         <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-[translate,visibility] duration-500 lg:block", scrolled ? "visible translate-y-0" : "invisible -translate-y-full")}>
           <div className="inset-x-panel rounded-b-[18px] bg-navy shadow-[var(--shadow-header)]">
             <div className="container-x flex h-[58px] max-w-[1420px] items-stretch justify-center gap-3 py-[8px] min-[1440px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
-              <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[42px] [&_img]:!py-1 [&_img[src*=logo-hi]]:!h-[50px] [&_img[src*=logo-hi]]:!py-0.5">{renderLogo(true)}</div>
+              <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[38px] [&_img[src*=logo-hindi]]:!h-[46px]">{renderLogo(true)}</div>
               {renderNav(true)}
               <div className="hidden items-center min-[1440px]:flex">
                 <Link href={p.bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
@@ -223,7 +224,7 @@ export function Header(p: Props) {
           <button type="button" className="absolute inset-0 bg-navy/50 backdrop-blur-[2px]" aria-label={p.labels.close} onClick={closeDrawer} tabIndex={-1} />
           <div ref={drawerRef} className="absolute inset-y-0 right-0 flex w-[min(92vw,380px)] flex-col overflow-y-auto bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-lavender px-4 py-3">
-              <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className={p.lang === "hi" ? "h-[52px] w-auto" : "h-10 w-auto"} />
+              <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hindi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className={p.lang === "hi" ? "h-[52px] w-auto" : "h-10 w-auto"} />
               <button type="button" onClick={closeDrawer} className="grid size-11 place-items-center rounded-full bg-page text-navy" aria-label={p.labels.close}><X className="size-6" /></button>
             </div>
             <nav aria-label="Mobile" className="flex-1 px-2 py-2">

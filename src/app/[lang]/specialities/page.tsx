@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { CardPic } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
