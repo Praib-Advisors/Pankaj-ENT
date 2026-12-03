@@ -1,0 +1,35 @@
+import Image from "next/image";
+import manifest from "@/content/media-manifest.json";
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
+
+const MEDIA = manifest as Record<string, { width?: number }>;
+
+/** True for pictures that look poor in a card: old stock pictures from the previous website (illus-*) and anything
+    narrower than 600px, which a phone (2x screen) has to stretch until it is blurry. */
+export function isWeakImage(src: string | null | undefined): boolean {
+  if (!src) return true;
+  const m = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+$/.exec(src);
+  if (!m) return false;
+  if (m[1]!.startsWith("illus-")) return true;
+  const w = MEDIA[m[1]!]?.width;
+  return typeof w === "number" && w < 600;
+}
+
+/** Icon for each facility, used when it has no good photograph. */
+export const FACILITY_ICON: Record<string, string> = {
+  audiology: "audio-lines", endoscopy: "scan-eye", "vertigo-clinic": "rotate-3d", "speech-therapy": "messages-square", "voice-clinic": "mic-vocal",
+  "allergy-clinic": "flower-2", "operation-theatre": "activity", "medical-store": "pill", ambulance: "ambulance", "insurance-desk": "credit-card",
+};
+
+/** Fills its (positioned, sized) parent with the photo, or with a soft gradient and the given icon when the photo is weak. */
+export function CardPic({ src, alt = "", sizes, icon, className }: { src: string | null | undefined; alt?: string; sizes: string; icon: string; className?: string }) {
+  if (src && !isWeakImage(src)) return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} />;
+  return (
+    <span className="absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[#e8f4ff] via-[#f3f3ff] to-[#dcfaf5]" role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
+      <span className="absolute -right-10 -top-10 size-36 rounded-full bg-white/60" />
+      <span className="absolute -bottom-12 -left-8 size-32 rounded-full bg-[#1accbf]/10" />
+      <span className="relative grid size-20 place-items-center rounded-full bg-white text-[#13609f] shadow-[0_18px_40px_-18px_rgb(19_96_159/0.6)]"><Icon name={icon} className="size-10" strokeWidth={1.6} /></span>
+    </span>
+  );
+}
