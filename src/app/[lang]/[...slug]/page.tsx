@@ -14,6 +14,7 @@ import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
 import { Icon } from "@/components/ui/icon";
 import { TreatmentArt } from "@/components/site/banner-art";
+import { isWeakImage } from "@/components/site/card-pic";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { LegalPage, legalDoc } from "./legal";
 
@@ -56,10 +57,10 @@ export default async function TreatmentPage({ params }: Params) {
   const title = pick(tr, "title", lang);
   const base = await siteUrl();
   // Each photograph appears once per page: the banner photo is not repeated as the article figure, video poster or facility tile.
-  // Old stock pictures from the previous website (illus-*) look artificial in a banner: those pages get artwork instead.
-  const isStock = (src: string | null | undefined) => Boolean(src?.startsWith("/media/illus-"));
+  // Old stock pictures (illus-*) and low-resolution photos look poor in a banner: those pages get artwork instead.
+  const isStock = (src: string | null | undefined) => Boolean(src) && isWeakImage(src);
   const heroImg = isStock(tr.hero_image) ? null : (tr.hero_image ?? null);
-  const showCard = Boolean(tr.card_image && tr.card_image !== tr.hero_image && !(heroImg === null && isStock(tr.card_image)));
+  const showCard = Boolean(tr.card_image && tr.card_image !== tr.hero_image && !isStock(tr.card_image));
   const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
   const kindLabel = { treatment: hi ? "उपचार" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 

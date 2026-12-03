@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Check, Phone, MapPin, Mail, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Siren, Microscope, ScanEye, MessagesSquare, Zap, BadgeCheck, CalendarCheck, PhoneCall, Stethoscope, HeartPulse, ClipboardList, Users } from "lucide-react";
@@ -254,7 +255,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="m-slide mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {facilities.filter((f) => ["audiology", "endoscopy", "operation-theatre", "vertigo-clinic"].includes(f.slug)).map((f) => (
               <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="reveal group overflow-hidden rounded-[12px] border border-lavender bg-page/40">
-                <div className="relative aspect-[4/3] overflow-hidden"><Image src={f.image ?? "/media/ot-wide.webp"} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
+                <div className="relative aspect-[4/3] overflow-hidden"><CardPic src={f.image} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 25vw, 85vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
                 <div className="p-5"><h3 className="text-[18px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3><p className="mt-2 line-clamp-3 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p></div>
               </Link>
             ))}

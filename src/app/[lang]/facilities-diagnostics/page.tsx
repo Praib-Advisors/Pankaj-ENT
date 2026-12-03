@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import type { Metadata } from "next";
 import { Check, Stethoscope } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
@@ -40,7 +41,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
         <div className="mt-10 flex flex-wrap justify-center gap-5">
           {groups.flatMap((g) => facilities.filter((f) => f.category === g.id).map((f) => ({ f, g }))).map(({ f, g }) => (
             <article key={f.slug} id={f.slug} className="reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] xl:basis-[calc((100%-5rem)/5)]">
-              <div className="relative aspect-[4/3]"><Image src={f.image ?? "/media/ot-wide.webp"} alt={pick(f, "name", lang)} fill sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" className="object-cover" /></div>
+              <div className="relative aspect-[4/3]"><CardPic src={f.image} alt={pick(f, "name", lang)} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>
               <div className="flex-1 p-5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
                 <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink">{pick(f, "name", lang)}</h3>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CardPic, isWeakImage } from "@/components/site/card-pic";
 import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -45,7 +46,7 @@ export default async function SpecialityPage({ params }: Params) {
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs)] : [])]} />
-      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
         <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />
@@ -53,7 +54,7 @@ export default async function SpecialityPage({ params }: Params) {
           {items.map((x) => (
             <li key={x.slug} className="reveal">
               <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                <div className="relative aspect-[16/9] overflow-hidden"><Image src={x.card_image ?? "/media/ot-wide.webp"} alt="" fill sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />{x.image_is_representative === 1 && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{t.common.representative}</span>}</div>
+                <div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" />{x.image_is_representative === 1 && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{t.common.representative}</span>}</div>
                 <div className="flex flex-1 flex-col p-5">
                   <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-teal-strong"><Icon name={x.icon} className="size-4" />{kinds[x.kind]}</span>
                   <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>
