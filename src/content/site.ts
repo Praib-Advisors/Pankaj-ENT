@@ -133,15 +133,15 @@ export const DOCTORS = [
 
 export const FACILITIES = [
   { slug: "audiology", name: "Audiology & Hearing Assessment", nameHi: "ऑडियोलॉजी एवं श्रवण जाँच", category: "diagnostic", image: "/media/photo-audiometry.webp", summary: "Sound-treated testing for Pure Tone Audiometry, impedance, free-field audiometry, OAE and BERA, including hearing assessment of newborn infants." },
-  { slug: "vertigo-clinic", name: "Vertigo Clinic", nameHi: "वर्टिगो क्लिनिक", category: "clinic", image: "/media/vertigo-clinic-room.webp", summary: "A complete work-up for patients with vertigo and balance problems." },
+  { slug: "vertigo-clinic", name: "Vertigo Clinic", nameHi: "वर्टिगो क्लिनिक", category: "clinic", image: "/media/photo-vertigo-clinic.webp", summary: "A complete work-up for patients with vertigo and balance problems." },
   { slug: "endoscopy", name: "Endoscopy Unit", nameHi: "एंडोस्कोपी यूनिट", category: "diagnostic", image: "/media/photo-endoscopy-unit.webp", summary: "Diagnostic ENT endoscopy with an HD camera system for the nose, sinuses, ear, throat and voice box." },
   { slug: "operation-theatre", name: "Operation Theatre", nameHi: "ऑपरेशन थिएटर", category: "surgical", image: "/media/photo-operation-theatre.webp", summary: "ENT operation theatre with operating microscopes, endoscopic systems, anaesthesia workstation and patient monitoring." },
   { slug: "speech-therapy", name: "Speech Therapy & AVT", nameHi: "स्पीच थेरेपी एवं AVT", category: "clinic", image: "/media/illus-ent-exam-child.webp", summary: "Speech therapist and auditory verbal trainer for speech, language and post-implant rehabilitation." },
-  { slug: "voice-clinic", name: "Voice Clinic", nameHi: "वॉइस क्लिनिक", category: "clinic", image: "/media/illus-voice.webp", summary: "Evaluation of voice and vocal cord disorders including stroboscopy." },
-  { slug: "allergy-clinic", name: "Allergy Clinic", nameHi: "एलर्जी क्लिनिक", category: "clinic", image: "/media/illus-nose-exam.webp", summary: "Evaluation and management of nasal allergy." },
-  { slug: "medical-store", name: "Medical Store / Dispensary", nameHi: "मेडिकल स्टोर", category: "support", image: "/media/hospital-facade.webp", summary: "An on-site medical store is listed on the hospital website and dispensary is included in the NABH scope listing." },
+  { slug: "voice-clinic", name: "Voice Clinic", nameHi: "वॉइस क्लिनिक", category: "clinic", image: "/media/photo-voice-clinic.webp", summary: "Evaluation of voice and vocal cord disorders including stroboscopy." },
+  { slug: "allergy-clinic", name: "Allergy Clinic", nameHi: "एलर्जी क्लिनिक", category: "clinic", image: "/media/photo-allergy-exam.webp", summary: "Evaluation and management of nasal allergy." },
+  { slug: "medical-store", name: "Medical Store / Dispensary", nameHi: "मेडिकल स्टोर", category: "support", image: null, summary: "An on-site medical store is listed on the hospital website and dispensary is included in the NABH scope listing." },
   { slug: "ambulance", name: "Ambulance", nameHi: "एम्बुलेंस", category: "support", image: "/media/hospital-exterior-dusk.webp", summary: "Ambulance services are listed by the hospital. Please call to check availability; round-the-clock availability is not yet confirmed." },
-  { slug: "insurance-desk", name: "Insurance & TPA Desk", nameHi: "बीमा एवं टीपीए डेस्क", category: "support", image: "/media/hospital-entrance.webp", summary: "Guidance on cashless and reimbursement processes with empanelled insurers and TPAs." },
+  { slug: "insurance-desk", name: "Insurance & TPA Desk", nameHi: "बीमा एवं टीपीए डेस्क", category: "support", image: "/media/photo-tpa-desk.webp", summary: "Guidance on cashless and reimbursement processes with empanelled insurers and TPAs." },
 ];
 
 export const EQUIPMENT = [

@@ -36,6 +36,10 @@ Local review of the full shoot: `research/photo-shoot/index.html`. It is git-ign
 | photo-audiometry | IMG_6358 (HEIC) | Audiology facility card |
 | photo-audiometer | IMG_6365 (HEIC) | Audiometry page |
 | photo-endoscopy-unit | DSC_4372 | Endoscopy facility card |
+| photo-voice-clinic | DSC_4371 (upper part) | Voice Clinic facility card |
+| photo-allergy-exam | DSC_4362 (close crop) | Allergy Clinic facility card |
+| photo-tpa-desk | DSC_4302 (service and TPA boards only; tariff board left out) | Insurance & TPA Desk facility card |
+| photo-vertigo-clinic | vertigo-clinic video, frame at 8.5 s (no caption) | Vertigo Clinic facility card |
 | photo-operation-theatre | DSC_4379 | Operation Theatre facility card; Specialities banner |
 | photo-ward | DSC_4389 | Gallery only |
 

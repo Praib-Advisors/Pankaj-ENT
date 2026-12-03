@@ -451,5 +451,45 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/DSC_4348.JPG",
     "alt": "Dr. Pankaj Srivastava signing papers at his desk in the consultation room"
+  },
+  "photo-voice-clinic": {
+    "src": "/media/photo-voice-clinic.webp",
+    "width": 3016,
+    "height": 2536,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4371.JPG",
+    "alt": "Stroboscopy and endoscopy unit used in the voice clinic"
+  },
+  "photo-allergy-exam": {
+    "src": "/media/photo-allergy-exam.webp",
+    "width": 3260,
+    "height": 2775,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4362.JPG",
+    "alt": "Nose and sinus examination with an LED headlight"
+  },
+  "photo-tpa-desk": {
+    "src": "/media/photo-tpa-desk.webp",
+    "width": 2762,
+    "height": 2503,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4302.JPG",
+    "alt": "Scope of services and TPA empanelled list boards at the hospital"
+  },
+  "photo-vertigo-clinic": {
+    "src": "/media/photo-vertigo-clinic.webp",
+    "width": 720,
+    "height": 540,
+    "kind": "photo",
+    "source": "media-pack/vertigo-clinic-walkthrough.mp4 (frame at 8.5s, no caption)",
+    "alt": "Vertigo clinic room with the examination couch and the eye-movement (VNG) monitor"
+  },
+  "photo-ot-table": {
+    "src": "/media/photo-ot-table.webp",
+    "width": 3016,
+    "height": 4528,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4380.JPG",
+    "alt": "Operation table under the surgical lights in the ENT operation theatre"
   }
 }

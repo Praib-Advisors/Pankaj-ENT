@@ -5,13 +5,16 @@ import { cn } from "@/lib/utils";
 
 const MEDIA = manifest as Record<string, { width?: number }>;
 
-/** True for pictures that look poor in a card: old stock pictures from the previous website (illus-*) and anything
-    narrower than 600px, which a phone (2x screen) has to stretch until it is blurry. */
+/** Stock pictures the hospital asked not to show (they look artificial). */
+const REJECTED = new Set(["illus-nose-exam"]);
+
+/** True for pictures that look poor in a card: anything narrower than 600px, which a phone (2x screen) has to stretch
+    until it is blurry, and the rejected stock pictures. */
 export function isWeakImage(src: string | null | undefined): boolean {
   if (!src) return true;
   const m = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+$/.exec(src);
   if (!m) return false;
-  if (m[1]!.startsWith("illus-")) return true;
+  if (REJECTED.has(m[1]!)) return true;
   const w = MEDIA[m[1]!]?.width;
   return typeof w === "number" && w < 600;
 }
