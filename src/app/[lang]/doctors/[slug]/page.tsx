@@ -43,16 +43,19 @@ export default async function DoctorProfile({ params }: P) {
       ]} />
       <PageBanner theme="teal" eyebrow={L("Doctor's Profile", "डॉक्टर प्रोफ़ाइल")} icon={<Stethoscope />} chips={d.specialities.map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, tone: "outline" }]} title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
       <div className="container-x mt-14 grid gap-10 lg:grid-cols-[360px_1fr]">
-        <aside className="space-y-5 lg:sticky lg:top-[110px] lg:self-start">
-          <div className="relative aspect-[442/580] overflow-hidden rounded-[18px] shadow-[var(--shadow-card)]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>
+        {/* Phones: the photo stays in place while the details slide up over it. */}
+        <aside className="space-y-5 max-lg:contents lg:sticky lg:top-[110px] lg:self-start">
+          <div className="sticky top-3 aspect-[442/580] self-start overflow-hidden rounded-[18px] shadow-[var(--shadow-card)] lg:relative lg:top-auto"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>
+          <div className="space-y-5 max-lg:relative max-lg:z-10 max-lg:-mt-20 max-lg:rounded-t-[22px] max-lg:bg-page max-lg:pt-5 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
           <div className="card p-5 text-[14.5px]">
             <p><strong className="text-ink">{L("Languages", "भाषाएँ")}:</strong> {d.languages}</p>
             {d.registration_number && <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number}</p>}
             <div className="mt-3 flex flex-wrap gap-2">{d.specialities.map((x) => <Link key={x.id} href={h(`/specialities/#${x.slug}`)} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(x, "name", lang)}</Link>)}</div>
           </div>
           <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
+          </div>
         </aside>
-        <div className="min-w-0">
+        <div className="min-w-0 max-lg:relative max-lg:z-10 max-lg:-mt-10 max-lg:bg-page max-lg:pt-10">
           <h2 className="text-[26px] font-semibold text-ink">{L("Profile", "परिचय")}</h2>
           <p className="lead mt-4">{pick(d, "bio", lang)}</p>
           <div className="mt-8 rounded-[14px] border border-lavender bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} /></div>

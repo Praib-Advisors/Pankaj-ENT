@@ -166,7 +166,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 06 — About */}
       <section className="container-x mt-20 md:mt-28" aria-labelledby="about-title">
         <div className="grid overflow-clip rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
-          <div className="reveal flex flex-col gap-4 p-4 pb-0 md:p-5 md:pb-0 lg:sticky lg:top-[90px] lg:self-start lg:pb-5 lg:pr-0">
+          <div className="reveal sticky top-3 flex flex-col gap-4 self-start p-4 pb-0 md:p-5 md:pb-0 lg:top-[90px] lg:pb-5 lg:pr-0">
             <div className="relative aspect-[3/2] overflow-hidden rounded-[12px]">
             <Image src={HOME_PHOTOS.about} alt={hi ? "पंकज ईएनटी अस्पताल का रिसेप्शन" : "Reception desk of Pankaj ENT Hospital"} fill sizes="(min-width:1290px) 620px, (min-width:1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: "50% 45%" }} />
             </div>
@@ -176,7 +176,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               <p className="text-[14.5px] leading-6 text-white/95">{hi ? "निदेशक डॉ. पंकज श्रीवास्तव — केजीएमसी, लखनऊ (1997)" : "Director Dr. Pankaj Srivastava — King George's Medical College, Lucknow (1997)"}</p>
             </div>
           </div>
-          <div className="reveal p-7 md:p-12">
+          <div className="reveal relative z-10 bg-white p-7 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
             <span className="eyebrow">{t.home.aboutEyebrow}</span>
             <h2 id="about-title" className="h-section">{t.home.aboutTitle}</h2>
             <p className="lead mt-5">{t.home.aboutBody}</p>
@@ -251,7 +251,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <SectionHeading id="tech-title" align="left" eyebrow={t.home.techEyebrow} title={t.home.techTitle} />
             <SplitButton href={h("/facilities-diagnostics/")} variant="outline">{t.nav.facilities}</SplitButton>
           </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="m-slide mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {facilities.filter((f) => ["audiology", "endoscopy", "operation-theatre", "vertigo-clinic"].includes(f.slug)).map((f) => (
               <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="reveal group overflow-hidden rounded-[12px] border border-lavender bg-page/40">
                 <div className="relative aspect-[4/3] overflow-hidden"><Image src={f.image ?? "/media/ot-wide.webp"} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
@@ -274,10 +274,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
             <div className="mx-auto mt-8 grid max-w-[1120px] overflow-clip rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[440px] self-center bg-[#eef6f6] lg:sticky lg:top-[90px] lg:self-start lg:max-w-none">
+              <div className="sticky top-3 mx-auto aspect-[4/5] w-full max-w-[440px] self-start bg-[#eef6f6] lg:top-[90px] lg:max-w-none">
                 <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="440px" className="object-cover object-[50%_20%]" />
               </div>
-              <div className="min-w-0 p-5 md:p-8">
+              <div className="relative z-10 min-w-0 bg-white p-5 max-lg:-mt-6 max-lg:rounded-t-[22px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-8">
                 <div className="text-center lg:text-left">
                   <h3 className="text-[clamp(1.6rem,1.3rem+0.9vw,2.05rem)] font-semibold text-navy">{pick(director, "full_name", lang)}</h3>
                   <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-0.5 text-[14.5px] font-semibold text-teal-deep">{director.qualifications}</p>
@@ -329,7 +329,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <SplitButton href={h("/contact-us/?topic=hearing_care")} variant="outline">{hi ? "श्रवण देखभाल पूछताछ" : "Hearing care enquiry"}</SplitButton>
               </div>
             </div>
-            <div className="reveal grid gap-4 sm:grid-cols-2 lg:sticky lg:top-[90px] lg:self-start">
+            <div className="m-slide reveal grid gap-4 max-md:items-start sm:grid-cols-2 lg:sticky lg:top-[90px] lg:self-start">
               <div className="relative aspect-[3/2] overflow-hidden rounded-[16px] sm:col-span-2">
                 <Image src={HOME_PHOTOS.hearing} alt={hi ? "ऑडियोलॉजी डेस्क पर हियरिंग एड परामर्श" : "Hearing-aid counselling at the audiology desk"} fill sizes="(min-width:1290px) 600px, (min-width:1024px) 46vw, 100vw" className="object-cover" />
               </div>
@@ -345,9 +345,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* Process steps (IMCH "Quality healthcare, step by step") */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="proc-title">
         <SectionHeading id="proc-title" eyebrow={t.home.processEyebrow} title={t.home.processTitle} />
-        <ol className="mt-14 grid gap-10 md:grid-cols-4">
+        <ol className="m-slide mt-14 grid gap-10 max-md:gap-4 md:grid-cols-4">
           {steps.map((st, i) => (
-            <li key={st.title} className="reveal relative text-center" style={{ transitionDelay: `${i * 90}ms` }}>
+            <li key={st.title} className="reveal relative text-center max-md:rounded-[16px] max-md:bg-white max-md:px-5 max-md:py-7 max-md:shadow-sm" style={{ transitionDelay: `${i * 90}ms` }}>
               {i < steps.length - 1 && <span className="absolute left-[calc(50%+56px)] top-[42px] hidden h-px w-[calc(100%-112px)] border-t-2 border-dashed border-teal/50 md:block" aria-hidden />}
               <span className="mx-auto grid size-[85px] place-items-center rounded-[14px] bg-teal text-white shadow-[0_14px_30px_-14px_#1accbf]"><st.icon className="size-9" aria-hidden /></span>
               <p className="mt-5 text-[15px] text-body">{hi ? "चरण" : "Step"} {i + 1}</p>
@@ -375,7 +375,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 14 — Insurance & TPA panel with the cashless steps */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="ins-title">
         <InsurancePanel lang={lang} items={insurers} headingId="ins-title" body={hi ? "कैशलेस एवं प्रतिपूर्ति सेवाओं हेतु बीमा कंपनियाँ और टीपीए। कवरेज व पात्रता की पुष्टि आपकी बीमा कंपनी/टीपीए करती है — अस्पताल की डेस्क प्रक्रिया में मदद करती है।" : "Insurance companies and TPAs for cashless and reimbursement-based services. Coverage and eligibility are confirmed by your insurer/TPA — our hospital desk helps you through the process."}>
-          <ol className="reveal mx-auto mt-10 grid max-w-[1130px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="m-slide reveal mx-auto mt-10 grid max-w-[1130px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { n: "01", title: hi ? "पॉलिसी विवरण साझा करें" : "Share policy details", text: hi ? "बीमा/टीपीए कार्ड व फोटो पहचान पत्र साथ लाएँ।" : "Bring your insurance/TPA card and photo ID." },
               { n: "02", title: hi ? "प्री-ऑथराइज़ेशन" : "Pre-authorisation", text: hi ? "डेस्क आपकी बीमा कंपनी/टीपीए को अनुरोध भेजती है।" : "The desk sends a request to your insurer/TPA." },
@@ -401,7 +401,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {testimonials.length > 0 && (
         <section className="container-x mt-24 md:mt-32" aria-labelledby="tst-title">
           <SectionHeading id="tst-title" eyebrow={hi ? "मरीज़ों के अनुभव" : "Patient experiences"} title={hi ? "सहमति के साथ साझा अनुभव" : "Experiences Shared with Consent"} />
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">{testimonials.map((x) => <li key={x.id} className="card p-6"><p className="text-[15.5px] leading-7">{x.body}</p><p className="mt-4 font-semibold text-ink">{x.display_name}</p></li>)}</ul>
+          <ul className="m-slide mt-10 grid gap-5 md:grid-cols-3">{testimonials.map((x) => <li key={x.id} className="card p-6"><p className="text-[15.5px] leading-7">{x.body}</p><p className="mt-4 font-semibold text-ink">{x.display_name}</p></li>)}</ul>
         </section>
       )}
 
@@ -410,7 +410,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
           <div className="lg:sticky lg:top-[90px] lg:self-start">
             <SectionHeading id="faq-title" align="left" eyebrow={t.home.faqEyebrow} title={t.home.faqTitle} />
-            <ul className="mt-8 space-y-4">
+            <ul className="m-slide mt-8 space-y-4 max-md:gap-3">
               {articles.slice(0, 3).map((a) => (
                 <li key={a.slug} className="reveal">
                   <Link href={h(`/health-education/${a.slug}/`)} className="group flex gap-4 rounded-[12px] bg-white p-3 shadow-sm hover:shadow-[var(--shadow-card)]">

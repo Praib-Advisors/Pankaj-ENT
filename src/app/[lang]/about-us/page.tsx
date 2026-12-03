@@ -30,7 +30,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
       <PageBanner {...pageBanner("about", lang, s.hospital)} title={t.nav.about} subtitle={L("A dedicated Ear, Nose & Throat hospital in Alambagh, Lucknow", "आलमबाग, लखनऊ में समर्पित नाक, कान एवं गला अस्पताल")} image="/media/photo-lounge.webp" imageAlt={L("Lounge with the hospital's certificates and awards", "प्रमाणपत्रों व सम्मानों वाला लाउंज")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.about }]} />
 
       <section className="container-x mt-16 grid items-center gap-10 lg:grid-cols-2">
-        <div className="reveal lg:sticky lg:top-[90px] lg:self-start">
+        <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
           <span className="eyebrow">{t.nav.aboutHospital}</span>
           <h2 className="h-section">{L("Pankaj E.N.T. Hospital", "पंकज ई.एन.टी. अस्पताल")}</h2>
           <div className="lead mt-5 space-y-4">
@@ -38,7 +38,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
             <p>{L("Our centre is equipped with diagnostic and surgical technology to manage conditions such as sinus disorders, hearing loss, sleep-related breathing problems, vertigo, throat infections and other ENT conditions — for adults and children.", "हमारा केंद्र साइनस, श्रवण हानि, वर्टिगो, गले के संक्रमण और अन्य ईएनटी समस्याओं के निदान एवं सर्जिकल उपचार हेतु सुसज्जित है — वयस्कों व बच्चों दोनों के लिए।")}</p>
           </div>
         </div>
-        <div className="reveal grid grid-cols-2 gap-4">
+        <div className="reveal sticky top-3 grid grid-cols-2 gap-3 self-start max-lg:order-first md:gap-4 lg:static">
           <div className="relative col-span-2 aspect-[3/2] overflow-hidden rounded-[16px]"><Image src="/media/photo-exterior.webp" alt={L("Pankaj ENT Hospital building, Singar Nagar, Alambagh", "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग")} fill sizes="(min-width:1024px) 600px, 100vw" className="object-cover" /></div>
           <div className="relative aspect-square overflow-hidden rounded-[16px]"><Image src="/media/photo-waiting-hall.webp" alt={L("OPD waiting hall", "ओपीडी प्रतीक्षा कक्ष")} fill sizes="300px" className="object-cover" /></div>
           <div className="relative aspect-square overflow-hidden rounded-[16px]"><Image src="/media/photo-entrance.webp" alt={L("Glass entrance doors leading into the hospital lobby", "अस्पताल लॉबी का काँच का प्रवेश द्वार")} fill sizes="300px" className="object-cover" /></div>
@@ -67,8 +67,8 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
 
       {d && (
         <section className="container-x mt-20 grid items-center gap-10 lg:grid-cols-[360px_1fr]" aria-labelledby="dir-h">
-          <div className="reveal relative mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)] lg:sticky lg:top-[90px] lg:self-start"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="360px" className="object-cover object-top" /></div>
-          <div className="reveal lg:sticky lg:top-[90px] lg:self-start">
+          <div className="reveal mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)] sticky top-3 self-start lg:top-[90px]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="360px" className="object-cover object-top" /></div>
+          <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
             <span className="eyebrow">{t.nav.director}</span>
             <h2 id="dir-h" className="h-section">{pick(d, "full_name", lang)}</h2>
             <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications}</p>
