@@ -1,6 +1,7 @@
 // Exports the selected November 2026 hospital photo-shoot images into public/media as responsive WebP.
 // Originals are only read, never modified. One source frame per published image (no duplicate or burst copies).
 //   PHOTO_SHOOT_DIR="C:/Users/<you>/Desktop/pr data/new" node scripts/export-photos.mjs
+//   node scripts/export-photos.mjs "<shoot folder>" photo-name   (export one photo only)
 // iPhone HEIC files are decoded with ffmpeg (must be on PATH) into a temporary PNG first.
 import fs from "node:fs";
 import os from "node:os";
@@ -19,6 +20,7 @@ const WIDTHS = [480, 828, 1200, 1920];
 export const PHOTOS = {
   "photo-ent-examination": { file: "DSC_4340.JPG", wb: true, alt: "Dr. Pankaj Srivastava examining a patient's ear with an otoscope in the ENT consultation room" },
   "photo-consultation": { file: "DSC_4364.JPG", wb: true, alt: "Dr. Pankaj Srivastava explaining findings to a patient at his consultation desk" },
+  "photo-director-desk": { file: "DSC_4348.JPG", wb: true, lift: 1.12, alt: "Dr. Pankaj Srivastava signing papers at his desk in the consultation room" },
   "photo-director": { file: "DSC_4357.JPG", wb: true, crop: [0.235, 0, 0.533, 1], alt: "Dr. Pankaj Srivastava, Director, in his ENT consultation room" },
   "photo-team": { file: "DSC_4368.JPG", wb: true, alt: "Dr. Pankaj Srivastava with members of the Pankaj ENT Hospital team" },
   "photo-head-light-exam": { file: "DSC_4361.JPG", wb: true, alt: "ENT examination using an LED headlight" },
@@ -71,7 +73,9 @@ async function prepare(spec) {
 
 const manifestPath = path.resolve("src/content/media-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+const ONLY = process.argv[3];
 for (const [name, spec] of Object.entries(PHOTOS)) {
+  if (ONLY && name !== ONLY) continue;
   const { buf, width, height } = await prepare(spec);
   for (const target of WIDTHS) {
     const dir = path.join(OUT, `w${target}`);

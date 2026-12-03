@@ -1,5 +1,7 @@
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
-import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
+import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
+
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").origin;
 
 test.beforeEach(() => clearRateLimits());
 
@@ -13,7 +15,7 @@ async function login(page: Page, email: string, password = E2E_PASSWORD) {
 }
 async function bookAppointment(request: APIRequestContext, name: string) {
   const phone = `97${String(Date.now()).slice(-8)}`;
-  const r = await request.post("/api/public/appointments", { headers: { Origin: "http://localhost:3000" }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "doc-dr-pankaj-srivastava", date: nextWorkingDay(), startTime: "10:00", name, phone, visitType: "new", consent: true, locale: "en" } });
+  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "doc-dr-pankaj-srivastava", date: nextWorkingDay(), startTime: "10:00", name, phone, visitType: "new", consent: true, locale: "en" } });
   expect(r.status()).toBe(201);
   return { ...(await r.json()), phone } as { reference: string; phone: string };
 }
@@ -136,7 +138,7 @@ test.describe("role-based access control", () => {
     await expect(page.getByText(a.reference)).toHaveCount(0);
     await page.goto(`/admin/appointments/?q=${a.reference}`); await expect(page.getByText(a.reference)).toHaveCount(0);
     // direct object reference by id must 404
-    const id = (await (await request.post("/api/public/appointments/lookup", { headers: { Origin: "http://localhost:3000" }, data: { reference: a.reference, phone: a.phone } })).json()).reference;
+    const id = (await (await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: a.reference, phone: a.phone } })).json()).reference;
     expect(id).toBe(a.reference);
     expect((await page.request.get("/admin/appointments/export")).status()).toBe(403);
     await page.goto("/admin/r/schedules/"); await expect(page).toHaveURL(/forbidden/);

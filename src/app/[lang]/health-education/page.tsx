@@ -21,7 +21,7 @@ export default async function HealthEducation({ params }: { params: Promise<{ la
   const cat: Record<string, string> = { patient_guide: L("Patient guide", "मरीज़ गाइड"), hearing: L("Hearing", "श्रवण"), ear: L("Ear", "कान"), nose_sinus: L("Nose & sinus", "नाक व साइनस"), throat_voice: L("Throat & voice", "गला व आवाज़"), vertigo: L("Vertigo", "वर्टिगो") };
   return (
     <>
-      <PageBanner {...pageBanner("education", lang, s.hospital)} title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} image="/media/dr-pankaj-srivastava-desk.webp" imageAlt={L("Dr. Pankaj Srivastava in his consultation room", "डॉ. पंकज श्रीवास्तव अपने परामर्श कक्ष में")} imagePosition="50% 25%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
+      <PageBanner {...pageBanner("education", lang, s.hospital)} title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
       <section className="container-x mt-12">
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (

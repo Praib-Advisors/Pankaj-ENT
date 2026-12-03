@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const mobile = z.string().trim().transform((v, ctx) => {
-  const d = v.replace(/[\s()-]/g, "").replace(/^\+?91/, "").replace(/^0/, "");
+  const d = v.replace(/[\s()-]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
   if (!/^[6-9]\d{9}$/.test(d)) { ctx.addIssue({ code: "custom", message: "Enter a valid 10-digit Indian mobile number" }); return z.NEVER; }
   return `+91${d}`;
 });

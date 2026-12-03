@@ -24,18 +24,19 @@ Local review of the full shoot: `research/photo-shoot/index.html`. It is git-ign
 | photo-director | DSC_4357 (cropped 4:5) | Director portrait: home, Doctors, About, doctor profile, treatment sidebar |
 | photo-hearing-aid-counselling | DSC_4328 | Home hearing section |
 | photo-hearing-aid-fitting | DSC_4324 | Home hearing section; Hearing Aids page |
-| photo-team | DSC_4368 | Doctors banner; home Mission tab |
-| photo-waiting-hall | DSC_4315 | Home Values tab; About grid |
-| photo-exterior | IMG_6312 (HEIC) | Contact banner; home contact strip; About grid |
+| photo-team | DSC_4368 | Gallery only (the home hero slider already shows the team) |
+| photo-director-desk | DSC_4348 (+12% brightness) | Doctors banner |
+| photo-waiting-hall | DSC_4315 | Home Values tab; About grid; Book Appointment banner |
+| photo-exterior | IMG_6312 (HEIC) | About grid |
 | photo-lounge | DSC_4392 | About banner |
 | photo-entrance | DSC_4310 | About grid |
-| photo-consultation | DSC_4364 | Specialities banner |
+| photo-consultation | DSC_4364 | FAQs banner |
 | photo-head-light-exam | DSC_4361 | Facilities banner; Ear, Hearing & Balance speciality |
 | photo-lobby | DSC_4307 | Patient Information banner |
 | photo-audiometry | IMG_6358 (HEIC) | Audiology facility card |
 | photo-audiometer | IMG_6365 (HEIC) | Audiometry page |
 | photo-endoscopy-unit | DSC_4372 | Endoscopy facility card |
-| photo-operation-theatre | DSC_4379 | Operation Theatre facility card |
+| photo-operation-theatre | DSC_4379 | Operation Theatre facility card; Specialities banner |
 | photo-ward | DSC_4389 | Gallery only |
 
 All 18 also appear once each in the Gallery. The home gallery preview skips photos already used on the home page.
@@ -52,6 +53,7 @@ Identifiable people appear in these photographs. Written consent is needed from 
   - DSC_4315 and DSC_4307: people in the waiting areas
 - **Staff:**
   - DSC_4368 (team)
+  - DSC_4348 (staff member beside the doctor)
   - DSC_4311 (receptionist)
   - IMG_6358 (audiologist, seen from behind)
   - DSC_4328 (audiologist)

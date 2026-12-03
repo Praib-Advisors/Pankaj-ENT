@@ -3,6 +3,7 @@ import {
   HeartPulse, Hospital, Images, Info, Languages, Mail, Map, MapPin, MessageSquareHeart, MicVocal, Microscope, Phone, Pill, ScanEye, Scale, ShieldCheck, Siren, Stethoscope, Ticket, Video, Wallet, Wind,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { EducationArt } from "./banner-art";
 import { href, type Lang } from "@/i18n/dictionaries";
 import type { BannerAction, BannerStyle } from "./page-banner";
 
@@ -140,7 +141,7 @@ function presets(lang: Lang, c?: Contact) {
       actions: [book, ...(c ? [{ label: L("Get directions", "रास्ता देखें"), href: c.mapUrl, icon: <MapPin aria-hidden />, tone: "outline" as const }] : [])],
     },
     education: {
-      theme: "teal", eyebrow: L("Learn About ENT Health", "ईएनटी स्वास्थ्य जानें"), icon: <BookOpen />,
+      theme: "teal", eyebrow: L("Learn About ENT Health", "ईएनटी स्वास्थ्य जानें"), icon: <BookOpen />, art: <EducationArt lang={lang} />,
       chips: [
         { label: L("Patient guides", "मरीज़ गाइड"), icon: <BookOpen /> },
         { label: L("ENT anatomy", "ईएनटी शरीर रचना"), icon: <Ear />, href: h("/ent-anatomy/") },

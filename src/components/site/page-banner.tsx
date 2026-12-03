@@ -56,7 +56,7 @@ export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "", imag
         <span className={cn("pointer-events-none absolute -top-28 left-[34%] -z-10 size-64 rounded-full opacity-[0.07]", tone.bar)} aria-hidden />
         {image && (
           <figure className={cn("relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[55%]", compact && "hidden lg:block")}>
-            <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_72%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent,black_24%)]">
+            <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_72%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent_4%,black_36%)]">
               <Image src={image} alt={imageAlt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 690px, (min-width:1024px) 55vw, 100vw" className="object-cover" style={{ objectPosition: imagePosition }} />
             </div>
             {caption && <figcaption className="absolute bottom-3 right-3 rounded bg-black/60 px-2 py-0.5 text-[11.5px] text-white">{caption}</figcaption>}

@@ -43,7 +43,7 @@ export interface BookingRules {
 
 /** Normalise an Indian mobile number to E.164 (+91XXXXXXXXXX). Returns null if invalid. */
 export function normalizeIndianMobile(input: string): string | null {
-  const d = input.replace(/[\s()-]/g, "").replace(/^\+?91/, "").replace(/^0/, "");
+  const d = input.replace(/[\s()-]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
   return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
 }
 

@@ -195,7 +195,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 07 — ENT specialities */}
       <section className="container-x mt-24 md:mt-32" aria-labelledby="spec-title">
         <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={t.home.specialitiesTitle} body={t.home.specialitiesBody} />
-        <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang] }} />
+        <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang], services: hi ? "सेवाएँ" : "services" }} />
         <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-7">
           {treatments.map((tr, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;

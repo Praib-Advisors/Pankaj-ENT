@@ -47,6 +47,10 @@ describe("validation schemas", () => {
   it("normalises Indian mobile numbers to E.164", () => {
     expect(appointmentRequestSchema.parse(base).phone).toBe("+919876543210");
     expect(appointmentRequestSchema.parse({ ...base, phone: "+91-9876543210" }).phone).toBe("+919876543210");
+    // A mobile number that itself starts with 91 keeps all ten digits.
+    expect(appointmentRequestSchema.parse({ ...base, phone: "9198765432" }).phone).toBe("+919198765432");
+    expect(appointmentRequestSchema.parse({ ...base, phone: "+91 91987 65432" }).phone).toBe("+919198765432");
+    expect(appointmentRequestSchema.parse({ ...base, phone: "09876543210" }).phone).toBe("+919876543210");
   });
   it("requires explicit consent", () => { expect(appointmentRequestSchema.safeParse({ ...base, consent: false }).success).toBe(false); expect(appointmentRequestSchema.safeParse({ ...base, consent: undefined }).success).toBe(false); });
   it("rejects invalid phone, name, date, time", () => {

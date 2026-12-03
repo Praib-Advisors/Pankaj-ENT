@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export interface ExplorerSpeciality { id: string; name: string; summary: string; image: string | null; icon: string; href: string; services: { title: string; summary: string; href: string; icon: string; kind: string }[] }
 
 /** Department explorer: tabbed categories (left, with photo) + service rows (right) — adapted from IMCH's department and "advanced care" layouts. */
-export function SpecialityExplorer({ items, labels }: { items: ExplorerSpeciality[]; labels: { viewAll: string; kinds: Record<string, string> } }) {
+export function SpecialityExplorer({ items, labels }: { items: ExplorerSpeciality[]; labels: { viewAll: string; kinds: Record<string, string>; services: string } }) {
   const [active, setActive] = useState(0);
   const cur = items[active]!;
   return (
@@ -28,7 +28,7 @@ export function SpecialityExplorer({ items, labels }: { items: ExplorerSpecialit
               <span className="icon-disc !size-14" style={{ background: i === active ? "rgb(255 255 255 / 0.14)" : tone.bg, color: i === active ? "#fff" : tone.fg }}><Icon name={s.icon} className="size-6" /></span>
               <span className="min-w-0">
                 <span className="block text-[16.5px] font-semibold">{s.name}</span>
-                <span className={cn("block text-[13.5px]", i === active ? "text-white/75" : "text-body")}>{s.services.length} services</span>
+                <span className={cn("block text-[13.5px]", i === active ? "text-white/75" : "text-body")}>{s.services.length} {labels.services}</span>
               </span>
             </button>
           );
