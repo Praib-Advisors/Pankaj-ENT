@@ -491,5 +491,37 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/DSC_4380.JPG",
     "alt": "Operation table under the surgical lights in the ENT operation theatre"
+  },
+  "photo-ot-ready": {
+    "src": "/media/photo-ot-ready.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4374.JPG",
+    "alt": "ENT operation theatre prepared for surgery"
+  },
+  "photo-ot-lights": {
+    "src": "/media/photo-ot-lights.webp",
+    "width": 3170,
+    "height": 1870,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4378.JPG",
+    "alt": "Surgical lights over the operation table"
+  },
+  "photo-endoscopy-tower": {
+    "src": "/media/photo-endoscopy-tower.webp",
+    "width": 3016,
+    "height": 2717,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4370.JPG",
+    "alt": "ENT endoscopy tower with camera, light source and monitor"
+  },
+  "photo-consultation-room": {
+    "src": "/media/photo-consultation-room.webp",
+    "width": 4528,
+    "height": 3016,
+    "kind": "photo",
+    "source": "photo-shoot-2026-11/DSC_4338.JPG",
+    "alt": "Dr. Pankaj Srivastava talking with a patient in the ENT consultation room"
   }
 }
