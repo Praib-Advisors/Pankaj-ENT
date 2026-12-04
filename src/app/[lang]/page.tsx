@@ -14,6 +14,8 @@ import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { MissionTabs } from "@/components/features/mission-tabs";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { bookingOptions } from "@/lib/server/booking-options";
+import { currentPatient } from "@/lib/server/patient-session";
+import { publicAccount } from "@/lib/portal";
 import { ClickVideo } from "@/components/features/click-video";
 import { ScrollVideo } from "@/components/features/scroll-video";
 import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
@@ -70,6 +72,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   ]);
   const hosp = s.hospital;
   const booking = await bookingOptions(db, lang);
+  const patient = await currentPatient();
   const director = doctors[0];
   const svcMap = Object.fromEntries(treatments.map((tr) => [tr.slug, { title: pick(tr, "short_title", lang), href: h(`/${tr.slug}/`) }]));
   const specMap = Object.fromEntries(specialities.map((sp) => [sp.slug, { name: pick(sp, "name", lang), href: h("/specialities/") }]));
@@ -451,6 +454,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             </div>
             <BookingWizard lang={lang} options={booking} preselect={{ speciality: "general", doctorId: "any" }} entryPoint="home-form"
               bookingOpen={Boolean(s.flags.online_booking)} collectGender={s.appointment.collect_gender} payAtHospital={s.appointment.pay_at_hospital}
+              account={patient ? publicAccount(patient.account) : null} otpEnabled={Boolean(s.flags.patient_sms_otp)}
               contact={{ name: hi ? hosp.nameHi || hosp.name : hosp.name, phone: hosp.phone, phoneDisplay: hosp.phoneDisplay, whatsapp: hosp.whatsapp, mapUrl: hosp.mapUrl }} />
           </div>
         </div>

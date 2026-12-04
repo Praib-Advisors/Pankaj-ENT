@@ -111,6 +111,12 @@ export function AppointmentPanel({ view, lang, contact, onView, manage = false, 
         </div>
       )}
 
+      {view.loginToManage && manage && (
+        <p className={cn(box, "mt-5 bg-page text-[14.5px]")} data-testid="login-to-manage">{L("This booking belongs to a patient account. Log in to pay, reschedule or cancel it.", "यह बुकिंग एक पेशेंट अकाउंट की है। भुगतान, समय बदलने या रद्द करने के लिए लॉगिन करें।")}{" "}
+          <Link href={`${hi ? "/hi" : ""}/portal/login/?next=${encodeURIComponent(`${hi ? "/hi" : ""}/portal/appointments/${view.reference}/`)}`} className="font-semibold text-blue-1 underline">{L("Patient Login", "पेशेंट लॉगिन")}</Link></p>
+      )}
+      {view.paymentProcessing && <p role="status" className="mt-5 rounded-[10px] bg-[#fff4e0] p-3.5 text-[14.5px] text-[#7a4a00]">{L("A payment is being processed. Please do not pay again.", "एक भुगतान प्रक्रिया में है। कृपया दोबारा भुगतान न करें।")}</p>}
+
       <dl className="mt-5 divide-y divide-lavender rounded-[12px] border border-lavender text-[15px]">
         {rows.map(([k, v]) => <div key={k} className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[190px_1fr]"><dt className="text-body">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}
         {view.token && <div className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[190px_1fr]"><dt className="text-body">{L("OPD token", "ओपीडी टोकन")}</dt><dd className="text-[20px] font-bold text-teal-strong">#{view.token.number}</dd></div>}

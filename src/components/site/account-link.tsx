@@ -1,0 +1,32 @@
+"use client";
+// "Patient Login" or "My Account". Reads only a yes/no hint cookie; the portal itself checks the real session on the server.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { UserRound } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const read = () => setSignedIn(document.cookie.split("; ").includes("pent_signed_in=1"));
+    queueMicrotask(read);
+    window.addEventListener("pent:auth", read);
+    return () => window.removeEventListener("pent:auth", read);
+  }, []);
+  return signedIn;
+}
+
+export function AccountLink({ href, login, account, variant }: { href: string; login: string; account: string; variant: "mobile" | "desktop" | "drawer" }) {
+  const signedIn = useSignedIn();
+  const text = signedIn ? account : login;
+  return (
+    <Link href={href} aria-label={text} data-testid={`account-link-${variant}`} className={cn(
+      variant === "mobile" && "grid size-11 place-items-center rounded-full bg-page text-navy",
+      variant === "desktop" && "flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] border border-lavender-2 px-3 text-[14.5px] font-semibold text-navy hover:bg-page xl:px-4",
+      variant === "drawer" && "btn-pill outline w-full justify-center",
+    )}>
+      <UserRound className="size-5" aria-hidden />
+      {variant !== "mobile" && <span className={cn(variant === "desktop" && "hidden xl:inline")}>{text}</span>}
+    </Link>
+  );
+}

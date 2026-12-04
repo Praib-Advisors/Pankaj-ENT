@@ -19,7 +19,7 @@ export function ActionForm({ action, children, submit = "Save", className, reset
     <form ref={ref} action={act} onSubmit={onSubmit} className={className}>
       {state.error && <p role="alert" className="mb-4 rounded-lg bg-[#fff1f1] p-3 text-sm text-[#9b1c1c]">{state.error}</p>}
       {state.errors && <ul role="alert" className="mb-4 list-disc rounded-lg bg-[#fff1f1] p-3 pl-7 text-sm text-[#9b1c1c]">{state.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-      {state.ok && <p role="status" className="mb-4 rounded-lg bg-teal/10 p-3 text-sm text-teal-strong">{state.ok}</p>}
+      {state.ok && <p role="status" className="mb-4 rounded-lg bg-teal/10 p-3 text-sm text-teal-strong [overflow-wrap:anywhere]">{state.ok}</p>}
       {children}
       <button type="submit" disabled={pending} className="btn-pill primary mt-5">{pending ? "Working…" : submit}</button>
     </form>

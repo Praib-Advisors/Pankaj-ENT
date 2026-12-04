@@ -8,13 +8,15 @@ import { ChevronDown, Menu, X, Phone, ArrowRight, Mail, Clock, Languages } from 
 import { FacebookIcon as Facebook, InstagramIcon as Instagram, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { NavItem } from "@/lib/nav";
 import { useBookHref } from "./book-link";
+import { AccountLink } from "./account-link";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 
 interface Props {
   lang: Lang;
   nav: NavItem[];
-  labels: { book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; switchTo: string; hours: string; email: string; skip: string; emergency: string };
+  accountHref: string;
+  labels: { patientLogin: string; myAccount: string; book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; switchTo: string; hours: string; email: string; skip: string; emergency: string };
   phone: string;
   phoneDisplay: string;
   email: string;
@@ -195,6 +197,7 @@ export function Header(p: Props) {
                 <span className="md:hidden">{p.labels.bookShort}</span><span className="hidden md:inline">{p.labels.book}</span> <ArrowRight className="hidden size-4 md:block" aria-hidden />
               </Link>
               <a href={`tel:${p.phone}`} className="hidden size-11 place-items-center rounded-full bg-page text-navy md:grid" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
+              <AccountLink variant="mobile" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
               <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-11 place-items-center rounded-full text-navy" aria-label={p.labels.menu}>
                 <Menu className="size-7" />
               </button>
@@ -208,6 +211,7 @@ export function Header(p: Props) {
                 <span className="leading-tight"><span className="block text-[11.5px] font-medium uppercase tracking-wide text-body">{p.labels.callToBook}</span><span className="block whitespace-nowrap text-[16px] font-semibold text-navy">{p.phoneDisplay}</span></span>
               </a>
               <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] bg-[#e7f7ee] px-4 text-[14.5px] font-semibold text-[#0f7a41] hover:bg-[#d6f1e2]"><WhatsAppIcon className="size-5" />{p.labels.whatsapp}</a>
+              <AccountLink variant="desktop" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
               <Link href={bookHref} className="flex h-[50px] items-center gap-3 whitespace-nowrap rounded-[25px] bg-gradient-to-r from-blue-1 to-blue-2 px-7 text-[16px] font-semibold text-white shadow-[0_12px_28px_-12px_var(--color-blue-1)] transition-transform hover:-translate-y-0.5">
                 {p.labels.book} <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -271,6 +275,7 @@ export function Header(p: Props) {
             </nav>
             <div className="space-y-3 border-t border-lavender p-4">
               <Link href={menuBookHref} className="btn-pill primary w-full justify-center">{p.labels.book}</Link>
+              <AccountLink variant="drawer" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
               <a href={`tel:${p.phone}`} className="btn-pill outline w-full justify-center"><Phone className="size-4" aria-hidden />{p.phoneDisplay}</a>
               <Link href={switchHref} className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium text-navy" lang={p.lang === "en" ? "hi" : "en"}><Languages className="size-4" aria-hidden />{p.labels.switchTo}</Link>
             </div>

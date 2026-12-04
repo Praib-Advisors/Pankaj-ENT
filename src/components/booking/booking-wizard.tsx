@@ -17,14 +17,20 @@ import { useTurnstile } from "@/components/features/turnstile";
 import { AvailabilityCalendar, type MonthData } from "./calendar";
 import { SlotPicker, type DayData } from "./slot-picker";
 import { AppointmentPanel, type HospitalContact } from "./appointment-panel";
+import { AuthPanel } from "@/components/portal/auth-panel";
+import { localMobile, type PublicAccount } from "@/lib/portal";
 
 type Step = 1 | 2 | 3 | 4;
 const newKey = () => `${crypto.randomUUID()}-${Date.now().toString(36)}`;
 const digits = (v: string) => v.replace(/[\s()-]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
 const pill = "flex min-h-12 w-full items-center justify-center rounded-full border px-3 text-center text-[14.5px] font-medium transition-colors";
+/** The chosen consultation, date and time survive logging in, registering or leaving the page for a moment (no personal data). */
+const SAVED = "pent_booking_v1";
+const formFrom = (a: PublicAccount | null) => ({ name: a?.fullName && a.fullName !== "Patient" ? a.fullName : "", age: a?.age?.toString() ?? "", gender: a?.gender ?? "", phone: localMobile(a?.phone ?? null), email: a?.email ?? "", consent: false, website: "" });
 
-export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpen, contact, collectGender, payAtHospital }: {
+export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpen, contact, collectGender, payAtHospital, account = null, otpEnabled = false }: {
   lang: Lang; options: BookingOptions; preselect: Preselect; entryPoint?: string; bookingOpen: boolean; contact: HospitalContact; collectGender: boolean; payAtHospital: boolean;
+  account?: PublicAccount | null; otpEnabled?: boolean;
 }) {
   const hi = lang === "hi"; const L = (en: string, h: string) => (hi ? h : en);
   const single = options.doctors.length === 1 ? options.doctors[0]! : null;
@@ -35,7 +41,9 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
   const [date, setDate] = useState(""); const [time, setTime] = useState(""); const [timeLabel, setTimeLabel] = useState("");
   const [month, setMonth] = useState<MonthData | null>(null);
   const [day, setDay] = useState<DayData | null>(null);
-  const [form, setForm] = useState({ name: "", age: "", gender: "", phone: "", email: "", consent: false, website: "" });
+  const [acct, setAcct] = useState<PublicAccount | null>(account);
+  const [form, setForm] = useState(() => formFrom(account));
+  const restored = useRef(false);
   const [payment, setPayment] = useState<"hospital" | "online" | "">("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<string | null>(null);
@@ -47,6 +55,25 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
   const topRef = useRef<HTMLDivElement>(null);
   const captcha = useTurnstile(lang);
   useEffect(() => { queueMicrotask(() => { idem.current = newKey(); }); }, []);
+  // Bring back an unfinished selection (for example after visiting the login or password pages), then keep it saved.
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const v = JSON.parse(sessionStorage.getItem(SAVED) ?? "null") as null | { doctorId: string; speciality: string; visitType: "new" | "follow_up"; date: string; time: string; timeLabel: string; step: Step; ts: number };
+        if (v && Date.now() - v.ts < 30 * 60_000 && v.date && (preselect.speciality === "general" || preselect.speciality === v.speciality)) {
+          if (v.doctorId === "any" || options.doctors.some((d) => d.id === v.doctorId)) setDoctorId(v.doctorId);
+          setSpeciality(v.speciality); setVisitType(v.visitType); setDate(v.date); setTime(v.time); setTimeLabel(v.timeLabel);
+          setStep(v.time ? (Math.min(v.step, 3) as Step) : 2);
+        }
+      } catch { /* storage unavailable: nothing to restore */ }
+      restored.current = true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try { if (date) sessionStorage.setItem(SAVED, JSON.stringify({ doctorId, speciality, visitType, date, time, timeLabel, step, ts: Date.now() })); } catch { /* ignore */ }
+  }, [doctorId, speciality, visitType, date, time, timeLabel, step]);
 
   // Fee and payment choices for the chosen doctor, known before a date is picked.
   useEffect(() => {
@@ -69,6 +96,18 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
   const doctorLabel = doctor?.name ?? L("Any available doctor", "कोई भी उपलब्ध डॉक्टर");
 
   const go = (s: Step) => { setStep(s); setApiError(null); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+
+  /** After login or registration: fill in known details and make sure the chosen time is still free. */
+  async function authed(a: PublicAccount) {
+    setAcct(a); setApiError(null);
+    window.dispatchEvent(new Event("pent:auth"));
+    setForm((f) => { const k = formFrom(a); return { ...f, name: f.name || k.name, age: f.age || k.age, gender: f.gender || k.gender, phone: f.phone || k.phone, email: f.email || k.email }; });
+    if (!date || !time) return;
+    const r = await apiFetch<DayData>(`/api/public/availability?doctor=${encodeURIComponent(doctorId)}&date=${date}`);
+    if (!r.ok) return;
+    const free = r.data.mode === "slot" ? r.data.slots?.some((x) => x.start === time && x.available) : r.data.windows?.some((x) => x.key === time && x.available);
+    if (!free) { setTime(""); setReload((n) => n + 1); setStep(2); setApiError(L("The time you chose was booked while you were logging in. Please choose another.", "आपके लॉगिन के दौरान चुना गया समय बुक हो गया। कृपया दूसरा समय चुनें।")); }
+  }
 
   function validateDetails() {
     const e: Record<string, string> = {};
@@ -98,8 +137,9 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
       },
     });
     busy.current = false; setSubmitting(false);
-    if (r.ok) { setView(r.data); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); return; }
+    if (r.ok) { try { sessionStorage.removeItem(SAVED); } catch { /* ignore */ } setView(r.data); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); return; }
     captcha.reset();
+    if (r.error.code === "auth_required") { setAcct(null); go(3); setApiError(L("Your session ended. Please log in again; your choices are kept.", "आपका सत्र समाप्त हो गया। दोबारा लॉगिन करें; आपके चुनाव सुरक्षित हैं।")); return; }
     if (r.status === 0) { setApiError(L("Network problem. Please try again; your booking will not be duplicated.", "नेटवर्क समस्या। दोबारा प्रयास करें; बुकिंग दो बार नहीं बनेगी।")); return; }
     if (r.error.issues) { setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message]))); }
     const known: Record<string, string> = {
@@ -121,14 +161,14 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
     return (
       <div ref={topRef} className="scroll-mt-28">
         <AppointmentPanel view={view} lang={lang} contact={contact} onView={setView} autoPay payAtHospitalAllowed={payAtHospital} />
-        <p className="mt-4 text-center"><button type="button" onClick={() => { idem.current = newKey(); setView(null); setStep(1); setDate(""); setTime(""); setForm({ name: "", age: "", gender: "", phone: "", email: "", consent: false, website: "" }); setPayment(""); }} className="min-h-11 text-[14px] text-blue-1 underline">{L("Book another appointment", "एक और अपॉइंटमेंट बुक करें")}</button></p>
+        <p className="mt-4 text-center"><button type="button" onClick={() => { idem.current = newKey(); setView(null); setStep(1); setDate(""); setTime(""); setForm(formFrom(acct)); setPayment(""); }} className="min-h-11 text-[14px] text-blue-1 underline">{L("Book another appointment", "एक और अपॉइंटमेंट बुक करें")}</button></p>
       </div>
     );
   }
 
   const err = (k: string) => (errors[k] ? <p id={`bw-${k}-e`} className="mt-1 text-[13.5px] text-alert">{errors[k]}</p> : null);
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `bw-${k}-e` : undefined });
-  const STEPS = [L("Consultation", "परामर्श"), L("Date & time", "तारीख व समय"), L("Your details", "आपका विवरण"), L("Review & pay", "जाँचें व भुगतान")];
+  const STEPS = [L("Consultation", "परामर्श"), L("Date & time", "तारीख व समय"), acct ? L("Your details", "आपका विवरण") : L("Login & details", "लॉगिन व विवरण"), L("Review & pay", "जाँचें व भुगतान")];
   const feeText = (v: "new" | "follow_up") => { const f = slotMode ? month?.fees?.[v] : null; return f ? formatINR(f) : null; };
 
   return (
@@ -213,9 +253,22 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
           </section>
         )}
 
-        {step === 3 && (
+        {step === 3 && !acct && (
+          <section aria-labelledby="s3a-h" className="space-y-4">
+            <h2 id="s3a-h" className="text-[20px] font-semibold text-ink">{L("Log in to continue", "आगे बढ़ने के लिए लॉगिन करें")}</h2>
+            {date && time && <p className="rounded-[10px] bg-page p-3 text-[14.5px]" data-testid="kept-selection">{L("Your selection is kept:", "आपका चुनाव सुरक्षित है:")} <strong>{docDate(date, lang)}, {timeLabel}</strong> · {doctorLabel}</p>}
+            <AuthPanel lang={lang} embedded otpEnabled={otpEnabled} onAuthed={(a) => void authed(a)} />
+            <button type="button" onClick={() => go(2)} className="btn-pill outline !h-12"><ArrowLeft className="size-4" aria-hidden />{L("Back", "वापस")}</button>
+          </section>
+        )}
+
+        {step === 3 && acct && (
           <form onSubmit={(e) => { e.preventDefault(); if (validateDetails()) go(4); }} noValidate aria-labelledby="s3-h" className="space-y-4">
             <h2 id="s3-h" className="text-[20px] font-semibold text-ink">{L("Patient details", "मरीज़ का विवरण")}</h2>
+            <p className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-page px-3 py-2 text-[13.5px]" data-testid="signed-in-as">
+              <span>{L("Logged in as", "लॉगिन:")} <strong>{acct.fullName}</strong></span>
+              <button type="button" className="min-h-10 text-blue-1 underline" onClick={async () => { await apiFetch("/api/portal/auth/logout", { body: {} }); setAcct(null); setForm(formFrom(null)); window.dispatchEvent(new Event("pent:auth")); }}>{L("Not you? Log out", "आप नहीं? लॉगआउट")}</button>
+            </p>
             <div>
               <label htmlFor="bw-name" className="label">{L("Patient's full name", "मरीज़ का पूरा नाम")} *</label>
               <input id="bw-name" className="field" autoComplete="name" maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} {...aria("name")} />
@@ -262,7 +315,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
           </form>
         )}
 
-        {step === 4 && (
+        {step === 4 && acct && (
           <section aria-labelledby="s4-h" className="space-y-5">
             <h2 id="s4-h" className="text-[20px] font-semibold text-ink">{L("Review your booking", "अपनी बुकिंग जाँचें")}</h2>
             <dl className="divide-y divide-lavender rounded-[12px] border border-lavender text-[15px]" data-testid="booking-summary">

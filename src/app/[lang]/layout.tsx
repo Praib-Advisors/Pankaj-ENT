@@ -69,7 +69,8 @@ export default async function LangLayout({ children, params }: { children: React
         <Header
           lang={lang}
           nav={nav}
-          labels={{ book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
+          accountHref={href(lang, "/portal/")}
+          labels={{ patientLogin: lang === "hi" ? "पेशेंट लॉगिन" : "Patient Login", myAccount: lang === "hi" ? "मेरा अकाउंट" : "My Account", book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
           phone={hosp.phone}
           phoneDisplay={hosp.phoneDisplay}
           email={hosp.email}

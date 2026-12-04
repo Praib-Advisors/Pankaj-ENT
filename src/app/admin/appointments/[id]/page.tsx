@@ -19,12 +19,15 @@ import { hasPendingRefund, receiptsFor, refundsFor } from "@/lib/server/receipts
 import { sessionSecret } from "@/lib/server/context";
 import { siteUrl } from "@/lib/seo";
 import { ReceiptActions, SlipActions } from "@/components/documents/slip-view";
+import { linkAppointmentToAccountAction, unlinkAppointmentAction } from "../../account-actions";
+import { getAccount } from "@/lib/server/accounts";
+import { prettyMobile } from "@/lib/portal";
 
 export const metadata = { title: "Appointment" };
 type P = { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string; error?: string; rs?: string; rsdoc?: string }> };
 
 const LABEL: Record<string, string> = { pending_confirmation: "Mark pending confirmation", confirmed: "Confirm", checked_in: "Check in", in_consultation: "Start consultation", completed: "Mark completed", cancelled: "Cancel appointment", rescheduled: "Reschedule", no_show: "Mark no show" };
-const DONE: Record<string, string> = { created: "Appointment booked and confirmed.", paid: "Payment recorded and receipt issued.", refund: "Refund recorded.", "1": "Updated." };
+const DONE: Record<string, string> = { linked: "Appointment linked to the patient account.", unlinked: "Appointment removed from the patient account.", created: "Appointment booked and confirmed.", paid: "Payment recorded and receipt issued.", refund: "Refund recorded.", "1": "Updated." };
 
 export default async function AppointmentDetail({ params, searchParams }: P) {
   const user = await requireStaff("appointments.view_all", "appointments.view_own");
@@ -50,6 +53,7 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
   ]) : [null, null, []];
   const recHi = seePhone ? await buildReceiptDocs(db, a, s, { siteUrl: base, secret, lang: "hi" }) : [];
 
+  const account = a.account_id ? await getAccount(db, a.account_id) : null;
   const awaiting = isAwaitingPayment(a);
   const next = TRANSITIONS[a.status].filter((t) => t !== "rescheduled" && t !== "checked_in" && t !== "in_consultation" && t !== "pending_confirmation" && !(awaiting && t === "confirmed"));
   const canCheckIn = (manage || opd) && !token && TRANSITIONS[a.status].includes("checked_in") && a.appointment_date === todayIST();
@@ -162,6 +166,28 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
           )}
         </section>
       </div>
+
+      {has("patients.account_support") && (
+        <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="pa-h">
+          <h2 id="pa-h" className="font-semibold">Patient account</h2>
+          {account ? (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p><strong>{account.full_name}</strong> · {account.phone ? `${prettyMobile(account.phone)} (${account.phone_verified_at ? "verified" : "not verified"})` : "no mobile"}{account.email ? ` · ${account.email} (${account.email_verified_at ? "verified" : "not verified"})` : ""}{account.pending_phone ? " · mobile verification requested" : ""}</p>
+              <span className="flex flex-wrap gap-2">
+                <Link href={`/admin/patient-accounts/${account.id}/`} className="btn-pill primary !h-10 !text-[13px]">Account, history & recovery</Link>
+                <form action={unlinkAppointmentAction.bind(null, id, account.id)}><button className="btn-pill outline !h-10 !text-[13px]">Remove from account</button></form>
+              </span>
+            </div>
+          ) : (
+            <details className="mt-2"><summary className={fold}>This booking is not linked to an online account — link it</summary>
+              <ActionForm action={linkAppointmentToAccountAction.bind(null, id)} submit="Link to account" className="mt-3">
+                <label className="label" htmlFor="la">Mobile number or email of the patient&apos;s account</label><input id="la" name="identifier" className="field !h-10 max-w-sm" required />
+                <label className="mt-2 flex items-start gap-2 text-sm"><input type="checkbox" name="verified" className="mt-0.5 size-4 accent-[#192273]" />I have verified that this booking belongs to this patient.</label>
+              </ActionForm>
+            </details>
+          )}
+        </section>
+      )}
 
       {seePhone && (
         <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="p-h">
