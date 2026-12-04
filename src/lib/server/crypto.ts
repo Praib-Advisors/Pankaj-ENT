@@ -54,12 +54,13 @@ async function pbkdf2(password: string, salt: Uint8Array, iterations: number): P
   return new Uint8Array(bits);
 }
 
-/** Reference format PEH-YYMMDD-XXXXX using an unambiguous alphabet (random, not sequential). */
+/** Reference format PENT-YYYYMMDD-XXXXX (booking date in IST + 5 random characters from an unambiguous alphabet; never sequential).
+    A reference alone never opens a booking: the mobile number or the secret access token is also required. */
 export function appointmentReference(dateIST: string): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const r = crypto.getRandomValues(new Uint8Array(5));
   const code = [...r].map((b) => alphabet[b % alphabet.length]).join("");
-  return `PEH-${dateIST.slice(2, 4)}${dateIST.slice(5, 7)}${dateIST.slice(8, 10)}-${code}`;
+  return `PENT-${dateIST.replace(/-/g, "")}-${code}`;
 }
 
 /** Hash an IP (or other identifier) with a server secret so raw IPs are never stored. */
