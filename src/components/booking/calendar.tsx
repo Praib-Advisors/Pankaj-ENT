@@ -33,7 +33,7 @@ export function AvailabilityCalendar({ lang, doctorId, value, onChange, onData, 
 
   useEffect(() => {
     let off = false;
-    queueMicrotask(() => { if (!off) setState("loading"); });
+    queueMicrotask(() => { if (!off) { setState("loading"); setData((d) => (d && d.days[0]?.date.startsWith(month) ? d : null)); } });
     apiFetch<MonthData>(`/api/public/availability?doctor=${encodeURIComponent(doctorId)}&month=${month}`).then((r) => {
       if (off) return;
       if (r.ok && r.data.days) { setData(r.data); setState("ready"); onData?.(r.data); } else setState("error");
@@ -67,7 +67,7 @@ export function AvailabilityCalendar({ lang, doctorId, value, onChange, onData, 
           const text = STATE_TEXT[d.state][lang];
           return (
             <button key={d.date} type="button" disabled={!selectable} onClick={() => onChange(d.date)} aria-pressed={selected}
-              aria-label={`${day} ${MONTHS[lang][Number(month.slice(5, 7)) - 1]}, ${text}${d.state === "available" ? `, ${d.remaining} ${L("slots", "स्लॉट")}` : ""}`}
+              aria-label={`${day} ${MONTHS[lang][Number(d.date.slice(5, 7)) - 1]}, ${text}${d.state === "available" ? `, ${d.remaining} ${L("slots", "स्लॉट")}` : ""}`}
               data-state={d.state} data-date={d.date}
               className={cn(
                 "relative flex aspect-square min-h-11 flex-col items-center justify-center rounded-[10px] border text-[15px] font-semibold transition-colors",

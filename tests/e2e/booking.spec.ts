@@ -49,6 +49,7 @@ async function freeSlot(request: APIRequestContext, minOffset = 2, skip = 0): Pr
 }
 async function pickDate(page: Page, date: string) {
   const cal = page.getByTestId("booking-calendar");
+  await expect(cal.locator("button[data-date]").first()).toBeVisible();
   for (let i = 0; i < 3 && (await cal.locator(`button[data-date="${date}"]`).count()) === 0; i++) await cal.getByRole("button", { name: /Next month|अगला महीना/ }).click();
   await cal.locator(`button[data-date="${date}"]`).click();
 }
@@ -83,7 +84,7 @@ for (const lang of ["en", "hi"] as const) {
       await page.goto(`${hi ? "/hi" : ""}/book-appointment/?treatment=trt-audiometry-in-lucknow`);
       await expect(page.getByTestId("booking-wizard")).toBeVisible();
       await noOverflow(page);
-      await expect(page.getByTestId("doctor-card")).toContainText(hi ? "डॉ." : "Dr. Pankaj Srivastava"); // one doctor: no doctor selection needed
+      await expect(page.getByTestId("doctor-card")).toHaveCount(0); // one doctor: no doctor choice is shown
       await expect(page.locator("#bw-speciality option:checked")).toHaveText(hi ? /ऑडियोमेट्री/ : "Audiometry"); // preselected from the source page
       await shot(page, `${tag}-1-consultation`);
       await page.getByTestId("next-1").click();
@@ -114,6 +115,7 @@ for (const lang of ["en", "hi"] as const) {
       await page.getByTestId("next-3").click();
 
       await expect(page.getByTestId("booking-summary")).toContainText(slot.date.slice(8));
+      await expect(page.getByTestId("booking-summary")).toContainText(hi ? "डॉ." : "Dr. Pankaj Srivastava");
       await expect(page.getByTestId("pay-hospital")).toBeVisible();
       await shot(page, `${tag}-5-review-payment`);
       await page.getByTestId("confirm-booking").click();
@@ -236,7 +238,7 @@ test("reception: walk-in booking, payment received with receipt, dashboard and a
   const online = await (await book(request, { ...(await freeSlot(request, 3)), name: "Counter Patient", phone: phoneNo() })).json();
   await page.goto(`/admin/appointments/?q=${online.reference}`);
   await shot(page, "admin-desktop-11-appointments");
-  await page.getByRole("link", { name: online.reference }).click();
+  await page.getByRole("link", { name: online.reference, exact: true }).click();
   await page.locator("#pm").selectOption("upi"); await page.fill("#pt", "UPI-E2E-1234");
   await page.getByRole("button", { name: "Mark payment received" }).click();
   await expect(page.getByText("Payment recorded and receipt issued.")).toBeVisible();
@@ -266,8 +268,12 @@ test("admin: holiday blocks the date, affected bookings are listed (not cancelle
   const still = await (await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: v.reference, token: v.accessToken } })).json();
   expect(still.status).toBe("confirmed"); // never silently cancelled
   // Remove the holiday again.
-  await page.locator("li", { hasText: "E2E holiday" }).getByRole("button", { name: "Remove" }).click();
-  await expect(page.locator("li", { hasText: "E2E holiday" })).toHaveCount(0);
+  const rules = page.locator("li", { hasText: "E2E holiday", has: page.getByRole("button", { name: "Remove" }) });
+  for (let i = 0; i < 10 && (await rules.count()) > 0; i++) {
+    const before = await rules.count();
+    await rules.first().getByRole("button", { name: "Remove" }).click();
+    await expect(rules).toHaveCount(before - 1);
+  }
   // Booking settings: fees and options save; bad input is rejected.
   await page.goto("/admin/booking-settings/");
   await shot(page, "admin-desktop-14-booking-settings");

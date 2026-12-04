@@ -5,7 +5,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarCheck, Check, CreditCard, Hospital, Loader2, Pencil, Phone, Stethoscope, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarCheck, Check, CreditCard, Hospital, Loader2, Pencil, Phone, Stethoscope } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import type { BookingOptions, Preselect } from "@/lib/server/booking-options";
 import type { PatientView } from "@/lib/server/patient-view";
@@ -154,12 +154,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
         {step === 1 && (
           <section aria-labelledby="s1-h" className="space-y-5">
             <h2 id="s1-h" className="text-[20px] font-semibold text-ink">{L("Choose your consultation", "अपना परामर्श चुनें")}</h2>
-            {single ? (
-              <div className="flex items-center gap-4 rounded-[14px] border border-lavender bg-page/50 p-4" data-testid="doctor-card">
-                {single.photo ? <Image src={single.photo} alt={single.photoAlt ?? single.name} width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover object-top" /> : <span className="grid size-[72px] shrink-0 place-items-center rounded-full bg-lavender"><UserRound className="size-8 text-navy" aria-hidden /></span>}
-                <div className="min-w-0"><p className="text-[12.5px] font-medium uppercase tracking-wide text-teal-strong">{L("Your doctor", "आपके डॉक्टर")}</p><p className="text-[17px] font-semibold text-ink">{single.name}</p>{single.designation && <p className="text-[13.5px] leading-snug text-body">{single.designation}</p>}</div>
-              </div>
-            ) : (
+            {single ? null /* one doctor: no doctor choice is shown (hospital request) */ : (
               <fieldset>
                 <legend className="label">{L("Doctor", "डॉक्टर")}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
