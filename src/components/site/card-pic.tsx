@@ -3,7 +3,15 @@ import manifest from "@/content/media-manifest.json";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
-const MEDIA = manifest as Record<string, { width?: number }>;
+const MEDIA = manifest as Record<string, { width?: number; kind?: string }>;
+
+const mediaName = (src: string | null | undefined) => (src ? /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+$/.exec(src)?.[1] : undefined);
+
+/** True for public-domain / CC0 reference photographs (not taken at the hospital). */
+export function isLicensed(src: string | null | undefined): boolean {
+  const n = mediaName(src);
+  return Boolean(n && MEDIA[n]?.kind === "licensed");
+}
 
 /** Stock pictures the hospital asked not to show (they look artificial). */
 const REJECTED = new Set(["illus-nose-exam"]);
@@ -12,10 +20,10 @@ const REJECTED = new Set(["illus-nose-exam"]);
     until it is blurry, and the rejected stock pictures. */
 export function isWeakImage(src: string | null | undefined): boolean {
   if (!src) return true;
-  const m = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+$/.exec(src);
-  if (!m) return false;
-  if (REJECTED.has(m[1]!)) return true;
-  const w = MEDIA[m[1]!]?.width;
+  const n = mediaName(src);
+  if (!n) return false;
+  if (REJECTED.has(n)) return true;
+  const w = MEDIA[n]?.width;
   return typeof w === "number" && w < 600;
 }
 

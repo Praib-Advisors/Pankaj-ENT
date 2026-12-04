@@ -523,5 +523,95 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/DSC_4380.JPG",
     "alt": "Operation table and surgical lights in the ENT operation theatre"
+  },
+  "lic-septoplasty-surgery": {
+    "src": "/media/lic-septoplasty-surgery.webp",
+    "width": 1920,
+    "height": 1371,
+    "kind": "licensed",
+    "source": "https://commons.wikimedia.org/wiki/File:US_Navy_110308-N-7491B-039_Surgical_technician_Arnie_Bermudez,_left,_assists_Cmdr._Alexander_E._Stewart,_a_rhinologist,_during_a_septoplasty_and_tu.jpg",
+    "license": "Public domain",
+    "author": "U.S. Navy photo by Mass Communication Specialist Seaman Joseph A. Boomhower",
+    "alt": "ENT surgeons performing a septoplasty in an operating room"
+  },
+  "lic-allergy-skin-prick-test": {
+    "src": "/media/lic-allergy-skin-prick-test.webp",
+    "width": 1920,
+    "height": 1615,
+    "kind": "licensed",
+    "source": "https://commons.wikimedia.org/wiki/File:Skin_prick_testing_for_allergies.jpg",
+    "license": "Public domain",
+    "author": "National Institutes of Health (NIH)",
+    "alt": "Skin prick allergy test on the forearm"
+  },
+  "lic-tonsillectomy-surgery": {
+    "src": "/media/lic-tonsillectomy-surgery.webp",
+    "width": 1920,
+    "height": 1280,
+    "kind": "licensed",
+    "source": "https://commons.wikimedia.org/wiki/File:379th_EMDS_performs_tonsillectomy_(8829485).jpg",
+    "license": "Public domain",
+    "author": "U.S. Air Force AFCENT by Airman 1st Class Robert Nichols",
+    "alt": "Surgical team performing a tonsillectomy"
+  },
+  "lic-speech-language-assessment": {
+    "src": "/media/lic-speech-language-assessment.webp",
+    "width": 1920,
+    "height": 1280,
+    "kind": "licensed",
+    "source": "https://commons.wikimedia.org/wiki/File:Education_and_Developmental_Intervention_Services_(8174549).jpg",
+    "license": "Public domain",
+    "author": "U.S. Air Force 31FWPA by Airman 1st Class Hannah Stubblefield",
+    "alt": "Speech-language pathologist using a picture book in a language assessment"
+  },
+  "lic-cpap-machine": {
+    "src": "/media/lic-cpap-machine.webp",
+    "width": 1920,
+    "height": 887,
+    "kind": "licensed",
+    "source": "https://commons.wikimedia.org/wiki/File:CPAP_machine.jpg",
+    "license": "CC0",
+    "author": "Mnalis",
+    "alt": "CPAP machine with mask and breathing tube used to treat sleep apnoea"
+  },
+  "web-throat-examination": {
+    "src": "/media/web-throat-examination.webp",
+    "width": 830,
+    "height": 590,
+    "kind": "website",
+    "source": "assets/originals/treatments/2263-What-Does-Throat-Surgery-Treat.webp",
+    "alt": "ENT doctor examining a patient's throat"
+  },
+  "web-neck-examination": {
+    "src": "/media/web-neck-examination.webp",
+    "width": 830,
+    "height": 620,
+    "kind": "website",
+    "source": "assets/originals/treatments/2439-Who-Needs-Neck-Cancer-Surgery.webp",
+    "alt": "Doctor examining a patient's neck"
+  },
+  "web-rhinoplasty-consultation": {
+    "src": "/media/web-rhinoplasty-consultation.webp",
+    "width": 830,
+    "height": 590,
+    "kind": "website",
+    "source": "assets/originals/treatments/2198-What-Does-Nose-Surgery-Treat.webp",
+    "alt": "Nose being marked during a rhinoplasty consultation"
+  },
+  "web-sinus-pain": {
+    "src": "/media/web-sinus-pain.webp",
+    "width": 1920,
+    "height": 762,
+    "kind": "website",
+    "source": "assets/originals/educational/3743-Is-Sinus-Curable-Without-Surgery_-ENT-Treatments-That-Work-1.webp",
+    "alt": "Man pressing the bridge of his nose because of sinus pain"
+  },
+  "web-laser-unit-ot": {
+    "src": "/media/web-laser-unit-ot.webp",
+    "width": 850,
+    "height": 600,
+    "kind": "website",
+    "source": "assets/originals/treatments/3431-What-Does-Laser-Surgery-Treat_.webp",
+    "alt": "Surgical laser unit in the operation theatre of Pankaj ENT Hospital"
   }
 }

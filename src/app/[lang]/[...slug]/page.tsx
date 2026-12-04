@@ -14,7 +14,7 @@ import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
 import { Icon } from "@/components/ui/icon";
 import { TreatmentArt } from "@/components/site/banner-art";
-import { isWeakImage } from "@/components/site/card-pic";
+import { isWeakImage, isLicensed } from "@/components/site/card-pic";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { LegalPage, legalDoc } from "./legal";
 
@@ -62,6 +62,8 @@ export default async function TreatmentPage({ params }: Params) {
   const heroImg = isStock(tr.hero_image) ? null : (tr.hero_image ?? null);
   const showCard = Boolean(tr.card_image && tr.card_image !== tr.hero_image && !isStock(tr.card_image));
   const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
+  const shortTitle = pick(tr, "short_title", lang);
+  const photoAlt = hi ? `पंकज ईएनटी अस्पताल में ${shortTitle}` : `${shortTitle} at Pankaj ENT Hospital`;
   const kindLabel = { treatment: hi ? "उपचार" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 
   return (
@@ -71,7 +73,7 @@ export default async function TreatmentPage({ params }: Params) {
         { "@context": "https://schema.org", "@type": "MedicalWebPage", name: tr.title, url: `${base}${h(`/${tr.slug}/`)}`, description: tr.summary, inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: tr.short_title }, publisher: { "@id": `${base}/#hospital` } },
         ...(faqs.length ? [faqJsonLd(faqs)] : []),
       ]} />
-      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} caption={heroImg && tr.image_is_representative === 1 ? t.common.representative : undefined} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative ? "" : `${tr.short_title} at Pankaj ENT Hospital`} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
+      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative || isLicensed(heroImg) ? "" : photoAlt} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
 
       <div className="container-x mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
         <article className="min-w-0">
@@ -81,8 +83,8 @@ export default async function TreatmentPage({ params }: Params) {
           </div>
           {showCard && tr.card_image && (
             <figure className="reveal relative mb-10 aspect-[16/8] overflow-hidden rounded-[16px]">
-              <Image src={tr.card_image} alt={tr.image_is_representative ? `${tr.short_title} (representative image)` : `${tr.short_title} at Pankaj ENT Hospital`} fill sizes="(min-width:1024px) 860px, 100vw" className="object-cover" />
-              {tr.image_is_representative === 1 && <figcaption className="absolute bottom-3 left-3 rounded bg-black/60 px-2.5 py-1 text-[12px] text-white">{t.common.representative}</figcaption>}
+              <Image src={tr.card_image} alt={tr.image_is_representative || isLicensed(tr.card_image) ? shortTitle : photoAlt} fill sizes="(min-width:1024px) 860px, 100vw" className="object-cover" />
+              
             </figure>
           )}
           <TreatmentBody sections={tr.body.sections} />

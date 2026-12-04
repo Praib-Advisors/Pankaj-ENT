@@ -115,7 +115,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
           <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-navy-deep px-5 py-2.5 text-center text-[13px] text-white/75 md:text-[13.5px]">
             <Sparkles className="size-3.5 shrink-0 text-teal" aria-hidden />
             <span>{hi ? "डिज़ाइन एवं विकास" : "Designed & Developed by"}</span>
-            <a href="https://www.praibadvisorsllp.com" target="_blank" rel="noopener" aria-label="Praib Advisors LLP (opens in a new tab)"
+            <a href="https://praibadvisors.com/" target="_blank" rel="noopener" aria-label="Praib Advisors LLP (opens in a new tab)"
               className="group inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-0.5 font-semibold tracking-wide text-white ring-1 ring-white/20 transition-all hover:bg-teal hover:text-navy hover:ring-teal">
               Praib Advisors LLP
               <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />

@@ -22,8 +22,9 @@ export interface TreatmentSeed {
   summary: string;
   summaryHi: string;
   icon: string;
-  heroImage: string;
-  cardImage: string;
+  /** null: no photograph that shows this service, so pages draw artwork instead (see docs/speciality-image-audit.md). */
+  heroImage: string | null;
+  cardImage: string | null;
   representative: boolean;
   video?: string;
   seoTitle: string;
@@ -49,9 +50,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Evaluation and surgical treatment for chronic ear discharge, eardrum perforation, mastoid disease and conductive hearing loss.",
     summaryHi: "लगातार कान बहना, कान के पर्दे में छेद, मास्टॉयड रोग और सुनने की समस्या के लिए जाँच एवं सर्जिकल उपचार।",
     icon: "ear",
-    heroImage: "/media/ot-ear-surgery.webp",
+    heroImage: "/media/ot-microscope-surgery.webp",
     cardImage: "/media/ot-microscope-surgery.webp",
-    representative: false,
+    representative: true,
     video: "/media/video/csom-ear-discharge.mp4",
     seoTitle: "Ear Surgery in Lucknow | Tympanoplasty, Mastoidectomy | Pankaj ENT Hospital",
     seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: evaluation and treatment for chronic ear discharge (CSOM), eardrum perforation, mastoid infection and conductive hearing loss.",
@@ -119,8 +120,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Endoscopic evaluation and surgery for deviated nasal septum, chronic sinusitis and nasal polyps.",
     summaryHi: "नाक की हड्डी टेढ़ी होना, पुराना साइनस और नाक के पॉलिप के लिए एंडोस्कोपिक जाँच एवं सर्जरी।",
     icon: "wind",
-    heroImage: "/media/photo-ot-ready.webp",
-    cardImage: "/media/photo-ot-ready.webp",
+    heroImage: "/media/lic-septoplasty-surgery.webp",
+    cardImage: "/media/lic-septoplasty-surgery.webp",
     representative: true,
     video: "/media/video/ent-endoscopy.mp4",
     seoTitle: "Nose & Sinus Surgery in Lucknow | Septoplasty, FESS | Pankaj ENT Hospital",
@@ -185,9 +186,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Evaluation and surgery for recurrent tonsillitis, vocal cord lesions and structural throat conditions affecting swallowing, voice or breathing.",
     summaryHi: "बार-बार टॉन्सिल, स्वर तंत्र की गांठ और निगलने, आवाज़ या साँस को प्रभावित करने वाली गले की समस्याओं की जाँच एवं सर्जरी।",
     icon: "mic",
-    heroImage: "/media/ot-throat-surgery.webp",
-    cardImage: "/media/ot-throat-surgery.webp",
-    representative: false,
+    heroImage: "/media/lic-tonsillectomy-surgery.webp",
+    cardImage: "/media/lic-tonsillectomy-surgery.webp",
+    representative: true,
     seoTitle: "Throat Surgery in Lucknow | Tonsillectomy, Microlaryngeal Surgery | Pankaj ENT Hospital",
     seoDescription: "Tonsillectomy, microlaryngeal and laryngeal procedures at Pankaj ENT Hospital, Lucknow, planned after endoscopic throat evaluation.",
     sections: [
@@ -247,8 +248,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "CO₂ laser-assisted procedures for selected vocal cord lesions, throat growths and nasal soft-tissue obstructions.",
     summaryHi: "चुनिंदा स्वर तंत्र की गांठ, गले की वृद्धि और नाक की रुकावट के लिए CO₂ लेज़र आधारित प्रक्रियाएँ।",
     icon: "zap",
-    heroImage: "/media/photo-ot-lights.webp",
-    cardImage: "/media/photo-ot-lights.webp",
+    heroImage: "/media/web-laser-unit-ot.webp",
+    cardImage: "/media/web-laser-unit-ot.webp",
     representative: false,
     seoTitle: "Laser ENT Surgery in Lucknow | CO2 Laser Microlaryngeal Surgery | Pankaj ENT Hospital",
     seoDescription: "Laser-assisted ENT procedures at Pankaj ENT Hospital, Lucknow, for selected vocal cord, throat and nasal conditions after endoscopic evaluation.",
@@ -303,7 +304,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     icon: "shield-plus",
     heroImage: "/media/ot-head-neck-surgery.webp",
     cardImage: "/media/ot-head-neck-surgery.webp",
-    representative: false,
+    representative: true,
     seoTitle: "Head & Neck Cancer Surgery in Lucknow | Neck Lump Evaluation | Pankaj ENT Hospital",
     seoDescription: "Evaluation of persistent neck lumps (FNAC, imaging, endoscopy) and surgical management of confirmed head and neck tumours at Pankaj ENT Hospital, Lucknow.",
     sections: [
@@ -361,7 +362,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     icon: "droplets",
     heroImage: "/media/sialendoscopy-procedure.webp",
     cardImage: "/media/sialendoscopy-procedure.webp",
-    representative: false,
+    representative: true,
     seoTitle: "Sialendoscopy in Lucknow | Salivary Gland Stone Treatment | Pankaj ENT Hospital",
     seoDescription: "Sialendoscopy at Pankaj ENT Hospital, Lucknow: endoscopic evaluation and treatment of salivary gland blockage, stones and duct narrowing.",
     sections: [
@@ -665,9 +666,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Assessment and therapy for speech, language, voice and swallowing difficulties in children and adults, including rehabilitation after cochlear implantation.",
     summaryHi: "बच्चों और वयस्कों में बोलने, भाषा, आवाज़ और निगलने की कठिनाइयों का मूल्यांकन व थेरेपी, कॉक्लियर इम्प्लांट के बाद पुनर्वास सहित।",
     icon: "messages-square",
-    heroImage: "/media/illus-ent-exam-child.webp",
-    cardImage: "/media/photo-hearing-aid-counselling.webp",
-    representative: false,
+    heroImage: "/media/lic-speech-language-assessment.webp",
+    cardImage: "/media/lic-speech-language-assessment.webp",
+    representative: true,
     video: "/media/video/speech-therapy.mp4",
     seoTitle: "Speech Therapy in Lucknow | Auditory Verbal Training | Pankaj ENT Hospital",
     seoDescription: "Speech and language therapy and auditory verbal training for children and adults at Pankaj ENT Hospital, Lucknow.",
@@ -710,8 +711,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     summaryHi: "नाक की एलर्जी (एलर्जिक राइनाइटिस) और संबंधित साइनस लक्षणों की जाँच एवं प्रबंधन।",
     icon: "flower-2",
     heroImage: "/media/photo-allergy-exam.webp",
-    cardImage: "/media/photo-allergy-exam.webp",
-    representative: true,
+    cardImage: "/media/lic-allergy-skin-prick-test.webp",
+    representative: false,
     seoTitle: "Allergy Clinic in Lucknow | Allergic Rhinitis | Pankaj ENT Hospital",
     seoDescription: "Nasal allergy (allergic rhinitis) evaluation and management at Pankaj ENT Hospital, Alambagh, Lucknow.",
     sections: [
@@ -749,8 +750,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Diagnostic endoscopy of the ear, nose, sinuses, throat and voice box using an HD camera system.",
     summaryHi: "एचडी कैमरा सिस्टम से कान, नाक, साइनस, गले और स्वर तंत्र की नैदानिक एंडोस्कोपी।",
     icon: "scan-eye",
-    heroImage: "/media/photo-endoscopy-tower.webp",
-    cardImage: "/media/photo-endoscopy-tower.webp",
+    heroImage: "/media/photo-endoscopy-unit.webp",
+    cardImage: "/media/photo-endoscopy-unit.webp",
     representative: false,
     video: "/media/video/ent-endoscopy.mp4",
     seoTitle: "ENT Endoscopy in Lucknow | Nasal & Laryngeal Endoscopy | Pankaj ENT Hospital",
@@ -793,9 +794,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Evaluation and treatment of acute, recurrent and chronic sinusitis, including endoscopic sinus surgery (FESS) when medicines are not enough.",
     summaryHi: "तीव्र, बार-बार और पुराने साइनसाइटिस की जाँच व उपचार, दवाओं से लाभ न होने पर एंडोस्कोपिक साइनस सर्जरी (FESS) सहित।",
     icon: "wind",
-    heroImage: "/media/photo-ot-close.webp",
-    cardImage: "/media/photo-ot-close.webp",
-    representative: false,
+    heroImage: "/media/web-sinus-pain.webp",
+    cardImage: "/media/web-sinus-pain.webp",
+    representative: true,
     seoTitle: "Sinusitis Treatment & Sinus Surgery (FESS) in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Sinusitis evaluation with nasal endoscopy and, when needed, endoscopic sinus surgery (FESS) at Pankaj ENT Hospital, Alambagh, Lucknow.",
     sections: [
@@ -847,9 +848,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "Surgery to change the shape of the nose or correct breathing problems from its structure, planned after a detailed consultation.",
     summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या ठीक करने हेतु सर्जरी, विस्तृत परामर्श के बाद नियोजित।",
     icon: "wind",
-    heroImage: "/media/photo-head-light-exam.webp",
-    cardImage: "/media/photo-head-light-exam.webp",
-    representative: false,
+    heroImage: "/media/web-rhinoplasty-consultation.webp",
+    cardImage: "/media/web-rhinoplasty-consultation.webp",
+    representative: true,
     seoTitle: "Rhinoplasty (Cosmetic & Functional Nose Surgery) in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Consultation for cosmetic and functional rhinoplasty at Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
     sections: [
@@ -895,9 +896,9 @@ export const TREATMENTS: TreatmentSeed[] = [
     summary: "ENT evaluation of snoring and obstructive sleep apnea to find where the airway narrows, with sleep study and treatment planning.",
     summaryHi: "खर्राटे और ऑब्सट्रक्टिव स्लीप एपनिया की ईएनटी जाँच, ताकि पता चले कि साँस का मार्ग कहाँ संकरा होता है, स्लीप स्टडी और उपचार योजना सहित।",
     icon: "wind",
-    heroImage: "/media/photo-consultation.webp",
-    cardImage: "/media/photo-consultation.webp",
-    representative: false,
+    heroImage: "/media/lic-cpap-machine.webp",
+    cardImage: "/media/lic-cpap-machine.webp",
+    representative: true,
     seoTitle: "Snoring & Sleep Apnea Treatment in Lucknow | ENT Evaluation | Pankaj ENT Hospital",
     seoDescription: "Evaluation of snoring and obstructive sleep apnea at Pankaj ENT Hospital, Lucknow: ENT examination, sleep study and treatment options.",
     sections: [

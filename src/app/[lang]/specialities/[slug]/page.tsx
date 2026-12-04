@@ -54,7 +54,7 @@ export default async function SpecialityPage({ params }: Params) {
           {items.map((x) => (
             <li key={x.slug} className="reveal">
               <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                <div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" />{x.image_is_representative === 1 && !isWeakImage(x.card_image) && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{t.common.representative}</span>}</div>
+                <div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
                 <div className="flex flex-1 flex-col p-5">
                   <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-teal-strong"><Icon name={x.icon} className="size-4" />{kinds[x.kind]}</span>
                   <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>

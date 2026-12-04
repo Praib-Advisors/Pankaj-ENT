@@ -55,9 +55,9 @@ export const FEATURE_FLAGS: Array<{ key: string; enabled: boolean; description: 
 
 export const SPECIALITIES = [
   { slug: "ear-hearing-balance", name: "Ear, Hearing & Balance", nameHi: "कान, श्रवण एवं संतुलन", icon: "ear", image: "/media/photo-ent-examination.webp", summary: "Ear surgery, hearing tests, hearing aids, cochlear implants and vertigo evaluation.", summaryHi: "कान की सर्जरी, श्रवण जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट और वर्टिगो जाँच।" },
-  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक एवं साइनस", icon: "wind", image: "/media/photo-endoscopy-unit.webp", summary: "Nasal endoscopy, septoplasty, sinus surgery and allergy care.", summaryHi: "नाक की एंडोस्कोपी, सेप्टोप्लास्टी, साइनस सर्जरी और एलर्जी देखभाल।" },
-  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ एवं वाणी", icon: "mic-vocal", image: "/media/photo-consultation-room.webp", summary: "Tonsil and laryngeal surgery, laser procedures, voice clinic and speech therapy.", summaryHi: "टॉन्सिल व स्वर तंत्र सर्जरी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी।" },
-  { slug: "head-neck", name: "Head & Neck", nameHi: "सिर एवं गर्दन", icon: "shield-plus", image: "/media/photo-operation-theatre.webp", summary: "Neck lump evaluation, head and neck tumour surgery and salivary gland procedures.", summaryHi: "गर्दन की गांठ की जाँच, सिर-गर्दन ट्यूमर सर्जरी और लार ग्रंथि प्रक्रियाएँ।" },
+  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक एवं साइनस", icon: "wind", image: "/media/photo-allergy-exam.webp", summary: "Nasal endoscopy, septoplasty, sinus surgery and allergy care.", summaryHi: "नाक की एंडोस्कोपी, सेप्टोप्लास्टी, साइनस सर्जरी और एलर्जी देखभाल।" },
+  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ एवं वाणी", icon: "mic-vocal", image: "/media/web-throat-examination.webp", summary: "Tonsil and laryngeal surgery, laser procedures, voice clinic and speech therapy.", summaryHi: "टॉन्सिल व स्वर तंत्र सर्जरी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी।" },
+  { slug: "head-neck", name: "Head & Neck", nameHi: "सिर एवं गर्दन", icon: "shield-plus", image: "/media/web-neck-examination.webp", summary: "Neck lump evaluation, head and neck tumour surgery and salivary gland procedures.", summaryHi: "गर्दन की गांठ की जाँच, सिर-गर्दन ट्यूमर सर्जरी और लार ग्रंथि प्रक्रियाएँ।" },
 ];
 
 export const DOCTORS = [

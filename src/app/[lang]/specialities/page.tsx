@@ -1,4 +1,4 @@
-import { CardPic, isWeakImage } from "@/components/site/card-pic";
+import { CardPic } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -44,7 +44,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
                 {items.map((x) => (
                   <li key={x.slug} className="reveal">
                     <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                      <div className="relative aspect-[16/8] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 420px, 100vw" className="transition-transform duration-500 group-hover:scale-105" />{x.image_is_representative === 1 && !isWeakImage(x.card_image) && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{t.common.representative}</span>}</div>
+                      <div className="relative aspect-[16/8] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 420px, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
                       <div className="flex flex-1 flex-col p-5">
                         <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{kinds[x.kind]}</span>
                         <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>
