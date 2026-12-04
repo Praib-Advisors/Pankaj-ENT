@@ -38,7 +38,7 @@ describe("crypto helpers", () => {
   it("references are non-sequential, unambiguous and dated", () => {
     const refs = new Set(Array.from({ length: 200 }, () => appointmentReference("2026-12-03")));
     expect(refs.size).toBeGreaterThan(195);
-    for (const r of refs) expect(r).toMatch(/^PEH-261203-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/);
+    for (const r of refs) expect(r).toMatch(/^PENT-20261203-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/);
   });
 });
 

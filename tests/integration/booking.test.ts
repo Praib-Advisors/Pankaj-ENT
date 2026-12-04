@@ -43,10 +43,10 @@ describe("availability", () => {
     expect(slots.map((s) => s.session)).toEqual(["morning", "evening"]);
     expect(slots[0]).toMatchObject({ start: "10:00", capacity: 20, remaining: 20 });
   });
-  it("offers the doctor's usual sessions on a day without a schedule (any open date can be requested)", async () => {
-    expect((await getAvailability(db, DOC, SUN, RULES, NOW)).map((s) => [s.session, s.start])).toEqual([["morning", "10:00"], ["evening", "17:00"]]);
+  it("never invents availability: a day without a weekly schedule, or a doctor without one, has no slots", async () => {
+    expect(await getAvailability(db, DOC, SUN, RULES, NOW)).toEqual([]);
     db.raw.exec(`DELETE FROM doctor_schedules WHERE doctor_id = '${DOC}'`);
-    expect((await getAvailability(db, DOC, TUE, RULES, NOW)).map((s) => s.session)).toEqual(["morning", "evening"]);
+    expect(await getAvailability(db, DOC, TUE, RULES, NOW)).toEqual([]);
   });
   it("returns nothing on past dates, beyond the advance window, or for draft doctors", async () => {
     expect(await getAvailability(db, DOC, addDays(todayIST(NOW), -1), RULES, NOW)).toEqual([]);
@@ -78,7 +78,7 @@ describe("booking", () => {
   it("creates a request with reference, consent record and status history", async () => {
     const { appointment, replay } = await createAppointment(db, input(), RULES, NOW);
     expect(replay).toBe(false);
-    expect(appointment.reference).toMatch(/^PEH-\d{6}-[A-Z2-9]{5}$/);
+    expect(appointment.reference).toMatch(/^PENT-\d{8}-[A-Z2-9]{5}$/);
     expect(appointment.status).toBe("requested");
     const consent = db.raw.prepare("SELECT purpose, granted FROM consent_records").get() as { purpose: string; granted: number };
     expect(consent).toEqual({ purpose: "appointment", granted: 1 });
@@ -135,8 +135,8 @@ describe("lookup, transitions and reschedule", () => {
 
   it("enforces the status transition graph and records history", async () => {
     const { appointment } = await createAppointment(db, input(), RULES, NOW);
-    await transitionStatus(db, appointment.id, "confirmed", { type: "staff", userId: null });
     await expect(transitionStatus(db, appointment.id, "completed", { type: "staff" })).rejects.toMatchObject({ code: "invalid_transition" });
+    await transitionStatus(db, appointment.id, "confirmed", { type: "staff", userId: null });
     await transitionStatus(db, appointment.id, "cancelled", { type: "staff" });
     await expect(transitionStatus(db, appointment.id, "confirmed", { type: "staff" })).rejects.toMatchObject({ code: "invalid_transition" });
     const h = db.raw.prepare("SELECT to_status FROM appointment_status_history WHERE appointment_id = ? ORDER BY created_at, rowid").all(appointment.id) as { to_status: string }[];

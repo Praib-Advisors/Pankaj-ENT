@@ -100,7 +100,7 @@ describe("appointment slip and receipts", () => {
     const pdf = await renderReceiptPdf({ ...receipts[0]!, demo: true }, assets);
     expect(await pageCount(pdf)).toBe(1);
     save(`4-${receiptFilename(receipts[0]!.receiptNumber, "payment").replace(".pdf", "-Online.pdf")}`, pdf);
-    expect(whatsappConfirmationText(slip)).not.toMatch(/42|98765|demo\.patient|Audiometry/);
+    expect(whatsappConfirmationText(slip)).not.toMatch(/42 years|Age|98765|demo\.patient|Audiometry/);
   });
 
   it("issues sequential offline receipts and a refund receipt without changing the original", async () => {

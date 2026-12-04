@@ -34,12 +34,22 @@ export async function createOrder(db: Db, creds: Pick<PaymentCreds, "keyId" | "k
   if (["refunded", "partially_refunded"].includes(appt.payment_status)) throw new PaymentError("not_payable", "This appointment has a refund on record. Please contact the hospital.");
   const open = await db.prepare("SELECT id, provider_order_id, amount_paise FROM payment_orders WHERE appointment_id = ? AND status IN ('created','attempted') ORDER BY created_at DESC LIMIT 1").bind(appt.id).first<{ id: string; provider_order_id: string; amount_paise: number }>();
   if (open && open.amount_paise === appt.fee_paise) return { orderId: open.provider_order_id, amountPaise: open.amount_paise, keyId: creds.keyId };
-  const idem = await sha256Hex(`${appt.id}:${appt.fee_paise}:${Math.floor(Date.now() / 60000)}`);
+  // One key per attempt number: a retry after a failed payment gets a new order; two simultaneous first attempts share a key,
+  // so only one order is stored and the other request returns it.
+  const attempts = (await db.prepare("SELECT COUNT(*) AS n FROM payment_orders WHERE appointment_id = ?").bind(appt.id).first<{ n: number }>())?.n ?? 0;
+  const idem = await sha256Hex(`${appt.id}:${appt.fee_paise}:${attempts}`);
   const r = await fetchImpl(`${creds.apiBase ?? RZP_API}/orders`, { method: "POST", headers: { Authorization: basic(creds.keyId, creds.keySecret), "Content-Type": "application/json" }, body: JSON.stringify({ amount: appt.fee_paise, currency: "INR", receipt: appt.reference, notes: { appointment: appt.reference } }) });
   const j = (await r.json().catch(() => ({}))) as { id?: string; amount?: number; error?: { description?: string } };
   if (!r.ok || !j.id) throw new PaymentError("provider_error", j.error?.description ?? "Payment provider error");
   if (j.amount !== undefined && j.amount !== appt.fee_paise) throw new PaymentError("provider_error", "The payment provider returned a different amount.");
-  await db.prepare("INSERT INTO payment_orders (id, appointment_id, amount_paise, provider_order_id, idempotency_key) VALUES (?, ?, ?, ?, ?)").bind(crypto.randomUUID(), appt.id, appt.fee_paise, j.id, idem).run();
+  try {
+    await db.prepare("INSERT INTO payment_orders (id, appointment_id, amount_paise, provider_order_id, idempotency_key) VALUES (?, ?, ?, ?, ?)").bind(crypto.randomUUID(), appt.id, appt.fee_paise, j.id, idem).run();
+  } catch (e) {
+    if (!String((e as Error).message).includes("UNIQUE")) throw e;
+    const winner = await db.prepare("SELECT provider_order_id, amount_paise FROM payment_orders WHERE idempotency_key = ?").bind(idem).first<{ provider_order_id: string; amount_paise: number }>();
+    if (winner) return { orderId: winner.provider_order_id, amountPaise: winner.amount_paise, keyId: creds.keyId };
+    throw e;
+  }
   // A pay-at-hospital booking that opens checkout stays "Unpaid" until a payment is verified.
   await db.prepare("UPDATE appointments SET payment_status = 'pending', updated_at = ? WHERE id = ? AND payment_status IN ('not_required','failed') AND COALESCE(payment_method, '') <> 'hospital'").bind(nowISO(), appt.id).run();
   return { orderId: j.id, amountPaise: appt.fee_paise, keyId: creds.keyId };
