@@ -54,6 +54,7 @@ for (const lang of ["en", "hi"] as const) {
       await expect(page.locator("#bk-phone-e")).toBeVisible();
       const phone = phoneNo();
       await page.fill("#bk-phone", phone);
+      await form(page).getByText(hi ? "डॉक्टर, विज़िट का प्रकार, संदेश (वैकल्पिक)" : "Doctor, visit type, message (optional)").click();
       await form(page).getByText(hi ? "फॉलो-अप विज़िट" : "Follow-up visit").click();
       await page.fill("#bk-message", "PRIVATE-NOTE-ear-pain");
       await form(page).locator('input[type="checkbox"]').check();

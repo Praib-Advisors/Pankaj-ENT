@@ -24,9 +24,11 @@ const pillOff = "border-lavender-2 bg-white text-ink hover:border-blue-2";
 const pillOn = "border-navy bg-navy text-white";
 const waButton = "btn-pill w-full justify-center bg-[#0f7a41] text-white hover:bg-[#0c6636]";
 
-export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen, phone, phoneDisplay, whatsapp, entryPoint }: {
+export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen, phone, phoneDisplay, whatsapp, entryPoint, autoDate = false }: {
   lang: Lang; options: BookingOptions; preselect: Preselect; advanceDays: number; bookingOpen: boolean;
   phone: string; phoneDisplay: string; whatsapp: string; entryPoint?: string;
+  /** Starts on tomorrow's date so the time buttons are ready at once (booking page). */
+  autoDate?: boolean;
 }) {
   const hi = lang === "hi";
   const L = (en: string, h: string) => (hi ? h : en);
@@ -52,7 +54,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
   const captcha = useTurnstile(lang);
 
   // Dates depend on the visitor's clock, so they are filled in after hydration.
-  useEffect(() => { queueMicrotask(() => { idem.current = newKey(); setToday(istToday()); }); }, []);
+  useEffect(() => { queueMicrotask(() => { idem.current = newKey(); setToday(istToday()); if (autoDate) setDate(addDays(istToday(), 1)); }); }, [autoDate]);
   const days = useMemo(() => (today ? Array.from({ length: Math.min(advanceDays, 60) + 1 }, (_, i) => addDays(today, i)) : []), [today, advanceDays]);
 
   useEffect(() => {
@@ -123,7 +125,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
   }
 
   function another() {
-    idem.current = newKey(); setSaved(null); setCopied(false); setDate(""); setTime(""); setAvailability(null); setErrors({});
+    idem.current = newKey(); setSaved(null); setCopied(false); setDate(autoDate ? addDays(istToday(), 1) : ""); setTime(""); setAvailability(null); setErrors({});
     setForm({ name: "", age: "", phone: "", visitType: "new", message: "", consent: false, website: "" });
   }
 
@@ -162,7 +164,9 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         <section className="mt-6 rounded-[12px] bg-page p-4" aria-labelledby="wa-h">
           <h3 id="wa-h" className="text-[16px] font-semibold text-ink">{L("Send it on WhatsApp (optional)", "व्हाट्सऐप पर भेजें (वैकल्पिक)")}</h3>
           <p className="mt-1 text-[14px] leading-6">{L("Your request is already saved. WhatsApp opens with this message; review it and press send yourself.", "आपका अनुरोध सहेजा जा चुका है। व्हाट्सऐप इस संदेश के साथ खुलेगा; जाँचकर स्वयं भेजें।")}</p>
-          <pre className="mt-3 whitespace-pre-wrap break-words rounded-[10px] border border-lavender-2 bg-white p-3 font-sans text-[13.5px] leading-6 text-ink" data-testid="wa-preview">{message}</pre>
+          <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-medium text-navy">{L("See the message", "संदेश देखें")}</summary>
+            <pre className="whitespace-pre-wrap break-words rounded-[10px] border border-lavender-2 bg-white p-3 font-sans text-[13.5px] leading-6 text-ink" data-testid="wa-preview">{message}</pre>
+          </details>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <a href={whatsappUrl(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={waButton} data-testid="wa-continue"><WhatsAppIcon className="size-5" />{L("Continue on WhatsApp", "व्हाट्सऐप पर जारी रखें")}</a>
             <button type="button" className="btn-pill outline w-full justify-center" onClick={() => { navigator.clipboard?.writeText(message).then(() => setCopied(true), () => setCopied(false)); }}><Copy className="size-4" aria-hidden />{copied ? L("Copied", "कॉपी हो गया") : L("Copy message", "संदेश कॉपी करें")}</button>
@@ -184,11 +188,25 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
 
   return (
     <div className="card min-w-0 p-5 md:p-8">
-      <h2 className="text-[22px] font-semibold text-ink md:text-[24px]">{L("Request an appointment", "अपॉइंटमेंट का अनुरोध करें")}</h2>
-      <p className="mt-1 text-[14px] text-body">{L("No payment now. The hospital confirms your appointment.", "अभी कोई भुगतान नहीं। अपॉइंटमेंट की पुष्टि अस्पताल करता है।")}</p>
-      <form ref={formRef} onSubmit={submit} noValidate className="mt-5 space-y-4">
+      <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
         {apiError && <p role="alert" className="rounded-[8px] bg-[#fff1f1] p-3 text-[14.5px] text-[#9b1c1c]">{apiError}</p>}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label htmlFor="bk-name" className="label">{L("Patient's full name", "मरीज़ का पूरा नाम")} *</label>
+          <input id="bk-name" className="field" autoComplete="name" maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} {...aria("name")} />
+          {err("name")}
+        </div>
+        <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
+          <div>
+            <label htmlFor="bk-age" className="label">{L("Age", "आयु")} *</label>
+            <input id="bk-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "वर्ष")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
+            {err("age")}
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="bk-phone" className="label">{L("Mobile number", "मोबाइल नंबर")} *</label>
+            <input id="bk-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} placeholder={L("10-digit mobile", "10 अंकों का मोबाइल")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} {...aria("phone")} />
+            {err("phone")}
+          </div>
+        </div>
           <div className="min-w-0">
             <label htmlFor="bk-speciality" className="label">{L("Speciality", "विभाग / सेवा")}</label>
             <select id="bk-speciality" className="field" value={speciality} onChange={(e) => setSpeciality(e.target.value)}>
@@ -201,14 +219,6 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
               ))}
             </select>
           </div>
-          <div className="min-w-0">
-            <label htmlFor="bk-doctor" className="label">{L("Preferred doctor", "पसंदीदा डॉक्टर")}</label>
-            <select id="bk-doctor" className="field" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
-              <option value="any">{L("Any available doctor", "कोई भी उपलब्ध डॉक्टर")}</option>
-              {options.doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </div>
-        </div>
         <div>
           <label htmlFor="bk-date" className="label">{L("Preferred date", "पसंदीदा तारीख")} *</label>
           <select id="bk-date" className="field" value={date} onChange={(e) => setDate(e.target.value)} {...aria("date")}>
@@ -235,26 +245,19 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
               ))}
             </div>
           )}
-          {availability?.mode === "preference" && !noneOpen && <p className="mt-2 text-[13px] text-body">{L("This is your preference, not a confirmed slot. The hospital will confirm the exact time.", "यह आपकी पसंद है, पुष्ट समय नहीं। सटीक समय अस्पताल बताएगा।")}</p>}
+          {availability?.mode === "preference" && !noneOpen && <p className="mt-2 text-[13px] text-body">{L("The hospital will confirm the exact time.", "सटीक समय अस्पताल बताएगा।")}</p>}
           {err("window")}
         </fieldset>
-        <div>
-          <label htmlFor="bk-name" className="label">{L("Patient's full name", "मरीज़ का पूरा नाम")} *</label>
-          <input id="bk-name" className="field" autoComplete="name" maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} {...aria("name")} />
-          {err("name")}
-        </div>
-        <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
-          <div>
-            <label htmlFor="bk-age" className="label">{L("Age", "आयु")} *</label>
-            <input id="bk-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "वर्ष")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
-            {err("age")}
-          </div>
+        <details className="rounded-[12px] border border-lavender px-4 py-1" open={preselect.doctorId !== "any"}>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14.5px] font-medium text-navy">{L("Doctor, visit type, message (optional)", "डॉक्टर, विज़िट का प्रकार, संदेश (वैकल्पिक)")}</summary>
+          <div className="space-y-4 pb-3 pt-2">
           <div className="min-w-0">
-            <label htmlFor="bk-phone" className="label">{L("Mobile number", "मोबाइल नंबर")} *</label>
-            <input id="bk-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} placeholder={L("10-digit mobile", "10 अंकों का मोबाइल")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} {...aria("phone")} />
-            {err("phone")}
+            <label htmlFor="bk-doctor" className="label">{L("Preferred doctor", "पसंदीदा डॉक्टर")}</label>
+            <select id="bk-doctor" className="field" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+              <option value="any">{L("Any available doctor", "कोई भी उपलब्ध डॉक्टर")}</option>
+              {options.doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
           </div>
-        </div>
         <fieldset>
           <legend className="label">{L("Visit type", "विज़िट का प्रकार")}</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -269,14 +272,16 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         <div>
           <label htmlFor="bk-message" className="label">{L("Message (optional)", "संदेश (वैकल्पिक)")}</label>
           <textarea id="bk-message" className="field !min-h-[90px]" maxLength={500} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} {...aria("message")} />
-          <p className="mt-1 text-[13px] text-body">{L("Please do not include medical reports or detailed medical history.", "मेडिकल रिपोर्ट या विस्तृत चिकित्सा इतिहास न लिखें।")}</p>
+          <p className="mt-1 text-[13px] text-body">{L("Please do not include medical reports.", "मेडिकल रिपोर्ट न लिखें।")}</p>
           {err("message")}
         </div>
+          </div>
+        </details>
         <div className="hidden" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></label></div>
         <div>
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-6">
             <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#192273]" {...aria("consent")} />
-            <span>{L("I agree that Pankaj ENT Hospital may use these details to process this request and contact me by phone or WhatsApp.", "मैं सहमत हूँ कि पंकज ईएनटी अस्पताल इन विवरणों से अनुरोध संसाधित करे और मुझसे फ़ोन या व्हाट्सऐप पर संपर्क करे।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "गोपनीयता सूचना")}</Link></span>
+            <span>{L("The hospital may contact me by phone or WhatsApp about this request.", "इस अनुरोध के लिए अस्पताल मुझसे फ़ोन या व्हाट्सऐप पर संपर्क कर सकता है।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "गोपनीयता सूचना")}</Link></span>
           </label>
           {err("consent")}
         </div>
@@ -286,8 +291,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         </button>
       </form>
       <div className="mt-5 border-t border-lavender pt-5">
-        <p className="text-[12.5px] font-semibold uppercase tracking-wide text-teal-strong">{L("Rather talk now?", "अभी बात करना चाहते हैं?")}</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {call}
           <a href={whatsappUrl(whatsapp, L("Hello Pankaj ENT Hospital, I would like to book an appointment.", "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट बुक करना है।"))} target="_blank" rel="noopener noreferrer" className={waButton}><WhatsAppIcon className="size-5" />{L("Book on WhatsApp", "व्हाट्सऐप से बुक करें")}</a>
         </div>
