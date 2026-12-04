@@ -38,12 +38,12 @@ async function ensureWeeklyAvailability(page: Page) {
 }
 
 /** First date (≥ minOffset days ahead) with a free slot, from the public API. */
-async function freeSlot(request: APIRequestContext, minOffset = 2, skip = 0): Promise<{ date: string; start: string }> {
+async function freeSlot(request: APIRequestContext, minOffset = 2, skip = 0): Promise<{ date: string; start: string; startTime: string }> {
   for (let o = minOffset; o < 29; o++) {
     const date = istDay(o);
     const r = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${date}`)).json() as { slots?: { start: string; available: boolean }[] };
     const free = (r.slots ?? []).filter((s) => s.available);
-    if (free.length > skip) return { date, start: free[skip]!.start };
+    if (free.length > skip) return { date, start: free[skip]!.start, startTime: free[skip]!.start };
   }
   throw new Error("no free slot in the booking window");
 }
