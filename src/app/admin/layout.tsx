@@ -5,7 +5,7 @@ import "../globals.css";
 import { getCurrentStaff } from "@/lib/server/auth";
 import { RESOURCES } from "@/lib/server/admin-resources";
 import { logoutAction } from "./actions";
-import { LayoutDashboard, CalendarCheck, CalendarOff, Clock, LogOut, Globe, KeyRound, Stethoscope, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, CalendarCheck, CalendarOff, Clock, LogOut, Globe, KeyRound, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Pankaj ENT Admin" }, robots: { index: false, follow: false } };
@@ -14,7 +14,6 @@ export const dynamic = "force-dynamic";
 /** Day-to-day items shown directly in the menu; all other sections sit under "More options". */
 const DAILY = [
   { key: "enquiries", label: "Enquiries", icon: Inbox },
-  { key: "doctors", label: "Doctors", icon: Stethoscope },
   { key: "schedules", label: "Doctor schedules", icon: Clock },
   { key: "exceptions", label: "Holidays & leave", icon: CalendarOff },
 ];
@@ -58,7 +57,9 @@ function Menu({ permissions }: { permissions: Set<string> }) {
   const viewAppts = can("appointments.view_all") || can("appointments.view_own");
   const daily = DAILY.flatMap((d) => { const r = RESOURCES.find((x) => x.key === d.key); return r && can(r.perm) ? [d] : []; });
   const others = RESOURCES.filter((r) => !DAILY.some((d) => d.key === r.key) && can(r.perm));
-  const platform = [
+  // Website content and platform settings are handled by the site team (super admins), so hospital staff never see them.
+  const team = can("users.manage") || !viewAppts;
+  const platform = !team ? [] : [
     { href: "/admin/patients/", label: "Patients", show: can("patients.view") },
     ...others.map((r) => ({ href: `/admin/r/${r.key}/`, label: r.title, show: true })),
     { href: "/admin/media/", label: "Media library", show: can("media.manage") },
