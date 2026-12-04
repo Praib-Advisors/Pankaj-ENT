@@ -14,7 +14,7 @@ const STOP = new Set("a an the is are am i you we my me of to for in on at and o
 const tokenize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
 
 export function stripIdentifiers(s: string): string {
-  return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/\+?\d[\d\s-]{7,}\d/g, "[number]").replace(/PEH-\d{6}-[A-Z2-9]{5}/gi, "[reference]");
+  return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/\+?\d[\d\s-]{7,}\d/g, "[number]").replace(/(PENT-\d{8}|PEH-\d{6})-[A-Z2-9]{5}/gi, "[reference]");
 }
 
 export async function answer(db: Db, s: SiteSettings, message: string, lang: "en" | "hi", env: Partial<CloudflareEnv>): Promise<AssistantReply> {
