@@ -1,15 +1,15 @@
-// Patient portal authentication via mobile OTP. OTP delivery uses the approved SMS provider ONLY.
+// Sign-in by SMS one-time code, kept for later: OFF unless the patient_sms_otp feature is enabled (password sign-in is in accounts.ts).
+// OTP delivery uses the approved SMS provider ONLY.
 // Nothing is simulated: when the provider/template is not configured the request fails with a clear "unavailable" state.
 // In APP_ENV=development, setting OTP_DEV_ECHO=1 returns the code in the API response for local testing (never in staging/production).
 import type { Db } from "./db";
-import { hmacSha256Hex, randomToken, sha256Hex, safeEqual } from "./crypto";
+import { hmacSha256Hex, sha256Hex, safeEqual } from "./crypto";
 import { notify } from "./notify";
 import { rateLimit } from "./rate-limit";
 import { nowISO } from "../time";
+import { accountBySession, claimVerifiedAppointments, createSession, findAccount, revokeAllSessions } from "./accounts";
 
-export const PORTAL_COOKIE = "pent_portal";
 const OTP_TTL_MS = 10 * 60 * 1000;
-const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
 export type OtpRequestResult =
@@ -17,7 +17,7 @@ export type OtpRequestResult =
   | { ok: false; code: "unavailable" | "rate_limited" | "no_account"; message: string };
 
 export async function requestOtp(db: Db, env: Partial<CloudflareEnv>, flags: Record<string, boolean>, phone: string, secret: string, ipHash: string): Promise<OtpRequestResult> {
-  if (!flags.patient_portal) return { ok: false, code: "unavailable", message: "The patient portal is not enabled." };
+  if (!flags.patient_sms_otp) return { ok: false, code: "unavailable", message: "Sign-in by SMS code is not enabled. Please use your mobile number or email with your password." };
   if (!(await rateLimit(db, `otp-ip:${ipHash}`, 10, 3600)) || !(await rateLimit(db, `otp-phone:${await sha256Hex(phone)}`, 3, 3600))) return { ok: false, code: "rate_limited", message: "Too many code requests. Please try again later." };
   const dev = env.APP_ENV === "development" && env.OTP_DEV_ECHO === "1";
   // Check the provider BEFORE looking up the number: otherwise unregistered numbers get a false "sent" reply,
@@ -29,7 +29,7 @@ export async function requestOtp(db: Db, env: Partial<CloudflareEnv>, flags: Rec
     }
   }
   const dest = await hmacSha256Hex(secret, phone);
-  const known = await db.prepare("SELECT 1 AS x FROM patients WHERE phone = ? LIMIT 1").bind(phone).first();
+  const known = await db.prepare("SELECT 1 AS x FROM patients WHERE phone = ? UNION SELECT 1 FROM patient_accounts WHERE phone = ? LIMIT 1").bind(phone, phone).first();
   if (!known) {
     // Generic response avoids revealing which numbers have records.
     return { ok: true };
@@ -57,17 +57,24 @@ export async function verifyOtp(db: Db, phone: string, code: string, secret: str
   if (!safeEqual(await hmacSha256Hex(secret, `${ch.id}:${code}`), ch.code_hash)) return { ok: false };
   const consumed = await db.prepare("UPDATE otp_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL").bind(nowISO(), ch.id).run();
   if (consumed.meta.changes !== 1) return { ok: false };
-  const token = randomToken(32);
-  const now = Date.now();
-  await db.prepare("INSERT INTO patient_sessions (id, phone, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256Hex(token), phone, new Date(now).toISOString(), new Date(now + SESSION_TTL_MS).toISOString()).run();
-  void ip;
-  return { ok: true, token };
+  // A correct code proves ownership of the mobile number: sign in to (or create) the account for it.
+  const ts = nowISO();
+  let account = await findAccount(db, { phone });
+  if (account && account.status !== "active") return { ok: false };
+  if (!account) {
+    const known = await db.prepare("SELECT full_name FROM patients WHERE phone = ? ORDER BY updated_at DESC LIMIT 1").bind(phone).first<{ full_name: string }>();
+    await db.prepare("INSERT INTO patient_accounts (id, full_name, phone, phone_verified_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), known?.full_name ?? "Patient", phone, ts, ts, ts).run();
+    account = (await findAccount(db, { phone }))!;
+  } else if (!account.phone_verified_at) {
+    // The password on an unverified number may have been chosen by someone else: remove it and end other sessions.
+    await db.prepare("UPDATE patient_accounts SET phone_verified_at = ?, password_hash = NULL, updated_at = ? WHERE id = ?").bind(ts, ts, account.id).run();
+    await revokeAllSessions(db, account.id);
+  }
+  await claimVerifiedAppointments(db, account.id);
+  return { ok: true, token: await createSession(db, account) };
 }
 
 export async function patientFromToken(db: Db, token: string | undefined): Promise<{ phone: string; sessionId: string } | null> {
-  if (!token) return null;
-  const id = await sha256Hex(token);
-  const row = await db.prepare("SELECT phone FROM patient_sessions WHERE id = ? AND revoked_at IS NULL AND expires_at > ?").bind(id, nowISO()).first<{ phone: string }>();
-  return row ? { phone: row.phone, sessionId: id } : null;
+  const s = await accountBySession(db, token);
+  return s?.account.phone ? { phone: s.account.phone, sessionId: s.sessionId } : null;
 }
-export const PORTAL_SESSION_MAX_AGE = SESSION_TTL_MS / 1000;

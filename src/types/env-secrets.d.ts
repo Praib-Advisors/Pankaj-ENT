@@ -6,6 +6,12 @@ interface CloudflareEnv {
   TURNSTILE_SECRET_KEY?: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  /** Replies to patient emails go here (for example the hospital's reception mailbox). */
+  EMAIL_REPLY_TO?: string;
+  /** Public address used in email links; defaults to SITE_URL. */
+  APP_BASE_URL?: string;
+  /** Emails per UTC day allowed by the Resend plan (default 100, the free plan). */
+  EMAIL_DAILY_LIMIT?: string;
   RECEPTION_EMAIL?: string;
   MSG91_AUTH_KEY?: string;
   WHATSAPP_ACCESS_TOKEN?: string;

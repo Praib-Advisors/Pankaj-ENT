@@ -224,6 +224,8 @@ export interface CreateAppointmentInput {
   email?: string | null;
   visitType: "new" | "follow_up";
   locale: "en" | "hi";
+  /** The patient account that owns an online booking; empty for walk-in and telephone bookings. */
+  accountId?: string | null;
   source: "web" | "reception" | "phone" | "whatsapp" | "portal";
   consent: { noticeVersion: string; ipHash?: string | null; userAgent?: string | null };
   feePaise?: number | null;
@@ -250,6 +252,7 @@ export interface AppointmentSummary {
   patient_name: string;
   patient_phone: string;
   patient_email: string | null;
+  account_id: string | null;
   patient_gender: string | null;
   visit_type: string;
   fee_paise: number | null;
@@ -277,12 +280,12 @@ export interface AppointmentSummary {
 
 const SUMMARY_SQL = `SELECT a.id, a.reference, a.status, a.appointment_date, a.start_time, sl.end_time, a.session, a.doctor_id, d.full_name AS doctor_name,
   d.full_name_hi AS doctor_name_hi, d.designation AS doctor_designation, d.designation_hi AS doctor_designation_hi,
-  a.patient_name, a.patient_phone, p.email AS patient_email, a.patient_gender, a.visit_type, a.fee_paise, a.payment_status, a.payment_method,
+  a.patient_name, a.patient_phone, a.contact_email AS patient_email, a.account_id, a.patient_gender, a.visit_type, a.fee_paise, a.payment_status, a.payment_method,
   a.hold_expires_at, a.confirmed_at, a.attention, a.cancel_reason, a.source, a.locale,
   a.speciality_id, s.name AS speciality_name, s.name_hi AS speciality_name_hi,
   a.treatment_id, t.short_title AS treatment_name, t.short_title_hi AS treatment_name_hi,
   a.patient_age, a.request_mode, a.preferred_window, a.any_doctor, a.confirmed_time, a.created_at
-  FROM appointments a JOIN doctors d ON d.id = a.doctor_id LEFT JOIN appointment_slots sl ON sl.id = a.slot_id LEFT JOIN patients p ON p.id = a.patient_id
+  FROM appointments a JOIN doctors d ON d.id = a.doctor_id LEFT JOIN appointment_slots sl ON sl.id = a.slot_id
   LEFT JOIN specialities s ON s.id = a.speciality_id LEFT JOIN treatments t ON t.id = a.treatment_id`;
 
 export async function getAppointmentById(db: Db, id: string): Promise<AppointmentSummary | null> {
@@ -290,6 +293,11 @@ export async function getAppointmentById(db: Db, id: string): Promise<Appointmen
 }
 export async function getAppointmentByReference(db: Db, reference: string): Promise<AppointmentSummary | null> {
   return db.prepare(`${SUMMARY_SQL} WHERE a.reference = ?`).bind(reference.trim().toUpperCase()).first<AppointmentSummary>();
+}
+
+/** One account's appointments, newest appointment first. */
+export async function appointmentsForAccount(db: Db, accountId: string): Promise<AppointmentSummary[]> {
+  return (await db.prepare(`${SUMMARY_SQL} WHERE a.account_id = ? ORDER BY a.appointment_date DESC, a.start_time DESC, a.created_at DESC LIMIT 100`).bind(accountId).all<AppointmentSummary>()).results;
 }
 
 /** True while an online-payment hold is open (the slot is reserved but not yet confirmed). */
@@ -351,13 +359,13 @@ export async function createAppointment(db: Db, input: CreateAppointmentInput, r
     const insertAppt = db
       .prepare(`INSERT INTO appointments (id, reference, patient_id, patient_name, patient_phone, doctor_id, speciality_id, treatment_id, slot_id,
                   appointment_date, start_time, session, visit_type, status, source, idempotency_key, fee_paise, payment_status, locale, created_at, updated_at,
-                  patient_age, patient_message, consent_at, entry_point, request_mode, preferred_window, any_doctor, payment_method, hold_expires_at, patient_gender, confirmed_at)
-                SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                  patient_age, patient_message, consent_at, entry_point, request_mode, preferred_window, any_doctor, payment_method, hold_expires_at, patient_gender, confirmed_at, account_id, contact_email)
+                SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 WHERE (SELECT COUNT(*) FROM appointments WHERE slot_id = ? AND status IN (${ACTIVE_SQL})) < (SELECT capacity FROM appointment_slots WHERE id = ?)`)
       .bind(apptId, reference, patient.id, input.name, input.phone, input.doctorId, input.specialityId ?? null, input.treatmentId ?? null, slotRow.id,
         input.date, slot.start, slot.session, input.visitType, status, input.source, input.idempotencyKey, input.feePaise ?? null, paymentStatus, input.locale, ts, ts,
         input.age ?? null, input.message ?? null, ts, input.entryPoint ?? null, mode, input.window ?? null, input.anyDoctor ? 1 : 0,
-        paymentMethod, holdUntil, input.gender ?? null, status === "confirmed" ? ts : null, slotRow.id, slotRow.id);
+        paymentMethod, holdUntil, input.gender ?? null, status === "confirmed" ? ts : null, input.accountId ?? null, input.email ?? null, slotRow.id, slotRow.id);
     const insertConsent = db
       .prepare(`INSERT INTO consent_records (id, purpose, notice_version, granted, patient_id, subject_ref, ip_hash, user_agent, created_at)
                 SELECT ?, 'appointment', ?, 1, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM appointments WHERE id = ?)`)

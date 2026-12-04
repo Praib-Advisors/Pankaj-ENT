@@ -2,10 +2,10 @@
    - Caches only public static assets (/_next/static, /media, icons) and a generic offline page.
    - Public HTML pages: network-first; if offline, falls back to the offline page.
    - NEVER caches /admin, /api, /portal, /appointment-status, /opd-queue, or any non-GET / authenticated / no-store response. */
-const VERSION = "pent-v1";
+const VERSION = "pent-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline/";
-const NEVER = [/^\/admin/, /^\/api\//, /^\/portal/, /^\/(hi\/)?appointment-status/, /^\/(hi\/)?opd-queue/, /^\/(hi\/)?book-appointment/];
+const NEVER = [/^\/admin/, /^\/api\//, /^\/(hi\/)?portal/, /^\/(hi\/)?appointment-status/, /^\/(hi\/)?opd-queue/, /^\/(hi\/)?book-appointment/];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(STATIC_CACHE).then((c) => c.add(OFFLINE_URL)));

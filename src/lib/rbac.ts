@@ -10,6 +10,7 @@ export const PERMISSIONS = {
   "appointments.export": "Export appointment lists (CSV)",
   "opd.manage": "Manage OPD token queues",
   "patients.view": "View basic patient records and appointment history",
+  "patients.account_support": "Help patients with their online account (verify mobile, correct contact details, issue a recovery link, link bookings)",
   "enquiries.manage": "View and update enquiries and callback requests",
   "doctors.manage": "Create and edit doctor profiles",
   "schedules.manage": "Manage doctor schedules, holidays, leave and overrides",
@@ -43,7 +44,7 @@ export const ROLES: Record<string, { name: string; description: string; permissi
   receptionist: {
     name: "Receptionist",
     description: "Appointments, walk-in bookings, fees received at the counter, doctor availability, OPD queue, enquiries. No content, settings, refunds or staff access.",
-    permissions: ["dashboard.view", "appointments.view_all", "appointments.manage", "appointments.notes", "appointments.export", "opd.manage", "patients.view", "enquiries.manage", "payments.record", "schedules.manage"],
+    permissions: ["dashboard.view", "appointments.view_all", "appointments.manage", "appointments.notes", "appointments.export", "opd.manage", "patients.view", "enquiries.manage", "payments.record", "schedules.manage", "patients.account_support"],
   },
   doctor: {
     name: "Doctor",

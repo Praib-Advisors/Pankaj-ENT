@@ -142,11 +142,15 @@ describe("notifications are truthful", () => {
   });
 });
 
-describe("patient OTP", () => {
+describe("patient OTP (kept for later; off by default)", () => {
   const SECRET = "test-secret";
-  const flags = { patient_portal: true, notifications_sms: true };
+  const flags = { patient_sms_otp: true, notifications_sms: true };
   beforeEach(() => { db.raw.exec("INSERT INTO patients (id, full_name, phone) VALUES ('p1', 'Asha', '+919876543210')"); });
 
+  it("is disabled until the hospital turns it on", async () => {
+    expect(await requestOtp(db, { APP_ENV: "development", OTP_DEV_ECHO: "1" }, { notifications_sms: true }, "+919876543210", SECRET, "ip0")).toMatchObject({ ok: false, code: "unavailable" });
+    expect((db.raw.prepare("SELECT enabled FROM feature_flags WHERE key = 'patient_sms_otp'").get() as { enabled: number }).enabled).toBe(0);
+  });
   it("is honestly unavailable when no SMS provider/template is configured (no fake success)", async () => {
     const r = await requestOtp(db, { APP_ENV: "production" }, flags, "+919876543210", SECRET, "ip");
     expect(r).toMatchObject({ ok: false, code: "unavailable" });

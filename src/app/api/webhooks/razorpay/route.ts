@@ -2,6 +2,7 @@ import { getDb, getEnv } from "@/lib/server/db";
 import { loadSettings } from "@/lib/server/settings";
 import { paymentCreds, verifyWebhookSignature, claimWebhookEvent, finishWebhookEvent, recordCapturedPayment, recordFailedPayment, recordRefund } from "@/lib/server/payments";
 import { applyProviderRefund } from "@/lib/server/receipts";
+import { emailAppointment, emailPayment, quietly } from "@/lib/server/appointment-emails";
 import { json, fail } from "@/lib/server/api";
 
 interface Evt { event: string; payload?: { payment?: { entity: { id: string; order_id: string; amount: number; method?: string } }; refund?: { entity: { id: string; payment_id: string; amount: number; status?: string } } } }
@@ -23,6 +24,10 @@ export async function POST(req: Request) {
     const pay = evt.payload?.payment?.entity;
     if ((evt.event === "payment.captured" || evt.event === "order.paid") && pay) {
       const r = await recordCapturedPayment(db, { providerOrderId: pay.order_id, providerPaymentId: pay.id, amountPaise: pay.amount, method: pay.method, via: "webhook" });
+      if (r === "recorded") {
+        const o = await db.prepare("SELECT appointment_id FROM payment_orders WHERE provider_order_id = ?").bind(pay.order_id).first<{ appointment_id: string }>();
+        if (o) { await quietly(emailPayment(db, env, s, o.appointment_id)); await quietly(emailAppointment(db, env, s, o.appointment_id, "confirmed")); }
+      }
       await finishWebhookEvent(db, "razorpay", eventId, r === "recorded" || r === "duplicate" ? "processed" : "failed", r === "recorded" || r === "duplicate" ? undefined : r);
     } else if (evt.event === "payment.failed" && pay) {
       await recordFailedPayment(db, pay.order_id, pay.id, pay.amount); await finishWebhookEvent(db, "razorpay", eventId, "processed");

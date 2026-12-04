@@ -3,7 +3,7 @@ import { patientAccessSchema } from "@/lib/validation";
 import { loadSettings } from "@/lib/server/settings";
 import { createOrder, paymentCreds, PaymentError } from "@/lib/server/payments";
 import { isAwaitingPayment, sweepExpiredHolds } from "@/lib/server/booking";
-import { notFound, patientAppointment } from "@/lib/server/patient-api";
+import { notFound, ownershipProblem, patientAppointment } from "@/lib/server/patient-api";
 
 // POST /api/payments/order — creates (or reuses) a Razorpay order for the appointment's stored fee. The amount is never read from the request.
 export async function POST(req: Request) {
@@ -15,6 +15,8 @@ export async function POST(req: Request) {
   await sweepExpiredHolds(g.ctx.db);
   const { a } = await patientAppointment(g.ctx, g.data);
   if (!a) return notFound();
+  const denied = await ownershipProblem(a);
+  if (denied) return denied;
   if (a.status === "cancelled" && a.cancel_reason === "reservation_expired") return fail(409, "hold_expired", "The reserved time was released because payment was not completed in time.");
   if (["cancelled", "completed", "no_show"].includes(a.status)) return fail(409, "not_payable", "This appointment can no longer be paid online.");
   if (a.request_mode !== "slot" && !isAwaitingPayment(a)) return fail(409, "not_payable", "This request is not confirmed yet. Please pay at the hospital.");

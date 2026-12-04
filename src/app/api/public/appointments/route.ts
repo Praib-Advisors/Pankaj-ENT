@@ -10,6 +10,9 @@ import { siteBase, viewResponse } from "@/lib/server/patient-api";
 import { sessionSecret } from "@/lib/server/context";
 import { statusUrl } from "@/lib/server/appointment-access";
 import { timeText } from "@/lib/appointments";
+import { currentPatient } from "@/lib/server/patient-session";
+import { rememberFromBooking } from "@/lib/server/accounts";
+import { emailAppointment, quietly } from "@/lib/server/appointment-emails";
 
 // POST /api/public/appointments
 // A doctor with entered availability: the chosen slot is validated and reserved atomically, then CONFIRMED at once
@@ -20,11 +23,15 @@ export async function POST(req: Request) {
   if (!g.ok) return g.res;
   const { db, env, ipHash, userAgent } = g.ctx;
   const d = g.data;
+  // Booking requires a signed-in patient account (walk-in and telephone bookings are made by staff in the admin panel).
+  const me = await currentPatient();
+  if (!me) return fail(401, "auth_required", "Please log in or create an account to book an appointment.");
   const s = await loadSettings(db);
   if (!s.flags.online_booking) return fail(503, "booking_closed", "Online booking is currently unavailable. Please call the hospital.");
 
   // A retry of an already-saved booking must not count against the daily limit.
-  const saved = await db.prepare("SELECT 1 AS x FROM appointments WHERE idempotency_key = ?").bind(d.idempotencyKey).first();
+  const saved = await db.prepare("SELECT account_id FROM appointments WHERE idempotency_key = ?").bind(d.idempotencyKey).first<{ account_id: string | null }>();
+  if (saved && saved.account_id !== me.account.id) return fail(409, "duplicate_booking", "Please start the booking again.");
   if (!saved && !(await rateLimit(db, `appt-phone:${await sha256Hex(d.phone)}`, s.booking.max_requests_per_phone_per_day, 86400))) {
     return fail(429, "too_many_requests_for_number", "Too many bookings for this mobile number today. Please call the hospital.");
   }
@@ -59,11 +66,13 @@ export async function POST(req: Request) {
       idempotencyKey: d.idempotencyKey, doctorId, anyDoctor, specialityId, treatmentId,
       date: d.date, startTime: d.startTime, window: d.window, name: d.name, age: d.age, gender: s.appointment.collect_gender ? d.gender ?? null : null,
       message: d.message, entryPoint: d.entryPoint, phone: d.phone, email: d.email, visitType: d.visitType, locale: d.locale, source: "web",
-      consent: { noticeVersion: s.privacyNoticeVersion, ipHash, userAgent }, feePaise: fee,
+      consent: { noticeVersion: s.privacyNoticeVersion, ipHash, userAgent }, feePaise: fee, accountId: me.account.id,
       confirm: mode === "slot" ? { paymentMethod, holdMinutes: s.appointment.hold_minutes } : undefined,
     }, publicRules(s));
     const secret = await sessionSecret();
     if (!replay) {
+      await rememberFromBooking(db, me.account.id, { name: d.name, age: d.age, gender: d.gender });
+      if (a.status === "confirmed") await quietly(emailAppointment(db, env, s, a.id, "confirmed"));
       const link = await statusUrl(siteBase(env, req), secret, a, d.locale);
       if (a.status === "requested") {
         await notifyAppointmentRequested(db, env, s.flags, a, { email: d.email, statusUrl: link, phoneDisplay: s.hospital.phoneDisplay, locale: d.locale });

@@ -7,6 +7,7 @@ import { hmacSha256Hex, safeEqual, sha256Hex } from "./crypto";
 import { nowISO } from "../time";
 import { confirmAfterPayment } from "./booking";
 import { issueOnlineReceipt } from "./receipts";
+import { realValue } from "../env-values";
 
 export const RZP_API = "https://api.razorpay.com/v1";
 const basic = (id: string, secret: string) => `Basic ${btoa(`${id}:${secret}`)}`;
@@ -21,10 +22,10 @@ export async function verifyWebhookSignature(secret: string, rawBody: string, si
 
 export type PaymentCreds = { keyId: string; keySecret: string; webhookSecret: string; apiBase: string };
 export function paymentCreds(env: Partial<CloudflareEnv>): PaymentCreds | null {
-  if (!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET)) return null;
+  if (!(realValue(env.RAZORPAY_KEY_ID) && realValue(env.RAZORPAY_KEY_SECRET) && realValue(env.RAZORPAY_WEBHOOK_SECRET))) return null;
   // A different API address is honoured only in local development (used by the automated tests' mock gateway).
   const apiBase = env.APP_ENV === "development" && env.RAZORPAY_API_BASE ? env.RAZORPAY_API_BASE.replace(/\/$/, "") : RZP_API;
-  return { keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET, apiBase };
+  return { keyId: env.RAZORPAY_KEY_ID!, keySecret: env.RAZORPAY_KEY_SECRET!, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET!, apiBase };
 }
 
 /** Creates (or returns the existing open) order for an appointment. Amount = appointments.fee_paise, never client input. */
@@ -32,6 +33,7 @@ export async function createOrder(db: Db, creds: Pick<PaymentCreds, "keyId" | "k
   if (!appt.fee_paise || appt.fee_paise <= 0) throw new PaymentError("no_fee", "No consultation fee has been set for this appointment.");
   if (appt.payment_status === "paid") throw new PaymentError("already_paid", "This appointment is already paid.");
   if (["refunded", "partially_refunded"].includes(appt.payment_status)) throw new PaymentError("not_payable", "This appointment has a refund on record. Please contact the hospital.");
+  if (await paymentInProgress(db, appt.id)) throw new PaymentError("processing", "A payment for this appointment is still being processed. Please wait a few minutes before trying again.");
   const open = await db.prepare("SELECT id, provider_order_id, amount_paise FROM payment_orders WHERE appointment_id = ? AND status IN ('created','attempted') ORDER BY created_at DESC LIMIT 1").bind(appt.id).first<{ id: string; provider_order_id: string; amount_paise: number }>();
   if (open && open.amount_paise === appt.fee_paise) return { orderId: open.provider_order_id, amountPaise: open.amount_paise, keyId: creds.keyId };
   // One key per attempt number: a retry after a failed payment gets a new order; two simultaneous first attempts share a key,
@@ -53,6 +55,15 @@ export async function createOrder(db: Db, creds: Pick<PaymentCreds, "keyId" | "k
   // A pay-at-hospital booking that opens checkout stays "Unpaid" until a payment is verified.
   await db.prepare("UPDATE appointments SET payment_status = 'pending', updated_at = ? WHERE id = ? AND payment_status IN ('not_required','failed') AND COALESCE(payment_method, '') <> 'hospital'").bind(nowISO(), appt.id).run();
   return { orderId: j.id, amountPaise: appt.fee_paise, keyId: creds.keyId };
+}
+
+/** How long an authorised-but-not-yet-captured payment blocks a new checkout (the webhook normally settles it sooner). */
+const PROCESSING_MS = 30 * 60_000;
+export async function paymentInProgress(db: Db, appointmentId: string, now = new Date()): Promise<boolean> {
+  return Boolean(await db.prepare("SELECT 1 AS x FROM payment_orders WHERE appointment_id = ? AND status = 'attempted' AND updated_at > ? LIMIT 1").bind(appointmentId, new Date(now.getTime() - PROCESSING_MS).toISOString()).first());
+}
+export async function markPaymentProcessing(db: Db, providerOrderId: string, now = new Date()) {
+  await db.prepare("UPDATE payment_orders SET status = 'attempted', updated_at = ? WHERE provider_order_id = ? AND status IN ('created','attempted','failed')").bind(now.toISOString(), providerOrderId).run();
 }
 
 /** Fetches a payment from the provider; captures it first if it is only authorised (amount must equal the order amount). */

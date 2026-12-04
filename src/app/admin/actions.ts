@@ -16,6 +16,9 @@ import { loadSettings } from "@/lib/server/settings";
 import { notify } from "@/lib/server/notify";
 import { nowISO } from "@/lib/time";
 import { staffRules } from "@/lib/server/booking-config";
+import { paymentCreds } from "@/lib/server/payments";
+import { realValue } from "@/lib/env-values";
+import { emailAppointment, quietly } from "@/lib/server/appointment-emails";
 
 export interface FormState { error?: string; errors?: string[]; ok?: string }
 
@@ -115,6 +118,7 @@ export async function setAppointmentStatusAction(id: string, to: AppointmentStat
     });
     const { log } = await ctxFor(user);
     await log("appointment.status_changed", "appointments", id, `${a.reference}: ${a.status} → ${to}`);
+    if (to === "confirmed" || to === "cancelled") await quietly(emailAppointment(db, await getEnv(), await loadSettings(db), id, to));
     if (to === "confirmed" || to === "cancelled") {
       const env = await getEnv(); const s = await loadSettings(db);
       const key = to === "confirmed" ? "appointment_confirmed" : "appointment_cancelled";
@@ -134,6 +138,7 @@ export async function rescheduleAppointmentAction(id: string, _: FormState, fd: 
     await rescheduleAppointment(db, id, date, when, staffRules(await loadSettings(db)), { type: "staff", userId: user.id }, new Date(), { doctorId: String(fd.get("doctor") ?? "") || null });
     const { log } = await ctxFor(user);
     await log("appointment.rescheduled", "appointments", id, `${a.reference} → ${date} ${when}`);
+    await quietly(emailAppointment(db, await getEnv(), await loadSettings(db), id, "rescheduled"));
   } catch (e) { return apptErr(e); }
   redirect(`/admin/appointments/${id}/?done=1`);
 }
@@ -221,7 +226,8 @@ export async function updateUserAction(userId: string, _: FormState, fd: FormDat
 
 // ───────── settings & feature flags ─────────
 const FLAG_REQUIREMENTS: Record<string, (e: CloudflareEnv) => string | null> = {
-  online_payment: (e) => (e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET ? null : "Razorpay key id, secret and webhook secret are not configured."),
+  online_payment: (e) => (paymentCreds(e) ? null : "Razorpay key id, secret and webhook secret are not configured."),
+  patient_sms_otp: (e) => (realValue(e.MSG91_AUTH_KEY) ? null : "MSG91 credentials and an approved OTP template are required."),
   whatsapp_automation: (e) => (e.WHATSAPP_ACCESS_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID && e.WHATSAPP_APP_SECRET && e.WHATSAPP_VERIFY_TOKEN ? null : "WhatsApp Cloud API credentials are not configured."),
   assistant_llm: (e) => (e.AI_API_KEY && (e.AI_PROVIDER === "anthropic" || e.AI_PROVIDER === "groq") ? null : "AI_PROVIDER (anthropic or groq) and AI_API_KEY are not configured."),
   hearing_audio_screening: () => null,

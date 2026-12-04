@@ -66,7 +66,7 @@ test.describe("dashboard & appointments (super admin)", () => {
     const a = await bookAppointment(request, "Workflow Patient");
     await login(page, ACCOUNTS.admin);
     await page.goto(`/admin/appointments/?q=${a.reference}`);
-    await page.getByRole("link", { name: a.reference }).click();
+    await page.getByRole("link", { name: a.reference, exact: true }).click();
     await expect(page.getByText("Pending request", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(page.getByText("Updated.")).toBeVisible();
@@ -91,7 +91,7 @@ test.describe("dashboard & appointments (super admin)", () => {
   test("cancelling frees capacity and cannot be reversed", async ({ page, request }) => {
     const a = await bookAppointment(request, "Cancel Me");
     await login(page, ACCOUNTS.admin);
-    await page.goto(`/admin/appointments/?q=${a.reference}`); await page.getByRole("link", { name: a.reference }).click();
+    await page.goto(`/admin/appointments/?q=${a.reference}`); await page.getByRole("link", { name: a.reference, exact: true }).click();
     await page.getByText("Cancel or mark no show").click();
     await page.getByLabel(/Reason \/ note \(shared/).fill("Patient request");
     await page.getByRole("button", { name: "Cancel appointment", exact: true }).click();
@@ -161,7 +161,7 @@ test.describe("settings, feature flags and staff management", () => {
     const wa = page.locator("li", { hasText: "whatsapp_automation" }).first();
     await wa.getByRole("button", { name: /Off — click to turn on/ }).click();
     await expect(page.locator('p[role="alert"]')).toContainText(/WhatsApp Cloud API credentials are not configured/);
-    const booking = page.locator("form", { hasText: "booking" }).first();
+    const booking = page.locator("form").filter({ has: page.getByLabel("booking JSON", { exact: true }) });
     await booking.getByLabel("booking JSON").fill('{"mode":"bogus","advance_days":9999}');
     await booking.getByRole("button", { name: "Save" }).click();
     await expect(booking.getByRole("alert")).toContainText(/mode must be/);

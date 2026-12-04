@@ -13,6 +13,7 @@ import { consultationFee, staffRules } from "@/lib/server/booking-config";
 import { recordOfflinePayment, startRefund } from "@/lib/server/receipts";
 import { paymentCreds, providerRefund, PaymentError } from "@/lib/server/payments";
 import { addDays, isValidDate, nowISO, timeToMinutes, todayIST, weekdayOf } from "@/lib/time";
+import { emailAppointment, emailPayment, quietly } from "@/lib/server/appointment-emails";
 import type { FormState } from "./actions";
 
 async function ctx(user: StaffUser) {
@@ -161,10 +162,12 @@ export async function createWalkInAction(_: FormState, fd: FormData): Promise<Fo
     }, staffRules(s));
     id = appointment.id;
     await log("appointment.created_by_staff", "appointments", id, `${appointment.reference} (${source})`);
+    await quietly(emailAppointment(db, await getEnv(), s, id, "confirmed"));
     if (pay && pay !== "later" && user.permissions.has("payments.record")) {
       const amount = rupeesToPaise(str(fd, "amount"));
       const r = await recordOfflinePayment(db, id, { method: pay as "cash" | "upi" | "card" | "other", amountPaise: amount === "bad" ? null : amount, transactionRef: str(fd, "txn") || null, userId: user.id, userName: user.name });
       await log("payment.recorded", "appointments", id, `${appointment.reference} ${r.receipt_number}`);
+      await quietly(emailPayment(db, await getEnv(), s, id));
     }
   } catch (e) { return fail(e); }
   redirect(`/admin/appointments/${id}/?done=created`);
@@ -183,6 +186,7 @@ export async function recordPaymentAction(id: string, _: FormState, fd: FormData
   try {
     const r = await recordOfflinePayment(db, id, { method: method as "cash", amountPaise: amount, transactionRef: str(fd, "txn").slice(0, 60) || null, note: str(fd, "note").slice(0, 200) || null, userId: user.id, userName: user.name });
     await log("payment.recorded", "appointments", id, `${a.reference} ${r.receipt_number} ${method}`);
+    await quietly(emailPayment(db, await getEnv(), await loadSettings(db), id));
   } catch (e) { return fail(e); }
   redirect(`/admin/appointments/${id}/?done=paid`);
 }

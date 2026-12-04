@@ -73,6 +73,27 @@ export const otpRequestSchema = z.object({ phone: mobile, consent: z.literal(tru
 export const otpVerifySchema = z.object({ phone: mobile, code: z.string().regex(/^\d{6}$/) });
 export const assistantSchema = z.object({ message: z.string().trim().min(1).max(500), lang: z.enum(["en", "hi"]).default("en") });
 
+// ───────── patient accounts ─────────
+const password = z.string().min(1, "Enter your password").max(128);
+const authExtras = { locale: z.enum(["en", "hi"]).default("en"), website: z.string().max(0).optional(), turnstileToken: z.string().max(2048).optional() };
+export const registerSchema = z.object({
+  method: z.enum(["mobile", "email"]), fullName: z.string().trim().min(2, "Enter the full name").max(80),
+  identifier: z.string().trim().min(5, "Enter your mobile number or email").max(120),
+  password, confirm: z.string().max(128), consent: z.literal(true, { message: "Consent is required" }), remember: z.boolean().optional(), ...authExtras,
+}).refine((v) => v.password === v.confirm, { message: "The passwords do not match", path: ["confirm"] });
+export const loginSchema = z.object({ method: z.enum(["mobile", "email"]), identifier: z.string().trim().min(3).max(120), password, remember: z.boolean().optional(), ...authExtras });
+export const forgotSchema = z.object({ method: z.enum(["mobile", "email"]), identifier: z.string().trim().min(3).max(120), ...authExtras });
+export const linkTokenSchema = z.object({ token: z.string().min(20).max(100), locale: z.enum(["en", "hi"]).default("en") });
+export const resetSchema = linkTokenSchema.extend({ password, confirm: z.string().max(128) }).refine((v) => v.password === v.confirm, { message: "The passwords do not match", path: ["confirm"] });
+export const emptySchema = z.object({ all: z.boolean().optional(), locale: z.enum(["en", "hi"]).default("en") });
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2).max(80), age: z.union([z.literal(""), z.coerce.number().int().min(0).max(120)]), gender: z.enum(["", "female", "male", "other"]),
+  language: z.enum(["en", "hi"]), notifyEmail: z.boolean(), notifyWhatsapp: z.boolean(),
+});
+export const passwordChangeSchema = z.object({ current: z.string().max(128), password, confirm: z.string().max(128) }).refine((v) => v.password === v.confirm, { message: "The passwords do not match", path: ["confirm"] });
+export const identifierSchema = z.object({ password: z.string().max(128), kind: z.enum(["email", "mobile"]), value: z.string().trim().min(5).max(120), locale: z.enum(["en", "hi"]).default("en") });
+export const referenceSchema = z.object({ reference, locale: z.enum(["en", "hi"]).default("en") });
+
 export type PatientAccess = z.infer<typeof patientAccessSchema>;
 export type AppointmentRequest = z.infer<typeof appointmentRequestSchema>;
 export type EnquiryInput = z.infer<typeof enquirySchema>;

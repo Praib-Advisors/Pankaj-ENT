@@ -282,12 +282,13 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
               <fieldset>
                 <legend className="label">{L("How would you like to pay?", "आप कैसे भुगतान करना चाहेंगे?")}</legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  {methods.map((m) => (
-                    <button key={m} type="button" aria-pressed={chosenPayment === m} onClick={() => { setPayment(m); setErrors({}); }} data-testid={`pay-${m}`}
-                      className={cn("flex items-start gap-3 rounded-[14px] border p-4 text-left", chosenPayment === m ? "border-navy bg-lavender/40 ring-1 ring-navy" : "border-lavender-2 bg-white hover:border-navy")}>
+                  {/* Pay Now is always shown; it can be chosen only when the hospital's payment gateway is switched on. */}
+                  {(["online", "hospital"] as const).filter((m) => m === "online" || choices[m]).map((m) => (
+                    <button key={m} type="button" disabled={!choices[m]} aria-pressed={chosenPayment === m} onClick={() => { setPayment(m); setErrors({}); }} data-testid={`pay-${m}`}
+                      className={cn("flex items-start gap-3 rounded-[14px] border p-4 text-left", chosenPayment === m ? "border-navy bg-lavender/40 ring-1 ring-navy" : "border-lavender-2 bg-white hover:border-navy", !choices[m] && "cursor-not-allowed !border-dashed opacity-60 hover:!border-lavender-2")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", m === "online" ? "bg-[#e8f0ff] text-blue-1" : "bg-[#e6f6ec] text-[#0f7a41]")}>{m === "online" ? <CreditCard className="size-5" aria-hidden /> : <Hospital className="size-5" aria-hidden />}</span>
-                      <span><span className="block font-semibold text-ink">{m === "online" ? L("Pay online", "ऑनलाइन भुगतान") : L("Pay at Hospital", "अस्पताल में भुगतान")}</span>
-                        <span className="block text-[13px] leading-snug text-body">{m === "online" ? L("UPI, cards or net banking via Razorpay. Confirmed once payment is verified.", "Razorpay द्वारा UPI, कार्ड या नेट बैंकिंग। भुगतान सत्यापित होते ही पुष्ट।") : L("Confirmed now. Pay the fee at the reception on your visit.", "अभी पुष्ट। विज़िट पर रिसेप्शन पर शुल्क भरें।")}</span></span>
+                      <span><span className="block font-semibold text-ink">{m === "online" ? L("Pay Now (Online)", "अभी भुगतान करें (ऑनलाइन)") : L("Pay at Hospital", "अस्पताल में भुगतान")}</span>
+                        <span className="block text-[13px] leading-snug text-body">{m === "online" ? (choices.online ? L("UPI, cards or net banking via Razorpay. Confirmed once payment is verified.", "Razorpay द्वारा UPI, कार्ड या नेट बैंकिंग। भुगतान सत्यापित होते ही पुष्ट।") : L("UPI, cards or net banking. Not available at present.", "UPI, कार्ड या नेट बैंकिंग। अभी उपलब्ध नहीं है।")) : L("Confirmed now. Pay the fee at the reception on your visit.", "अभी पुष्ट। विज़िट पर रिसेप्शन पर शुल्क भरें।")}</span></span>
                     </button>
                   ))}
                 </div>
@@ -303,7 +304,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
               <button type="button" onClick={submit} disabled={submitting || !captcha.ready} aria-busy={submitting} className="btn-pill primary !h-[52px] justify-center !px-8 !text-[16px]" data-testid="confirm-booking">
                 {submitting ? <><Loader2 className="size-5 animate-spin" aria-hidden />{L("Booking…", "बुक हो रहा है…")}</>
                   : !slotMode ? <><CalendarCheck className="size-5" aria-hidden />{L("Send appointment request", "अपॉइंटमेंट अनुरोध भेजें")}</>
-                  : chosenPayment === "online" ? <><CreditCard className="size-5" aria-hidden />{L(`Continue to payment${fee ? ` (${formatINR(fee)})` : ""}`, `भुगतान पर जाएँ${fee ? ` (${formatINR(fee)})` : ""}`)}</>
+                  : chosenPayment === "online" ? <><CreditCard className="size-5" aria-hidden />{L(`Pay Now${fee ? ` (${formatINR(fee)})` : ""}`, `अभी भुगतान करें${fee ? ` (${formatINR(fee)})` : ""}`)}</>
                   : <><CalendarCheck className="size-5" aria-hidden />{L("Confirm appointment", "अपॉइंटमेंट पुष्ट करें")}</>}
               </button>
             </div>

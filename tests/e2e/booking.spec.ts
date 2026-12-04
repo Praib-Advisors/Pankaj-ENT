@@ -116,7 +116,8 @@ for (const lang of ["en", "hi"] as const) {
 
       await expect(page.getByTestId("booking-summary")).toContainText(slot.date.slice(8));
       await expect(page.getByTestId("booking-summary")).toContainText(hi ? "डॉ." : "Dr. Pankaj Srivastava");
-      await expect(page.getByTestId("pay-hospital")).toBeVisible();
+      await expect(page.getByTestId("pay-hospital")).toBeEnabled();
+      await expect(page.getByTestId("pay-online")).toBeDisabled(); // shown, but no payment gateway keys locally
       await shot(page, `${tag}-5-review-payment`);
       await page.getByTestId("confirm-booking").click();
 

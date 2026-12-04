@@ -3,6 +3,7 @@
 // whatsapp_automation flag and Meta-approved template names.
 import type { Db } from "./db";
 import { maskPhone } from "../utils";
+import { realValue } from "../env-values";
 
 export type Channel = "sms" | "email" | "whatsapp";
 type Status = "sent" | "failed" | "not_configured" | "disabled";
@@ -11,7 +12,7 @@ export function renderTemplate(body: string, vars: Record<string, string | numbe
   return body.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
-function maskEmail(e: string) { const [u, d] = e.split("@"); return `${(u ?? "").slice(0, 2)}•••@${d ?? ""}`; }
+export function maskEmail(e: string) { const [u, d] = e.split("@"); return `${(u ?? "").slice(0, 2)}•••@${d ?? ""}`; }
 
 export async function notify(db: Db, env: Partial<CloudflareEnv>, flags: Record<string, boolean>, msg: {
   templateKey: string; channel: Channel; to: string; vars: Record<string, string | number | null | undefined>; locale?: string; entityType?: string; entityId?: string;
@@ -32,7 +33,7 @@ export async function notify(db: Db, env: Partial<CloudflareEnv>, flags: Record<
 
   try {
     if (msg.channel === "email") {
-      if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return log("not_configured", null, "RESEND_API_KEY/EMAIL_FROM not set");
+      if (!realValue(env.RESEND_API_KEY) || !realValue(env.EMAIL_FROM)) return log("not_configured", null, "RESEND_API_KEY/EMAIL_FROM not set");
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
