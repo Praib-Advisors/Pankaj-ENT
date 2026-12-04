@@ -83,7 +83,7 @@ test("register with mobile, log in with password, wrong password and unknown acc
   await page.getByTestId("logout").click();
   await expect(page).toHaveURL(/\/portal\/login\//);
   await uiLogin(page, "mobile", phone, "Wrong-pass-1");
-  await expect(page.getByRole("alert")).toContainText("do not match");
+  await expect(page.getByTestId("auth-panel").getByRole("alert")).toContainText("do not match");
   await page.fill("#au-password", PW); await page.getByTestId("auth-submit").click();
   await expect(page.getByTestId("portal")).toBeVisible();
   const cookies = await page.context().cookies();
@@ -244,7 +244,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
   await expect(staff.getByText(/Passwords are stored only as one-way hashes/)).toBeVisible();
   await expect(staff.getByText(PW)).toHaveCount(0);
   await staff.getByRole("button", { name: "Mark mobile verified" }).click();
-  await expect(staff.getByRole("alert")).toContainText("Tick the box");
+  await expect(staff.locator("main").getByRole("alert").first()).toContainText("Tick the box");
   await staff.locator('input[name="verified"]').first().check();
   await staff.getByRole("button", { name: "Mark mobile verified" }).click();
   await expect(staff.getByText(/Mobile number verified/)).toBeVisible();
