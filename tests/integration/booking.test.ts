@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { createTestDb, SqliteDb } from "../helpers/sqlite-db";
 import {
   getAvailability, createAppointment, lookupAppointment, transitionStatus, cancelByPatient, rescheduleAppointment,
-  checkInWithToken, publicQueue, BookingError, normalizeIndianMobile, type CreateAppointmentInput,
+  checkInWithToken, publicQueue, BookingError, normalizeIndianMobile, windowOptions, bookingMode, defaultDoctorId, type CreateAppointmentInput,
 } from "../../src/lib/server/booking";
 import { addDays, todayIST, weekdayOf } from "../../src/lib/time";
+import { whatsappRequestText, whatsappUrl, timeText } from "../../src/lib/appointments";
 
 const DOC = "doc-dr-pankaj-srivastava";
 const RULES = { advanceDays: 30, minNoticeMinutes: 120 };
@@ -175,5 +176,75 @@ describe("OPD tokens", () => {
     const q = await publicQueue(db, today);
     expect(q).toHaveLength(2);
     expect(Object.keys(q[0]!)).toEqual(["doctor_id", "doctor_name", "token_number", "status"]);
+  });
+});
+
+describe("preferred time windows (no confirmed doctor schedule)", () => {
+  const pref = (over: Partial<CreateAppointmentInput> = {}) => input({ startTime: undefined, window: "afternoon", age: 41, message: "Call after 3", entryPoint: "footer", ...over });
+  const row = (id: string) => db.raw.prepare("SELECT patient_age, patient_message, consent_at, entry_point, request_mode, preferred_window, any_doctor, status, confirmed_time FROM appointments WHERE id = ?").get(id) as Record<string, unknown>;
+
+  it("stores the request as Pending with age, message, consent time and booking source", async () => {
+    const { appointment } = await createAppointment(db, pref({ anyDoctor: true, treatmentId: "trt-audiometry-in-lucknow", specialityId: "spec-ear-hearing-balance" }), RULES, NOW);
+    expect(appointment).toMatchObject({ status: "requested", request_mode: "preference", preferred_window: "afternoon", session: "afternoon", treatment_name: "Audiometry", any_doctor: 1 });
+    expect(row(appointment.id)).toMatchObject({ patient_age: 41, patient_message: "Call after 3", entry_point: "footer", request_mode: "preference" });
+    expect(row(appointment.id).consent_at).toBeTruthy();
+    expect(db.raw.prepare("SELECT COUNT(*) AS n FROM consent_records WHERE subject_ref = ?").get(appointment.id)).toMatchObject({ n: 1 });
+  });
+  it("is idempotent and blocks a second active request for the same mobile, doctor and date", async () => {
+    const first = pref({ idempotencyKey: "same-key-0123456789", phone: "+919876500001" });
+    const a = await createAppointment(db, first, RULES, NOW);
+    const b = await createAppointment(db, first, RULES, NOW);
+    expect(b.replay).toBe(true);
+    expect(b.appointment.reference).toBe(a.appointment.reference);
+    await expect(createAppointment(db, pref({ phone: "+919876500001", window: "evening" }), RULES, NOW)).rejects.toMatchObject({ code: "duplicate_booking" });
+  });
+  it("respects hospital holidays, doctor leave, passed windows today and inactive doctors", async () => {
+    db.raw.exec(`INSERT INTO availability_exceptions (id, doctor_id, date, kind, session) VALUES ('w1', '${DOC}', '${TUE}', 'leave', 'afternoon')`);
+    expect((await windowOptions(db, DOC, TUE, RULES, NOW)).map((w) => w.available)).toEqual([true, false, true]);
+    await expect(createAppointment(db, pref(), RULES, NOW)).rejects.toMatchObject({ code: "slot_unavailable" });
+    db.raw.exec(`INSERT INTO availability_exceptions (id, doctor_id, date, kind) VALUES ('w2', NULL, '${TUE}', 'closed')`);
+    expect((await windowOptions(db, null, TUE, RULES, NOW)).every((w) => !w.available)).toBe(true);
+    const evening = new Date("2026-12-01T11:00:00Z"); // 16:30 IST
+    expect((await windowOptions(db, DOC, todayIST(evening), RULES, evening)).map((w) => w.available)).toEqual([false, false, true]);
+    await expect(createAppointment(db, pref({ doctorId: "doc-dr-ayush-agrawal", date: SUN }), RULES, NOW)).rejects.toMatchObject({ code: "doctor_unavailable" });
+  });
+  it("uses live slots only when the flag is on and the doctor has a schedule", async () => {
+    expect(await bookingMode(db, {}, DOC)).toBe("preference");
+    expect(await bookingMode(db, { live_slot_booking: true }, DOC)).toBe("slot");
+    expect(await bookingMode(db, { live_slot_booking: true }, null)).toBe("preference");
+    expect(await getAvailability(db, DOC, SUN, { ...RULES, strict: true }, NOW)).toEqual([]);
+    db.raw.exec(`DELETE FROM doctor_schedules WHERE doctor_id = '${DOC}'`);
+    expect(await bookingMode(db, { live_slot_booking: true }, DOC)).toBe("preference");
+    expect(await defaultDoctorId(db)).toBe(DOC);
+  });
+  it("enforces slot capacity atomically in live mode", async () => {
+    db.raw.exec(`UPDATE doctor_schedules SET capacity = 2 WHERE doctor_id = '${DOC}'`);
+    const results = await Promise.allSettled([1, 2, 3, 4].map(() => createAppointment(db, input(), { ...RULES, strict: true }, NOW)));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(2);
+  });
+  it("lets staff confirm with a time, then reschedule to another window", async () => {
+    const { appointment } = await createAppointment(db, pref(), RULES, NOW);
+    const confirmed = await transitionStatus(db, appointment.id, "confirmed", { type: "staff" }, null, { confirmedTime: "15:30" });
+    expect(confirmed).toMatchObject({ status: "confirmed", confirmed_time: "15:30" });
+    const moved = await rescheduleAppointment(db, appointment.id, SUN, "evening", RULES, { type: "staff" }, NOW);
+    expect(moved).toMatchObject({ status: "rescheduled", preferred_window: "evening", confirmed_time: null, appointment_date: SUN });
+    expect(db.raw.prepare("SELECT COUNT(*) AS n FROM appointment_status_history WHERE appointment_id = ?").get(appointment.id)).toMatchObject({ n: 3 });
+  });
+});
+
+describe("WhatsApp message", () => {
+  it("is structured, URL-encoded and carries no phone, age, message or service", () => {
+    const text = whatsappRequestText({ reference: "PEH-261201-AB3CD", name: "Asha & Co", doctor: "Any available doctor", date: "Tue, 1 Dec 2026", time: "Morning (preferred)" }, "en");
+    const url = whatsappUrl("+91 86048 32357", text);
+    expect(url.startsWith("https://wa.me/918604832357?text=")).toBe(true);
+    expect(url).not.toMatch(/[ \n]|&Co/);
+    expect(decodeURIComponent(url.split("text=")[1]!)).toBe(text);
+    expect(text).toContain("PEH-261201-AB3CD");
+    expect(text).toMatch(/Please confirm/);
+    expect(text).not.toMatch(/Age|Mobile|surgery|confirmed/i);
+  });
+  it("shows preference windows without inventing a clock time", () => {
+    expect(timeText({ request_mode: "preference", session: "morning", start_time: "00:01" })).toBe("Morning (preferred)");
+    expect(timeText({ request_mode: "preference", session: "morning", start_time: "00:01", confirmed_time: "11:15" })).toBe("Morning · 11:15 AM");
   });
 });

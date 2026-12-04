@@ -43,7 +43,7 @@ describe("crypto helpers", () => {
 });
 
 describe("validation schemas", () => {
-  const base = { idempotencyKey: "0123456789abcdef", doctorId: "d1", date: "2026-12-01", startTime: "10:00", name: "Asha Verma", phone: "98765 43210", consent: true, visitType: "new", locale: "en" };
+  const base = { idempotencyKey: "0123456789abcdef", doctorId: "d1", date: "2026-12-01", startTime: "10:00", age: 34, name: "Asha Verma", phone: "98765 43210", consent: true, visitType: "new", locale: "en" };
   it("normalises Indian mobile numbers to E.164", () => {
     expect(appointmentRequestSchema.parse(base).phone).toBe("+919876543210");
     expect(appointmentRequestSchema.parse({ ...base, phone: "+91-9876543210" }).phone).toBe("+919876543210");
