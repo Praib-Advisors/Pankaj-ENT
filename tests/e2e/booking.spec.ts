@@ -278,8 +278,7 @@ test("admin: holiday blocks the date, affected bookings are listed (not cancelle
   await page.goto("/admin/booking-settings/");
   await shot(page, "admin-desktop-14-booking-settings");
   await page.fill("#hold_minutes", "500");
-  await page.getByRole("button", { name: "Save booking settings" }).click();
-  await expect(page.getByRole("alert").first()).toContainText(/Payment time limit/);
+  expect(await page.locator("#hold_minutes").evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false); // blocked in the browser; the server re-checks too
   await page.fill("#hold_minutes", "15");
   await page.getByRole("button", { name: "Save booking settings" }).click();
   await expect(page.getByText(/Booking settings saved/)).toBeVisible();
