@@ -89,6 +89,7 @@ const LABELS = {
     preferred: "preferred", hospitalConfirms: "The hospital will confirm the exact time.", consultationFor: "Consultation",
     phone: "Phone", whatsapp: "WhatsApp", helpline: "Appointment helpline", web: "Website",
     morning: "Morning", afternoon: "Afternoon", evening: "Evening",
+    refundedTo: "REFUNDED TO", refundedBy: "Refund recorded by", refundNote: "This document records a refund against the original receipt shown above. It is not a tax invoice.",
   },
   hi: {
     slipTitle: "अपॉइंटमेंट पुष्टि पर्ची", receiptTitle: "भुगतान रसीद", refundTitle: "रिफ़ंड रसीद", requestTitle: "अपॉइंटमेंट अनुरोध पर्ची",
@@ -106,6 +107,7 @@ const LABELS = {
     preferred: "पसंदीदा", hospitalConfirms: "सटीक समय अस्पताल बताएगा।", consultationFor: "परामर्श",
     phone: "फ़ोन", whatsapp: "व्हाट्सऐप", helpline: "अपॉइंटमेंट हेल्पलाइन", web: "वेबसाइट",
     morning: "सुबह", afternoon: "दोपहर", evening: "शाम",
+    refundedTo: "रिफ़ंड प्राप्तकर्ता", refundedBy: "रिफ़ंड दर्ज करने वाले", refundNote: "यह दस्तावेज़ ऊपर दी गई मूल रसीद के विरुद्ध रिफ़ंड का रिकॉर्ड है। यह कर चालान नहीं है।",
   },
 } as const;
 export type LabelKey = keyof (typeof LABELS)["en"];

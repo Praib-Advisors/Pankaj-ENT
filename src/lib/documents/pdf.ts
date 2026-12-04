@@ -7,7 +7,7 @@
 import regeneratorRuntime from "regenerator-runtime";
 import fontkit from "@pdf-lib/fontkit";
 import {
-  PDFDocument, PDFHexString, PDFName, PDFString, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB,
+  PDFDocument, PDFHexString, PDFName, PDFOperator, PDFOperatorNames, PDFString, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB,
   beginText, endText, popGraphicsState, pushGraphicsState, setFillingRgbColor, setFontAndSize, setTextMatrix, showText,
 } from "pdf-lib";
 import {
@@ -102,11 +102,20 @@ class Type {
     const ops = [pushGraphicsState(), setFillingRgbColor(col.red, col.green, col.blue), beginText()];
     let pen = 0;
     for (const r of this.runs(text, w)) {
+      const deva = [...this.deva.values()].includes(r.font);
+      // Devanagari glyphs are reordered by shaping, so each Hindi word carries its original Unicode text (ActualText)
+      // for copy and search. Spaces stay outside the spans so word boundaries are kept.
+      const parts = deva ? r.text.split(/( +)/).filter(Boolean) : [r.text];
       ops.push(setFontAndSize(this.key(page, r.font), o.size));
-      for (const g of this.shape(r.font, r.text, o.size)) {
-        const lx = pen + g.dx, ly = g.dy;
-        ops.push(setTextMatrix(cos, sin, -sin, cos, cx + lx * cos - ly * sin, y + lx * sin + ly * cos), showText(PDFHexString.of(g.hex)));
-        pen += g.adv;
+      for (const part of parts) {
+        const span = deva && part.trim() !== "";
+        if (span) ops.push(PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [PDFName.of("Span"), this.pdf.context.obj({ ActualText: PDFHexString.fromText(part) }) as unknown as PDFName]));
+        // Glyph positions are absolute, so they are emitted left to right; text extractors then never see a backward jump
+        // (marks such as the anusvara sit left of the preceding glyph's origin) that would split a word.
+        const placed = this.shape(r.font, part, o.size).map((g) => { const at = { hex: g.hex, lx: pen + g.dx, ly: g.dy }; pen += g.adv; return at; });
+        if (deva) placed.sort((p, q) => p.lx - q.lx);
+        for (const g of placed) ops.push(setTextMatrix(cos, sin, -sin, cos, cx + g.lx * cos - g.ly * sin, y + g.lx * sin + g.ly * cos), showText(PDFHexString.of(g.hex)));
+        if (span) ops.push(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
       }
     }
     ops.push(endText(), popGraphicsState());
@@ -247,33 +256,34 @@ class Doc {
   heading(text: string) {
     this.need(40);
     const y = this.y + 11;
-    this.page.drawRectangle({ x: M, y: this.Y(y + 2), width: 3, height: 13, color: C.teal });
+    this.page.drawRectangle({ x: M, y: this.Y(y + 2), width: 3, height: 12.5, color: C.teal });
     this.t.draw(this.page, text, M + 9, this.Y(y + 0.5), { size: 11, weight: "semibold", color: C.navy });
-    this.page.drawLine({ start: { x: M, y: this.Y(y + 7) }, end: { x: W - M, y: this.Y(y + 7) }, thickness: 0.6, color: C.rule });
-    this.y = y + 16;
+    this.page.drawLine({ start: { x: M, y: this.Y(y + 6) }, end: { x: W - M, y: this.Y(y + 6) }, thickness: 0.6, color: C.rule });
+    this.y = y + 14;
   }
   /** Label-above-value cells in a grid. A cell with `full` spans the row. */
-  grid(cells: { k: string; v: string; sub?: string | null; full?: boolean }[], cols = 3, width = CW, x0 = M) {
+  grid(cells: { k: string; v: string; sub?: string | null; full?: boolean; span?: number }[], cols = 3, width = CW, x0 = M) {
     const gap = 14; const colW = (width - gap * (cols - 1)) / cols;
     let col = 0; let rowH = 0; let rowTop = this.y;
-    const flush = () => { if (col > 0) { this.y = rowTop + rowH + 6; col = 0; rowH = 0; rowTop = this.y; } };
+    const flush = () => { if (col > 0) { this.y = rowTop + rowH + 3; col = 0; rowH = 0; rowTop = this.y; } };
     for (const c of cells) {
-      if (c.full) flush();
-      const span = c.full ? cols : 1; const w = colW * span + gap * (span - 1);
+      const span = c.full ? cols : Math.min(c.span ?? 1, cols);
+      if (col + span > cols) flush();
+      const w = colW * span + gap * (span - 1);
       const lines = this.t.wrap(c.v || "—", 10.2, w, "semibold");
       const subLines = c.sub ? this.t.wrap(c.sub, 8.5, w) : [];
-      const h = 10 + lines.length * 13 + subLines.length * 11;
+      const h = 9 + lines.length * 12.5 + subLines.length * 10.5;
       if (col === 0) { this.need(h + 6); rowTop = this.y; }
       const x = x0 + col * (colW + gap);
       this.t.draw(this.page, c.k, x, this.Y(rowTop + 7), { size: 8, color: C.muted });
-      lines.forEach((l, i) => this.t.draw(this.page, l, x, this.Y(rowTop + 20 + i * 13), { size: 10.2, weight: "semibold", color: C.ink }));
-      subLines.forEach((l, i) => this.t.draw(this.page, l, x, this.Y(rowTop + 20 + lines.length * 13 + i * 11 - 2), { size: 8.5, color: C.body }));
+      lines.forEach((l, i) => this.t.draw(this.page, l, x, this.Y(rowTop + 19 + i * 12.5), { size: 10.2, weight: "semibold", color: C.ink }));
+      subLines.forEach((l, i) => this.t.draw(this.page, l, x, this.Y(rowTop + 19 + lines.length * 12.5 + i * 10.5 - 2), { size: 8.5, color: C.body }));
       rowH = Math.max(rowH, h);
       col += span;
       if (col >= cols) flush();
     }
     flush();
-    this.y += 4;
+    this.y += 3;
   }
   badge(text: string, tone: keyof typeof TONE, right: number, top: number) {
     const w = this.t.width(text, 8.8, "bold") + 20;
@@ -283,37 +293,40 @@ class Doc {
   }
   /** Reference strip: up to three label/value columns in a light box. */
   strip(items: { k: string; v: string; big?: boolean }[]) {
-    const h = 44; this.need(h + 10);
+    const h = 41; this.need(h + 10);
     const top = this.y;
     roundRect(this.page, M, this.Y(top), CW, h, 6, { fill: C.tint, border: C.rule });
-    const colW = CW / items.length;
+    // The first (booking/receipt number) column is wider so the number never crowds its neighbours.
+    const widths = items.map((_, i) => (i === 0 ? CW * 0.36 : (CW * 0.64) / (items.length - 1)));
+    let left = M;
     items.forEach((it, i) => {
-      const x = M + 14 + i * colW;
-      if (i > 0) this.page.drawLine({ start: { x: M + i * colW, y: this.Y(top + 9) }, end: { x: M + i * colW, y: this.Y(top + h - 9) }, thickness: 0.6, color: C.rule });
-      this.t.draw(this.page, it.k, x, this.Y(top + 15), { size: 7.8, color: C.muted });
-      this.t.draw(this.page, it.v, x, this.Y(top + (it.big ? 34 : 32)), { size: it.big ? 14 : 9.3, weight: it.big ? "bold" : "semibold", color: it.big ? C.navy : C.ink });
+      const x = left + 14;
+      if (i > 0) this.page.drawLine({ start: { x: left, y: this.Y(top + 9) }, end: { x: left, y: this.Y(top + h - 9) }, thickness: 0.6, color: C.rule });
+      left += widths[i]!;
+      this.t.draw(this.page, it.k, x, this.Y(top + 14), { size: 7.8, color: C.muted });
+      this.t.draw(this.page, it.v, x, this.Y(top + (it.big ? 32 : 30)), { size: it.big ? 14 : 8.9, weight: it.big ? "bold" : "semibold", color: it.big ? C.navy : C.ink });
     });
-    this.y = top + h + 12;
+    this.y = top + h + 10;
   }
   /** Amount table: label left, value right; `strong` rows are bold with a rule above. */
   amounts(rows: { k: string; v: string; strong?: boolean; color?: RGB }[], x0: number, width: number) {
     for (const r of rows) {
-      this.need(18);
+      this.need(16);
       if (r.strong) this.page.drawLine({ start: { x: x0, y: this.Y(this.y + 1) }, end: { x: x0 + width, y: this.Y(this.y + 1) }, thickness: 0.6, color: C.rule });
-      const y = this.y + 13;
+      const y = this.y + 12;
       this.t.draw(this.page, r.k, x0, this.Y(y), { size: 9.6, weight: r.strong ? "semibold" : "regular", color: C.body });
       const lines = this.t.wrap(r.v, 9.6, width * 0.58, r.strong ? "bold" : "semibold");
       lines.forEach((l, i) => this.t.draw(this.page, l, x0 + width, this.Y(y + i * 12), { size: 9.6, weight: r.strong ? "bold" : "semibold", color: r.color ?? C.ink, align: "right" }));
-      this.y += 17 + (lines.length - 1) * 12;
+      this.y += 15 + (lines.length - 1) * 12;
     }
   }
   bullets(items: string[]) {
     for (const it of items) {
-      const lines = this.t.wrap(it, 9.4, CW - 14);
-      this.need(lines.length * 13 + 3);
-      this.page.drawCircle({ x: M + 3.5, y: this.Y(this.y + 9), size: 1.6, color: C.teal });
-      lines.forEach((l, i) => this.t.draw(this.page, l, M + 12, this.Y(this.y + 12 + i * 13), { size: 9.4, color: C.body }));
-      this.y += lines.length * 13 + 4;
+      const lines = this.t.wrap(it, 9, CW - 14);
+      this.need(lines.length * 12 + 3);
+      this.page.drawCircle({ x: M + 3.5, y: this.Y(this.y + 8.2), size: 1.6, color: C.teal });
+      lines.forEach((l, i) => this.t.draw(this.page, l, M + 12, this.Y(this.y + 11 + i * 12), { size: 9, color: C.body }));
+      this.y += lines.length * 12 + 2.5;
     }
   }
   qrBlock(url: string, caption: string, x: number, top: number, size: number) {
@@ -338,24 +351,24 @@ export async function renderSlipPdf(d: SlipDoc, assets: PdfAssets): Promise<Uint
   // Title + status
   t.draw(doc.page, title, M, doc.Y(doc.y + 14), { size: 16.5, weight: "bold", color: C.navy });
   doc.badge(statusText(d.status, d.awaitingPayment, lang), statusTone(d.status, d.awaitingPayment), W - M, doc.y);
-  doc.y += 28;
+  doc.y += 26;
 
   doc.strip([{ k: L("bookingNo"), v: d.reference, big: true }, { k: L("bookedOn"), v: docStamp(d.bookedAt, lang) }, { k: L("issuedOn"), v: docStamp(d.issuedAt, lang) }]);
 
   // Date and time blocks (visually prominent)
-  const a = d.appointment; const bw = (CW - 12) / 2; const bh = 66; doc.need(bh + 12);
+  const a = d.appointment; const bw = (CW - 12) / 2; const bh = 58; doc.need(bh + 12);
   const top = doc.y;
   const block = (x: number, k: string, big: string, sub: string) => {
     roundRect(doc.page, x, doc.Y(top), bw, bh, 7, { fill: C.white, border: C.navy, borderWidth: 1.1 });
-    doc.page.drawRectangle({ x: x + 14, y: doc.Y(top + 13), width: 22, height: 2, color: C.teal });
-    t.draw(doc.page, k.toUpperCase(), x + 40, doc.Y(top + 15.5), { size: 7.8, weight: "semibold", color: C.teal });
+    doc.page.drawRectangle({ x: x + 14, y: doc.Y(top + 12), width: 22, height: 2, color: C.teal });
+    t.draw(doc.page, k.toUpperCase(), x + 40, doc.Y(top + 14.5), { size: 7.8, weight: "semibold", color: C.teal });
     const size = t.width(big, 18, "bold") > bw - 28 ? 14.5 : 18;
-    t.draw(doc.page, big, x + 14, doc.Y(top + 40), { size, weight: "bold", color: C.ink });
-    t.draw(doc.page, sub, x + 14, doc.Y(top + 56), { size: 9.2, color: C.body });
+    t.draw(doc.page, big, x + 14, doc.Y(top + 36), { size, weight: "bold", color: C.ink });
+    t.draw(doc.page, sub, x + 14, doc.Y(top + 50), { size: 9.2, color: C.body });
   };
   block(M, L("date"), docDate(a.date, lang), docWeekday(a.date, lang));
   block(M + bw + 12, L("time"), slipTimeText(d), a.reportingTime ? `${L("reporting")}: ${docTime(a.reportingTime)} · IST` : request ? L("hospitalConfirms") : L("timezone"));
-  doc.y = top + bh + 14;
+  doc.y = top + bh + 10;
 
   doc.heading(L("patientInfo"));
   const p = d.patient;
@@ -364,7 +377,7 @@ export async function renderSlipPdf(d: SlipDoc, assets: PdfAssets): Promise<Uint
     { k: [L("age"), genderText(p.gender, lang) ? L("gender") : null].filter(Boolean).join(" / "), v: [p.age != null ? `${p.age} ${L("years")}` : "—", genderText(p.gender, lang)].filter(Boolean).join(" / ") },
     { k: L("mobile"), v: p.phone },
     { k: L("visit"), v: L(p.visitType) },
-    ...(p.email ? [{ k: L("email"), v: p.email }] : []),
+    ...(p.email ? [{ k: L("email"), v: p.email, span: 2 }] : []),
   ]);
 
   doc.heading(L("apptDetails"));
@@ -393,7 +406,7 @@ export async function renderSlipPdf(d: SlipDoc, assets: PdfAssets): Promise<Uint
     ...(pay.transactionRef ? [{ k: L("txn"), v: pay.transactionRef }] : []),
   ], M, tableW);
   doc.qrBlock(d.verifyUrl, L("scan"), W - M - qr - 16, payTop + 2, qr);
-  doc.y = Math.max(doc.y, payTop + qr + 46) + 6;
+  doc.y = Math.max(doc.y, payTop + qr + 42) + 2;
 
   doc.heading(L("instructions"));
   doc.bullets(d.instructions);
@@ -417,8 +430,8 @@ export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promis
   doc.y += 28;
   doc.strip([{ k: L("receiptNo"), v: r.receiptNumber, big: true }, { k: refund ? L("refundDate") : L("receiptDate"), v: docStamp(r.issuedAt, lang) }, { k: L("bookingNo"), v: r.reference }]);
 
-  doc.heading(L("receivedFrom"));
-  doc.grid([{ k: L("name"), v: r.patientName }, { k: L("bookingNo"), v: r.reference }, ...(refund && r.originalReceiptNumber ? [{ k: L("originalReceipt"), v: r.originalReceiptNumber }] : [])]);
+  doc.heading(refund ? L("refundedTo") : L("receivedFrom"));
+  doc.grid([{ k: L("name"), v: r.patientName, span: 2 }, ...(refund && r.originalReceiptNumber ? [{ k: L("originalReceipt"), v: r.originalReceiptNumber }] : [])]);
 
   doc.heading(L("forService"));
   doc.grid([
@@ -446,9 +459,9 @@ export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promis
   doc.y = Math.max(doc.y, top + qr + 46) + 8;
 
   const auth = r.recordedBy
-    ? `${L("recordedBy")}: ${r.recordedBy}`
+    ? `${refund ? L("refundedBy") : L("recordedBy")}: ${r.recordedBy}`
     : r.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
-  const notes = [auth, r.note && r.note !== "Verified online payment (Razorpay)" && r.note !== "Received at the hospital" ? r.note : null, L("notTax")].filter(Boolean) as string[];
+  const notes = [auth, r.note && r.note !== "Verified online payment (Razorpay)" && r.note !== "Received at the hospital" ? r.note : null, refund ? L("refundNote") : L("notTax")].filter(Boolean) as string[];
   doc.need(notes.length * 14 + 10);
   for (const n of notes) for (const line of t.wrap(n, 8.8, CW)) { t.draw(doc.page, line, M, doc.Y(doc.y + 11), { size: 8.8, color: C.body }); doc.y += 12.5; }
 

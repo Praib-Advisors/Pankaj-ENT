@@ -1,38 +1,38 @@
-import { z } from "zod";
-import { guardPublic, json, fail } from "@/lib/server/api";
-import { lookupSchema } from "@/lib/validation";
-import { lookupAppointment } from "@/lib/server/booking";
+import { guardPublic, fail } from "@/lib/server/api";
+import { paymentVerifySchema } from "@/lib/validation";
 import { loadSettings } from "@/lib/server/settings";
-import { paymentCreds, verifyCheckoutSignature, recordCapturedPayment, RZP_API } from "@/lib/server/payments";
+import { paymentCreds, verifyCheckoutSignature, recordCapturedPayment, fetchVerifiedPayment } from "@/lib/server/payments";
+import { getAppointmentById } from "@/lib/server/booking";
 import { audit } from "@/lib/server/audit";
-
-const schema = lookupSchema.extend({ razorpay_order_id: z.string().max(60), razorpay_payment_id: z.string().max(60), razorpay_signature: z.string().max(128) });
+import { notFound, patientAppointment, viewResponse } from "@/lib/server/patient-api";
 
 // POST /api/payments/verify — called after checkout. The browser callback alone never marks anything paid:
-// we verify the HMAC signature AND fetch the payment from Razorpay server-to-server (status + amount) before recording it.
+// the HMAC signature is checked AND the payment is fetched from Razorpay server-to-server (order, status and amount) first.
 export async function POST(req: Request) {
-  const g = await guardPublic(req, schema, { bucket: "pay-verify", limit: 15, windowSec: 900 });
+  const g = await guardPublic(req, paymentVerifySchema, { bucket: "pay-verify", limit: 15, windowSec: 900 });
   if (!g.ok) return g.res;
   const creds = paymentCreds(g.ctx.env);
   const s = await loadSettings(g.ctx.db);
   if (!s.flags.online_payment || !creds) return fail(503, "payments_unavailable", "Online payment is not available.");
   const d = g.data;
-  const a = await lookupAppointment(g.ctx.db, d.reference, d.phone);
-  if (!a) return fail(404, "not_found", "Appointment not found.");
-  const order = await g.ctx.db.prepare("SELECT provider_order_id FROM payment_orders WHERE appointment_id = ? AND provider_order_id = ?").bind(a.id, d.razorpay_order_id).first();
+  const { a, secret } = await patientAppointment(g.ctx, d);
+  if (!a) return notFound();
+  const order = await g.ctx.db.prepare("SELECT provider_order_id, amount_paise FROM payment_orders WHERE appointment_id = ? AND provider_order_id = ?").bind(a.id, d.razorpay_order_id).first<{ provider_order_id: string; amount_paise: number }>();
   if (!order) return fail(400, "order_mismatch", "This payment does not belong to the appointment.");
   if (!(await verifyCheckoutSignature(creds.keySecret, d.razorpay_order_id, d.razorpay_payment_id, d.razorpay_signature))) {
     await audit(g.ctx.db, { actorLabel: "patient", action: "payment.signature_invalid", entityType: "appointments", entityId: a.id, summary: a.reference, ipHash: g.ctx.ipHash });
     return fail(400, "bad_signature", "Payment could not be verified.");
   }
-  const r = await fetch(`${RZP_API}/payments/${encodeURIComponent(d.razorpay_payment_id)}`, { headers: { Authorization: `Basic ${btoa(`${creds.keyId}:${creds.keySecret}`)}` } });
-  const p = (await r.json().catch(() => ({}))) as { status?: string; amount?: number; order_id?: string; method?: string };
-  if (!r.ok || p.order_id !== d.razorpay_order_id || p.status !== "captured") {
-    // 'authorized' payments are captured by the provider/webhook; we do not mark them paid here.
-    return json({ status: p.status === "authorized" ? "processing" : "unconfirmed", message: "Your payment is being confirmed. The status will update shortly." }, 202);
+  const p = await fetchVerifiedPayment(creds, d.razorpay_payment_id, { orderId: d.razorpay_order_id, amountPaise: order.amount_paise });
+  if (!p || p.status !== "captured") {
+    // Not captured yet: the signed webhook will confirm it; nothing is marked paid now.
+    return viewResponse(g.ctx, req, a, secret, d.locale ?? "en", { verification: p?.status === "authorized" ? "processing" : "unconfirmed" }, 202);
   }
-  const res = await recordCapturedPayment(g.ctx.db, { providerOrderId: d.razorpay_order_id, providerPaymentId: d.razorpay_payment_id, amountPaise: p.amount ?? 0, method: p.method, via: "server_signature" });
-  if (res === "amount_mismatch") return fail(409, "amount_mismatch", "Payment amount mismatch. The hospital will contact you.");
+  const res = await recordCapturedPayment(g.ctx.db, { providerOrderId: d.razorpay_order_id, providerPaymentId: d.razorpay_payment_id, amountPaise: p.amount, method: p.method, via: "server_signature" });
+  if (res === "amount_mismatch") {
+    await audit(g.ctx.db, { actorLabel: "patient", action: "payment.amount_mismatch", entityType: "appointments", entityId: a.id, summary: a.reference, ipHash: g.ctx.ipHash });
+    return fail(409, "amount_mismatch", "The payment amount did not match. The hospital will contact you.");
+  }
   await audit(g.ctx.db, { actorLabel: "patient", action: "payment.captured", entityType: "appointments", entityId: a.id, summary: `${a.reference} ${res}`, ipHash: g.ctx.ipHash });
-  return json({ status: "paid" });
+  return viewResponse(g.ctx, req, (await getAppointmentById(g.ctx.db, a.id))!, secret, d.locale ?? "en", { verification: "paid" });
 }

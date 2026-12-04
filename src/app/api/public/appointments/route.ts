@@ -1,12 +1,20 @@
-import { guardPublic, json, fail } from "@/lib/server/api";
+import { guardPublic, fail } from "@/lib/server/api";
 import { appointmentRequestSchema } from "@/lib/validation";
 import { createAppointment, bookingMode, defaultDoctorId, BookingError } from "@/lib/server/booking";
 import { loadSettings } from "@/lib/server/settings";
-import { notifyAppointmentRequested } from "@/lib/server/notify";
+import { notify, notifyAppointmentRequested } from "@/lib/server/notify";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { sha256Hex } from "@/lib/server/crypto";
+import { consultationFee, paymentChoices, publicRules } from "@/lib/server/booking-config";
+import { siteBase, viewResponse } from "@/lib/server/patient-api";
+import { sessionSecret } from "@/lib/server/context";
+import { statusUrl } from "@/lib/server/appointment-access";
+import { timeText } from "@/lib/appointments";
 
-// POST /api/public/appointments — saves an appointment REQUEST (the hospital confirms it).
+// POST /api/public/appointments
+// A doctor with entered availability: the chosen slot is validated and reserved atomically, then CONFIRMED at once
+// (Pay at Hospital) or HELD for a few minutes while the patient pays online. A doctor without availability: a preferred-time
+// REQUEST that reception confirms. The fee is always computed here, never taken from the browser.
 export async function POST(req: Request) {
   const g = await guardPublic(req, appointmentRequestSchema, { bucket: "appt", limit: 10, windowSec: 600, turnstile: true });
   if (!g.ok) return g.res;
@@ -15,15 +23,15 @@ export async function POST(req: Request) {
   const s = await loadSettings(db);
   if (!s.flags.online_booking) return fail(503, "booking_closed", "Online booking is currently unavailable. Please call the hospital.");
 
-  // A retry of an already-saved request must not count against the daily limit.
+  // A retry of an already-saved booking must not count against the daily limit.
   const saved = await db.prepare("SELECT 1 AS x FROM appointments WHERE idempotency_key = ?").bind(d.idempotencyKey).first();
   if (!saved && !(await rateLimit(db, `appt-phone:${await sha256Hex(d.phone)}`, s.booking.max_requests_per_phone_per_day, 86400))) {
-    return fail(429, "too_many_requests_for_number", "Too many requests for this mobile number today. Please call the hospital.");
+    return fail(429, "too_many_requests_for_number", "Too many bookings for this mobile number today. Please call the hospital.");
   }
 
   const anyDoctor = d.doctorId === "any";
   const doctorId = anyDoctor ? await defaultDoctorId(db) : d.doctorId;
-  if (!doctorId) return fail(503, "doctor_unavailable", "Online requests are unavailable. Please call the hospital.");
+  if (!doctorId) return fail(503, "doctor_unavailable", "Online booking is unavailable. Please call the hospital.");
   const mode = await bookingMode(db, s.flags, anyDoctor ? null : doctorId);
   if (!saved && (mode === "slot") !== Boolean(d.startTime)) return fail(409, "slot_unavailable", "Available times have changed. Please choose the time again.");
 
@@ -38,27 +46,40 @@ export async function POST(req: Request) {
     return fail(422, "invalid_input", "Please choose a speciality from the list.");
   }
 
-  const doctor = await db.prepare("SELECT consultation_fee_paise FROM doctors WHERE id = ?").bind(doctorId).first<{ consultation_fee_paise: number | null }>();
+  const fee = await consultationFee(db, s, doctorId, d.visitType);
+  const choices = paymentChoices(s, env, fee);
+  let paymentMethod: "hospital" | "online" = d.paymentMethod ?? (choices.hospital ? "hospital" : "online");
+  if (mode === "preference") paymentMethod = "hospital";
+  if (!saved && mode === "slot" && !choices[paymentMethod]) {
+    return fail(409, "payment_method_unavailable", paymentMethod === "online" ? "Online payment is not available right now. Please choose Pay at Hospital." : "Please pay online to complete this booking.");
+  }
+
   try {
     const { appointment: a, replay } = await createAppointment(db, {
       idempotencyKey: d.idempotencyKey, doctorId, anyDoctor, specialityId, treatmentId,
-      date: d.date, startTime: d.startTime, window: d.window, name: d.name, age: d.age, message: d.message, entryPoint: d.entryPoint,
-      phone: d.phone, email: d.email, visitType: d.visitType, locale: d.locale, source: "web",
-      consent: { noticeVersion: s.privacyNoticeVersion, ipHash, userAgent }, feePaise: doctor?.consultation_fee_paise ?? s.consultationFeePaise,
-    }, { advanceDays: s.booking.advance_days, minNoticeMinutes: s.booking.min_notice_minutes, strict: mode === "slot" });
+      date: d.date, startTime: d.startTime, window: d.window, name: d.name, age: d.age, gender: s.appointment.collect_gender ? d.gender ?? null : null,
+      message: d.message, entryPoint: d.entryPoint, phone: d.phone, email: d.email, visitType: d.visitType, locale: d.locale, source: "web",
+      consent: { noticeVersion: s.privacyNoticeVersion, ipHash, userAgent }, feePaise: fee,
+      confirm: mode === "slot" ? { paymentMethod, holdMinutes: s.appointment.hold_minutes } : undefined,
+    }, publicRules(s));
+    const secret = await sessionSecret();
     if (!replay) {
-      const base = (env.SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
-      await notifyAppointmentRequested(db, env, s.flags, a, { email: d.email, statusUrl: `${base}${d.locale === "hi" ? "/hi" : ""}/appointment-status/`, phoneDisplay: s.hospital.phoneDisplay, locale: d.locale });
+      const link = await statusUrl(siteBase(env, req), secret, a, d.locale);
+      if (a.status === "requested") {
+        await notifyAppointmentRequested(db, env, s.flags, a, { email: d.email, statusUrl: link, phoneDisplay: s.hospital.phoneDisplay, locale: d.locale });
+      } else if (a.status === "confirmed") {
+        // Sent only where the hospital configured an approved provider/template; every attempt is logged truthfully.
+        const vars = { reference: a.reference, name: a.patient_name, date: a.appointment_date, time: timeText(a), doctor: a.doctor_name, phone: s.hospital.phoneDisplay, status_url: link };
+        await Promise.allSettled((["sms", "whatsapp"] as const).map((channel) => notify(db, env, s.flags, { templateKey: "appointment_confirmed", channel, to: a.patient_phone, vars, locale: d.locale, entityType: "appointment", entityId: a.id })));
+      }
     }
-    return json({
-      reference: a.reference, status: a.status, date: a.appointment_date, startTime: a.start_time, session: a.session, requestMode: a.request_mode, anyDoctor: a.any_doctor === 1, replay,
-    }, replay ? 200 : 201);
+    return viewResponse(g.ctx, req, a, secret, d.locale, { replay }, replay ? 200 : 201);
   } catch (e) {
     if (e instanceof BookingError) {
       const status = e.code === "duplicate_booking" || e.code === "slot_full" ? 409 : 400;
       return fail(status, e.code, e.message);
     }
     console.error("appointment_create_failed", (e as Error).message);
-    return fail(500, "server_error", "We could not save your request. Please call the hospital.");
+    return fail(500, "server_error", "We could not save your booking. Please call the hospital.");
   }
 }

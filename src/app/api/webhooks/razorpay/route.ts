@@ -1,9 +1,10 @@
 import { getDb, getEnv } from "@/lib/server/db";
 import { loadSettings } from "@/lib/server/settings";
 import { paymentCreds, verifyWebhookSignature, claimWebhookEvent, finishWebhookEvent, recordCapturedPayment, recordFailedPayment, recordRefund } from "@/lib/server/payments";
+import { applyProviderRefund } from "@/lib/server/receipts";
 import { json, fail } from "@/lib/server/api";
 
-interface Evt { event: string; payload?: { payment?: { entity: { id: string; order_id: string; amount: number; method?: string } }; refund?: { entity: { payment_id: string; amount: number } } } }
+interface Evt { event: string; payload?: { payment?: { entity: { id: string; order_id: string; amount: number; method?: string } }; refund?: { entity: { id: string; payment_id: string; amount: number; status?: string } } } }
 
 // POST /api/webhooks/razorpay — signed (X-Razorpay-Signature) and idempotent (X-Razorpay-Event-Id).
 export async function POST(req: Request) {
@@ -27,9 +28,12 @@ export async function POST(req: Request) {
       await recordFailedPayment(db, pay.order_id, pay.id, pay.amount); await finishWebhookEvent(db, "razorpay", eventId, "processed");
     } else if (evt.event.startsWith("refund.") && evt.payload?.refund) {
       const ref = evt.payload.refund.entity;
+      const status = evt.event === "refund.processed" ? "processed" : evt.event === "refund.failed" ? "failed" : "created";
       const orig = await db.prepare("SELECT amount_paise FROM payments WHERE provider_payment_id = ?").bind(ref.payment_id).first<{ amount_paise: number }>();
-      await recordRefund(db, ref.payment_id, evt.event === "refund.processed" ? "processed" : evt.event === "refund.failed" ? "failed" : "created", Boolean(orig && orig.amount_paise === ref.amount));
-      await finishWebhookEvent(db, "razorpay", eventId, "processed");
+      await recordRefund(db, ref.payment_id, status, Boolean(orig && orig.amount_paise === ref.amount));
+      // The refund itself (and its refund receipt) is recorded once; the appointment's payment status follows the refund total.
+      const r = await applyProviderRefund(db, { refundId: ref.id, paymentId: ref.payment_id, amountPaise: ref.amount, status });
+      await finishWebhookEvent(db, "razorpay", eventId, r === "applied" ? "processed" : "ignored", r === "applied" ? undefined : r);
     } else await finishWebhookEvent(db, "razorpay", eventId, "ignored");
   } catch (e) { await finishWebhookEvent(db, "razorpay", eventId, "failed", (e as Error).message); return fail(500, "processing_error", "Processing failed"); }
   return json({ ok: true });
