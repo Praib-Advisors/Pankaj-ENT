@@ -23,16 +23,17 @@ export default async function Dashboard() {
   const scope = own ? "AND doctor_id = ?" : "";
   const sp: unknown[] = own ? [user.doctorId ?? "none"] : [];
 
-  let appt: { today: number; pending: number; confirmed: number; completed: number; cancelled: number } | null = null;
+  let appt: { today: number; upcoming: number; pending: number; confirmed: number; completed: number; cancelled: number } | null = null;
   let trend: { d: string; n: number }[] = []; let workload: { name: string; n: number }[] = []; let enquiries = 0; let recent: { reference: string; patient_name: string; status: string; appointment_date: string; id: string }[] = [];
   if (viewAppts) {
     const r = await one<Record<string, number>>(`SELECT
       SUM(appointment_date = ?) AS today,
+      SUM(appointment_date >= ? AND status IN ('requested','pending_confirmation','confirmed','rescheduled','checked_in','in_consultation')) AS upcoming,
       SUM(status IN ('requested','pending_confirmation','rescheduled')) AS pending,
       SUM(status = 'confirmed' AND appointment_date >= ?) AS confirmed,
       SUM(status = 'completed' AND appointment_date = ?) AS completed,
-      SUM(status = 'cancelled' AND appointment_date >= ?) AS cancelled FROM appointments WHERE 1=1 ${scope}`, today, today, today, today, ...sp);
-    appt = { today: r?.today ?? 0, pending: r?.pending ?? 0, confirmed: r?.confirmed ?? 0, completed: r?.completed ?? 0, cancelled: r?.cancelled ?? 0 };
+      SUM(status = 'cancelled' AND appointment_date >= ?) AS cancelled FROM appointments WHERE 1=1 ${scope}`, today, today, today, today, today, ...sp);
+    appt = { today: r?.today ?? 0, upcoming: r?.upcoming ?? 0, pending: r?.pending ?? 0, confirmed: r?.confirmed ?? 0, completed: r?.completed ?? 0, cancelled: r?.cancelled ?? 0 };
     trend = await q<{ d: string; n: number }>(`SELECT substr(created_at,1,10) AS d, COUNT(*) AS n FROM appointments WHERE created_at >= ? ${scope} GROUP BY d ORDER BY d`, addDays(today, -13), ...sp);
     workload = await q<{ name: string; n: number }>(`SELECT d.full_name AS name, COUNT(*) AS n FROM appointments a JOIN doctors d ON d.id = a.doctor_id WHERE a.appointment_date BETWEEN ? AND ? AND a.status IN ('requested','pending_confirmation','confirmed','rescheduled','checked_in','in_consultation') ${scope.replace("doctor_id", "a.doctor_id")} GROUP BY d.id ORDER BY n DESC`, today, addDays(today, 7), ...sp);
     recent = await q(`SELECT id, reference, patient_name, status, appointment_date FROM appointments WHERE 1=1 ${scope} ORDER BY created_at DESC LIMIT 8`, ...sp);
@@ -47,9 +48,10 @@ export default async function Dashboard() {
     <div className="space-y-8">
       <div><h1 className="text-[26px] font-semibold text-navy">Welcome, {user.name.split(" ")[0]}</h1><p className="text-sm text-body">Today is {today} (IST). All figures are live from the database.</p></div>
       {appt && (
-        <section aria-label="Appointments"><div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-          <Stat label="Today's appointments" value={appt.today} href={`/admin/appointments/?from=${today}&to=${today}`} />
-          <Stat label="Pending requests" value={appt.pending} tone="amber" href="/admin/appointments/?status=requested" />
+        <section aria-label="Appointments"><div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-7">
+          <Stat label="Today's appointments" value={appt.today} href="/admin/appointments/?view=today" />
+          <Stat label="Upcoming" value={appt.upcoming} href="/admin/appointments/?view=upcoming" />
+          <Stat label="Pending requests" value={appt.pending} tone="amber" href="/admin/appointments/?view=pending" />
           <Stat label="Confirmed (upcoming)" value={appt.confirmed} tone="teal" href="/admin/appointments/?status=confirmed" />
           <Stat label="Completed today" value={appt.completed} tone="teal" />
           <Stat label="Cancelled (upcoming)" value={appt.cancelled} tone="red" />

@@ -5,8 +5,9 @@ import Link from "next/link";
 import { Loader2, Search, CalendarX2, CalendarClock, CalendarPlus, Phone, Receipt, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/http";
 import type { Lang } from "@/i18n/dictionaries";
+import { WINDOW_LABEL, timeText, type TimeWindow } from "@/lib/appointments";
 
-interface Appt { payable?: boolean; feePaise?: number | null; paymentStatus?: string; reference: string; status: string; date: string; startTime: string; session: string; doctor: string; doctorId: string; department: string | null; name: string; token: { number: number; status: string } | null }
+interface Appt { anyDoctor?: boolean; requestMode?: string; confirmedTime?: string | null; payable?: boolean; feePaise?: number | null; paymentStatus?: string; reference: string; status: string; date: string; startTime: string; session: string; doctor: string; doctorId: string; department: string | null; name: string; token: { number: number; status: string } | null }
 interface Slot { session: string; start: string; end: string; remaining: number; available: boolean }
 
 export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnabled = false, phoneNumber, phoneDisplay, bookHref }: { lang: Lang; statusLabels: Record<string, string>; initialRef?: string; paymentsEnabled?: boolean; phoneNumber?: string; phoneDisplay?: string; bookHref?: string }) {
@@ -21,6 +22,7 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
   const [mode, setMode] = useState<"view" | "reschedule">("view");
   const [newDate, setNewDate] = useState("");
   const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [windows, setWindows] = useState<{ key: TimeWindow; available: boolean }[] | null>(null);
 
   async function lookup(e?: React.FormEvent) {
     e?.preventDefault();
@@ -40,13 +42,15 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
     await lookup();
   }
   async function loadSlots(d: string) {
-    setNewDate(d); setSlots(null);
-    const r = await apiFetch<{ slots: Slot[] }>(`/api/public/availability?doctor=${encodeURIComponent(a!.doctorId)}&date=${d}`);
-    setSlots(r.ok ? r.data.slots : []);
+    setNewDate(d); setSlots(null); setWindows(null);
+    const doctor = a!.anyDoctor ? "any" : a!.doctorId;
+    const r = await apiFetch<{ mode?: string; slots?: Slot[]; windows?: { key: TimeWindow; available: boolean }[] }>(`/api/public/availability?for=booking&doctor=${encodeURIComponent(doctor)}&date=${d}`);
+    if (r.ok && r.data.mode === "preference") setWindows(r.data.windows ?? []);
+    else setSlots(r.ok ? r.data.slots ?? [] : []);
   }
-  async function reschedule(start: string) {
+  async function reschedule(choice: { startTime: string } | { window: TimeWindow }) {
     setBusy(true);
-    const r = await apiFetch<{ status: string }>("/api/public/appointments/reschedule", { body: { reference: ref, phone, date: newDate, startTime: start } });
+    const r = await apiFetch<{ status: string }>("/api/public/appointments/reschedule", { body: { reference: ref, phone, date: newDate, ...choice } });
     setBusy(false);
     if (!r.ok) { setErr(r.error.message); return; }
     setMsg(L("Moved. Reception will call to re-confirm.", "समय बदल दिया गया। रिसेप्शन पुनः पुष्टि हेतु कॉल करेगा।"));
@@ -98,8 +102,8 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
               <h3 className="text-[17px] font-semibold text-ink">{L("What the status means", "स्थिति का अर्थ")}</h3>
               <ol className="mt-4 grid gap-3 sm:grid-cols-2">
                 {([
-                  ["requested", L("Your request has reached the hospital.", "आपका अनुरोध अस्पताल तक पहुँच गया है।")],
-                  ["confirmed", L("Reception has called you and fixed the time.", "रिसेप्शन ने कॉल कर समय तय कर दिया है।")],
+                  ["requested", L("Your request is saved and waiting for the hospital to confirm.", "आपका अनुरोध दर्ज है और अस्पताल की पुष्टि की प्रतीक्षा में है।")],
+                  ["confirmed", L("The hospital has confirmed your appointment.", "अस्पताल ने आपका अपॉइंटमेंट पुष्ट कर दिया है।")],
                   ["checked_in", L("You have arrived and received an OPD token.", "आप पहुँच गए हैं और ओपीडी टोकन मिल गया है।")],
                   ["completed", L("Your consultation is complete.", "आपका परामर्श पूरा हो गया है।")],
                 ] as const).map(([k, text], i) => (
@@ -127,7 +131,8 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
               <div><dt className="text-body">{L("Patient", "मरीज़")}</dt><dd className="font-medium text-ink">{a.name}</dd></div>
               <div><dt className="text-body">{L("Doctor", "डॉक्टर")}</dt><dd className="font-medium text-ink">{a.doctor}</dd></div>
               <div><dt className="text-body">{L("Date", "तारीख")}</dt><dd className="font-medium text-ink">{new Date(`${a.date}T00:00:00Z`).toLocaleDateString(hi ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</dd></div>
-              <div><dt className="text-body">{L("Session", "सत्र")}</dt><dd className="font-medium capitalize text-ink">{a.session} · {a.startTime}</dd></div>
+              <div><dt className="text-body">{L("Time", "समय")}</dt><dd className="font-medium text-ink">{timeText({ request_mode: a.requestMode, session: a.session, start_time: a.startTime, confirmed_time: a.confirmedTime }, lang)}</dd></div>
+              {a.department && <div><dt className="text-body">{L("Speciality", "विभाग / सेवा")}</dt><dd className="font-medium text-ink">{a.department}</dd></div>}
               {a.token && <div className="sm:col-span-2"><dt className="text-body">{L("OPD token", "ओपीडी टोकन")}</dt><dd className="text-[24px] font-bold text-teal-strong">#{a.token.number} <span className="text-[14px] font-medium text-body">({a.token.status.replace("_", " ")})</span></dd></div>}
             </dl>
             {a.payable && paymentsEnabled && <button type="button" onClick={pay} disabled={busy} className="btn-pill teal mt-5">{L("Pay consultation fee online", "परामर्श शुल्क ऑनलाइन भरें")}</button>}
@@ -141,8 +146,10 @@ export function StatusLookup({ lang, statusLabels, initialRef = "", paymentsEnab
               <div className="mt-6 rounded-[12px] bg-page p-4">
                 <label htmlFor="rs-date" className="label">{L("New date", "नई तारीख")}</label>
                 <input id="rs-date" type="date" className="field max-w-xs" min={today} value={newDate} onChange={(e) => loadSlots(e.target.value)} />
+                {windows && windows.every((w) => !w.available) && <p className="mt-3 text-[14.5px]">{L("Nothing is open on this date.", "इस तारीख पर समय उपलब्ध नहीं है।")}</p>}
+                {windows && windows.some((w) => w.available) && <div className="mt-3 flex flex-wrap gap-2">{windows.map((w) => <button key={w.key} type="button" disabled={!w.available || busy} onClick={() => reschedule({ window: w.key })} className="min-h-11 rounded-full border border-lavender-2 bg-white px-5 text-[14.5px] font-medium text-navy hover:border-navy disabled:opacity-45">{WINDOW_LABEL[w.key][lang]}</button>)}</div>}
                 {slots && slots.length === 0 && <p className="mt-3 text-[14.5px]">{L("No availability on this date.", "इस तारीख पर उपलब्धता नहीं है।")}</p>}
-                {slots && slots.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{slots.map((s) => <button key={s.start} type="button" disabled={!s.available || busy} onClick={() => reschedule(s.start)} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium capitalize hover:border-navy disabled:opacity-50">{s.session} {s.start}–{s.end}</button>)}</div>}
+                {slots && slots.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{slots.map((s) => <button key={s.start} type="button" disabled={!s.available || busy} onClick={() => reschedule({ startTime: s.start })} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium capitalize hover:border-navy disabled:opacity-50">{s.session} {s.start}–{s.end}</button>)}</div>}
                 <button type="button" onClick={() => setMode("view")} className="mt-4 text-[14px] text-blue-1 underline">{L("Back", "वापस")}</button>
               </div>
             )}

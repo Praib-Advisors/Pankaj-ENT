@@ -10,6 +10,7 @@ import { hashPassword } from "@/lib/server/crypto";
 import { mediaUsage } from "@/lib/server/media";
 import { resourceByKey, parseForm, getRow, saveRow } from "@/lib/server/admin-resources";
 import { ROLES } from "@/lib/rbac";
+import { timeText } from "@/lib/appointments";
 import { transitionStatus, rescheduleAppointment, checkInWithToken, updateTokenStatus, getAppointmentById, BookingError, type AppointmentStatus, type AppointmentSummary } from "@/lib/server/booking";
 import { loadSettings } from "@/lib/server/settings";
 import { notify } from "@/lib/server/notify";
@@ -106,13 +107,17 @@ export async function setAppointmentStatusAction(id: string, to: AppointmentStat
   const { db, a } = await loadAppt(user, id);
   const note = String(fd.get("note") ?? "").trim().slice(0, 300) || null;
   try {
-    await transitionStatus(db, id, to, { type: "staff", userId: user.id }, note, to === "cancelled" ? { cancelReason: note ?? "cancelled_by_staff" } : undefined);
+    const time = String(fd.get("time") ?? "");
+    await transitionStatus(db, id, to, { type: "staff", userId: user.id }, note, {
+      cancelReason: to === "cancelled" ? note ?? "cancelled_by_staff" : null,
+      confirmedTime: to === "confirmed" && /^\d{2}:\d{2}$/.test(time) ? time : null,
+    });
     const { log } = await ctxFor(user);
     await log("appointment.status_changed", "appointments", id, `${a.reference}: ${a.status} → ${to}`);
     if (to === "confirmed" || to === "cancelled") {
       const env = await getEnv(); const s = await loadSettings(db);
       const key = to === "confirmed" ? "appointment_confirmed" : "appointment_cancelled";
-      const vars = { reference: a.reference, name: a.patient_name, date: a.appointment_date, time: a.start_time, doctor: a.doctor_name, phone: s.hospital.phoneDisplay };
+      const vars = { reference: a.reference, name: a.patient_name, date: a.appointment_date, time: timeText({ ...a, confirmed_time: /^\d{2}:\d{2}$/.test(time) ? time : a.confirmed_time }), doctor: a.doctor_name, phone: s.hospital.phoneDisplay };
       for (const channel of ["sms", "whatsapp"] as const) await notify(db, env, s.flags, { templateKey: key, channel, to: a.patient_phone, vars, entityType: "appointment", entityId: id });
     }
   } catch (e) { return apptErr(e); }
@@ -122,14 +127,12 @@ export async function setAppointmentStatusAction(id: string, to: AppointmentStat
 export async function rescheduleAppointmentAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
   const user = await requireStaff("appointments.manage");
   const { db, a } = await loadAppt(user, id);
-  const date = String(fd.get("date") ?? ""); const start = String(fd.get("start") ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start)) return { error: "Choose a valid date and the start time of an available session/slot." };
-  const s = await loadSettings(db);
+  const date = String(fd.get("date") ?? ""); const when = String(fd.get("window") ?? "") || String(fd.get("start") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^(\d{2}:\d{2}|morning|afternoon|evening)$/.test(when)) return { error: "Choose a date and either a time window or the start time of a schedule slot." };
   try {
-    await rescheduleAppointment(db, id, date, start, { advanceDays: 90, minNoticeMinutes: 0 }, { type: "staff", userId: user.id });
+    await rescheduleAppointment(db, id, date, when, { advanceDays: 90, minNoticeMinutes: 0 }, { type: "staff", userId: user.id }, new Date(), { doctorId: String(fd.get("doctor") ?? "") || null });
     const { log } = await ctxFor(user);
-    await log("appointment.rescheduled", "appointments", id, `${a.reference} → ${date} ${start}`);
-    void s;
+    await log("appointment.rescheduled", "appointments", id, `${a.reference} → ${date} ${when}`);
   } catch (e) { return apptErr(e); }
   redirect(`/admin/appointments/${id}/?done=1`);
 }

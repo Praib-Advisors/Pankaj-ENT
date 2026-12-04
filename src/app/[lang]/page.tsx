@@ -63,7 +63,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const h = (p: string) => href(lang, p);
   const db = await getDb();
   const s = await getSettings();
-  const [banners, specialities, treatments, doctors, schedules, docSpecs, facilities, equipment, faqs, insurers, articles, testimonials] = await Promise.all([
+  const [banners, specialities, treatments, doctors, schedules, , facilities, equipment, faqs, insurers, articles, testimonials] = await Promise.all([
     C.getBanners(db), C.getSpecialities(db), C.getPublishedTreatments(db), C.getDoctors(db), C.getDoctorSchedules(db), C.getDoctorSpecialityMap(db),
     C.getFacilities(db), C.getEquipment(db), C.getFaqs(db), C.getInsurers(db), C.getArticles(db),
     s.flags.testimonials_public ? C.getTestimonials(db) : Promise.resolve([]),

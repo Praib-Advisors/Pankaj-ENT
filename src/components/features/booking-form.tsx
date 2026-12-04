@@ -90,7 +90,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
     if (!/^[6-9]\d{9}$/.test(digits(form.phone))) e.phone = L("Enter a valid 10-digit mobile number", "मान्य 10 अंकों का मोबाइल नंबर लिखें");
     if (!form.consent) e.consent = L("Please give consent so we can contact you", "संपर्क के लिए सहमति आवश्यक है");
     setErrors(e);
-    if (Object.keys(e).length) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    if (Object.keys(e).length) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus());
     return Object.keys(e).length === 0;
   }
 
@@ -229,7 +229,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
             <div className={cn("grid gap-2", availability?.mode === "preference" ? "grid-cols-3" : "grid-cols-1 sm:grid-cols-2")}>
               {choices.map((c) => (
                 <label key={c.value} className="block">
-                  <input type="radio" name="time" value={c.value} checked={time === c.value} disabled={!c.available} onChange={() => setTime(c.value)} className="peer sr-only" aria-invalid={Boolean(errors.window)} />
+                  <input type="radio" name="time" value={c.value} checked={time === c.value} disabled={!c.available} onChange={() => setTime(c.value)} className="peer sr-only" data-invalid={Boolean(errors.window)} />
                   <span className={cn(pill, time === c.value ? pillOn : pillOff)}>{c.label}</span>
                 </label>
               ))}
