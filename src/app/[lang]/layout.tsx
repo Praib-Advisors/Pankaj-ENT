@@ -1,3 +1,4 @@
+import { whatsappUrl } from "@/lib/appointments";
 import type { Metadata, Viewport } from "next";
 import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
 import Image from "next/image";
@@ -68,13 +69,14 @@ export default async function LangLayout({ children, params }: { children: React
         <Header
           lang={lang}
           nav={nav}
-          labels={{ book: t.cta.book, call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
+          labels={{ book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
           phone={hosp.phone}
           phoneDisplay={hosp.phoneDisplay}
           email={hosp.email}
           social={hosp.social}
           homeHref={href(lang, "/")}
           bookHref={href(lang, "/book-appointment/")}
+          whatsappHref={whatsappUrl(hosp.whatsapp, lang === "hi" ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट बुक करना है।" : "Hello Pankaj ENT Hospital, I would like to book an appointment.")}
           announcement={ann ? { message: lang === "hi" && ann.message_hi ? ann.message_hi : ann.message, link: ann.link } : null}
         />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>

@@ -5,13 +5,19 @@ import "../globals.css";
 import { getCurrentStaff } from "@/lib/server/auth";
 import { RESOURCES } from "@/lib/server/admin-resources";
 import { logoutAction } from "./actions";
-import { LayoutDashboard, CalendarCheck, Users, Settings, ScrollText, ImageIcon, Bell, CreditCard, LogOut, Globe, KeyRound, Stethoscope, FileText, Inbox } from "lucide-react";
+import { LayoutDashboard, CalendarCheck, CalendarOff, Clock, LogOut, Globe, KeyRound, Stethoscope, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Pankaj ENT Admin" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const GROUPS: Record<string, typeof FileText> = { Content: FileText, Clinical: Stethoscope, Patients: Inbox, Operations: CalendarCheck, Platform: Settings };
+/** Day-to-day items shown directly in the menu; all other sections sit under "More options". */
+const DAILY = [
+  { key: "enquiries", label: "Enquiries", icon: Inbox },
+  { key: "doctors", label: "Doctors", icon: Stethoscope },
+  { key: "schedules", label: "Doctor schedules", icon: Clock },
+  { key: "exceptions", label: "Holidays & leave", icon: CalendarOff },
+];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentStaff();
@@ -22,30 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex min-h-screen">
             <aside className="hidden w-64 shrink-0 flex-col bg-navy text-white lg:flex" aria-label="Admin navigation">
               <div className="border-b border-white/10 px-5 py-5"><p className="text-lg font-semibold">Pankaj ENT</p><p className="text-[12px] text-white/70">Administration</p></div>
-              <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-[14px]">
-                <NavLink href="/admin/" icon={LayoutDashboard}>Dashboard</NavLink>
-                {(user.permissions.has("appointments.view_all") || user.permissions.has("appointments.view_own")) && <NavLink href="/admin/appointments/" icon={CalendarCheck}>Appointments</NavLink>}
-                {user.permissions.has("patients.view") && <NavLink href="/admin/patients/" icon={Users}>Patients</NavLink>}
-                {(["Content", "Clinical", "Patients", "Operations"] as const).map((g) => {
-                  const items = RESOURCES.filter((r) => r.group === g && user.permissions.has(r.perm));
-                  if (!items.length) return null;
-                  const Icon = GROUPS[g]!;
-                  return (
-                    <div key={g} className="pt-3"><p className="flex items-center gap-2 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50"><Icon className="size-3.5" aria-hidden />{g}</p>
-                      {items.map((r) => <NavLink key={r.key} href={`/admin/r/${r.key}/`}>{r.title}</NavLink>)}
-                    </div>
-                  );
-                })}
-                <div className="pt-3"><p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50">Platform</p>
-                  {user.permissions.has("media.manage") && <NavLink href="/admin/media/" icon={ImageIcon}>Media library</NavLink>}
-                  {user.permissions.has("notifications.manage") && <NavLink href="/admin/notifications/" icon={Bell}>Notification logs</NavLink>}
-                  {user.permissions.has("payments.view") && <NavLink href="/admin/payments/" icon={CreditCard}>Payments</NavLink>}
-                  {user.permissions.has("users.manage") && <NavLink href="/admin/users/" icon={Users}>Staff & roles</NavLink>}
-                  {user.permissions.has("audit.view") && <NavLink href="/admin/audit/" icon={ScrollText}>Audit log</NavLink>}
-                  {(user.permissions.has("settings.manage") || user.permissions.has("flags.manage")) && <NavLink href="/admin/settings/" icon={Settings}>Settings & features</NavLink>}
-                  <NavLink href="/admin/account/" icon={KeyRound}>My account</NavLink>
-                </div>
-              </nav>
+              <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-[14px]"><Menu permissions={user.permissions} /></nav>
               <div className="border-t border-white/10 p-4 text-[13px]">
                 <p className="font-medium">{user.name}</p><p className="truncate text-white/60">{user.email}</p><p className="mt-1 text-[11px] uppercase tracking-wide text-teal">{user.roles.join(", ").replace(/_/g, " ")}</p>
                 <form action={logoutAction} className="mt-3"><button className="flex items-center gap-2 text-white/80 hover:text-white"><LogOut className="size-4" aria-hidden />Sign out</button></form>
@@ -54,10 +37,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <div className="min-w-0 flex-1">
               <header className="flex items-center justify-between gap-3 border-b border-lavender bg-white px-4 py-3 lg:px-8">
                 <details className="relative lg:hidden"><summary className="cursor-pointer list-none rounded-md bg-navy px-3 py-2 text-sm font-medium text-white">Menu</summary>
-                  <div className="absolute left-0 top-11 z-30 max-h-[70vh] w-64 overflow-y-auto rounded-lg bg-navy p-3 text-sm text-white shadow-xl">
-                    <NavLink href="/admin/">Dashboard</NavLink><NavLink href="/admin/appointments/">Appointments</NavLink>
-                    {RESOURCES.filter((r) => user.permissions.has(r.perm)).map((r) => <NavLink key={r.key} href={`/admin/r/${r.key}/`}>{r.title}</NavLink>)}
-                    <NavLink href="/admin/media/">Media</NavLink><NavLink href="/admin/settings/">Settings</NavLink><NavLink href="/admin/account/">My account</NavLink>
+                  <div className="absolute left-0 top-11 z-30 max-h-[70vh] w-64 space-y-1 overflow-y-auto rounded-lg bg-navy p-3 text-sm text-white shadow-xl">
+                    <Menu permissions={user.permissions} />
                     <form action={logoutAction}><button className="w-full px-3 py-2 text-left text-white/80">Sign out</button></form>
                   </div></details>
                 <p className="hidden text-sm text-body lg:block">Times shown in Asia/Kolkata (IST)</p>
@@ -72,6 +53,38 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   );
 }
 
-function NavLink({ href, icon: Icon, children }: { href: string; icon?: typeof FileText; children: React.ReactNode }) {
+function Menu({ permissions }: { permissions: Set<string> }) {
+  const can = (p: string) => permissions.has(p);
+  const viewAppts = can("appointments.view_all") || can("appointments.view_own");
+  const daily = DAILY.flatMap((d) => { const r = RESOURCES.find((x) => x.key === d.key); return r && can(r.perm) ? [d] : []; });
+  const others = RESOURCES.filter((r) => !DAILY.some((d) => d.key === r.key) && can(r.perm));
+  const platform = [
+    { href: "/admin/patients/", label: "Patients", show: can("patients.view") },
+    ...others.map((r) => ({ href: `/admin/r/${r.key}/`, label: r.title, show: true })),
+    { href: "/admin/media/", label: "Media library", show: can("media.manage") },
+    { href: "/admin/notifications/", label: "Notification logs", show: can("notifications.manage") },
+    { href: "/admin/payments/", label: "Payments", show: can("payments.view") },
+    { href: "/admin/users/", label: "Staff & roles", show: can("users.manage") },
+    { href: "/admin/audit/", label: "Audit log", show: can("audit.view") },
+    { href: "/admin/settings/", label: "Settings & features", show: can("settings.manage") || can("flags.manage") },
+  ].filter((x) => x.show);
+  return (
+    <>
+      <NavLink href="/admin/" icon={LayoutDashboard}>Dashboard</NavLink>
+      {viewAppts && <NavLink href="/admin/appointments/" icon={CalendarCheck}>Appointments</NavLink>}
+      {daily.map((d) => <NavLink key={d.key} href={`/admin/r/${d.key}/`} icon={d.icon}>{d.label}</NavLink>)}
+      <NavLink href="/admin/account/" icon={KeyRound}>My account</NavLink>
+      {platform.length > 0 && (
+        // Content staff without appointment access work mainly in these sections, so the group starts open for them.
+        <details className="group pt-3" open={!viewAppts}>
+          <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-white/70 hover:bg-white/10 hover:text-white">More options<ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /></summary>
+          <div className="mt-1 space-y-1 border-l border-white/15 pl-2 text-[13.5px]">{platform.map((x) => <NavLink key={x.href} href={x.href}>{x.label}</NavLink>)}</div>
+        </details>
+      )}
+    </>
+  );
+}
+
+function NavLink({ href, icon: Icon, children }: { href: string; icon?: LucideIcon; children: React.ReactNode }) {
   return <Link href={href} className="flex items-center gap-2 rounded-md px-3 py-2 text-white/85 hover:bg-white/10 hover:text-white">{Icon && <Icon className="size-4" aria-hidden />}{children}</Link>;
 }

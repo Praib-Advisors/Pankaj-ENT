@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronDown, Menu, X, Phone, ArrowRight, Mail, Clock, Languages } from "lucide-react";
-import { FacebookIcon as Facebook, InstagramIcon as Instagram } from "@/components/ui/brand-icons";
+import { FacebookIcon as Facebook, InstagramIcon as Instagram, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { NavItem } from "@/lib/nav";
 import { useBookHref } from "./book-link";
 import type { Lang } from "@/i18n/dictionaries";
@@ -14,13 +14,14 @@ import { cn } from "@/lib/utils";
 interface Props {
   lang: Lang;
   nav: NavItem[];
-  labels: { book: string; call: string; menu: string; close: string; switchTo: string; hours: string; email: string; skip: string; emergency: string };
+  labels: { book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; switchTo: string; hours: string; email: string; skip: string; emergency: string };
   phone: string;
   phoneDisplay: string;
   email: string;
   social: { facebook?: string; instagram?: string };
   homeHref: string;
   bookHref: string;
+  whatsappHref: string;
   announcement?: { message: string; link: string | null } | null;
 }
 
@@ -148,7 +149,7 @@ export function Header(p: Props) {
   const renderLogo = (inverse?: boolean) => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
       {/* Transparent logo. On the navy bars the light version is used (white lettering, brand colours kept). The Hindi logo is narrower, so it is drawn taller to look the same size. */}
-      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}${inverse ? "-light" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? (p.lang === "hi" ? "h-[52px]" : "h-[44px]") : p.lang === "hi" ? "h-[56px] md:h-[62px]" : "h-11 md:h-[50px]")} />
+      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}${inverse ? "-light" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? (p.lang === "hi" ? "h-[52px]" : "h-[44px]") : p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-9 min-[360px]:h-[42px] md:h-[50px]")} />
     </Link>
   );
 
@@ -183,27 +184,39 @@ export function Header(p: Props) {
         </div>
       </div>
 
-      {/* Phones/tablets: white bar with logo, call, book and menu. Desktop: one navy bar with the logo beside the menu
-          (Book Appointment lives in the hero and the phone number in the top bar, so they are not repeated here). */}
+      {/* Top row: logo with the booking actions (Book Appointment opens the booking page). Desktop adds the navy menu bar below;
+          on phones the row holds logo, Book and menu (Call and WhatsApp stay in the bottom bar). */}
       <header className="relative z-40">
-        <div className="inset-x-panel mt-0 bg-white lg:mt-2 lg:bg-transparent">
-          <div className="container-x flex h-[70px] items-center justify-between gap-3 lg:hidden">
+        <div className="inset-x-panel mt-0 bg-white lg:mt-2 lg:rounded-[var(--radius-panel)] lg:shadow-sm">
+          <div className="container-x flex h-[70px] items-center justify-between gap-2 lg:hidden">
             {renderLogo()}
-            <div className="flex items-center gap-2 md:gap-3">
-              <Link href={bookHref} className="hidden h-[46px] items-center gap-3 whitespace-nowrap rounded-[23px] bg-gradient-to-r from-blue-1 to-blue-2 px-5 text-[15px] font-medium text-white transition-shadow hover:shadow-[0_10px_24px_-10px_var(--color-blue-1)] md:flex">
-                {p.labels.book} <ArrowRight className="size-4" aria-hidden />
+            <div className="flex items-center gap-1 md:gap-3">
+              <Link href={bookHref} aria-label={p.labels.book} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-[22px] bg-gradient-to-r from-blue-1 to-blue-2 px-3.5 text-[14px] font-semibold text-white md:h-[46px] md:px-5 md:text-[15px]">
+                <span className="md:hidden">{p.labels.bookShort}</span><span className="hidden md:inline">{p.labels.book}</span> <ArrowRight className="hidden size-4 md:block" aria-hidden />
               </Link>
-              <a href={`tel:${p.phone}`} className="grid size-11 place-items-center rounded-full bg-page text-navy md:hidden" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
+              <a href={`tel:${p.phone}`} className="hidden size-11 place-items-center rounded-full bg-page text-navy md:grid" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
               <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-11 place-items-center rounded-full text-navy" aria-label={p.labels.menu}>
                 <Menu className="size-7" />
               </button>
             </div>
           </div>
-          <div className="hidden rounded-[var(--radius-panel)] bg-navy shadow-[0_6px_24px_-16px_rgb(25_34_115/0.45)] lg:block">
-            <div className="container-x flex h-[60px] items-center justify-between gap-4">
-              {renderLogo(true)}
-              {renderNav(false)}
+          <div className="container-x hidden h-[80px] items-center justify-between gap-4 lg:flex">
+            {renderLogo()}
+            <div className="flex items-center gap-3">
+              <a href={`tel:${p.phone}`} className="flex items-center gap-3 rounded-[24px] pr-2" aria-label={`${p.labels.callToBook} ${p.phoneDisplay}`}>
+                <span className="grid size-11 place-items-center rounded-full bg-page text-navy"><Phone className="size-5" aria-hidden /></span>
+                <span className="leading-tight"><span className="block text-[11.5px] font-medium uppercase tracking-wide text-body">{p.labels.callToBook}</span><span className="block whitespace-nowrap text-[16px] font-semibold text-navy">{p.phoneDisplay}</span></span>
+              </a>
+              <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] bg-[#e7f7ee] px-4 text-[14.5px] font-semibold text-[#0f7a41] hover:bg-[#d6f1e2]"><WhatsAppIcon className="size-5" />{p.labels.whatsapp}</a>
+              <Link href={bookHref} className="flex h-[50px] items-center gap-3 whitespace-nowrap rounded-[25px] bg-gradient-to-r from-blue-1 to-blue-2 px-7 text-[16px] font-semibold text-white shadow-[0_12px_28px_-12px_var(--color-blue-1)] transition-transform hover:-translate-y-0.5">
+                {p.labels.book} <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
+          </div>
+        </div>
+        <div className="inset-x-panel mt-2 hidden rounded-[var(--radius-panel)] bg-navy shadow-[0_6px_24px_-16px_rgb(25_34_115/0.45)] lg:block">
+          <div className="container-x flex h-[54px] items-center justify-center">
+            {renderNav(false)}
           </div>
         </div>
 
@@ -213,8 +226,10 @@ export function Header(p: Props) {
             <div className="container-x flex h-[58px] max-w-[1420px] items-stretch justify-center gap-3 py-[8px] min-[1440px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
               <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[38px] [&_img[src*=logo-hindi]]:!h-[46px]">{renderLogo(true)}</div>
               {renderNav(true)}
-              <div className="hidden items-center min-[1440px]:flex">
-                <Link href={bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
+              <div className="flex items-center">
+                <Link href={bookHref} aria-label={p.labels.book} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-3 text-[13.5px] font-semibold text-navy min-[1440px]:px-4 min-[1440px]:text-[14px]">
+                  <span className="min-[1440px]:hidden">{p.labels.bookShort}</span><span className="hidden min-[1440px]:inline">{p.labels.book}</span>
+                </Link>
               </div>
             </div>
           </div>

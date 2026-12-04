@@ -161,14 +161,17 @@ test("admin: manage a request, holidays block dates, live slots follow the flag"
   const badge = page.locator("span.rounded-full.bg-navy");
   await expect(badge).toHaveText("Pending");
   await expect(page.getByText("Please call", { exact: true })).toBeVisible();
+  await page.getByText("More details").click();
   await expect(page.getByText("footer", { exact: true })).toBeVisible();
   await page.locator("#confirmed-time").fill("11:15");
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(badge).toHaveText("Confirmed");
   await expect(page.getByText("Morning · 11:15 AM")).toBeVisible();
+  await page.getByText("Reschedule and other actions").click();
   await page.locator("#rs-d").fill(day(6)); await page.locator("#rs-w").selectOption("evening");
   await page.getByRole("button", { name: "Reschedule" }).click();
   await expect(badge).toHaveText("Rescheduled");
+  await page.getByText("Notes and history").click();
   await expect(page.getByRole("heading", { name: "Appointment history" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/admin-3-detail.png`, fullPage: true });
 

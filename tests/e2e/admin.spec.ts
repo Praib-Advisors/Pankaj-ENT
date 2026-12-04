@@ -58,8 +58,8 @@ test.describe("dashboard & appointments (super admin)", () => {
     await bookAppointment(request, "Dash Board");
     await login(page, ACCOUNTS.admin);
     await expect(page.getByText("Pending requests")).toBeVisible();
-    await expect(page.getByText(/live from the database/)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Doctor workload (next 7 days)" })).toBeVisible();
+    await expect(page.getByText("Today's appointments")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Latest requests" })).toBeVisible();
   });
   test("search, confirm, note, reschedule, export and audit trail", async ({ page, request }) => {
     const a = await bookAppointment(request, "Workflow Patient");
@@ -70,9 +70,11 @@ test.describe("dashboard & appointments (super admin)", () => {
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(page.getByText("Updated.")).toBeVisible();
     await expect(page.locator("span.rounded-full.bg-navy")).toHaveText(/confirmed/i);
+    await page.getByText("Notes and history").click();
     await page.getByLabel(/New note/).fill("Called patient, confirmed for morning."); await page.getByRole("button", { name: "Add note" }).click();
     await expect(page.getByText("Called patient, confirmed for morning.")).toBeVisible();
     // invalid transition is not offered; reschedule to evening
+    await page.getByText("Reschedule and other actions").click();
     await page.locator("#rs-d").fill(nextWorkingDay()); await page.locator("#rs-w").selectOption("evening");
     await page.getByRole("button", { name: "Reschedule" }).click();
     await expect(page.getByText("Evening (preferred)")).toBeVisible();

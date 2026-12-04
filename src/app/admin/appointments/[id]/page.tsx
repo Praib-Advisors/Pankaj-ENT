@@ -33,6 +33,17 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
   const next = TRANSITIONS[a.status].filter((s) => s !== "rescheduled" && s !== "checked_in" && s !== "in_consultation");
   const canCheckIn = (manage || opd) && !token && TRANSITIONS[a.status].includes("checked_in") && a.appointment_date === todayIST();
 
+  const main = next.filter((s) => s === "confirmed" || s === "cancelled");
+  const extraActions = next.filter((s) => s !== "confirmed" && s !== "cancelled");
+  const canMove = TRANSITIONS[a.status].includes("rescheduled");
+  const statusForm = (to: AppointmentStatus) => (
+    <ActionForm key={to} action={setAppointmentStatusAction.bind(null, id, to)} submit={LABEL[to] ?? to} className="rounded-lg border border-lavender p-3">
+      {(to === "cancelled" || to === "no_show") && <><label className="label" htmlFor={`n-${to}`}>Reason / note</label><input id={`n-${to}`} name="note" className="field !h-10" maxLength={300} /></>}
+      {to === "confirmed" && <><label className="label" htmlFor="confirmed-time">Confirmed time agreed with the patient (optional)</label><input id="confirmed-time" name="time" type="time" className="field !h-10" /></>}
+    </ActionForm>
+  );
+  const fold = "cursor-pointer text-sm font-medium text-navy";
+
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <Link href="/admin/appointments/" className="text-sm text-blue-1 underline">← All appointments</Link>
@@ -48,16 +59,24 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
             <dt className="text-body">Patient</dt><dd className="font-medium">{a.patient_name}</dd>
             <dt className="text-body">Age</dt><dd>{a.patient_age ?? "—"}</dd>
             <dt className="text-body">Mobile</dt><dd className="font-mono">{user.permissions.has("appointments.view_all") ? a.patient_phone : "Restricted"}</dd>
-            <dt className="text-body">Doctor</dt><dd>{a.doctor_name}{a.any_doctor === 1 && <span className="text-body"> (patient chose any available doctor)</span>}</dd><dt className="text-body">Speciality</dt><dd>{a.treatment_name ?? a.speciality_name ?? "General ENT Consultation"}</dd><dt className="text-body">Department</dt><dd>{a.speciality_name ?? "—"}</dd>
-            <dt className="text-body">Date</dt><dd>{a.appointment_date}</dd><dt className="text-body">Time</dt><dd>{timeText(a)}</dd>
-            <dt className="text-body">Visit type</dt><dd className="capitalize">{a.visit_type.replace("_", " ")}</dd><dt className="text-body">Fee</dt><dd>{formatINR(a.fee_paise) ?? "Not set"} <span className="text-body">({a.payment_status.replace(/_/g, " ")})</span></dd>
+            <dt className="text-body">Speciality</dt><dd>{a.treatment_name ?? a.speciality_name ?? "General ENT Consultation"}</dd>
+            <dt className="text-body">Doctor</dt><dd>{a.doctor_name}{a.any_doctor === 1 && <span className="text-body"> (patient chose any available doctor)</span>}</dd>
+            <dt className="text-body">Date</dt><dd>{a.appointment_date}</dd>
+            <dt className="text-body">Time</dt><dd>{timeText(a)}</dd>
+            <dt className="text-body">Visit type</dt><dd className="capitalize">{a.visit_type.replace("_", " ")}</dd>
+            {extra?.patient_message && <><dt className="text-body">Patient message</dt><dd className="whitespace-pre-wrap break-words">{extra.patient_message}</dd></>}
             {token && <><dt className="text-body">OPD token</dt><dd className="font-semibold text-teal-strong">#{token.token_number} ({token.status.replace("_", " ")})</dd></>}
             {extra?.cancel_reason && <><dt className="text-body">Cancel reason</dt><dd>{extra.cancel_reason}</dd></>}
-            {extra?.patient_message && <><dt className="text-body">Patient message</dt><dd className="whitespace-pre-wrap break-words">{extra.patient_message}</dd></>}
-            <dt className="text-body">Booked from</dt><dd className="break-all">{extra?.entry_point ?? "—"}</dd>
-            <dt className="text-body">Consent given</dt><dd>{extra?.consent_at ? `${extra.consent_at.slice(0, 16).replace("T", " ")} UTC` : "—"}</dd>
-            <dt className="text-body">Last updated</dt><dd>{extra?.updated_at.slice(0, 16).replace("T", " ")} UTC</dd>
           </dl>
+          <details className="mt-4"><summary className={fold}>More details</summary>
+            <dl className="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-sm">
+              <dt className="text-body">Department</dt><dd>{a.speciality_name ?? "—"}</dd>
+              <dt className="text-body">Fee</dt><dd>{formatINR(a.fee_paise) ?? "Not set"} <span className="text-body">({a.payment_status.replace(/_/g, " ")})</span></dd>
+              <dt className="text-body">Booked from</dt><dd className="break-all">{extra?.entry_point ?? "—"}</dd>
+              <dt className="text-body">Consent given</dt><dd>{extra?.consent_at ? `${extra.consent_at.slice(0, 16).replace("T", " ")} UTC` : "—"}</dd>
+              <dt className="text-body">Last updated</dt><dd>{extra?.updated_at.slice(0, 16).replace("T", " ")} UTC</dd>
+            </dl>
+          </details>
           {user.permissions.has("appointments.view_all") && (
             <div className="mt-5 flex flex-wrap gap-3">
               <a href={`tel:${a.patient_phone}`} className="btn-pill primary !h-11">Call patient</a>
@@ -68,24 +87,26 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
         <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="a-h"><h2 id="a-h" className="font-semibold">Actions</h2>
           {manage ? (
             <div className="mt-4 space-y-4">
-              {next.map((to) => (
-                <ActionForm key={to} action={setAppointmentStatusAction.bind(null, id, to as AppointmentStatus)} submit={LABEL[to] ?? to} className="rounded-lg border border-lavender p-3">
-                  {(to === "cancelled" || to === "no_show") && <><label className="label" htmlFor={`n-${to}`}>Reason / note</label><input id={`n-${to}`} name="note" className="field !h-10" maxLength={300} /></>}
-                  {to === "confirmed" && <><label className="label" htmlFor="confirmed-time">Confirmed time agreed with the patient (optional)</label><input id="confirmed-time" name="time" type="time" className="field !h-10" /></>}
-                </ActionForm>
-              ))}
+              {main.map((to) => statusForm(to))}
               {canCheckIn && <form action={checkInAction.bind(null, id)}><button className="btn-pill teal">Check in & issue OPD token</button></form>}
-              {TRANSITIONS[a.status].includes("rescheduled") && (
-                <ActionForm action={rescheduleAppointmentAction.bind(null, id)} submit="Reschedule" className="rounded-lg border border-lavender p-3">
-                  <p className="mb-2 text-sm font-medium">Move to another date, time or doctor</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div><label className="label" htmlFor="rs-d">Date</label><input id="rs-d" name="date" type="date" className="field !h-10" min={todayIST()} required /></div>
-                    <div><label className="label" htmlFor="rs-doc">Doctor</label><select id="rs-doc" name="doctor" defaultValue={a.doctor_id} className="field !h-10">{doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>
-                    <div><label className="label" htmlFor="rs-w">Time window</label><select id="rs-w" name="window" defaultValue={a.preferred_window ?? ""} className="field !h-10"><option value="">Use a schedule slot instead</option>{WINDOWS.map((w) => <option key={w} value={w}>{WINDOW_LABEL[w].en}</option>)}</select></div>
-                    <div><label className="label" htmlFor="rs-s">Slot start time</label><input id="rs-s" name="start" type="time" className="field !h-10" /></div>
+              {(extraActions.length > 0 || canMove) && (
+                <details><summary className={fold}>Reschedule and other actions</summary>
+                  <div className="mt-3 space-y-4">
+                    {canMove && (
+                      <ActionForm action={rescheduleAppointmentAction.bind(null, id)} submit="Reschedule" className="rounded-lg border border-lavender p-3">
+                        <p className="mb-2 text-sm font-medium">Move to another date, time or doctor</p>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div><label className="label" htmlFor="rs-d">Date</label><input id="rs-d" name="date" type="date" className="field !h-10" min={todayIST()} required /></div>
+                          <div><label className="label" htmlFor="rs-doc">Doctor</label><select id="rs-doc" name="doctor" defaultValue={a.doctor_id} className="field !h-10">{doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>
+                          <div><label className="label" htmlFor="rs-w">Time window</label><select id="rs-w" name="window" defaultValue={a.preferred_window ?? ""} className="field !h-10"><option value="">Use a schedule slot instead</option>{WINDOWS.map((w) => <option key={w} value={w}>{WINDOW_LABEL[w].en}</option>)}</select></div>
+                          <div><label className="label" htmlFor="rs-s">Slot start time</label><input id="rs-s" name="start" type="time" className="field !h-10" /></div>
+                        </div>
+                        <p className="mt-2 text-[12.5px] text-muted">Pick a time window, or choose &quot;Use a schedule slot instead&quot; and enter the slot start time.</p>
+                      </ActionForm>
+                    )}
+                    {extraActions.map((to) => statusForm(to))}
                   </div>
-                  <p className="mt-2 text-[12.5px] text-muted">Pick a time window, or leave it empty and enter the start time of a session from Doctor schedules (capacity is checked atomically).</p>
-                </ActionForm>
+                </details>
               )}
               {next.length === 0 && !canCheckIn && <p className="text-sm text-body">No further actions for this status.</p>}
             </div>
@@ -98,15 +119,18 @@ export default async function AppointmentDetail({ params, searchParams }: P) {
           )}
         </section>
       </div>
-      {user.permissions.has("appointments.notes") && (
-        <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="n-h"><h2 id="n-h" className="font-semibold">Internal notes</h2>
-          {extra?.internal_notes ? <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-page p-3 text-sm">{extra.internal_notes}</pre> : <p className="mt-3 text-sm text-body">No notes yet.</p>}
-          <ActionForm action={addNoteAction.bind(null, id)} submit="Add note" className="mt-4" resetOnSuccess><label className="label" htmlFor="note">New note (do not record clinical details)</label><textarea id="note" name="note" rows={2} maxLength={500} className="field" /></ActionForm>
+      <details className="rounded-xl bg-white p-6 shadow-sm" open={Boolean(extra?.internal_notes)}>
+        <summary className="cursor-pointer font-semibold">Notes and history</summary>
+        {user.permissions.has("appointments.notes") && (
+          <section className="mt-5" aria-labelledby="n-h"><h2 id="n-h" className="text-sm font-semibold">Internal notes</h2>
+            {extra?.internal_notes ? <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-page p-3 text-sm">{extra.internal_notes}</pre> : <p className="mt-3 text-sm text-body">No notes yet.</p>}
+            <ActionForm action={addNoteAction.bind(null, id)} submit="Add note" className="mt-4" resetOnSuccess><label className="label" htmlFor="note">New note (do not record clinical details)</label><textarea id="note" name="note" rows={2} maxLength={500} className="field" /></ActionForm>
+          </section>
+        )}
+        <section className="mt-6" aria-labelledby="h-h"><h2 id="h-h" className="text-sm font-semibold">Appointment history</h2>
+          <ol className="mt-3 space-y-3 border-l-2 border-lavender pl-4 text-sm">{history.map((h, i) => <li key={i}><p><strong>{statusName(h.to_status)}</strong> <span className="text-body">by {h.actor}</span></p><p className="text-[12px] text-muted">{h.created_at.slice(0, 16).replace("T", " ")} UTC{h.note ? ` · ${h.note}` : ""}</p></li>)}</ol>
         </section>
-      )}
-      <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="h-h"><h2 id="h-h" className="font-semibold">Appointment history</h2>
-        <ol className="mt-4 space-y-3 border-l-2 border-lavender pl-4 text-sm">{history.map((h, i) => <li key={i}><p><strong>{statusName(h.to_status)}</strong> <span className="text-body">by {h.actor}</span></p><p className="text-[12px] text-muted">{h.created_at.slice(0, 16).replace("T", " ")} UTC{h.note ? ` · ${h.note}` : ""}</p></li>)}</ol>
-      </section>
+      </details>
     </div>
   );
 }

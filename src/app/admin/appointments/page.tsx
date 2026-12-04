@@ -36,28 +36,34 @@ export default async function Appointments({ searchParams }: { searchParams: SP 
         {([["", "All"], ["today", "Today"], ["upcoming", "Upcoming"], ["pending", "Pending requests"]] as const).map(([v, label]) => (
           <Link key={label} href={v ? `/admin/appointments/?view=${v}` : "/admin/appointments/"} aria-current={(sp.view ?? "") === v ? "page" : undefined} className={`rounded-full border px-4 py-2 text-sm font-medium ${(sp.view ?? "") === v ? "border-navy bg-navy text-white" : "border-lavender-2 bg-white text-navy"}`}>{label}</Link>))}
       </nav>
-      <form className="mt-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm md:grid-cols-3 xl:grid-cols-6" role="search" aria-label="Filter appointments">
-        <div className="xl:col-span-2"><label className="label" htmlFor="q">Search</label><input id="q" name="q" defaultValue={sp.q} placeholder="Reference, name or mobile" className="field !h-10" /></div>
+      <form className="mt-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm md:grid-cols-4" role="search" aria-label="Filter appointments">
+        <div className="md:col-span-2"><label className="label" htmlFor="q">Search</label><input id="q" name="q" defaultValue={sp.q} placeholder="Reference, name or mobile" className="field !h-10" /></div>
         <div><label className="label" htmlFor="status">Status</label><select id="status" name="status" defaultValue={sp.status ?? ""} className="field !h-10"><option value="">All</option>{ALL_STATUSES.map((s) => <option key={s} value={s}>{statusName(s)}</option>)}</select></div>
-        {doctors.length > 0 && <div><label className="label" htmlFor="doctor">Doctor</label><select id="doctor" name="doctor" defaultValue={sp.doctor ?? ""} className="field !h-10"><option value="">All</option>{doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>}
-        <div><label className="label" htmlFor="speciality">Department</label><select id="speciality" name="speciality" defaultValue={sp.speciality ?? ""} className="field !h-10"><option value="">All</option>{specs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
-        <div><label className="label" htmlFor="service">Speciality</label><select id="service" name="service" defaultValue={sp.service ?? ""} className="field !h-10"><option value="">All</option><option value="general">General ENT Consultation</option>{services.map((d) => <option key={d.id} value={d.id}>{d.short_title}</option>)}</select></div>
-        <div><label className="label" htmlFor="from">From</label><input id="from" name="from" type="date" defaultValue={sp.from} className="field !h-10" /></div>
-        <div><label className="label" htmlFor="to">To</label><input id="to" name="to" type="date" defaultValue={sp.to} className="field !h-10" /></div>
-        <div className="flex items-end gap-2"><button className="btn-pill primary !h-10">Filter</button><Link href="/admin/appointments/" className="text-sm text-blue-1 underline">Reset</Link></div>
+        <div className="flex items-end gap-3"><button className="btn-pill primary !h-10">Filter</button><Link href="/admin/appointments/" className="pb-2.5 text-sm text-blue-1 underline">Reset</Link></div>
+        {sp.view && <input type="hidden" name="view" value={sp.view} />}
+        <details className="md:col-span-4" open={Boolean(sp.doctor || sp.speciality || sp.service || sp.from || sp.to)}>
+          <summary className="cursor-pointer text-sm font-medium text-navy">More filters</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {doctors.length > 0 && <div><label className="label" htmlFor="doctor">Doctor</label><select id="doctor" name="doctor" defaultValue={sp.doctor ?? ""} className="field !h-10"><option value="">All</option>{doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>}
+            <div><label className="label" htmlFor="speciality">Department</label><select id="speciality" name="speciality" defaultValue={sp.speciality ?? ""} className="field !h-10"><option value="">All</option>{specs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+            <div><label className="label" htmlFor="service">Speciality</label><select id="service" name="service" defaultValue={sp.service ?? ""} className="field !h-10"><option value="">All</option><option value="general">General ENT Consultation</option>{services.map((d) => <option key={d.id} value={d.id}>{d.short_title}</option>)}</select></div>
+            <div><label className="label" htmlFor="from">From</label><input id="from" name="from" type="date" defaultValue={sp.from} className="field !h-10" /></div>
+            <div><label className="label" htmlFor="to">To</label><input id="to" name="to" type="date" defaultValue={sp.to} className="field !h-10" /></div>
+          </div>
+        </details>
       </form>
       <div className="mt-5 overflow-x-auto rounded-xl bg-white shadow-sm">
-        <table className="w-full min-w-[1000px] text-left text-sm">
-          <thead className="border-b border-lavender bg-page/60 text-[12px] uppercase tracking-wide text-body"><tr><th className="p-3">Reference</th><th>Patient</th><th>Mobile</th><th>Speciality</th><th>Doctor</th><th>Date & time</th><th>Status</th><th>Contact</th></tr></thead>
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead className="border-b border-lavender bg-page/60 text-[12px] uppercase tracking-wide text-body"><tr><th className="p-3">Reference</th><th>Patient</th><th>Speciality</th><th>Date & time</th><th>Status</th><th>Contact</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id} className="border-b border-page last:border-0 hover:bg-page/40">
               <td className="p-3"><Link href={`/admin/appointments/${r.id}/`} className="font-mono font-medium text-blue-1">{r.reference}</Link></td>
-              <td>{r.patient_name}{r.patient_age != null && <span className="text-body">, {r.patient_age} y</span>}</td><td className="font-mono text-[13px]">{canPhone ? r.patient_phone : maskPhone(r.patient_phone!)}</td><td>{r.service}</td><td>{r.doctor}{Number(r.any_doctor) === 1 && <span className="block text-[12px] text-body">(patient: any doctor)</span>}</td>
+              <td>{r.patient_name}{r.patient_age != null && <span className="text-body">, {r.patient_age} y</span>}<span className="block font-mono text-[12.5px] text-body">{canPhone ? r.patient_phone : maskPhone(r.patient_phone!)}</span></td><td>{r.service}<span className="block text-[12.5px] text-body">{r.doctor}</span></td>
               <td>{r.appointment_date} <span className="block text-body">{timeText(r as never)}</span></td>
               <td><span className="rounded-full bg-lavender px-2.5 py-1 text-[12px] font-semibold text-navy">{statusName(r.status!)}</span></td>
               <td>{canPhone ? <span className="flex gap-2"><a href={`tel:${r.patient_phone}`} aria-label={`Call ${r.patient_name}`} className="grid size-9 place-items-center rounded-full bg-lavender text-navy"><Phone className="size-4" aria-hidden /></a><a href={whatsappUrl(r.patient_phone!, `Pankaj ENT Hospital: regarding your appointment request ${r.reference}.`)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.patient_name}`} className="grid size-9 place-items-center rounded-full bg-[#e7f7ee] text-[#0f7a41]"><WhatsAppIcon className="size-4" /></a></span> : <span className="text-body">—</span>}</td>
             </tr>))}
-            {rows.length === 0 && <tr><td colSpan={8} className="p-8 text-center text-body">No appointments match.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-body">No appointments match.</td></tr>}
           </tbody>
         </table>
       </div>
