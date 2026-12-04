@@ -215,6 +215,8 @@ test.describe("interactive features", () => {
 test.describe("appointment booking (end to end)", () => {
   test("book → status lookup rejects the wrong mobile → patient cancels", async ({ page, request }) => {
     const phone = uniquePhone();
+    const reg = await request.post("/api/portal/auth/register", { headers: { Origin: ORIGIN }, data: { method: "mobile", fullName: "Test Patient", identifier: phone, password: "Ear-care-2026", confirm: "Ear-care-2026", consent: true, locale: "en" } });
+    expect(reg.status()).toBe(201);
     const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `pub-${Date.now()}-eeeeeeeeeeee`, doctorId: "any", date: nextWorkingDay(), window: "afternoon", name: "Test Patient", age: 30, phone, visitType: "new", consent: true, locale: "en" } });
     expect(r.status()).toBe(201);
     const ref = (await r.json()).reference as string;
@@ -227,8 +229,12 @@ test.describe("appointment booking (end to end)", () => {
     await page.getByRole("button", { name: "Check status" }).click();
     await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "requested");
     await expect(page.getByText("Afternoon (preferred)").first()).toBeVisible();
-    page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Cancel appointment" }).click();
+    // The booking belongs to the patient's account: this browser is not logged in, so changes need that login.
+    await expect(page.getByTestId("login-to-manage")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cancel appointment" })).toHaveCount(0);
+    const c = await request.post("/api/public/appointments/cancel", { headers: { Origin: ORIGIN }, data: { reference: ref, phone } });
+    expect(c.status()).toBe(200);
+    await page.reload(); await page.locator("#st-ref").fill(ref); await page.getByLabel("Mobile number used for booking").fill(phone); await page.getByRole("button", { name: "Check status" }).click();
     await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "cancelled");
   });
   test("contact enquiry form validates and submits", async ({ page }) => {

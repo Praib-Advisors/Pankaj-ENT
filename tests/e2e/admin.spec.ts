@@ -16,6 +16,10 @@ async function login(page: Page, email: string, password = E2E_PASSWORD) {
 }
 async function bookAppointment(request: APIRequestContext, name: string) {
   const phone = `97${String(Date.now()).slice(-8)}`;
+  // Online booking needs a patient account (its session cookie stays in this request context).
+  const acc = await request.post("/api/portal/auth/register", { headers: { Origin: ORIGIN }, data: { method: "mobile", fullName: name, identifier: phone, password: "Ear-care-2026", confirm: "Ear-care-2026", consent: true, locale: "en" } });
+  expect([201, 409]).toContain(acc.status());
+  if (acc.status() === 409) await request.post("/api/portal/auth/login", { headers: { Origin: ORIGIN }, data: { method: "mobile", identifier: phone, password: "Ear-care-2026" } });
   const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "any", date: nextWorkingDay(), window: "morning", age: 40, name, phone, visitType: "new", consent: true, locale: "en" } });
   expect(r.status()).toBe(201);
   return { ...(await r.json()), phone } as { reference: string; phone: string };

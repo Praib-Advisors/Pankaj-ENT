@@ -53,6 +53,20 @@ async function pickDate(page: Page, date: string) {
   for (let i = 0; i < 3 && (await cal.locator(`button[data-date="${date}"]`).count()) === 0; i++) await cal.getByRole("button", { name: /Next month|अगला महीना/ }).click();
   await cal.locator(`button[data-date="${date}"]`).click();
 }
+export const PATIENT_PASSWORD = "Ear-care-2026";
+/** Booking needs a patient account: registers one in this request context (its session cookie is kept for later calls). */
+async function signUp(request: APIRequestContext, name = "E2E Patient") {
+  const phone = phoneNo();
+  const r = await request.post("/api/portal/auth/register", { headers: { Origin: ORIGIN }, data: { method: "mobile", fullName: name, identifier: phone, password: PATIENT_PASSWORD, confirm: PATIENT_PASSWORD, consent: true, locale: "en" } });
+  expect(r.status(), await r.text()).toBe(201);
+  return phone;
+}
+async function patientLogin(page: Page, phone: string) {
+  await page.goto(`/portal/login/?next=${encodeURIComponent("/portal/")}`);
+  await page.fill("#au-mobile", phone); await page.fill("#au-password", PATIENT_PASSWORD);
+  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("portal")).toBeVisible();
+}
 function book(request: APIRequestContext, data: Record<string, unknown>) {
   return request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: DOC, age: 40, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital", ...data } });
 }
@@ -99,7 +113,25 @@ for (const lang of ["en", "hi"] as const) {
       await shot(page, `${tag}-3-time-slots`);
       await page.getByTestId("next-2").click();
 
-      await page.getByTestId("next-3").click(); // empty form → errors
+      // Login is required here; the chosen date and time are kept while the patient creates an account.
+      await expect(page.getByTestId("auth-panel")).toBeVisible();
+      await expect(page.getByTestId("kept-selection")).toContainText(slot.date.slice(8));
+      await shot(page, `${tag}-3b-login`);
+      await page.getByTestId("auth-switch").click();
+      await page.getByTestId("auth-submit").click(); // empty → errors
+      await expect(page.locator("#au-identifier-e")).toBeVisible();
+      const phone = phoneNo();
+      await page.fill("#au-name", hi ? "आशा वर्मा" : "Asha Verma");
+      await page.fill("#au-mobile", phone);
+      await page.fill("#au-password", PATIENT_PASSWORD); await page.fill("#au-confirm", PATIENT_PASSWORD);
+      await page.getByTestId("auth-panel").locator('input[type="checkbox"]').last().check();
+      await page.getByTestId("auth-submit").click();
+      await expect(page.getByTestId("signed-in-as")).toBeVisible();
+      await expect(page.locator("#bw-name")).toHaveValue(hi ? "आशा वर्मा" : "Asha Verma"); // prefilled from the account
+      await expect(page.locator("#bw-phone")).toHaveValue(phone);
+
+      await page.fill("#bw-name", "");
+      await page.getByTestId("next-3").click(); // missing details → errors
       await expect(page.locator("#bw-name-e")).toBeVisible();
       await expect(page.locator("#bw-consent-e")).toBeVisible();
       await page.fill("#bw-name", hi ? "आशा वर्मा" : "Asha Verma");
@@ -107,10 +139,9 @@ for (const lang of ["en", "hi"] as const) {
       await page.fill("#bw-phone", "12345");
       await page.getByTestId("next-3").click();
       await expect(page.locator("#bw-phone-e")).toBeVisible();
-      const phone = phoneNo();
       await page.fill("#bw-phone", phone);
       await page.fill("#bw-email", "asha.verma@example.test");
-      await page.locator('form input[type="checkbox"]').check();
+      await page.locator('form[aria-labelledby="s3-h"] input[type="checkbox"]').check();
       await shot(page, `${tag}-4-patient-details`);
       await page.getByTestId("next-3").click();
 
@@ -151,12 +182,21 @@ for (const lang of ["en", "hi"] as const) {
       await expect(page).toHaveURL(/appointment-status\/\?ref=PENT-.*&t=[a-f0-9]{32}/);
       await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "confirmed");
       await shot(page, `${tag}-8-status-page`);
+      // …and it is in the patient's own account at once.
+      await page.goto(`${hi ? "/hi" : ""}/portal/appointments/`);
+      await expect(page.locator(`[data-testid="portal-appointment"][data-reference="${ref}"]`)).toBeVisible();
+      await shot(page, `${tag}-9-portal-appointments`);
       expect(errs).toEqual([]);
     });
   }
 }
 
-test("server: auto-confirmation, capacity under simultaneous bookings, duplicates, cross-site and privacy", async ({ request }) => {
+test("server: auto-confirmation, capacity under simultaneous bookings, duplicates, cross-site and privacy", async ({ request, playwright }) => {
+  const anonymous = await playwright.request.newContext({ baseURL: ORIGIN });
+  const refused = await book(anonymous, { ...(await freeSlot(request, 4)), name: "No Login", phone: phoneNo() });
+  expect(refused.status()).toBe(401);
+  expect((await refused.json()).error.code).toBe("auth_required");
+  await signUp(request, "Race Patient");
   const slot = await freeSlot(request, 4);
   const results = await Promise.all(Array.from({ length: 5 }, () => book(request, { date: slot.date, startTime: slot.start, name: "Race Patient", phone: phoneNo() })));
   const codes = results.map((r) => r.status()).sort();
@@ -186,6 +226,11 @@ test("server: auto-confirmation, capacity under simultaneous bookings, duplicate
   expect((await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, phone: "9000000001" } })).status()).toBe(404);
   const view = await (await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, phone: dupPhone } })).json();
   expect(view.slip.verifyUrl).toMatch(new RegExp(`ref=${ref}&t=[a-f0-9]{32}$`));
+  // Someone who only has the link can see the booking but cannot change it: that needs the owner's login.
+  const cancelByLink = await anonymous.post("/api/public/appointments/cancel", { headers: { Origin: ORIGIN }, data: { reference: ref, token: view.accessToken } });
+  expect(cancelByLink.status()).toBe(401);
+  expect((await (await anonymous.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, token: view.accessToken } })).json()).loginToManage).toBe(true);
+  await anonymous.dispose();
   // Online payment is not offered without Razorpay credentials, and cannot be forced.
   const forced = await book(request, { ...(await freeSlot(request, 5)), name: "Online Patient", phone: phoneNo(), paymentMethod: "online" });
   expect(forced.status()).toBe(409);
@@ -195,11 +240,16 @@ test("server: auto-confirmation, capacity under simultaneous bookings, duplicate
   expect(await status.text()).toMatch(/noindex/);
 });
 
-test("patient reschedules and cancels from the status page", async ({ page, request }) => {
-  const slot = await freeSlot(request, 6); const phone = phoneNo();
-  const r = await book(request, { ...slot, name: "Move Patient", phone });
-  const v = await r.json();
+test("patient reschedules and cancels from the patient portal", async ({ page, request }) => {
+  const account = await signUp(request, "Move Patient");
+  const slot = await freeSlot(request, 6);
+  const v = await (await book(request, { ...slot, name: "Move Patient", phone: account })).json();
+  // Without logging in, the slip link shows the booking but sends changes to the login page.
   await page.goto(`/appointment-status/?ref=${v.reference}&t=${v.accessToken}`);
+  await expect(page.getByTestId("login-to-manage")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reschedule" })).toHaveCount(0);
+  await patientLogin(page, account);
+  await page.goto(`/portal/appointments/${v.reference}/`);
   await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "confirmed");
   await page.getByRole("button", { name: "Reschedule" }).click();
   const target = await freeSlot(request, 7);
@@ -236,6 +286,7 @@ test("reception: walk-in booking, payment received with receipt, dashboard and a
   expect(dl.suggestedFilename()).toMatch(/^Pankaj-ENT-Payment-Receipt-RCT-\d{4}-\d{6}\.pdf$/);
   await dl.saveAs(`${SHOTS}/pdf/${dl.suggestedFilename()}`);
   // A pay-at-hospital booking: reception records the fee later.
+  await signUp(request, "Counter Patient");
   const online = await (await book(request, { ...(await freeSlot(request, 3)), name: "Counter Patient", phone: phoneNo() })).json();
   await page.goto(`/admin/appointments/?q=${online.reference}`);
   await shot(page, "admin-desktop-11-appointments");
@@ -256,6 +307,7 @@ test("reception: walk-in booking, payment received with receipt, dashboard and a
 test("admin: holiday blocks the date, affected bookings are listed (not cancelled), settings save", async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page);
+  await signUp(request, "Holiday Patient");
   const slot = await freeSlot(request, 8);
   const v = await (await book(request, { ...slot, name: "Holiday Patient", phone: phoneNo() })).json();
   await page.goto(`/admin/availability/?doctor=${DOC}&date=${slot.date}`);
