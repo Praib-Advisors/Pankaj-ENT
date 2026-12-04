@@ -16,7 +16,7 @@ async function login(page: Page, email: string, password = E2E_PASSWORD) {
 }
 async function bookAppointment(request: APIRequestContext, name: string) {
   const phone = `97${String(Date.now()).slice(-8)}`;
-  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "doc-dr-pankaj-srivastava", date: nextWorkingDay(), window: "morning", age: 40, name, phone, visitType: "new", consent: true, locale: "en" } });
+  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "any", date: nextWorkingDay(), window: "morning", age: 40, name, phone, visitType: "new", consent: true, locale: "en" } });
   expect(r.status()).toBe(201);
   return { ...(await r.json()), phone } as { reference: string; phone: string };
 }
@@ -57,27 +57,28 @@ test.describe("dashboard & appointments (super admin)", () => {
   test("dashboard shows live, database-backed figures", async ({ page, request }) => {
     await bookAppointment(request, "Dash Board");
     await login(page, ACCOUNTS.admin);
-    await expect(page.getByText("Pending requests")).toBeVisible();
-    await expect(page.getByText("Today's appointments")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Latest requests" })).toBeVisible();
+    await expect(page.getByText(/Pending requests|Awaiting online payment/).first()).toBeVisible();
+    await expect(page.getByText("Today's appointments").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Next upcoming" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Quick add appointment" })).toBeVisible();
   });
   test("search, confirm, note, reschedule, export and audit trail", async ({ page, request }) => {
     const a = await bookAppointment(request, "Workflow Patient");
     await login(page, ACCOUNTS.admin);
     await page.goto(`/admin/appointments/?q=${a.reference}`);
     await page.getByRole("link", { name: a.reference }).click();
-    await expect(page.locator("span.rounded-full.bg-navy")).toHaveText("Pending");
+    await expect(page.getByText("Pending request", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(page.getByText("Updated.")).toBeVisible();
-    await expect(page.locator("span.rounded-full.bg-navy")).toHaveText(/confirmed/i);
+    await expect(page.getByText("Confirmed", { exact: true }).first()).toBeVisible();
     await page.getByText("Notes and history").click();
     await page.getByLabel(/New note/).fill("Called patient, confirmed for morning."); await page.getByRole("button", { name: "Add note" }).click();
     await expect(page.getByText("Called patient, confirmed for morning.")).toBeVisible();
     // invalid transition is not offered; reschedule to evening
-    await page.getByText("Reschedule and other actions").click();
-    await page.locator("#rs-d").fill(nextWorkingDay()); await page.locator("#rs-w").selectOption("evening");
-    await page.getByRole("button", { name: "Reschedule" }).click();
-    await expect(page.getByText("Evening (preferred)")).toBeVisible();
+    await page.locator("#rs").fill(nextWorkingDay()); await page.getByRole("button", { name: "Show times" }).click();
+    await page.locator("#rs-w").selectOption("evening");
+    await page.getByRole("button", { name: "Move appointment" }).click();
+    await expect(page.getByText("Evening (preferred)").first()).toBeVisible();
     // CSV export honours filters and neutralises formulas
     const csv = await page.request.get(`/admin/appointments/export?q=${a.reference}`);
     expect(csv.status()).toBe(200); expect(csv.headers()["content-type"]).toContain("text/csv");
@@ -91,9 +92,10 @@ test.describe("dashboard & appointments (super admin)", () => {
     const a = await bookAppointment(request, "Cancel Me");
     await login(page, ACCOUNTS.admin);
     await page.goto(`/admin/appointments/?q=${a.reference}`); await page.getByRole("link", { name: a.reference }).click();
-    await page.getByLabel("Reason / note").first().fill("Patient request");
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(page.locator("span.rounded-full.bg-navy")).toHaveText(/cancelled/i);
+    await page.getByText("Cancel or mark no show").click();
+    await page.getByLabel(/Reason \/ note \(shared/).fill("Patient request");
+    await page.getByRole("button", { name: "Cancel appointment", exact: true }).click();
+    await expect(page.getByText("Cancelled", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Confirm", exact: true })).toHaveCount(0);
   });
 });

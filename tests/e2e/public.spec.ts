@@ -225,11 +225,11 @@ test.describe("appointment booking (end to end)", () => {
     await expect(page.locator('p[role="alert"]')).toContainText(/No appointment matches/);
     await page.getByLabel("Mobile number used for booking").fill(phone);
     await page.getByRole("button", { name: "Check status" }).click();
-    await expect(page.getByText("Pending", { exact: true })).toBeVisible();
-    await expect(page.getByText("Afternoon (preferred)")).toBeVisible();
+    await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "requested");
+    await expect(page.getByText("Afternoon (preferred)").first()).toBeVisible();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Cancel appointment" }).click();
-    await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "cancelled");
   });
   test("contact enquiry form validates and submits", async ({ page }) => {
     await page.goto("/contact-us/");

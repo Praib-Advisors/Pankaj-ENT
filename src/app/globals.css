@@ -160,3 +160,14 @@
   .even-3 > :last-child:nth-child(3n + 1) { grid-column: span 6; }
   .even-3 > :last-child:nth-child(3n + 2), .even-3 > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
 }
+
+/* Appointment slip / payment receipt printing: only the document in #print-root is printed (A4, 12 mm margins). */
+#print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; }
+  body:has(#print-root) > *:not(#print-root) { display: none !important; }
+  body:has(#print-root) #print-root { display: block; }
+  #print-root .slip-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5pt; }
+  #print-root a { color: inherit; text-decoration: none; }
+}

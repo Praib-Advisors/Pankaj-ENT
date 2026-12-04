@@ -5,7 +5,7 @@ import { getSpecialities, getPublishedTreatments, getDoctors } from "./content";
 
 export interface BookingOptions {
   departments: { id: string; slug: string; name: string; services: { id: string; slug: string; name: string }[] }[];
-  doctors: { id: string; slug: string; name: string }[];
+  doctors: { id: string; slug: string; name: string; designation: string; photo: string | null; photoAlt: string | null }[];
 }
 
 /** Speciality and doctor choices for the booking form: published services and active doctors accepting online requests only. */
@@ -13,7 +13,7 @@ export async function bookingOptions(db: Db, lang: Lang): Promise<BookingOptions
   const [specs, treatments, doctors] = await Promise.all([getSpecialities(db), getPublishedTreatments(db), getDoctors(db)]);
   return {
     departments: specs.map((s) => ({ id: s.id, slug: s.slug, name: pick(s, "name", lang), services: treatments.filter((t) => t.speciality_id === s.id).map((t) => ({ id: t.id, slug: t.slug, name: pick(t, "short_title", lang) })) })),
-    doctors: doctors.filter((d) => d.accepts_online_booking === 1).map((d) => ({ id: d.id, slug: d.slug, name: pick(d, "full_name", lang) })),
+    doctors: doctors.filter((d) => d.accepts_online_booking === 1).map((d) => ({ id: d.id, slug: d.slug, name: pick(d, "full_name", lang), designation: pick(d, "designation", lang) ?? "", photo: d.photo ?? null, photoAlt: d.photo_alt ?? null })),
   };
 }
 

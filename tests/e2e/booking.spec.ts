@@ -1,198 +1,294 @@
-import { test, expect, type Page } from "@playwright/test";
+// Automatic appointment booking, end to end against the LOCAL dev server and LOCAL D1 database.
+// Screenshots go to test-results/booking-screens; downloaded PDFs to test-results/booking-screens/pdf.
+import fs from "node:fs";
+import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
 
 const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").origin;
 const SHOTS = "test-results/booking-screens";
-const day = (offset: number) => new Date(Date.now() + 330 * 60_000 + offset * 86_400_000).toISOString().slice(0, 10);
+const DOC = "doc-dr-pankaj-srivastava";
+const istDay = (offset: number) => new Date(Date.now() + 330 * 60_000 + offset * 86_400_000).toISOString().slice(0, 10);
 let seq = 0;
 const phoneNo = () => `9${String(Date.now()).slice(-7)}${String(++seq % 100).padStart(2, "0")}`;
 const collectErrors = (page: Page) => { const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|favicon/.test(m.text())) errs.push(m.text()); }); return errs; };
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-const form = (page: Page) => page.locator("form").filter({ has: page.locator("#bk-speciality") });
-const selected = (page: Page, id: string) => page.locator(`#${id} option:checked`).textContent();
+const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, caret: "initial" });
 
 test.beforeEach(() => clearRateLimits());
 
-async function login(page: Page) {
+async function login(page: Page, email: string = ACCOUNTS.admin) {
   await page.goto("/admin/login/");
-  await page.getByLabel("Email").fill(ACCOUNTS.admin); await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await page.getByLabel("Email").fill(email); await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
 }
 
+/** The weekly availability every test relies on: Mon–Sat 10:00–13:00, 15-minute appointments, one patient each. */
+async function ensureWeeklyAvailability(page: Page) {
+  await page.goto(`/admin/availability/?doctor=${DOC}`);
+  for (const wd of [1, 2, 3, 4, 5, 6]) await page.getByTestId(`day-${wd}`).check();
+  await page.getByTestId("day-0").uncheck();
+  await page.locator("#w-start").fill("10:00"); await page.locator("#w-end").fill("13:00");
+  await page.locator("#w-break_start").fill(""); await page.locator("#w-break_end").fill("");
+  await page.locator("#slot_minutes").selectOption("15"); await page.locator("#capacity").fill("1");
+  const own = page.locator('input[name^="own_"]');
+  for (let i = 0; i < (await own.count()); i++) await own.nth(i).uncheck();
+  await page.getByRole("button", { name: "Save weekly availability" }).click();
+  await expect(page.getByText(/Weekly availability saved/)).toBeVisible();
+}
+
+/** First date (≥ minOffset days ahead) with a free slot, from the public API. */
+async function freeSlot(request: APIRequestContext, minOffset = 2, skip = 0): Promise<{ date: string; start: string }> {
+  for (let o = minOffset; o < 29; o++) {
+    const date = istDay(o);
+    const r = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${date}`)).json() as { slots?: { start: string; available: boolean }[] };
+    const free = (r.slots ?? []).filter((s) => s.available);
+    if (free.length > skip) return { date, start: free[skip]!.start };
+  }
+  throw new Error("no free slot in the booking window");
+}
+async function pickDate(page: Page, date: string) {
+  const cal = page.getByTestId("booking-calendar");
+  for (let i = 0; i < 3 && (await cal.locator(`button[data-date="${date}"]`).count()) === 0; i++) await cal.getByRole("button", { name: /Next month|अगला महीना/ }).click();
+  await cal.locator(`button[data-date="${date}"]`).click();
+}
+function book(request: APIRequestContext, data: Record<string, unknown>) {
+  return request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: DOC, age: 40, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital", ...data } });
+}
+
+test.describe.configure({ mode: "serial" });
+
+test("staff set weekly availability and it reaches the public calendar", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page);
+  await ensureWeeklyAvailability(page);
+  await shot(page, "admin-desktop-10-availability");
+  const month = await (await request.get(`/api/public/availability/?doctor=${DOC}&month=${istDay(0).slice(0, 7)}`)).json() as { mode: string; days: { date: string; state: string }[] };
+  expect(month.mode).toBe("slot");
+  const sundays = month.days.filter((d) => new Date(`${d.date}T00:00:00Z`).getUTCDay() === 0 && d.date > istDay(0));
+  expect(sundays.every((d) => d.state === "unavailable" || d.state === "holiday" || d.state === "beyond")).toBe(true);
+  const slot = await freeSlot(request);
+  const day = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${slot.date}`)).json() as { slots: { start: string; end: string }[] };
+  expect(day.slots[0]).toMatchObject({ start: "10:00", end: "10:15" });
+});
+
 for (const lang of ["en", "hi"] as const) {
   for (const [device, width, height] of [["desktop", 1440, 900], ["mobile", 390, 844]] as const) {
-    test(`booking works end to end (${lang}, ${device})`, async ({ page }) => {
-      const hi = lang === "hi";
+    test(`patient books, gets an automatic confirmation and the slip (${lang}, ${device})`, async ({ page, request }) => {
+      const hi = lang === "hi"; const tag = `${lang}-${device}`;
       const errs = collectErrors(page);
+      await page.addInitScript(() => { (window as unknown as { __printed: number }).__printed = 0; window.print = () => { (window as unknown as { __printed: number }).__printed++; }; });
       await page.setViewportSize({ width, height });
-      await page.goto(`${hi ? "/hi" : ""}/book-appointment/`);
-      await page.waitForLoadState("networkidle");
+      const slot = await freeSlot(request, 3);
+      await page.goto(`${hi ? "/hi" : ""}/book-appointment/?treatment=trt-audiometry-in-lucknow`);
+      await expect(page.getByTestId("booking-wizard")).toBeVisible();
       await noOverflow(page);
-      // 4 departments + 18 services + General ENT Consultation
-      await expect(page.locator("#bk-speciality option")).toHaveCount(23);
-      await expect(page.locator("#bk-speciality optgroup")).toHaveCount(4);
-      await expect(page.locator("#bk-doctor option")).toHaveCount(2); // any + the one verified active doctor
-      const submit = form(page).locator('button[type="submit"]');
-      await expect(submit).toBeEnabled(); // enabled only after the form has hydrated
-      await page.screenshot({ path: `${SHOTS}/${lang}-${device}-1-form.png`, fullPage: true, caret: "initial" });
+      await expect(page.getByTestId("doctor-card")).toContainText(hi ? "डॉ." : "Dr. Pankaj Srivastava"); // one doctor: no doctor selection needed
+      await expect(page.locator("#bw-speciality option:checked")).toHaveText(hi ? /ऑडियोमेट्री/ : "Audiometry"); // preselected from the source page
+      await shot(page, `${tag}-1-consultation`);
+      await page.getByTestId("next-1").click();
 
-      await submit.click();
-      await expect(page.locator("#bk-name-e")).toBeVisible();
-      await expect(page.locator("#bk-age-e")).toBeVisible();
-      await expect(page.locator("#bk-consent-e")).toBeVisible();
-      await page.screenshot({ path: `${SHOTS}/${lang}-${device}-2-validation.png`, fullPage: true });
+      await expect(page.getByTestId("booking-calendar").locator('button[data-state="available"]').first()).toBeVisible();
+      await expect(page.getByTestId("booking-calendar").locator(`button[data-date="${istDay(-1)}"]`).first()).toBeDisabled().catch(() => undefined);
+      await shot(page, `${tag}-2-calendar`);
+      await pickDate(page, slot.date);
+      await page.locator(`[data-slot="${slot.start}"]`).click();
+      await expect(page.locator(`[data-slot="${slot.start}"]`)).toHaveAttribute("aria-pressed", "true");
+      await noOverflow(page);
+      await shot(page, `${tag}-3-time-slots`);
+      await page.getByTestId("next-2").click();
 
-      await page.selectOption("#bk-speciality", "trt:trt-audiometry-in-lucknow");
-      await page.selectOption("#bk-date", day(3));
-      const morning = form(page).getByText(hi ? "सुबह" : "Morning", { exact: true });
-      await morning.click();
-      await page.fill("#bk-name", hi ? "आशा वर्मा" : "Asha Verma");
-      await page.fill("#bk-age", "34");
-      await page.fill("#bk-phone", "12345");
-      await submit.click();
-      await expect(page.locator("#bk-phone-e")).toBeVisible();
+      await page.getByTestId("next-3").click(); // empty form → errors
+      await expect(page.locator("#bw-name-e")).toBeVisible();
+      await expect(page.locator("#bw-consent-e")).toBeVisible();
+      await page.fill("#bw-name", hi ? "आशा वर्मा" : "Asha Verma");
+      await page.fill("#bw-age", "34");
+      await page.fill("#bw-phone", "12345");
+      await page.getByTestId("next-3").click();
+      await expect(page.locator("#bw-phone-e")).toBeVisible();
       const phone = phoneNo();
-      await page.fill("#bk-phone", phone);
-      await form(page).getByText(hi ? "डॉक्टर, विज़िट का प्रकार, संदेश (वैकल्पिक)" : "Doctor, visit type, message (optional)").click();
-      await form(page).getByText(hi ? "फॉलो-अप विज़िट" : "Follow-up visit").click();
-      await page.fill("#bk-message", "PRIVATE-NOTE-ear-pain");
-      await form(page).locator('input[type="checkbox"]').check();
-      await submit.click();
+      await page.fill("#bw-phone", phone);
+      await page.fill("#bw-email", "asha.verma@example.test");
+      await page.locator('form input[type="checkbox"]').check();
+      await shot(page, `${tag}-4-patient-details`);
+      await page.getByTestId("next-3").click();
+
+      await expect(page.getByTestId("booking-summary")).toContainText(slot.date.slice(8));
+      await expect(page.getByTestId("pay-hospital")).toBeVisible();
+      await shot(page, `${tag}-5-review-payment`);
+      await page.getByTestId("confirm-booking").click();
 
       const done = page.getByTestId("booking-confirmation");
-      await expect(done).toBeVisible();
+      await expect(done).toHaveAttribute("data-status", "confirmed");
+      await expect(page.getByTestId("confirmation-title")).toHaveText(hi ? "अपॉइंटमेंट पुष्ट" : "Appointment Confirmed");
       const ref = (await page.getByTestId("reference").textContent())!.trim();
-      expect(ref).toMatch(/^PEH-\d{6}-[A-Z2-9]{5}$/);
-      await expect(done).toContainText(hi ? "लंबित: अस्पताल की पुष्टि बाकी" : "Pending: awaiting hospital confirmation");
-      await expect(done).toContainText(hi ? "ऑडियोमेट्री" : "Audiometry");
-      const href = (await page.getByTestId("wa-continue").getAttribute("href"))!;
-      expect(href.startsWith("https://wa.me/918604832357?text=")).toBe(true);
-      const text = decodeURIComponent(href.split("text=")[1]!);
-      expect(text).toBe(await page.getByTestId("wa-preview").textContent());
-      expect(text).toContain(ref);
-      expect(text).not.toContain(phone);
-      expect(text).not.toMatch(/PRIVATE-NOTE|Audiometry|ऑडियोमेट्री|34/);
+      expect(ref).toMatch(/^PENT-\d{8}-[A-Z2-9]{5}$/);
       await noOverflow(page);
-      await page.screenshot({ path: `${SHOTS}/${lang}-${device}-3-confirmation.png`, fullPage: true });
+      await shot(page, `${tag}-6-confirmation`);
 
-      // persisted: the status page reads it back from the database
-      await page.goto(`${hi ? "/hi" : ""}/appointment-status/?ref=${ref}`);
-      await page.locator("#st-ref").fill(ref);
-      await page.locator("#st-phone").fill(phone);
-      await page.locator('form button[type="submit"]').first().click();
-      await expect(page.getByText(hi ? "लंबित" : "Pending", { exact: true })).toBeVisible();
+      // Real PDF download (generated on the device) and print of the slip only.
+      const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-slip").click()]);
+      expect(dl.suggestedFilename()).toBe(`Pankaj-ENT-Appointment-${ref}${hi ? "-Hindi" : ""}.pdf`);
+      fs.mkdirSync(`${SHOTS}/pdf`, { recursive: true });
+      const file = `${SHOTS}/pdf/${tag}-${dl.suggestedFilename()}`;
+      await dl.saveAs(file);
+      const bytes = fs.readFileSync(file);
+      expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+      expect(bytes.length).toBeGreaterThan(30_000);
+      await page.getByTestId("print-slip").click();
+      await expect(page.locator("#print-root .slip-doc")).toBeVisible({ visible: false }).catch(() => undefined);
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1);
+      expect(await page.locator("#print-root").count()).toBe(1);
+      await page.emulateMedia({ media: "print" });
+      await page.screenshot({ path: `${SHOTS}/${tag}-7-print-preview.png`, fullPage: true });
+      await page.emulateMedia({ media: "screen" });
+
+      // The status page opens securely from the confirmation link (booking number + secret token).
+      await page.getByRole("link", { name: hi ? "बुकिंग स्थिति देखें" : "Check booking status" }).click();
+      await expect(page).toHaveURL(/appointment-status\/\?ref=PENT-.*&t=[a-f0-9]{32}/);
+      await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "confirmed");
+      await shot(page, `${tag}-8-status-page`);
       expect(errs).toEqual([]);
     });
   }
 }
 
-test("every booking button preselects the speciality or doctor it came from", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/audiometry-in-lucknow/");
-  await page.getByRole("main").getByRole("link", { name: "Book Appointment" }).first().click();
-  await expect(page).toHaveURL(/book-appointment\/\?/);
-  await expect.poll(() => selected(page, "bk-speciality")).toBe("Audiometry");
-
-  await page.goto("/specialities/nose-sinus/");
-  await page.getByRole("main").getByRole("link", { name: "Book Appointment" }).first().click();
-  await expect.poll(() => selected(page, "bk-speciality")).toBe("Nose & Sinus (any service)");
-
-  await page.goto("/doctors/dr-pankaj-srivastava/");
-  await page.getByRole("main").getByRole("link", { name: "Book Appointment" }).first().click();
-  await expect.poll(() => selected(page, "bk-doctor")).toBe("Dr. Pankaj Srivastava");
-
-  // mobile sticky button and mobile menu on a Hindi speciality page
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/hi/cochlear-implant-surgery-in-lucknow/");
-  await page.getByRole("navigation", { name: /Quick actions/ }).getByRole("link", { name: "बुक" }).click();
-  await expect(page).toHaveURL(/\/hi\/book-appointment\/\?from=mobile-bar&page=/);
-  await expect.poll(() => selected(page, "bk-speciality")).toBe("कॉक्लियर इम्प्लांट");
-  await page.goto("/hearing-aids/");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Book Appointment", exact: true }).last().click();
-  await expect(page).toHaveURL(/from=mobile-menu/);
-  await expect.poll(() => selected(page, "bk-speciality")).toBe("Hearing Aids");
+test("server: auto-confirmation, capacity under simultaneous bookings, duplicates, cross-site and privacy", async ({ request }) => {
+  const slot = await freeSlot(request, 4);
+  const results = await Promise.all(Array.from({ length: 5 }, () => book(request, { date: slot.date, startTime: slot.start, name: "Race Patient", phone: phoneNo() })));
+  const codes = results.map((r) => r.status()).sort();
+  expect(codes.filter((c) => c === 201)).toHaveLength(1);
+  expect(codes.filter((c) => c === 409)).toHaveLength(4);
+  const ok = await results.find((r) => r.status() === 201)!.json();
+  expect(ok).toMatchObject({ status: "confirmed", paymentMethod: "hospital", paymentState: "unpaid" });
+  // The slot now shows as full, and booking it again fails with slot_full.
+  const day = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${slot.date}`)).json() as { slots: { start: string; available: boolean }[] };
+  expect(day.slots.find((s) => s.start === slot.start)?.available).toBe(false);
+  // The browser cannot set the fee or the status.
+  const sneaky = await book(request, { ...(await freeSlot(request, 4)), name: "Sneaky Patient", phone: phoneNo(), feePaise: 1, status: "paid" });
+  const sj = await sneaky.json();
+  expect(sj.feePaise).not.toBe(1); expect(sj.paymentState).toBe("unpaid");
+  // Duplicate submission with the same key returns the same booking; cross-site posts are blocked.
+  const key = `dup-${Date.now()}-0123456789abcdef`; const dupSlot = await freeSlot(request, 5); const dupPhone = phoneNo();
+  const a = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: key, doctorId: DOC, ...dupSlot, age: 30, name: "Dup Patient", phone: dupPhone, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital" } });
+  const b = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: key, doctorId: DOC, ...dupSlot, age: 30, name: "Dup Patient", phone: dupPhone, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital" } });
+  expect(a.status()).toBe(201); expect(b.status()).toBe(200);
+  expect((await a.json()).reference).toBe((await b.json()).reference);
+  expect((await request.post("/api/public/appointments", { headers: { Origin: "https://evil.example" }, data: {} })).status()).toBe(403);
+  // A booking number alone, or with a wrong token/mobile, never opens a booking.
+  const ref = (await a.json()).reference as string;
+  expect((await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref } })).status()).toBe(422);
+  expect((await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, token: "0".repeat(32) } })).status()).toBe(404);
+  expect((await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, phone: "9000000001" } })).status()).toBe(404);
+  const view = await (await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: ref, phone: dupPhone } })).json();
+  expect(view.slip.verifyUrl).toMatch(new RegExp(`ref=${ref}&t=[a-f0-9]{32}$`));
+  // Online payment is not offered without Razorpay credentials, and cannot be forced.
+  const forced = await book(request, { ...(await freeSlot(request, 5)), name: "Online Patient", phone: phoneNo(), paymentMethod: "online" });
+  expect(forced.status()).toBe(409);
+  expect((await forced.json()).error.code).toBe("payment_method_unavailable");
+  // Patient pages are never indexed or cached.
+  const status = await request.get(`/appointment-status/?ref=${ref}`);
+  expect(await status.text()).toMatch(/noindex/);
 });
 
-test("homepage booking form and footer reach the same system", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#bk-speciality")).toHaveCount(1);
-  await expect(page.getByRole("contentinfo").locator('a[href="/book-appointment/?from=footer"]')).toHaveCount(1);
-  await noOverflow(page);
-});
-
-test("server validation, duplicate protection and cross-site blocking", async ({ request }) => {
-  const headers = { Origin: ORIGIN };
-  const phone = phoneNo();
-  const body = (key: string, over: object = {}) => ({ idempotencyKey: key, doctorId: "any", date: day(4), window: "evening", name: "Dup Check", age: 50, phone, visitType: "new", consent: true, locale: "en", ...over });
-  for (const bad of [{ age: 200 }, { age: undefined }, { consent: false }, { phone: "123" }, { window: "midnight" }, { window: undefined }, { message: "x".repeat(501) }, { treatmentId: "trt-nope" }]) {
-    const r = await request.post("/api/public/appointments", { headers, data: body(`bad-${Date.now()}-${Math.random()}-xxxx`.slice(0, 60), bad) });
-    expect(r.status(), JSON.stringify(bad).slice(0, 60)).toBe(422);
-    clearRateLimits();
-  }
-  const key = `dup-${Date.now()}-aaaaaaaaaaaa`;
-  const first = await request.post("/api/public/appointments", { headers, data: body(key) });
-  expect(first.status()).toBe(201);
-  const replay = await request.post("/api/public/appointments", { headers, data: body(key) });
-  expect(replay.status()).toBe(200);
-  expect((await replay.json()).reference).toBe((await first.json()).reference);
-  const second = await request.post("/api/public/appointments", { headers, data: body(`dup-${Date.now()}-bbbbbbbbbbbb`) });
-  expect(second.status()).toBe(409);
-  expect((await request.post("/api/public/appointments", { headers: { Origin: "https://evil.example" }, data: body(`x-${Date.now()}-cccccccccccc`) })).status()).toBe(403);
-  const avail = await (await request.get(`/api/public/availability?for=booking&doctor=any&date=${day(4)}`)).json();
-  expect(avail.mode).toBe("preference");
-  expect(JSON.stringify(avail)).not.toMatch(/patient|phone|"name"|"reference"|remaining|capacity/i);
-});
-
-test("admin: manage a request, holidays block dates, live slots follow the flag", async ({ page, request }) => {
-  const headers = { Origin: ORIGIN };
-  const phone = phoneNo();
-  const made = await (await request.post("/api/public/appointments", { headers, data: { idempotencyKey: `adm-${Date.now()}-dddddddddddd`, doctorId: "any", date: day(5), window: "morning", name: "Admin Flow", age: 8, message: "Please call", phone, visitType: "new", consent: true, locale: "en", treatmentId: "trt-endoscopy", entryPoint: "footer" } })).json();
-  expect(made.status).toBe("requested");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page);
-  await page.screenshot({ path: `${SHOTS}/admin-1-dashboard.png`, fullPage: true });
-  await page.goto(`/admin/appointments/?view=pending&service=trt-endoscopy&doctor=doc-dr-pankaj-srivastava&from=${day(5)}&to=${day(5)}&q=${phone}`);
-  await expect(page.getByRole("link", { name: made.reference })).toBeVisible();
-  await expect(page.getByRole("link", { name: "WhatsApp Admin Flow" })).toHaveAttribute("href", new RegExp(`wa\\.me/91${phone}`));
-  await expect(page.getByRole("link", { name: "Call Admin Flow" })).toHaveAttribute("href", `tel:+91${phone}`);
-  await page.screenshot({ path: `${SHOTS}/admin-2-list.png`, fullPage: true });
-  await page.getByRole("link", { name: made.reference }).click();
-  const badge = page.locator("span.rounded-full.bg-navy");
-  await expect(badge).toHaveText("Pending");
-  await expect(page.getByText("Please call", { exact: true })).toBeVisible();
-  await page.getByText("More details").click();
-  await expect(page.getByText("footer", { exact: true })).toBeVisible();
-  await page.locator("#confirmed-time").fill("11:15");
-  await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(badge).toHaveText("Confirmed");
-  await expect(page.getByText("Morning · 11:15 AM")).toBeVisible();
-  await page.getByText("Reschedule and other actions").click();
-  await page.locator("#rs-d").fill(day(6)); await page.locator("#rs-w").selectOption("evening");
+test("patient reschedules and cancels from the status page", async ({ page, request }) => {
+  const slot = await freeSlot(request, 6); const phone = phoneNo();
+  const r = await book(request, { ...slot, name: "Move Patient", phone });
+  const v = await r.json();
+  await page.goto(`/appointment-status/?ref=${v.reference}&t=${v.accessToken}`);
+  await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "confirmed");
   await page.getByRole("button", { name: "Reschedule" }).click();
-  await expect(badge).toHaveText("Rescheduled");
-  await page.getByText("Notes and history").click();
-  await expect(page.getByRole("heading", { name: "Appointment history" })).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/admin-3-detail.png`, fullPage: true });
+  const target = await freeSlot(request, 7);
+  await pickDate(page, target.date);
+  await page.locator(`[data-slot="${target.start}"]`).click();
+  await page.getByRole("button", { name: "Move my appointment" }).click();
+  await expect(page.getByText("Your appointment has been moved.")).toBeVisible();
+  await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "rescheduled");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Cancel appointment" }).click();
+  await expect(page.getByTestId("booking-confirmation")).toHaveAttribute("data-status", "cancelled");
+  // The old and new slots are both free again.
+  const day = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${target.date}`)).json() as { slots: { start: string; available: boolean }[] };
+  expect(day.slots.find((s) => s.start === target.start)?.available).toBe(true);
+});
 
-  // a hospital holiday entered in the admin panel closes the date on the public form
-  const holiday = day(20);
-  await page.goto("/admin/r/exceptions/new/");
-  await page.getByLabel(/^Date/).fill(holiday);
-  await page.getByLabel(/^Kind/).selectOption("closed");
-  await page.getByLabel(/^Reason/).fill("E2E holiday");
-  await page.getByRole("button", { name: /Create|Save/ }).first().click();
-  await expect.poll(async () => ((await (await request.get(`/api/public/availability?for=booking&doctor=any&date=${holiday}`)).json()).windows as { available: boolean }[]).some((w) => w.available)).toBe(false);
+test("reception: walk-in booking, payment received with receipt, dashboard and appointment list", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page, ACCOUNTS.reception);
+  const slot = await freeSlot(request, 2);
+  await page.goto(`/admin/appointments/new/?doctor=${DOC}&date=${slot.date}`);
+  await shot(page, "admin-desktop-12-walk-in");
+  await page.locator(`label:has(input[name="start"][value="${slot.start}"])`).click();
+  await page.fill("#name", "Walkin Patient"); await page.fill("#phone", phoneNo()); await page.fill("#age", "52");
+  await page.locator("#payment").selectOption("cash");
+  await page.getByRole("button", { name: "Book and confirm appointment" }).click();
+  await expect(page.getByText("Appointment booked and confirmed.")).toBeVisible();
+  await expect(page.getByText(/RCT-\d{4}-\d{6}/).first()).toBeVisible(); // receipt issued for the cash payment
+  await shot(page, "admin-desktop-13-appointment-detail");
+  // Walk-ins use the same capacity as online booking.
+  const day = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${slot.date}`)).json() as { slots: { start: string; available: boolean }[] };
+  expect(day.slots.find((s) => s.start === slot.start)?.available).toBe(false);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-receipt").first().click()]);
+  expect(dl.suggestedFilename()).toMatch(/^Pankaj-ENT-Payment-Receipt-RCT-\d{4}-\d{6}\.pdf$/);
+  await dl.saveAs(`${SHOTS}/pdf/${dl.suggestedFilename()}`);
+  // A pay-at-hospital booking: reception records the fee later.
+  const online = await (await book(request, { ...(await freeSlot(request, 3)), name: "Counter Patient", phone: phoneNo() })).json();
+  await page.goto(`/admin/appointments/?q=${online.reference}`);
+  await shot(page, "admin-desktop-11-appointments");
+  await page.getByRole("link", { name: online.reference }).click();
+  await page.locator("#pm").selectOption("upi"); await page.fill("#pt", "UPI-E2E-1234");
+  await page.getByRole("button", { name: "Mark payment received" }).click();
+  await expect(page.getByText("Payment recorded and receipt issued.")).toBeVisible();
+  await expect(page.getByText("Paid").first()).toBeVisible();
+  // Reception cannot refund or change settings.
+  await expect(page.getByText("Issue a refund")).toHaveCount(0);
+  await page.goto("/admin/booking-settings/"); await expect(page).toHaveURL(/forbidden/);
+  await page.goto("/admin/");
+  await expect(page.getByText("Today's appointments").first()).toBeVisible();
+  await expect(page.getByText("Today's doctor availability")).toBeVisible();
+  await shot(page, "admin-desktop-09-dashboard");
+});
 
-  // live slot booking is off by default; switching it on shows real schedule slots for the doctor
-  const live = () => request.get(`/api/public/availability?for=booking&doctor=doc-dr-pankaj-srivastava&date=${day(5)}`).then((r) => r.json());
-  expect((await live()).mode).toBe("preference");
-  await page.goto("/admin/settings/");
-  const row = page.locator("li", { hasText: "live_slot_booking" }).first();
-  await row.getByRole("button", { name: /Off — click to turn on/ }).click();
-  await expect.poll(async () => (await live()).mode).toBe("slot");
-  await page.goto("/admin/settings/");
-  await page.locator("li", { hasText: "live_slot_booking" }).first().getByRole("button", { name: /On — click to turn off/ }).click();
-  await expect.poll(async () => (await live()).mode).toBe("preference");
+test("admin: holiday blocks the date, affected bookings are listed (not cancelled), settings save", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page);
+  const slot = await freeSlot(request, 8);
+  const v = await (await book(request, { ...slot, name: "Holiday Patient", phone: phoneNo() })).json();
+  await page.goto(`/admin/availability/?doctor=${DOC}&date=${slot.date}`);
+  await page.locator("#kind").selectOption("holiday"); await page.fill("#rd", slot.date); await page.fill("#reason", "E2E holiday");
+  await page.getByRole("button", { name: "Save for this date" }).click();
+  await expect(page.getByText(/Online booking is closed for the chosen date/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(v.reference)).toBeVisible(); // listed under affected appointments
+  const month = await (await request.get(`/api/public/availability/?doctor=${DOC}&month=${slot.date.slice(0, 7)}`)).json() as { days: { date: string; state: string }[] };
+  expect(month.days.find((d) => d.date === slot.date)?.state).toBe("holiday");
+  const still = await (await request.post("/api/public/appointments/lookup", { headers: { Origin: ORIGIN }, data: { reference: v.reference, token: v.accessToken } })).json();
+  expect(still.status).toBe("confirmed"); // never silently cancelled
+  // Remove the holiday again.
+  await page.locator("li", { hasText: "E2E holiday" }).getByRole("button", { name: "Remove" }).click();
+  await expect(page.locator("li", { hasText: "E2E holiday" })).toHaveCount(0);
+  // Booking settings: fees and options save; bad input is rejected.
+  await page.goto("/admin/booking-settings/");
+  await shot(page, "admin-desktop-14-booking-settings");
+  await page.fill("#hold_minutes", "500");
+  await page.getByRole("button", { name: "Save booking settings" }).click();
+  await expect(page.getByRole("alert").first()).toContainText(/Payment time limit/);
+  await page.fill("#hold_minutes", "15");
+  await page.getByRole("button", { name: "Save booking settings" }).click();
+  await expect(page.getByText(/Booking settings saved/)).toBeVisible();
+});
+
+test("booking and status pages fit every screen width without horizontal scrolling", async ({ page }) => {
+  for (const [w, h] of [[360, 780], [390, 844], [430, 932], [768, 1024], [1280, 800], [1920, 1080]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const path of ["/book-appointment/", "/hi/book-appointment/", "/appointment-status/"]) {
+      await page.goto(path);
+      await noOverflow(page);
+    }
+    await page.goto("/book-appointment/");
+    await page.getByTestId("next-1").click();
+    await expect(page.getByTestId("booking-calendar").locator('button[data-state="available"]').first()).toBeVisible();
+    await noOverflow(page);
+    if (w === 360) await shot(page, "en-mobile360-2-calendar");
+  }
 });

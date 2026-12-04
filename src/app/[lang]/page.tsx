@@ -12,7 +12,7 @@ import { SpecialityExplorer } from "@/components/features/speciality-explorer";
 import { SymptomFinder } from "@/components/features/symptom-finder";
 import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { MissionTabs } from "@/components/features/mission-tabs";
-import { BookingForm } from "@/components/features/booking-form";
+import { BookingWizard } from "@/components/booking/booking-wizard";
 import { bookingOptions } from "@/lib/server/booking-options";
 import { ClickVideo } from "@/components/features/click-video";
 import { ScrollVideo } from "@/components/features/scroll-video";
@@ -449,8 +449,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden /><span>{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city} ${hosp.pincode}`}</span></li>
               </ul>
             </div>
-            <BookingForm lang={lang} options={booking} preselect={{ speciality: "general", doctorId: "any" }} entryPoint="home-form"
-              advanceDays={s.booking.advance_days} bookingOpen={Boolean(s.flags.online_booking)} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
+            <BookingWizard lang={lang} options={booking} preselect={{ speciality: "general", doctorId: "any" }} entryPoint="home-form"
+              bookingOpen={Boolean(s.flags.online_booking)} collectGender={s.appointment.collect_gender} payAtHospital={s.appointment.pay_at_hospital}
+              contact={{ name: hi ? hosp.nameHi || hosp.name : hosp.name, phone: hosp.phone, phoneDisplay: hosp.phoneDisplay, whatsapp: hosp.whatsapp, mapUrl: hosp.mapUrl }} />
           </div>
         </div>
       </section>

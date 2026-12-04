@@ -15,6 +15,7 @@ import { transitionStatus, rescheduleAppointment, checkInWithToken, updateTokenS
 import { loadSettings } from "@/lib/server/settings";
 import { notify } from "@/lib/server/notify";
 import { nowISO } from "@/lib/time";
+import { staffRules } from "@/lib/server/booking-config";
 
 export interface FormState { error?: string; errors?: string[]; ok?: string }
 
@@ -128,9 +129,9 @@ export async function rescheduleAppointmentAction(id: string, _: FormState, fd: 
   const user = await requireStaff("appointments.manage");
   const { db, a } = await loadAppt(user, id);
   const date = String(fd.get("date") ?? ""); const when = String(fd.get("window") ?? "") || String(fd.get("start") ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^(\d{2}:\d{2}|morning|afternoon|evening)$/.test(when)) return { error: "Choose a date and either a time window or the start time of a schedule slot." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^(\d{2}:\d{2}|morning|afternoon|evening)$/.test(when)) return { error: "Choose a date and one of the available times." };
   try {
-    await rescheduleAppointment(db, id, date, when, { advanceDays: 90, minNoticeMinutes: 0 }, { type: "staff", userId: user.id }, new Date(), { doctorId: String(fd.get("doctor") ?? "") || null });
+    await rescheduleAppointment(db, id, date, when, staffRules(await loadSettings(db)), { type: "staff", userId: user.id }, new Date(), { doctorId: String(fd.get("doctor") ?? "") || null });
     const { log } = await ctxFor(user);
     await log("appointment.rescheduled", "appointments", id, `${a.reference} → ${date} ${when}`);
   } catch (e) { return apptErr(e); }

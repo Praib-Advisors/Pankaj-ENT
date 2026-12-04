@@ -547,6 +547,26 @@ export async function affectedAppointments(db: Db, from: string, doctorId?: stri
       GROUP BY a.id ORDER BY a.appointment_date, a.start_time LIMIT 100`).bind(...(doctorId ? [from, doctorId] : [from])).all<{ id: string; reference: string; patient_name: string; patient_phone: string; appointment_date: string; start_time: string; session: string; request_mode: string; preferred_window: string | null; confirmed_time: string | null; status: string; doctor_name: string; kind: string; reason: string | null }>()).results;
 }
 
+/** Upcoming confirmed slot bookings whose time is no longer in the doctor's availability (weekly hours changed, day unticked,
+    date hours overridden). Capacity is ignored here: only "is this time still a working time". Shown to staff, never auto-cancelled. */
+export async function outOfScheduleAppointments(db: Db, from: string, doctorId?: string | null, now = new Date()) {
+  const rows = (await db.prepare(`SELECT a.id, a.reference, a.patient_name, a.patient_phone, a.appointment_date, a.start_time, a.session, a.status, a.doctor_id, d.full_name AS doctor_name
+      FROM appointments a JOIN doctors d ON d.id = a.doctor_id WHERE a.request_mode = 'slot' AND a.appointment_date >= ? AND a.status IN (${ACTIVE_SQL}) ${doctorId ? "AND a.doctor_id = ?" : ""}
+      ORDER BY a.appointment_date, a.start_time LIMIT 300`).bind(...(doctorId ? [from, doctorId] : [from])).all<{ id: string; reference: string; patient_name: string; patient_phone: string; appointment_date: string; start_time: string; session: string; status: string; doctor_id: string; doctor_name: string }>()).results;
+  const out: (typeof rows[number] & { reason: string })[] = [];
+  const byDoctor = new Map<string, typeof rows>();
+  for (const r of rows) { if (!byDoctor.has(r.doctor_id)) byDoctor.set(r.doctor_id, []); byDoctor.get(r.doctor_id)!.push(r); }
+  for (const [doc, list] of byDoctor) {
+    const range = await loadRange(db, doc, list[0]!.appointment_date, list[list.length - 1]!.appointment_date);
+    for (const r of list) {
+      const day = computeDay(doc, r.appointment_date, range.schedules, range.exceptions, new Map(), { advanceDays: 3650, minNoticeMinutes: -24 * 60 }, now);
+      if (day.state === "holiday" || day.state === "leave") continue; // listed by affectedAppointments
+      if (!day.slots.some((s) => s.start === r.start_time)) out.push({ ...r, reason: "Time is no longer in the doctor's availability" });
+    }
+  }
+  return out;
+}
+
 /** Reception check-in: marks the appointment checked_in and issues a date/doctor-specific token atomically. */
 export async function checkInWithToken(db: Db, id: string, userId: string | null, now = new Date()): Promise<{ appointment: AppointmentSummary; token: number }> {
   const appt = await getAppointmentById(db, id);

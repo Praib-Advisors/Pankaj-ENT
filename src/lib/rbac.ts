@@ -21,6 +21,8 @@ export const PERMISSIONS = {
   "seo.manage": "Manage SEO metadata and redirects",
   "notifications.manage": "Manage notification templates and view delivery logs",
   "payments.view": "View payment orders and status",
+  "payments.record": "Record consultation fees received at the hospital (issues a receipt)",
+  "payments.refund": "Issue refunds (online through Razorpay, or at the hospital counter)",
   "users.manage": "Create staff accounts and assign roles",
   "audit.view": "View audit logs",
   "settings.manage": "Manage website settings",
@@ -40,8 +42,8 @@ export const ROLES: Record<string, { name: string; description: string; permissi
   },
   receptionist: {
     name: "Receptionist",
-    description: "Appointment requests, OPD queue, enquiries. No content, settings or staff access.",
-    permissions: ["dashboard.view", "appointments.view_all", "appointments.manage", "appointments.notes", "appointments.export", "opd.manage", "patients.view", "enquiries.manage"],
+    description: "Appointments, walk-in bookings, fees received at the counter, doctor availability, OPD queue, enquiries. No content, settings, refunds or staff access.",
+    permissions: ["dashboard.view", "appointments.view_all", "appointments.manage", "appointments.notes", "appointments.export", "opd.manage", "patients.view", "enquiries.manage", "payments.record", "schedules.manage"],
   },
   doctor: {
     name: "Doctor",

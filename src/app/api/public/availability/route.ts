@@ -27,6 +27,12 @@ export async function GET(req: Request) {
   const mode = await bookingMode(db, s.flags, doctorId);
   const today = todayIST();
   const range = { min: today, max: addDays(today, rules.advanceDays) };
+  // Fees and payment choices for this doctor (shown before the patient chooses a time). Computed on the server from settings.
+  const feeInfo = async () => {
+    const [fresh, follow] = await Promise.all([consultationFee(db, s, doctorId!, "new"), consultationFee(db, s, doctorId!, "follow_up")]);
+    const env = await getEnv();
+    return { fees: { new: fresh, follow_up: follow }, payment: { new: paymentChoices(s, env, fresh), follow_up: paymentChoices(s, env, follow) } };
+  };
   try {
     if (month) {
       if (mode === "preference") {
@@ -38,17 +44,14 @@ export async function GET(req: Request) {
         }
         return json({ bookingOpen: true, mode, range, days });
       }
-      return json({ bookingOpen: true, mode, range, days: await getMonthAvailability(db, doctorId!, month, rules) });
+      return json({ bookingOpen: true, mode, range, days: await getMonthAvailability(db, doctorId!, month, rules), ...(await feeInfo()) });
     }
     if (mode === "preference") return json({ bookingOpen: true, mode, windows: await windowOptions(db, doctorId, date, rules) });
     const day = await getDayAvailability(db, doctorId!, date, rules);
-    const [fresh, follow] = await Promise.all([consultationFee(db, s, doctorId!, "new"), consultationFee(db, s, doctorId!, "follow_up")]);
-    const env = await getEnv();
     return json({
       bookingOpen: true, mode, state: day.state,
       slots: day.slots.map(({ session, start, end, remaining }) => ({ session, start, end, remaining, available: remaining > 0 })),
-      fees: { new: fresh, follow_up: follow },
-      payment: { new: paymentChoices(s, env, fresh), follow_up: paymentChoices(s, env, follow) },
+      ...(await feeInfo()),
     });
   } catch (e) {
     if (e instanceof BookingError) return fail(400, e.code, e.message);

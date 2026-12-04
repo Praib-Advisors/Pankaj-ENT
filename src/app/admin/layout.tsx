@@ -5,18 +5,17 @@ import "../globals.css";
 import { getCurrentStaff } from "@/lib/server/auth";
 import { RESOURCES } from "@/lib/server/admin-resources";
 import { logoutAction } from "./actions";
-import { LayoutDashboard, CalendarCheck, CalendarOff, Clock, LogOut, Globe, KeyRound, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, CalendarCheck, CalendarDays, Settings2, LogOut, Globe, KeyRound, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Pankaj ENT Admin" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-/** Day-to-day items shown directly in the menu; all other sections sit under "More options". */
-const DAILY = [
-  { key: "enquiries", label: "Enquiries", icon: Inbox },
-  { key: "schedules", label: "Doctor schedules", icon: Clock },
-  { key: "exceptions", label: "Holidays & leave", icon: CalendarOff },
-];
+/** Day-to-day items shown directly in the menu; all other sections sit under "More options".
+    Booking management has exactly four menus: Dashboard, Appointments, Doctor Availability, Settings. */
+const DAILY = [{ key: "enquiries", label: "Enquiries", icon: Inbox }];
+/** The raw schedule tables stay reachable for the site team, but staff use Doctor Availability instead. */
+const HIDDEN = ["schedules", "exceptions"];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentStaff();
@@ -56,7 +55,7 @@ function Menu({ permissions }: { permissions: Set<string> }) {
   const can = (p: string) => permissions.has(p);
   const viewAppts = can("appointments.view_all") || can("appointments.view_own");
   const daily = DAILY.flatMap((d) => { const r = RESOURCES.find((x) => x.key === d.key); return r && can(r.perm) ? [d] : []; });
-  const others = RESOURCES.filter((r) => !DAILY.some((d) => d.key === r.key) && can(r.perm));
+  const others = RESOURCES.filter((r) => !DAILY.some((d) => d.key === r.key) && !HIDDEN.includes(r.key) && can(r.perm));
   // Website content and platform settings are handled by the site team (super admins), so hospital staff never see them.
   const team = can("users.manage") || !viewAppts;
   const platform = !team ? [] : [
@@ -67,12 +66,16 @@ function Menu({ permissions }: { permissions: Set<string> }) {
     { href: "/admin/payments/", label: "Payments", show: can("payments.view") },
     { href: "/admin/users/", label: "Staff & roles", show: can("users.manage") },
     { href: "/admin/audit/", label: "Audit log", show: can("audit.view") },
-    { href: "/admin/settings/", label: "Settings & features", show: can("settings.manage") || can("flags.manage") },
+    { href: "/admin/settings/", label: "Website settings & features", show: can("settings.manage") || can("flags.manage") },
+    ...HIDDEN.flatMap((k) => { const r = RESOURCES.find((x) => x.key === k); return r && can(r.perm) && can("users.manage") ? [{ href: `/admin/r/${k}/`, label: `${r.title} (raw table)`, show: true }] : []; }),
   ].filter((x) => x.show);
   return (
     <>
       <NavLink href="/admin/" icon={LayoutDashboard}>Dashboard</NavLink>
       {viewAppts && <NavLink href="/admin/appointments/" icon={CalendarCheck}>Appointments</NavLink>}
+      {can("schedules.manage") && <NavLink href="/admin/availability/" icon={CalendarDays}>Doctor Availability</NavLink>}
+      {can("settings.manage") && <NavLink href="/admin/booking-settings/" icon={Settings2}>Settings</NavLink>}
+      {daily.length > 0 && <div className="my-2 border-t border-white/10" aria-hidden />}
       {daily.map((d) => <NavLink key={d.key} href={`/admin/r/${d.key}/`} icon={d.icon}>{d.label}</NavLink>)}
       <NavLink href="/admin/account/" icon={KeyRound}>My account</NavLink>
       {platform.length > 0 && (

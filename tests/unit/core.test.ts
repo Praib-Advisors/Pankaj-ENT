@@ -76,7 +76,8 @@ describe("RBAC", () => {
   it("hospital manager cannot manage staff accounts", () => { expect(can("hospital_manager", "users.manage")).toBe(false); expect(can("hospital_manager", "content.publish")).toBe(true); });
   it("receptionist handles appointments/enquiries but not content, settings or staff", () => {
     for (const p of ["appointments.view_all", "appointments.manage", "opd.manage", "enquiries.manage", "patients.view"] as Permission[]) expect(can("receptionist", p)).toBe(true);
-    for (const p of ["content.manage", "content.publish", "settings.manage", "users.manage", "audit.view", "doctors.manage", "flags.manage"] as Permission[]) expect(can("receptionist", p)).toBe(false);
+    for (const p of ["content.manage", "content.publish", "settings.manage", "users.manage", "audit.view", "doctors.manage", "flags.manage", "payments.refund"] as Permission[]) expect(can("receptionist", p)).toBe(false);
+    for (const p of ["payments.record", "schedules.manage"] as Permission[]) expect(can("receptionist", p)).toBe(true);
   });
   it("doctors only get own-record access", () => {
     expect(can("doctor", "appointments.view_own")).toBe(true);

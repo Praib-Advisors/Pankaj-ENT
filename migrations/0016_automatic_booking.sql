@@ -69,6 +69,16 @@ CREATE INDEX idx_refunds_appt ON refunds(appointment_id, status);
 -- reporting time and room stay unset until the hospital enters them. The instructions are generic and editable.
 INSERT OR IGNORE INTO website_settings (key, value_json, description, verified) VALUES ('appointment_settings', '{"pay_at_hospital":true,"hold_minutes":15,"collect_gender":false,"follow_up_fee_paise":null,"reporting_minutes_before":null,"consultation_room":"","instructions":{"en":["Please show this appointment slip (printed or on your phone) at the reception.","Please bring your previous prescriptions, medical reports and test results, if any.","Please bring a valid photo ID."],"hi":["कृपया यह अपॉइंटमेंट पर्ची (प्रिंट या फ़ोन पर) रिसेप्शन पर दिखाएँ।","कृपया अपने पिछले पर्चे, मेडिकल रिपोर्ट और जाँच के परिणाम (यदि हों) साथ लाएँ।","कृपया एक मान्य फ़ोटो पहचान पत्र साथ लाएँ।"]},"cancellation_text":{"en":"","hi":""},"reschedule_text":{"en":"","hi":""},"receipt_footer":{"en":"","hi":""}}', 'Appointment booking: payment options, reservation time, fees for follow-up visits, reporting time and the instructions printed on the appointment slip.', 0);
 
+-- Permissions: reception records fees received at the counter and manages doctor availability; refunds stay with managers.
+INSERT OR IGNORE INTO permissions (id, description) VALUES ('payments.record', 'Record consultation fees received at the hospital (issues a receipt)');
+INSERT OR IGNORE INTO permissions (id, description) VALUES ('payments.refund', 'Issue refunds (online through Razorpay, or at the hospital counter)');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('super_admin', 'payments.record');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('super_admin', 'payments.refund');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('hospital_manager', 'payments.record');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('hospital_manager', 'payments.refund');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('receptionist', 'payments.record');
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES ('receptionist', 'schedules.manage');
+
 UPDATE feature_flags
 SET enabled = 1,
     description = 'Automatic booking: a doctor with weekly availability shows real dates and time slots, and a booking is confirmed at once. A doctor without availability still takes preferred-time requests that reception confirms.',
