@@ -1,5 +1,6 @@
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
-import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
+import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
+
 
 const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").origin;
 
@@ -15,7 +16,7 @@ async function login(page: Page, email: string, password = E2E_PASSWORD) {
 }
 async function bookAppointment(request: APIRequestContext, name: string) {
   const phone = `97${String(Date.now()).slice(-8)}`;
-  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "doc-dr-pankaj-srivastava", date: nextWorkingDay(), startTime: "10:00", name, phone, visitType: "new", consent: true, locale: "en" } });
+  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `adm-${Date.now()}-${Math.random().toString(36).slice(2)}-zzzz`, doctorId: "doc-dr-pankaj-srivastava", date: nextWorkingDay(), window: "morning", age: 40, name, phone, visitType: "new", consent: true, locale: "en" } });
   expect(r.status()).toBe(201);
   return { ...(await r.json()), phone } as { reference: string; phone: string };
 }
@@ -65,16 +66,16 @@ test.describe("dashboard & appointments (super admin)", () => {
     await login(page, ACCOUNTS.admin);
     await page.goto(`/admin/appointments/?q=${a.reference}`);
     await page.getByRole("link", { name: a.reference }).click();
-    await expect(page.locator("span.rounded-full.bg-navy")).toHaveText(/requested/i);
+    await expect(page.locator("span.rounded-full.bg-navy")).toHaveText("Pending");
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(page.getByText("Updated.")).toBeVisible();
     await expect(page.locator("span.rounded-full.bg-navy")).toHaveText(/confirmed/i);
     await page.getByLabel(/New note/).fill("Called patient, confirmed for morning."); await page.getByRole("button", { name: "Add note" }).click();
     await expect(page.getByText("Called patient, confirmed for morning.")).toBeVisible();
     // invalid transition is not offered; reschedule to evening
-    await page.getByLabel("Date").fill(nextWorkingDay()); await page.getByLabel("Session start time").fill("17:00");
+    await page.locator("#rs-d").fill(nextWorkingDay()); await page.locator("#rs-w").selectOption("evening");
     await page.getByRole("button", { name: "Reschedule" }).click();
-    await expect(page.getByText("evening", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("Evening (preferred)")).toBeVisible();
     // CSV export honours filters and neutralises formulas
     const csv = await page.request.get(`/admin/appointments/export?q=${a.reference}`);
     expect(csv.status()).toBe(200); expect(csv.headers()["content-type"]).toContain("text/csv");

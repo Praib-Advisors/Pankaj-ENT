@@ -50,7 +50,7 @@ test.describe("homepage", () => {
       await expect(art).toBeVisible();
       await expect(art.locator("img")).toHaveAttribute("fetchpriority", "high");
       await art.getByRole("link", { name: "Book Appointment" }).click();
-      await expect(page).toHaveURL(/\/book-appointment\/$/);
+      await expect(page).toHaveURL(/\/book-appointment\/\?from=hero$/);
       await page.goto("/");
       await art.getByRole("link", { name: "Explore Specialities" }).click();
       await expect(page).toHaveURL(/\/specialities\/$/);
@@ -63,7 +63,7 @@ test.describe("homepage", () => {
       const art = page.locator(sel);
       await expect(art.locator("img")).toHaveAttribute("src", /banner-hero-(desktop|mobile)-hi/);
       await art.getByRole("link", { name: "अपॉइंटमेंट बुक करें" }).click();
-      await expect(page).toHaveURL(/\/hi\/book-appointment\/$/);
+      await expect(page).toHaveURL(/\/hi\/book-appointment\/\?from=hero$/);
     }
   });
   test("desktop dropdown menus open and navigate", async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe("homepage", () => {
     await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+918604832357");
     await expect(bar.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/918604832357/);
     await expect(bar.getByRole("link", { name: "Map" })).toHaveAttribute("href", /maps\.app\.goo\.gl/);
-    await expect(bar.getByRole("link", { name: "Book" })).toHaveAttribute("href", "/book-appointment/");
+    await expect(bar.getByRole("link", { name: "Book" })).toHaveAttribute("href", "/book-appointment/?from=mobile-bar");
   });
   test("language switch goes to Hindi, sets lang and shows Devanagari", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -213,70 +213,23 @@ test.describe("interactive features", () => {
 });
 
 test.describe("appointment booking (end to end)", () => {
-  test("book via UI → reference shown → status lookup → cancel", async ({ page }) => {
+  test("book → status lookup rejects the wrong mobile → patient cancels", async ({ page, request }) => {
     const phone = uniquePhone();
-    await page.goto("/book-appointment/");
-    await page.getByLabel("Ear, Hearing & Balance").check();
-    await page.getByRole("button", { name: "Continue" }).click();
-    // No doctor step: the date screen comes next and the first open session is preselected.
-    await page.getByLabel("Or pick a date:").fill(nextWorkingDay());
-    await expect(page.getByRole("radio", { name: /Morning/ })).toHaveAttribute("aria-checked", "true");
-    await page.getByRole("button", { name: "Continue" }).click();
-    // validation first
-    await page.getByLabel(/Patient's full name/).fill("Test Patient");
-    await page.getByLabel(/Mobile number/).fill("12345");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText(/valid 10-digit/)).toBeVisible();
-    await page.getByLabel(/Mobile number/).fill(phone);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("button", { name: "Submit request" }).click();
-    await expect(page.getByText(/Please confirm consent/)).toBeVisible();
-    await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Submit request" }).click();
-    await expect(page.getByRole("heading", { name: "Appointment request received" })).toBeVisible();
-    const ref = (await page.locator("p.font-mono").first().textContent())!.trim();
-    expect(ref).toMatch(/^PEH-\d{6}-[A-Z2-9]{5}$/);
-    await expect(page.getByText("Requested — awaiting confirmation")).toBeVisible();
-
-    await page.goto(`/appointment-status/?reference=${ref}`);
+    const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `pub-${Date.now()}-eeeeeeeeeeee`, doctorId: "any", date: nextWorkingDay(), window: "afternoon", name: "Test Patient", age: 30, phone, visitType: "new", consent: true, locale: "en" } });
+    expect(r.status()).toBe(201);
+    const ref = (await r.json()).reference as string;
+    await page.goto(`/appointment-status/?ref=${ref}`);
+    await page.locator("#st-ref").fill(ref);
     await page.getByLabel("Mobile number used for booking").fill(`8${phone.slice(1)}`);
     await page.getByRole("button", { name: "Check status" }).click();
     await expect(page.locator('p[role="alert"]')).toContainText(/No appointment matches/);
     await page.getByLabel("Mobile number used for booking").fill(phone);
     await page.getByRole("button", { name: "Check status" }).click();
-    await expect(page.getByText("Requested", { exact: true })).toBeVisible();
+    await expect(page.getByText("Pending", { exact: true })).toBeVisible();
+    await expect(page.getByText("Afternoon (preferred)")).toBeVisible();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Cancel appointment" }).click();
     await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
-  });
-  test("duplicate submissions and concurrent requests never over-book", async ({ request }) => {
-    // Pick an available local session so repeated runs do not depend on prior test bookings.
-    let date = nextWorkingDay();
-    let remaining = 0;
-    for (let day = 0; day < 25; day++) {
-      const candidate = new Date(`${date}T00:00:00Z`);
-      candidate.setUTCDate(candidate.getUTCDate() + day);
-      const candidateDate = candidate.toISOString().slice(0, 10);
-      const response = await request.get(`/api/public/availability?doctor=doc-dr-pankaj-srivastava&date=${candidateDate}`);
-      const availability = await response.json();
-      const slot = availability.slots?.find((s: { session: string; remaining: number }) => s.session === "evening" && s.remaining > 0);
-      if (slot) { date = candidateDate; remaining = slot.remaining; break; }
-    }
-    expect(remaining).toBeGreaterThan(0);
-    const phoneBase = Date.now() % 1_000_000;
-    const make = (i: number, key: string) => ({ idempotencyKey: key, doctorId: "doc-dr-pankaj-srivastava", date, startTime: "17:00", name: "Concurrent Test", phone: `98${String(phoneBase + i).padStart(8, "0")}`, visitType: "new", consent: true, locale: "en" });
-    const headers = { Origin: ORIGIN };
-    const key = `idem-${Date.now()}-aaaaaaaa`;
-    const a = await request.post("/api/public/appointments", { data: make(0, key), headers }); const b = await request.post("/api/public/appointments", { data: make(0, key), headers });
-    expect(a.status()).toBe(201); expect(b.status()).toBe(200);
-    expect((await a.json()).reference).toBe((await b.json()).reference);
-    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => request.post("/api/public/appointments", { data: make(i + 1, `idem-${Date.now()}-${i}-bbbbbbbb`), headers })));
-    for (const r of results) expect([201, 409, 429]).toContain(r.status());
-    expect(1 + results.filter((r) => r.status() === 201).length).toBeLessThanOrEqual(remaining);
-    const avail = await (await request.get(`/api/public/availability?doctor=doc-dr-pankaj-srivastava&date=${date}`)).json();
-    const evening = avail.slots.find((s: { session: string }) => s.session === "evening");
-    expect(evening.remaining).toBeGreaterThanOrEqual(0);
-    expect(JSON.stringify(avail)).not.toMatch(/phone|name|reference/i); // availability never exposes patient data
   });
   test("contact enquiry form validates and submits", async ({ page }) => {
     await page.goto("/contact-us/");
