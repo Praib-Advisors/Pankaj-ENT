@@ -167,6 +167,7 @@ test("server: auto-confirmation, capacity under simultaneous bookings, duplicate
   // The browser cannot set the fee or the status.
   const sneaky = await book(request, { ...(await freeSlot(request, 4)), name: "Sneaky Patient", phone: phoneNo(), feePaise: 1, status: "paid" });
   const sj = await sneaky.json();
+  expect(sneaky.status(), JSON.stringify(sj)).toBe(201);
   expect(sj.feePaise).not.toBe(1); expect(sj.paymentState).toBe("unpaid");
   // Duplicate submission with the same key returns the same booking; cross-site posts are blocked.
   const key = `dup-${Date.now()}-0123456789abcdef`; const dupSlot = await freeSlot(request, 5); const dupPhone = phoneNo();
