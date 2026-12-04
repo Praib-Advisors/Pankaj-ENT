@@ -128,7 +128,8 @@ export function ResendVerification({ lang }: { lang: Lang }) {
 export function LogoutButton({ lang, all = false }: { lang: Lang; all?: boolean }) {
   const L = (en: string, h: string) => (lang === "hi" ? h : en);
   const [busy, setBusy] = useState(false);
-  return <button type="button" disabled={busy} onClick={async () => { setBusy(true); await apiFetch("/api/portal/auth/logout", { body: { all } }); window.location.assign(`${base(lang)}/portal/login/`); }} className="btn-pill outline !h-10 !text-[14px]" data-testid={all ? "logout-all" : "logout"}><LogOut className="size-4" aria-hidden />{all ? L("Log out on all devices", "सभी डिवाइस से लॉगआउट") : L("Log out", "लॉगआउट")}</button>;
+  const router = useRouter();
+  return <button type="button" disabled={busy} onClick={async () => { setBusy(true); await apiFetch("/api/portal/auth/logout", { body: { all } }); window.dispatchEvent(new Event("pent:auth")); router.replace(`${base(lang)}/portal/login/`); router.refresh(); }} className="btn-pill outline !h-10 !text-[14px]" data-testid={all ? "logout-all" : "logout"}><LogOut className="size-4" aria-hidden />{all ? L("Log out on all devices", "सभी डिवाइस से लॉगआउट") : L("Log out", "लॉगआउट")}</button>;
 }
 
 function Badge({ ok, lang }: { ok: boolean; lang: Lang }) {

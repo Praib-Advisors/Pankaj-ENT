@@ -57,6 +57,7 @@ export async function verifyOtp(db: Db, phone: string, code: string, secret: str
   if (!safeEqual(await hmacSha256Hex(secret, `${ch.id}:${code}`), ch.code_hash)) return { ok: false };
   const consumed = await db.prepare("UPDATE otp_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL").bind(nowISO(), ch.id).run();
   if (consumed.meta.changes !== 1) return { ok: false };
+  void ip;
   // A correct code proves ownership of the mobile number: sign in to (or create) the account for it.
   const ts = nowISO();
   let account = await findAccount(db, { phone });
