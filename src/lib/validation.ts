@@ -11,13 +11,22 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
 const time = z.string().regex(/^\d{2}:\d{2}$/, "Invalid time");
 const reference = z.string().trim().toUpperCase().regex(/^PEH-\d{6}-[A-Z2-9]{5}$/, "Enter the reference exactly as shown (e.g. PEH-261201-AB3CD)");
 
+const timeWindow = z.enum(["morning", "afternoon", "evening"]);
+const oneTime = (v: { startTime?: string; window?: string }) => Boolean(v.startTime) !== Boolean(v.window);
+const oneTimeMessage = { message: "Choose a preferred time", path: ["window"] };
+
 export const appointmentRequestSchema = z.object({
   idempotencyKey: z.string().min(16).max(80),
   specialityId: z.string().max(80).nullable().optional(),
   treatmentId: z.string().max(80).nullable().optional(),
+  /** "any" = any available doctor. */
   doctorId: z.string().min(1).max(80),
   date,
-  startTime: time,
+  startTime: time.optional(),
+  window: timeWindow.optional(),
+  age: z.coerce.number({ message: "Enter the age in years" }).int("Enter the age in years").min(0, "Enter a valid age").max(120, "Enter a valid age"),
+  message: z.string().trim().max(500, "Please keep the message under 500 characters").optional().transform((v) => v || null),
+  entryPoint: z.string().max(100).regex(/^[A-Za-z0-9:_\/-]*$/).optional().transform((v) => v || null),
   name: personName,
   phone: mobile,
   email: optionalEmail,
@@ -26,10 +35,10 @@ export const appointmentRequestSchema = z.object({
   locale: z.enum(["en", "hi"]).default("en"),
   website: z.string().max(0).optional(), // honeypot: must stay empty
   turnstileToken: z.string().max(2048).optional(),
-});
+}).refine(oneTime, oneTimeMessage);
 
 export const lookupSchema = z.object({ reference, phone: mobile });
-export const rescheduleSchema = lookupSchema.extend({ date, startTime: time });
+export const rescheduleSchema = lookupSchema.extend({ date, startTime: time.optional(), window: timeWindow.optional() }).refine(oneTime, oneTimeMessage);
 
 export const enquirySchema = z.object({
   type: z.enum(["contact", "callback", "insurance", "ayushman", "hearing_care", "general"]),

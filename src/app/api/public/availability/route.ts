@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/server/db";
-import { getAvailability, BookingError } from "@/lib/server/booking";
+import { getAvailability, bookingMode, windowOptions, BookingError } from "@/lib/server/booking";
 import { loadSettings } from "@/lib/server/settings";
 import { json, fail } from "@/lib/server/api";
 import { rateLimit } from "@/lib/server/rate-limit";
@@ -18,8 +18,16 @@ export async function GET(req: Request) {
   if (!(await rateLimit(db, `avail:${ip}`, 120, 300))) return fail(429, "rate_limited", "Too many requests");
   const s = await loadSettings(db);
   if (!s.flags.online_booking) return json({ slots: [], bookingOpen: false });
+  const rules = { advanceDays: s.booking.advance_days, minNoticeMinutes: s.booking.min_notice_minutes };
   try {
-    const slots = await getAvailability(db, doctor, date, { advanceDays: s.booking.advance_days, minNoticeMinutes: s.booking.min_notice_minutes });
+    // The booking form asks which kind of time choice applies: real slots, or preferred windows.
+    if (url.searchParams.get("for") === "booking") {
+      const doctorId = doctor === "any" ? null : doctor;
+      if ((await bookingMode(db, s.flags, doctorId)) === "preference") return json({ bookingOpen: true, mode: "preference", windows: await windowOptions(db, doctorId, date, rules) });
+      const live = await getAvailability(db, doctor, date, { ...rules, strict: true });
+      return json({ bookingOpen: true, mode: "slot", slots: live.map(({ session, start, end, remaining }) => ({ session, start, end, remaining, available: remaining > 0 })) });
+    }
+    const slots = await getAvailability(db, doctor, date, rules);
     return json({ bookingOpen: true, mode: s.booking.mode, slots: slots.map(({ session, start, end, remaining }) => ({ session, start, end, remaining, available: remaining > 0 })) });
   } catch (e) {
     if (e instanceof BookingError) return fail(400, e.code, e.message);

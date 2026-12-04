@@ -45,8 +45,8 @@ const en = {
     sessionRequestNote: "You are requesting a session. The exact time is confirmed by reception when they call.",
   },
   status: {
-    requested: "Requested", pending_confirmation: "Pending confirmation", confirmed: "Confirmed", checked_in: "Checked in", in_consultation: "In consultation",
-    completed: "Completed", cancelled: "Cancelled", rescheduled: "Rescheduled – awaiting confirmation", no_show: "No-show",
+    requested: "Pending", pending_confirmation: "Pending", confirmed: "Confirmed", checked_in: "Checked in", in_consultation: "In consultation",
+    completed: "Completed", cancelled: "Cancelled", rescheduled: "Rescheduled", no_show: "No Show",
   } as Record<string, string>,
   common: {
     representative: "Representative image", reviewPending: "Medical content review by the hospital is pending.", reviewedBy: "Medically reviewed by",
@@ -100,8 +100,8 @@ const hi: Dict = {
     sessionRequestNote: "आप एक सत्र का अनुरोध कर रहे हैं। सटीक समय रिसेप्शन कॉल पर बताएगा।",
   },
   status: {
-    requested: "अनुरोधित", pending_confirmation: "पुष्टि लंबित", confirmed: "पुष्ट", checked_in: "चेक-इन", in_consultation: "परामर्श जारी",
-    completed: "पूर्ण", cancelled: "रद्द", rescheduled: "समय बदला – पुष्टि लंबित", no_show: "अनुपस्थित",
+    requested: "लंबित", pending_confirmation: "लंबित", confirmed: "पुष्ट", checked_in: "चेक-इन", in_consultation: "परामर्श जारी",
+    completed: "पूर्ण", cancelled: "रद्द", rescheduled: "समय बदला गया", no_show: "अनुपस्थित",
   },
   common: {
     representative: "प्रतीकात्मक चित्र", reviewPending: "अस्पताल द्वारा चिकित्सकीय समीक्षा लंबित है।", reviewedBy: "चिकित्सकीय समीक्षा",

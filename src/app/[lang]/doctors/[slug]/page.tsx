@@ -41,7 +41,7 @@ export default async function DoctorProfile({ params }: P) {
         { "@context": "https://schema.org", "@type": "Physician", name: d.full_name, image: d.photo ? `${base}/media/w828/${d.photo.replace("/media/", "")}` : undefined, medicalSpecialty: "Otolaryngologic", worksFor: { "@id": `${base}/#hospital` }, knowsLanguage: d.languages.split(",").map((x) => x.trim()), alumniOf: { "@type": "CollegeOrUniversity", name: "King George's Medical College, Lucknow" } },
         breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Doctors", path: h("/doctors/") }, { name: d.full_name, path: h(`/doctors/${d.slug}/`) }]),
       ]} />
-      <PageBanner theme="teal" eyebrow={L("Doctor's Profile", "डॉक्टर प्रोफ़ाइल")} icon={<Stethoscope />} chips={d.specialities.map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, tone: "outline" }]} title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
+      <PageBanner theme="teal" eyebrow={L("Doctor's Profile", "डॉक्टर प्रोफ़ाइल")} icon={<Stethoscope />} chips={d.specialities.map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, tone: "outline" }]} title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
       <div className="container-x mt-14 grid gap-10 lg:grid-cols-[360px_1fr]">
         {/* Phones: the photo stays in place while the details slide up over it. */}
         <aside className="space-y-5 max-lg:contents lg:sticky lg:top-[110px] lg:self-start">
@@ -52,7 +52,7 @@ export default async function DoctorProfile({ params }: P) {
             {d.registration_number && <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number}</p>}
             <div className="mt-3 flex flex-wrap gap-2">{d.specialities.map((x) => <Link key={x.id} href={h(`/specialities/#${x.slug}`)} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(x, "name", lang)}</Link>)}</div>
           </div>
-          <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
+          <SplitButton href={h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`)}>{t.cta.book}</SplitButton>
           </div>
         </aside>
         <div className="min-w-0 max-lg:relative max-lg:z-10 max-lg:-mt-10 max-lg:bg-page max-lg:pt-10">

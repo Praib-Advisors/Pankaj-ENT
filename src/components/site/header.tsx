@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronDown, Menu, X, Phone, ArrowRight, Mail, Clock, Languages } from "lucide-react";
 import { FacebookIcon as Facebook, InstagramIcon as Instagram } from "@/components/ui/brand-icons";
 import type { NavItem } from "@/lib/nav";
+import { useBookHref } from "./book-link";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,8 @@ function otherLangPath(pathname: string, lang: Lang): string {
 
 export function Header(p: Props) {
   const pathname = usePathname() || "/";
+  const bookHref = useBookHref(p.bookHref, "navbar");
+  const menuBookHref = useBookHref(p.bookHref, "mobile-menu");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -187,7 +190,7 @@ export function Header(p: Props) {
           <div className="container-x flex h-[70px] items-center justify-between gap-3 lg:hidden">
             {renderLogo()}
             <div className="flex items-center gap-2 md:gap-3">
-              <Link href={p.bookHref} className="hidden h-[46px] items-center gap-3 whitespace-nowrap rounded-[23px] bg-gradient-to-r from-blue-1 to-blue-2 px-5 text-[15px] font-medium text-white transition-shadow hover:shadow-[0_10px_24px_-10px_var(--color-blue-1)] md:flex">
+              <Link href={bookHref} className="hidden h-[46px] items-center gap-3 whitespace-nowrap rounded-[23px] bg-gradient-to-r from-blue-1 to-blue-2 px-5 text-[15px] font-medium text-white transition-shadow hover:shadow-[0_10px_24px_-10px_var(--color-blue-1)] md:flex">
                 {p.labels.book} <ArrowRight className="size-4" aria-hidden />
               </Link>
               <a href={`tel:${p.phone}`} className="grid size-11 place-items-center rounded-full bg-page text-navy md:hidden" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
@@ -211,7 +214,7 @@ export function Header(p: Props) {
               <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[38px] [&_img[src*=logo-hindi]]:!h-[46px]">{renderLogo(true)}</div>
               {renderNav(true)}
               <div className="hidden items-center min-[1440px]:flex">
-                <Link href={p.bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
+                <Link href={bookHref} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-4 text-[14px] font-semibold text-navy">{p.labels.book}</Link>
               </div>
             </div>
           </div>
@@ -252,7 +255,7 @@ export function Header(p: Props) {
               </ul>
             </nav>
             <div className="space-y-3 border-t border-lavender p-4">
-              <Link href={p.bookHref} className="btn-pill primary w-full justify-center">{p.labels.book}</Link>
+              <Link href={menuBookHref} className="btn-pill primary w-full justify-center">{p.labels.book}</Link>
               <a href={`tel:${p.phone}`} className="btn-pill outline w-full justify-center"><Phone className="size-4" aria-hidden />{p.phoneDisplay}</a>
               <Link href={switchHref} className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium text-navy" lang={p.lang === "en" ? "hi" : "en"}><Languages className="size-4" aria-hidden />{p.labels.switchTo}</Link>
             </div>

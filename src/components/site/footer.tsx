@@ -44,7 +44,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <a href={`tel:${hospital.phone}`} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-white/30 px-6 text-[15px] font-semibold transition-colors hover:border-teal hover:text-teal"><Phone className="size-4" aria-hidden />{hospital.phoneDisplay}</a>
-            <Link href={h("/book-appointment/")} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-teal px-6 text-[15px] font-semibold text-navy transition-colors hover:bg-white"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>
+            <Link href={h("/book-appointment/?from=footer")} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-teal px-6 text-[15px] font-semibold text-navy transition-colors hover:bg-white"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>
           </div>
         </div>
       </div>

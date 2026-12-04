@@ -3,6 +3,7 @@
 import type { Db } from "./db";
 import { appointmentReference } from "./crypto";
 import { addDays, isValidDate, minutesToTime, nowISO, nowTimeIST, timeToMinutes, todayIST, weekdayOf } from "../time";
+import { WINDOWS, WINDOW_CLOSES_HOUR, WINDOW_KEY, type TimeWindow } from "../appointments";
 
 export const ACTIVE_STATUSES = ["requested", "pending_confirmation", "confirmed", "checked_in", "in_consultation", "rescheduled"] as const;
 export const ALL_STATUSES = ["requested", "pending_confirmation", "confirmed", "checked_in", "in_consultation", "completed", "cancelled", "rescheduled", "no_show"] as const;
@@ -39,6 +40,38 @@ export interface Slot {
 export interface BookingRules {
   advanceDays: number;
   minNoticeMinutes: number;
+  /** Live slot booking: offer only real schedule sessions, never the "usual sessions" fallback. */
+  strict?: boolean;
+}
+
+export type BookingMode = "preference" | "slot";
+/** Preference windows share one large internal pool per doctor and date; no availability is claimed to patients. */
+const WINDOW_POOL = 500;
+
+/** Real slots are offered only when the hospital enabled the flag AND entered a schedule for the chosen doctor. */
+export async function bookingMode(db: Db, flags: Record<string, boolean>, doctorId: string | null): Promise<BookingMode> {
+  if (!flags.live_slot_booking || !doctorId) return "preference";
+  const row = await db.prepare("SELECT 1 AS x FROM doctor_schedules WHERE doctor_id = ? AND active = 1 LIMIT 1").bind(doctorId).first();
+  return row ? "slot" : "preference";
+}
+
+/** "Any available doctor": the first active doctor accepting online requests; staff can reassign. */
+export async function defaultDoctorId(db: Db): Promise<string | null> {
+  return (await db.prepare("SELECT id FROM doctors WHERE status = 'active' AND accepts_online_booking = 1 ORDER BY sort_order, id LIMIT 1").first<{ id: string }>())?.id ?? null;
+}
+
+/** Preferred time windows that may be requested on a date. Closures and leave entered by staff block them. */
+export async function windowOptions(db: Db, doctorId: string | null, date: string, rules: BookingRules, now = new Date()): Promise<{ key: TimeWindow; available: boolean }[]> {
+  if (!isValidDate(date)) throw new BookingError("invalid_input", "Invalid date");
+  const today = todayIST(now);
+  if (date < today || date > addDays(today, rules.advanceDays)) return WINDOWS.map((key) => ({ key, available: false }));
+  const ex = (await db.prepare("SELECT doctor_id, kind, session FROM availability_exceptions WHERE date = ? AND kind IN ('closed','leave') AND (doctor_id IS NULL OR doctor_id = ?)")
+    .bind(date, doctorId ?? "").all<{ doctor_id: string | null; kind: string; session: string | null }>()).results;
+  const nowMin = timeToMinutes(nowTimeIST(now));
+  return WINDOWS.map((key) => ({
+    key,
+    available: !ex.some((e) => !e.session || e.session === key) && (date !== today || nowMin < WINDOW_CLOSES_HOUR[key] * 60),
+  }));
 }
 
 /** Normalise an Indian mobile number to E.164 (+91XXXXXXXXXX). Returns null if invalid. */
@@ -89,7 +122,7 @@ export async function getAvailability(db: Db, doctorId: string, date: string, ru
   // The hospital asked that patients can request any open date (Dec 2026). When this weekday has no schedule, offer the
   // doctor's usual sessions from other days (or a standard morning/evening OPD); reception confirms the exact time.
   // Closures and leave entered by staff above still block the date.
-  if (schedules.length === 0) {
+  if (schedules.length === 0 && !rules.strict) {
     const usual = (await db
       .prepare(`SELECT session, start_time, end_time, slot_minutes, capacity FROM doctor_schedules
                 WHERE doctor_id = ? AND active = 1 AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)
@@ -140,7 +173,13 @@ export interface CreateAppointmentInput {
   specialityId?: string | null;
   treatmentId?: string | null;
   date: string;
-  startTime: string;
+  startTime?: string;
+  /** Preferred time window; when set the request does not claim a live slot. */
+  window?: TimeWindow;
+  anyDoctor?: boolean;
+  age?: number | null;
+  message?: string | null;
+  entryPoint?: string | null;
   name: string;
   phone: string; // E.164
   email?: string | null;
@@ -165,13 +204,26 @@ export interface AppointmentSummary {
   visit_type: string;
   fee_paise: number | null;
   payment_status: string;
+  speciality_id: string | null;
   speciality_name: string | null;
+  speciality_name_hi: string | null;
+  treatment_id: string | null;
+  treatment_name: string | null;
+  treatment_name_hi: string | null;
+  doctor_name_hi: string | null;
+  patient_age: number | null;
+  request_mode: BookingMode;
+  preferred_window: TimeWindow | null;
+  any_doctor: number;
+  confirmed_time: string | null;
   created_at: string;
 }
 
 const SUMMARY_SQL = `SELECT a.id, a.reference, a.status, a.appointment_date, a.start_time, a.session, a.doctor_id, d.full_name AS doctor_name,
-  a.patient_name, a.patient_phone, a.visit_type, a.fee_paise, a.payment_status, s.name AS speciality_name, a.created_at
-  FROM appointments a JOIN doctors d ON d.id = a.doctor_id LEFT JOIN specialities s ON s.id = a.speciality_id`;
+  a.patient_name, a.patient_phone, a.visit_type, a.fee_paise, a.payment_status, a.speciality_id, s.name AS speciality_name, s.name_hi AS speciality_name_hi,
+  a.treatment_id, t.short_title AS treatment_name, t.short_title_hi AS treatment_name_hi, d.full_name_hi AS doctor_name_hi,
+  a.patient_age, a.request_mode, a.preferred_window, a.any_doctor, a.confirmed_time, a.created_at
+  FROM appointments a JOIN doctors d ON d.id = a.doctor_id LEFT JOIN specialities s ON s.id = a.speciality_id LEFT JOIN treatments t ON t.id = a.treatment_id`;
 
 export async function getAppointmentById(db: Db, id: string): Promise<AppointmentSummary | null> {
   return db.prepare(`${SUMMARY_SQL} WHERE a.id = ?`).bind(id).first<AppointmentSummary>();
@@ -182,11 +234,22 @@ export async function createAppointment(db: Db, input: CreateAppointmentInput, r
   const existing = await db.prepare("SELECT id FROM appointments WHERE idempotency_key = ?").bind(input.idempotencyKey).first<{ id: string }>();
   if (existing) return { appointment: (await getAppointmentById(db, existing.id))!, replay: true };
 
-  const slots = await getAvailability(db, input.doctorId, input.date, rules, now);
-  if (slots.length === 0) throw new BookingError("doctor_unavailable", "The doctor is not available on this date");
-  const slot = slots.find((s) => s.start === input.startTime);
-  if (!slot) throw new BookingError("slot_unavailable", "The selected time is not available");
-  if (slot.remaining <= 0) throw new BookingError("slot_full", "The selected session is fully booked");
+  const mode: BookingMode = input.window ? "preference" : "slot";
+  let slot: { session: string; start: string; end: string; capacity: number };
+  if (input.window) {
+    const doctor = await db.prepare("SELECT id FROM doctors WHERE id = ? AND status = 'active' AND accepts_online_booking = 1").bind(input.doctorId).first();
+    if (!doctor) throw new BookingError("doctor_unavailable", "This doctor is not accepting online requests");
+    const open = (await windowOptions(db, input.doctorId, input.date, rules, now)).find((w) => w.key === input.window);
+    if (!open?.available) throw new BookingError("slot_unavailable", "That time is not open on this date. Please choose another.");
+    slot = { session: input.window, start: WINDOW_KEY[input.window], end: WINDOW_KEY[input.window], capacity: WINDOW_POOL };
+  } else {
+    const slots = await getAvailability(db, input.doctorId, input.date, rules, now);
+    if (slots.length === 0) throw new BookingError("doctor_unavailable", "The doctor is not available on this date");
+    const found = slots.find((s) => s.start === input.startTime);
+    if (!found) throw new BookingError("slot_unavailable", "The selected time is not available");
+    if (found.remaining <= 0) throw new BookingError("slot_full", "The selected session is fully booked");
+    slot = found;
+  }
 
   const ts = nowISO();
   const patient = await db
@@ -212,11 +275,13 @@ export async function createAppointment(db: Db, input: CreateAppointmentInput, r
   // Single conditional INSERT = atomic capacity check (SQLite/D1 serialise writes).
   const insertAppt = db
     .prepare(`INSERT INTO appointments (id, reference, patient_id, patient_name, patient_phone, doctor_id, speciality_id, treatment_id, slot_id,
-                appointment_date, start_time, session, visit_type, status, source, idempotency_key, fee_paise, payment_status, locale, created_at, updated_at)
-              SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'requested', ?, ?, ?, 'not_required', ?, ?, ?
+                appointment_date, start_time, session, visit_type, status, source, idempotency_key, fee_paise, payment_status, locale, created_at, updated_at,
+                patient_age, patient_message, consent_at, entry_point, request_mode, preferred_window, any_doctor)
+              SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'requested', ?, ?, ?, 'not_required', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
               WHERE (SELECT COUNT(*) FROM appointments WHERE slot_id = ? AND status IN (${ACTIVE_SQL})) < (SELECT capacity FROM appointment_slots WHERE id = ?)`)
     .bind(apptId, reference, patient.id, input.name, input.phone, input.doctorId, input.specialityId ?? null, input.treatmentId ?? null, slotRow.id,
-      input.date, slot.start, slot.session, input.visitType, input.source, input.idempotencyKey, input.feePaise ?? null, input.locale, ts, ts, slotRow.id, slotRow.id);
+      input.date, slot.start, slot.session, input.visitType, input.source, input.idempotencyKey, input.feePaise ?? null, input.locale, ts, ts,
+      input.age ?? null, input.message ?? null, ts, input.entryPoint ?? null, mode, input.window ?? null, input.anyDoctor ? 1 : 0, slotRow.id, slotRow.id);
   const insertConsent = db
     .prepare(`INSERT INTO consent_records (id, purpose, notice_version, granted, patient_id, subject_ref, ip_hash, user_agent, created_at)
               SELECT ?, 'appointment', ?, 1, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM appointments WHERE id = ?)`)
@@ -248,13 +313,13 @@ export async function lookupAppointment(db: Db, reference: string, phone: string
   return db.prepare(`${SUMMARY_SQL} WHERE a.reference = ? AND a.patient_phone = ?`).bind(reference.trim().toUpperCase(), phone).first<AppointmentSummary>();
 }
 
-export async function transitionStatus(db: Db, id: string, to: AppointmentStatus, actor: { type: "patient" | "staff" | "system"; userId?: string | null }, note?: string | null, extra?: { cancelReason?: string | null }): Promise<AppointmentSummary> {
+export async function transitionStatus(db: Db, id: string, to: AppointmentStatus, actor: { type: "patient" | "staff" | "system"; userId?: string | null }, note?: string | null, extra?: { cancelReason?: string | null; confirmedTime?: string | null }): Promise<AppointmentSummary> {
   const appt = await getAppointmentById(db, id);
   if (!appt) throw new BookingError("not_found");
   if (!TRANSITIONS[appt.status].includes(to)) throw new BookingError("invalid_transition", `Cannot change status from ${appt.status} to ${to}`);
   const ts = nowISO();
   const res = await db.batch([
-    db.prepare("UPDATE appointments SET status = ?, cancel_reason = COALESCE(?, cancel_reason), updated_at = ? WHERE id = ? AND status = ?").bind(to, extra?.cancelReason ?? null, ts, id, appt.status),
+    db.prepare("UPDATE appointments SET status = ?, cancel_reason = COALESCE(?, cancel_reason), confirmed_time = COALESCE(?, confirmed_time), updated_at = ? WHERE id = ? AND status = ?").bind(to, extra?.cancelReason ?? null, extra?.confirmedTime ?? null, ts, id, appt.status),
     db.prepare("INSERT INTO appointment_status_history (id, appointment_id, from_status, to_status, actor, user_id, note, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1")
       .bind(crypto.randomUUID(), id, appt.status, to, actor.type, actor.userId ?? null, note ?? null, ts),
   ]);
@@ -273,32 +338,44 @@ export async function cancelByPatient(db: Db, reference: string, phone: string, 
   return transitionStatus(db, appt.id, "cancelled", { type: "patient" }, "Cancelled online by patient", { cancelReason: "patient_request" });
 }
 
-/** Moves an appointment to a new slot atomically (capacity checked in a single UPDATE). */
-export async function rescheduleAppointment(db: Db, id: string, newDate: string, newStart: string, rules: BookingRules, actor: { type: "patient" | "staff"; userId?: string | null }, now = new Date()): Promise<AppointmentSummary> {
+/** Moves an appointment to a new slot or preferred window atomically (capacity checked in a single UPDATE).
+    `when` is either a slot start time (HH:MM) or a preferred window name. Staff may also reassign the doctor. */
+export async function rescheduleAppointment(db: Db, id: string, newDate: string, when: string, rules: BookingRules, actor: { type: "patient" | "staff"; userId?: string | null }, now = new Date(), opts: { doctorId?: string | null } = {}): Promise<AppointmentSummary> {
   const appt = await getAppointmentById(db, id);
   if (!appt) throw new BookingError("not_found");
   if (!TRANSITIONS[appt.status].includes("rescheduled")) throw new BookingError("invalid_transition", `Cannot reschedule an appointment that is ${appt.status}`);
-  const slots = await getAvailability(db, appt.doctor_id, newDate, rules, now);
-  const slot = slots.find((s) => s.start === newStart);
-  if (!slot) throw new BookingError("slot_unavailable");
-  if (slot.remaining <= 0) throw new BookingError("slot_full");
+  const doctorId = opts.doctorId || appt.doctor_id;
+  const window = (WINDOWS as readonly string[]).includes(when) ? (when as TimeWindow) : null;
+  let slot: { session: string; start: string; end: string; capacity: number };
+  if (window) {
+    const open = (await windowOptions(db, doctorId, newDate, rules, now)).find((w) => w.key === window);
+    if (!open?.available) throw new BookingError("slot_unavailable", "That time is not open on this date");
+    slot = { session: window, start: WINDOW_KEY[window], end: WINDOW_KEY[window], capacity: WINDOW_POOL };
+  } else {
+    const found = (await getAvailability(db, doctorId, newDate, rules, now)).find((s) => s.start === when);
+    if (!found) throw new BookingError("slot_unavailable");
+    if (found.remaining <= 0) throw new BookingError("slot_full");
+    slot = found;
+  }
   const slotRow = await db
     .prepare(`INSERT INTO appointment_slots (id, doctor_id, date, session, start_time, end_time, capacity) VALUES (?, ?, ?, ?, ?, ?, ?)
               ON CONFLICT(doctor_id, date, start_time) DO UPDATE SET capacity = excluded.capacity RETURNING id`)
-    .bind(crypto.randomUUID(), appt.doctor_id, newDate, slot.session, slot.start, slot.end, slot.capacity)
+    .bind(crypto.randomUUID(), doctorId, newDate, slot.session, slot.start, slot.end, slot.capacity)
     .first<{ id: string }>();
   const ts = nowISO();
+  const from = `${appt.appointment_date} ${appt.preferred_window ?? appt.start_time}`;
   let res;
   try {
     res = await db.batch([
-      db.prepare(`UPDATE appointments SET slot_id = ?, appointment_date = ?, start_time = ?, session = ?, status = 'rescheduled', updated_at = ?
+      db.prepare(`UPDATE appointments SET slot_id = ?, doctor_id = ?, any_doctor = CASE WHEN ? = doctor_id THEN any_doctor ELSE 0 END, appointment_date = ?, start_time = ?, session = ?,
+                    request_mode = ?, preferred_window = ?, confirmed_time = NULL, status = 'rescheduled', updated_at = ?
                   WHERE id = ? AND status = ? AND (SELECT COUNT(*) FROM appointments WHERE slot_id = ? AND status IN (${ACTIVE_SQL}) AND id <> ?) < (SELECT capacity FROM appointment_slots WHERE id = ?)`)
-        .bind(slotRow!.id, newDate, slot.start, slot.session, ts, id, appt.status, slotRow!.id, id, slotRow!.id),
+        .bind(slotRow!.id, doctorId, doctorId, newDate, slot.start, slot.session, window ? "preference" : "slot", window, ts, id, appt.status, slotRow!.id, id, slotRow!.id),
       db.prepare("INSERT INTO appointment_status_history (id, appointment_id, from_status, to_status, actor, user_id, note, created_at) SELECT ?, ?, ?, 'rescheduled', ?, ?, ?, ? WHERE changes() = 1")
-        .bind(crypto.randomUUID(), id, appt.status, actor.type, actor.userId ?? null, `Moved from ${appt.appointment_date} ${appt.start_time} to ${newDate} ${slot.start}`, ts),
+        .bind(crypto.randomUUID(), id, appt.status, actor.type, actor.userId ?? null, `Moved from ${from} to ${newDate} ${window ?? slot.start}${doctorId !== appt.doctor_id ? " (doctor changed)" : ""}`, ts),
     ]);
   } catch (e) {
-    if (String((e as Error).message).includes("patient_phone")) throw new BookingError("duplicate_booking");
+    if (String((e as Error).message).includes("patient_phone")) throw new BookingError("duplicate_booking", "This mobile number already has an active appointment with that doctor on that date");
     throw e;
   }
   if ((res[0]?.meta.changes ?? 0) !== 1) throw new BookingError("slot_full");

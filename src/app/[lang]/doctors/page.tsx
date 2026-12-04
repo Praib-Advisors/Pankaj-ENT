@@ -34,7 +34,7 @@ export default async function Doctors({ params }: { params: Promise<{ lang: Lang
                 <div className="rounded-[10px] bg-page p-3"><dt className="text-body">{L("Medical registration", "चिकित्सा पंजीकरण")}</dt><dd className="font-medium text-ink">{d.registration_number ? `${d.registration_council ?? ""} ${d.registration_number}` : "—"}</dd></div>
               </dl>
               <div className="mt-5 rounded-[12px] border border-lavender p-4"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === d.id)} /></div>
-              <div className="mt-6 flex flex-wrap gap-4"><SplitButton href={h(`/doctors/${d.slug}/`)}>{t.cta.viewProfile}</SplitButton><SplitButton href={h("/book-appointment/")} variant="outline">{t.cta.book}</SplitButton></div>
+              <div className="mt-6 flex flex-wrap gap-4"><SplitButton href={h(`/doctors/${d.slug}/`)}>{t.cta.viewProfile}</SplitButton><SplitButton href={h(`/book-appointment/?doctor=${d.id}&from=doctors`)} variant="outline">{t.cta.book}</SplitButton></div>
             </div>
           </article>
         ))}

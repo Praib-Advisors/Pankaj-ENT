@@ -12,7 +12,8 @@ import { SpecialityExplorer } from "@/components/features/speciality-explorer";
 import { SymptomFinder } from "@/components/features/symptom-finder";
 import { AnatomyExplorer } from "@/components/features/anatomy-explorer";
 import { MissionTabs } from "@/components/features/mission-tabs";
-import { BookingFlow } from "@/components/features/booking-flow";
+import { BookingForm } from "@/components/features/booking-form";
+import { bookingOptions } from "@/lib/server/booking-options";
 import { ClickVideo } from "@/components/features/click-video";
 import { ScrollVideo } from "@/components/features/scroll-video";
 import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
@@ -42,7 +43,7 @@ function heroBanner(lang: Lang, h: (p: string) => string) {
   const d = (hi ? HERO_BANNERS["desktop-hi"] : HERO_BANNERS["desktop-en"]) as Art;
   const m = (hi ? HERO_BANNERS["mobile-hi"] : HERO_BANNERS["mobile-en"]) as Art;
   const links = (a: Art) => [
-    { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/"), box: a.boxes[0] as [number, number, number, number], arrow: a.arrows?.[0] as [number, number, number, number] | undefined, animate: "always" as const },
+    { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/?from=hero"), box: a.boxes[0] as [number, number, number, number], arrow: a.arrows?.[0] as [number, number, number, number] | undefined, animate: "always" as const },
     { label: hi ? "विभाग देखें" : "Explore Specialities", href: h("/specialities/"), box: a.boxes[1] as [number, number, number, number], arrow: a.arrows?.[1] as [number, number, number, number] | undefined, animate: "hover" as const },
   ];
   return {
@@ -68,6 +69,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     s.flags.testimonials_public ? C.getTestimonials(db) : Promise.resolve([]),
   ]);
   const hosp = s.hospital;
+  const booking = await bookingOptions(db, lang);
   const director = doctors[0];
   const svcMap = Object.fromEntries(treatments.map((tr) => [tr.slug, { title: pick(tr, "short_title", lang), href: h(`/${tr.slug}/`) }]));
   const specMap = Object.fromEntries(specialities.map((sp) => [sp.slug, { name: pick(sp, "name", lang), href: h("/specialities/") }]));
@@ -122,7 +124,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           team={{
             title: hi ? ["अनुभवी चिकित्सक एवं", "समर्पित चिकित्सा टीम"] : ["Experienced Doctors &", "Dedicated Team"],
             description: hi ? "विशेषज्ञता, विश्वास और व्यक्तिगत उपचार के साथ कान, नाक एवं गले की संवेदनशील चिकित्सा सेवा के लिए समर्पित।" : "Committed to compassionate ENT care with expertise, trust and personalised treatment.",
-            cta: { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/") },
+            cta: { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/?from=hero") },
             cta2: { label: hi ? "हमारी टीम से मिलें" : "Meet Our Team", href: h("/doctors/") },
             image: { src: "/media/banner-hero-team.webp", width: 1920, height: 800 },
             imageMobile: { src: "/media/banner-hero-team-mobile.webp", width: 1248, height: 800 },
@@ -132,7 +134,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             mobileArt: {
               src: `/media/banner-team-mobile-${lang}.webp`, width: 1086, height: 1448,
               links: [
-                { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/"), box: [0.251, 0.276, 0.495, 0.073], radius: "8% / 30%" },
+                { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/?from=hero"), box: [0.251, 0.276, 0.495, 0.073], radius: "8% / 30%" },
                 hi ? { label: "हमारी टीम से मिलें", href: h("/doctors/"), box: [0.251, 0.359, 0.495, 0.073], radius: "8% / 30%" }
                   : { label: "Explore Specialities", href: h("/specialities/"), box: [0.251, 0.359, 0.495, 0.073], radius: "8% / 30%" },
               ],
@@ -187,7 +189,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             </ul>
             <div className="mt-9 flex flex-wrap gap-4">
               <SplitButton href={h("/about-us/")}>{hi ? "हमारे बारे में" : "About Us"}</SplitButton>
-              <SplitButton href={h("/book-appointment/")} variant="outline">{t.cta.book}</SplitButton>
+              <SplitButton href={h("/book-appointment/?from=home")} variant="outline">{t.cta.book}</SplitButton>
             </div>
           </div>
         </div>
@@ -287,7 +289,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <p className="mt-3 text-[14.5px] leading-[1.7] text-body">{pick(director, "bio", lang)}</p>
                 <div className="mt-4 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} /></div>
                 <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
-                  <SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton>
+                  <SplitButton href={h("/book-appointment/?from=home")}>{t.cta.book}</SplitButton>
                   <SplitButton href={h(`/doctors/${director.slug}/`)} variant="outline">{t.cta.viewProfile}</SplitButton>
                 </div>
               </div>
@@ -447,10 +449,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                 <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden /><span>{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city} ${hosp.pincode}`}</span></li>
               </ul>
             </div>
-            <BookingFlow lang={lang} t={t.booking} compact
-              specialities={specialities.map((sp) => ({ id: sp.id, name: pick(sp, "name", lang) }))}
-              doctors={doctors.filter((d) => d.accepts_online_booking === 1).map((d) => ({ id: d.id, name: pick(d, "full_name", lang), photo: d.photo, qualifications: d.qualifications, designation: pick(d, "designation", lang), specialityIds: docSpecs.filter((x) => x.doctor_id === d.id).map((x) => x.speciality_id), feePaise: d.consultation_fee_paise }))}
-              defaultFeePaise={s.consultationFeePaise} advanceDays={s.booking.advance_days} bookingOpen={Boolean(s.flags.online_booking)} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} />
+            <BookingForm lang={lang} options={booking} preselect={{ speciality: "general", doctorId: "any" }} entryPoint="home-form"
+              advanceDays={s.booking.advance_days} bookingOpen={Boolean(s.flags.online_booking)} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
           </div>
         </div>
       </section>

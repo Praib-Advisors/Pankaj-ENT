@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useBookHref } from "./book-link";
 import { House, Phone, CalendarCheck, MapPin } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 
 /** Sticky mobile quick actions (IMCH-style bottom bar with a raised centre action). */
 export function MobileBar({ labels, homeHref, bookHref, phone, whatsapp, mapUrl }: { labels: { home: string; call: string; whatsapp: string; book: string; directions: string }; homeHref: string; bookHref: string; phone: string; whatsapp: string; mapUrl: string }) {
+  const href = useBookHref(bookHref, "mobile-bar");
   const item = "flex flex-1 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[11px] font-medium text-navy";
   return (
     <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 z-40 border-t border-lavender bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(25_34_115/0.4)] backdrop-blur md:hidden">
@@ -11,7 +15,7 @@ export function MobileBar({ labels, homeHref, bookHref, phone, whatsapp, mapUrl 
         <li className="flex flex-1"><Link href={homeHref} className={item}><House className="size-5 text-teal-strong" aria-hidden />{labels.home}</Link></li>
         <li className="flex flex-1"><a href={`tel:${phone}`} className={item}><Phone className="size-5 text-teal-strong" aria-hidden />{labels.call}</a></li>
         <li className="relative flex flex-1">
-          <Link href={bookHref} className={`${item} relative`}>
+          <Link href={href} className={`${item} relative`}>
             <span className="absolute -top-5 grid size-14 place-items-center rounded-full bg-gradient-to-br from-blue-1 to-blue-2 text-white shadow-lg ring-4 ring-white"><CalendarCheck className="size-6" aria-hidden /></span>
             <span className="mt-auto">{labels.book}</span>
           </Link>

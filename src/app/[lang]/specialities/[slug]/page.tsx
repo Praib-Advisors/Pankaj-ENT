@@ -46,7 +46,7 @@ export default async function SpecialityPage({ params }: Params) {
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs)] : [])]} />
-      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h("/book-appointment/") }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?speciality=${sp.id}&from=department`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
         <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />
@@ -102,7 +102,7 @@ export default async function SpecialityPage({ params }: Params) {
           <h2 className="text-[22px] font-semibold !text-white">{L("Request a consultation", "परामर्श का अनुरोध करें")}</h2>
           <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose a date and session; reception will call to confirm.", "तारीख व सत्र चुनें; रिसेप्शन पुष्टि हेतु कॉल करेगा।")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <SplitButton href={h("/book-appointment/")} variant="light">{t.cta.book}</SplitButton>
+            <SplitButton href={h(`/book-appointment/?speciality=${sp.id}&from=department`)} variant="light">{t.cta.book}</SplitButton>
             <a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>
           </div>
         </div>
