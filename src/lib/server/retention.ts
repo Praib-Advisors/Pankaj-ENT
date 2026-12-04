@@ -12,7 +12,9 @@ export async function purgeExpired(db: Db, policy: RetentionPolicy, now = new Da
   const out: Record<string, number> = {};
   out.appointments = await n(
     `DELETE FROM appointments WHERE appointment_date < ? AND status IN ('completed','cancelled','no_show')
-     AND NOT EXISTS (SELECT 1 FROM payment_orders o WHERE o.appointment_id = appointments.id)`, addDays(today, -policy.appointment_days));
+     AND NOT EXISTS (SELECT 1 FROM payment_orders o WHERE o.appointment_id = appointments.id)
+     AND NOT EXISTS (SELECT 1 FROM payment_receipts r WHERE r.appointment_id = appointments.id)
+     AND NOT EXISTS (SELECT 1 FROM refunds f WHERE f.appointment_id = appointments.id)`, addDays(today, -policy.appointment_days));
   out.slots = await n("DELETE FROM appointment_slots WHERE date < ? AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.slot_id = appointment_slots.id)", addDays(today, -policy.appointment_days));
   out.patients = await n("DELETE FROM patients WHERE created_at < ? AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.patient_id = patients.id)", iso(policy.appointment_days));
   out.enquiries = await n("DELETE FROM enquiries WHERE status = 'closed' AND updated_at < ?", iso(policy.enquiry_days));

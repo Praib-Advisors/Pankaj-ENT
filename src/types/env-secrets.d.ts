@@ -15,6 +15,8 @@ interface CloudflareEnv {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
+  /** Development only: alternative Razorpay API address for the local mock gateway used by automated tests. Ignored elsewhere. */
+  RAZORPAY_API_BASE?: string;
   AI_PROVIDER?: "anthropic" | "groq";
   AI_API_KEY?: string;
   AI_MODEL?: string;
