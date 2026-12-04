@@ -33,10 +33,10 @@ for (const lang of ["en", "hi"] as const) {
       await expect(page.locator("#bk-speciality option")).toHaveCount(23);
       await expect(page.locator("#bk-speciality optgroup")).toHaveCount(4);
       await expect(page.locator("#bk-doctor option")).toHaveCount(2); // any + the one verified active doctor
-      await page.screenshot({ path: `${SHOTS}/${lang}-${device}-1-form.png`, fullPage: true });
-
       const submit = form(page).locator('button[type="submit"]');
-      await expect(submit).toBeEnabled();
+      await expect(submit).toBeEnabled(); // enabled only after the form has hydrated
+      await page.screenshot({ path: `${SHOTS}/${lang}-${device}-1-form.png`, fullPage: true, caret: "initial" });
+
       await submit.click();
       await expect(page.locator("#bk-name-e")).toBeVisible();
       await expect(page.locator("#bk-age-e")).toBeVisible();

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { statusName } from "@/lib/appointment-status";
 import { requireStaff } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { todayIST, addDays } from "@/lib/time";
@@ -76,7 +77,7 @@ export default async function Dashboard() {
       <div className="grid gap-6 xl:grid-cols-2">
         {viewAppts && (
           <section className="rounded-xl bg-white p-5 shadow-sm" aria-labelledby="rc-h"><h2 id="rc-h" className="font-semibold text-ink">Latest requests</h2>
-            {recent.length === 0 ? <p className="mt-3 text-sm text-body">No appointments yet.</p> : <table className="mt-3 w-full text-sm"><tbody>{recent.map((r) => <tr key={r.id} className="border-b border-page last:border-0"><td className="py-2"><Link href={`/admin/appointments/${r.id}/`} className="font-mono text-blue-1">{r.reference}</Link></td><td>{r.patient_name}</td><td className="text-body">{r.appointment_date}</td><td className="text-right capitalize">{r.status.replace(/_/g, " ")}</td></tr>)}</tbody></table>}
+            {recent.length === 0 ? <p className="mt-3 text-sm text-body">No appointments yet.</p> : <table className="mt-3 w-full text-sm"><tbody>{recent.map((r) => <tr key={r.id} className="border-b border-page last:border-0"><td className="py-2"><Link href={`/admin/appointments/${r.id}/`} className="font-mono text-blue-1">{r.reference}</Link></td><td>{r.patient_name}</td><td className="text-body">{r.appointment_date}</td><td className="text-right">{statusName(r.status)}</td></tr>)}</tbody></table>}
           </section>
         )}
         {activity.length > 0 && (
