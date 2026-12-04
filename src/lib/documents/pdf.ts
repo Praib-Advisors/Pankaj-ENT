@@ -96,7 +96,7 @@ class Type {
   draw(page: PDFPage, text: string, x: number, y: number, o: { size: number; weight?: Weight; color?: RGB; align?: "left" | "right" | "center"; rotate?: number } ): number {
     const w = o.weight ?? "regular";
     const width = this.width(text, o.size, w);
-    let cx = o.align === "right" ? x - width : o.align === "center" ? x - width / 2 : x;
+    const cx = o.align === "right" ? x - width : o.align === "center" ? x - width / 2 : x;
     const rad = ((o.rotate ?? 0) * Math.PI) / 180; const cos = Math.cos(rad), sin = Math.sin(rad);
     const col = o.color ?? C.ink;
     const ops = [pushGraphicsState(), setFillingRgbColor(col.red, col.green, col.blue), beginText()];
@@ -111,7 +111,6 @@ class Type {
     }
     ops.push(endText(), popGraphicsState());
     page.pushOperators(...ops);
-    void cx;
     return width;
   }
 

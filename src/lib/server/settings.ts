@@ -17,7 +17,27 @@ export interface SiteSettings {
   privacyNoticeVersion: string;
   directorMessage: { verified: boolean; en: string; hi: string };
   flags: Record<string, boolean>;
+  appointment: AppointmentSettings;
 }
+
+/** Hospital-editable booking settings (Admin > Booking settings). Missing values stay unset; nothing is invented. */
+export interface AppointmentSettings {
+  pay_at_hospital: boolean;
+  /** Minutes a slot stays reserved while the patient pays online. */
+  hold_minutes: number;
+  collect_gender: boolean;
+  follow_up_fee_paise: number | null;
+  reporting_minutes_before: number | null;
+  consultation_room: string;
+  instructions: { en: string[]; hi: string[] };
+  cancellation_text: { en: string; hi: string };
+  reschedule_text: { en: string; hi: string };
+  receipt_footer: { en: string; hi: string };
+}
+export const DEFAULT_APPOINTMENT_SETTINGS: AppointmentSettings = {
+  pay_at_hospital: true, hold_minutes: 15, collect_gender: false, follow_up_fee_paise: null, reporting_minutes_before: null, consultation_room: "",
+  instructions: { en: [], hi: [] }, cancellation_text: { en: "", hi: "" }, reschedule_text: { en: "", hi: "" }, receipt_footer: { en: "", hi: "" },
+};
 
 export async function loadSettings(db: Db): Promise<SiteSettings> {
   const rows = (await db.prepare("SELECT key, value_json FROM website_settings").all<{ key: string; value_json: string }>()).results;
@@ -34,6 +54,7 @@ export async function loadSettings(db: Db): Promise<SiteSettings> {
     privacyNoticeVersion: (m.get("privacy_notice_version") as string) ?? "unversioned",
     directorMessage: (m.get("director_message") as SiteSettings["directorMessage"]) ?? { verified: false, en: "", hi: "" },
     flags: Object.fromEntries(flags.map((f) => [f.key, f.enabled === 1])),
+    appointment: { ...DEFAULT_APPOINTMENT_SETTINGS, ...((m.get("appointment_settings") as Partial<AppointmentSettings> | null) ?? {}) },
   };
 }
 
