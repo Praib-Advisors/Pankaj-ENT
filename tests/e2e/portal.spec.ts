@@ -58,7 +58,9 @@ async function book(request: APIRequestContext, name: string, phone: string) {
 /** The newest email that would have been sent to this address (local development outbox — nothing is delivered). */
 async function lastEmail(request: APIRequestContext, to: string) {
   const r = await (await request.get(`/api/dev/emails?to=${encodeURIComponent(to)}`)).json() as { emails: { template: string; subject: string; text_body: string }[] };
-  return r.emails[0];
+  const mail = r.emails[0];
+  if (!mail) throw new Error(`no test email for ${to}`);
+  return mail;
 }
 const linkIn = (text: string) => /(https?:\/\/\S+\?t=[\w-]+)/.exec(text)![1]!.replace(/^https?:\/\/[^/]+/, "");
 async function uiLogin(page: Page, method: "mobile" | "email", identifier: string, password = PW) {
