@@ -82,7 +82,7 @@
   .lead { font-size: 1.02rem; line-height: 1.7; color: var(--color-body); }
 
   /* Buttons (IMCH: gradient pill + separate teal arrow tile) */
-  .btn-split { display: inline-flex; align-items: stretch; height: 50px; border-radius: var(--radius-pill); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .btn-split { display: inline-flex; width: fit-content; max-width: 100%; align-items: stretch; height: 50px; border-radius: var(--radius-pill); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: transform 0.25s ease, box-shadow 0.25s ease; }
   .btn-split > .lbl { display: inline-flex; align-items: center; padding-inline: 1.6rem; border-radius: var(--radius-pill) 4px 4px var(--radius-pill); }
   .btn-split > .arr { display: inline-grid; place-items: center; width: 50px; margin-left: 5px; border-radius: 4px var(--radius-pill) var(--radius-pill) 4px; background: var(--color-teal); color: #fff; transition: transform 0.3s ease; }
   .btn-split:hover { transform: translateY(-2px); }
@@ -171,3 +171,8 @@
   #print-root .slip-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5pt; }
   #print-root a { color: inherit; text-decoration: none; }
 }
+
+/* "outline" is the name of our bordered button variant, but Tailwind has a utility of the same name that draws a second
+   ring around the whole control. Switch that ring off; the keyboard focus ring stays. */
+.btn-split.outline, .btn-pill.outline { outline-style: none; }
+.btn-split.outline:focus-visible, .btn-pill.outline:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
