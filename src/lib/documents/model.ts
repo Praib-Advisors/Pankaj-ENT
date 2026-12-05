@@ -54,11 +54,20 @@ export interface ReceiptDoc {
   issuedAt: string;
   reference: string;
   patientName: string;
+  patientPhone: string;
+  patientAge: number | null;
+  patientGender: string | null;
+  visitType: "new" | "follow_up";
   doctor: string;
+  doctorDesignation: string | null;
+  department: string | null;
   consultation: string;
   appointmentDate: string;
   appointmentTime: string | null;
+  location: string;
   method: string; // receipt method key
+  /** How the patient paid inside Razorpay (upi, card, netbanking, wallet). */
+  providerMethod: string | null;
   providerPaymentId: string | null;
   transactionRef: string | null;
   amountPaise: number;
@@ -89,7 +98,8 @@ const LABELS = {
     preferred: "preferred", hospitalConfirms: "The hospital will confirm the exact time.", consultationFor: "Consultation",
     phone: "Phone", whatsapp: "WhatsApp", helpline: "Appointment helpline", web: "Website",
     morning: "Morning", afternoon: "Afternoon", evening: "Evening",
-    refundedTo: "REFUNDED TO", refundedBy: "Refund recorded by", refundNote: "This document records a refund against the original receipt shown above. It is not a tax invoice.",
+    refundedTo: "REFUNDED TO", refundedBy: "Refund recorded by", amountReceived: "Amount received", paidVia: "Paid via", paidInFull: "Paid in full", balanceDue: "Balance due",
+    refundedVia: "Refunded via", receiptFor: "Consultation fee receipt", payNote: "PAYMENT NOTES", refundNote: "This document records a refund against the original receipt shown above. It is not a tax invoice.",
   },
   hi: {
     slipTitle: "अपॉइंटमेंट पुष्टि पर्ची", receiptTitle: "भुगतान रसीद", refundTitle: "रिफ़ंड रसीद", requestTitle: "अपॉइंटमेंट अनुरोध पर्ची",
@@ -107,7 +117,8 @@ const LABELS = {
     preferred: "पसंदीदा", hospitalConfirms: "सटीक समय अस्पताल बताएगा।", consultationFor: "परामर्श",
     phone: "फ़ोन", whatsapp: "व्हाट्सऐप", helpline: "अपॉइंटमेंट हेल्पलाइन", web: "वेबसाइट",
     morning: "सुबह", afternoon: "दोपहर", evening: "शाम",
-    refundedTo: "रिफ़ंड प्राप्तकर्ता", refundedBy: "रिफ़ंड दर्ज करने वाले", refundNote: "यह दस्तावेज़ ऊपर दी गई मूल रसीद के विरुद्ध रिफ़ंड का रिकॉर्ड है। यह कर चालान नहीं है।",
+    refundedTo: "रिफ़ंड प्राप्तकर्ता", refundedBy: "रिफ़ंड दर्ज करने वाले", amountReceived: "प्राप्त राशि", paidVia: "भुगतान का माध्यम", paidInFull: "पूरा भुगतान हो गया", balanceDue: "बकाया",
+    refundedVia: "रिफ़ंड का माध्यम", receiptFor: "परामर्श शुल्क की रसीद", payNote: "भुगतान संबंधी जानकारी", refundNote: "यह दस्तावेज़ ऊपर दी गई मूल रसीद के विरुद्ध रिफ़ंड का रिकॉर्ड है। यह कर चालान नहीं है।",
   },
 } as const;
 export type LabelKey = keyof (typeof LABELS)["en"];
@@ -169,6 +180,19 @@ const METHOD: Record<string, { en: string; hi: string }> = {
   other: { en: "Other (at hospital)", hi: "अन्य (अस्पताल में)" },
 };
 export const methodText = (m: string | null, lang: DocLang) => (m ? METHOD[m]?.[lang] ?? m : "—");
+const PROVIDER: Record<string, { en: string; hi: string }> = {
+  upi: { en: "UPI", hi: "UPI" }, card: { en: "Card", hi: "कार्ड" }, netbanking: { en: "Net banking", hi: "नेट बैंकिंग" }, wallet: { en: "Wallet", hi: "वॉलेट" }, emi: { en: "EMI", hi: "EMI" },
+};
+/** Short name for the highlight box: the instrument (UPI, Net banking…) when Razorpay reported it, else the method. */
+export function receiptMethodShort(method: string, providerMethod: string | null, lang: DocLang): string {
+  if (providerMethod && PROVIDER[providerMethod]) return PROVIDER[providerMethod]![lang];
+  return method === "online" ? (lang === "hi" ? "ऑनलाइन" : "Online") : methodText(method, lang);
+}
+/** "Online payment (Razorpay) · UPI" — the receipt method, plus the instrument when Razorpay reported it. */
+export function receiptMethodText(method: string, providerMethod: string | null, lang: DocLang): string {
+  const extra = providerMethod ? PROVIDER[providerMethod]?.[lang] ?? providerMethod : null;
+  return extra ? `${methodText(method, lang)} · ${extra}` : methodText(method, lang);
+}
 
 // ───────── formatting (all times shown in IST) ─────────
 const IST = 330 * 60_000;

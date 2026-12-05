@@ -96,9 +96,12 @@ export async function buildReceiptDocs(db: Db, a: AppointmentSummary, s: SiteSet
     return {
       lang, hospital: hospitalDoc(s, lang), kind: r.kind, receiptNumber: r.receipt_number, originalReceiptNumber: r.original_receipt_id ? byId.get(r.original_receipt_id)?.receipt_number ?? null : null,
       issuedAt: r.issued_at, reference: a.reference, patientName: a.patient_name,
-      doctor: pick(lang, a.doctor_name, a.doctor_name_hi)!, consultation: pick(lang, a.treatment_name, a.treatment_name_hi) ?? label(lang, "general"),
-      appointmentDate: a.appointment_date, appointmentTime: start ? docTime(start) : null,
-      method: r.method, providerPaymentId: r.provider_payment_id, transactionRef: r.transaction_ref,
+      patientPhone: a.patient_phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2"), patientAge: a.patient_age, patientGender: a.patient_gender, visitType: a.visit_type === "follow_up" ? "follow_up" : "new",
+      doctor: pick(lang, a.doctor_name, a.doctor_name_hi)!, doctorDesignation: pick(lang, a.doctor_designation, a.doctor_designation_hi) || null,
+      department: pick(lang, a.speciality_name, a.speciality_name_hi), consultation: pick(lang, a.treatment_name, a.treatment_name_hi) ?? label(lang, "general"),
+      appointmentDate: a.appointment_date, appointmentTime: start ? (slot && a.end_time ? `${docTime(start)} – ${docTime(a.end_time)}` : docTime(start)) : null,
+      location: location(s, lang),
+      method: r.method, providerMethod: r.provider_method, providerPaymentId: r.provider_payment_id, transactionRef: r.transaction_ref,
       amountPaise: r.amount_paise, feePaise: fee, receivedPaise: r.kind === "payment" ? r.amount_paise : 0, outstandingPaise: r.kind === "payment" ? Math.max(0, (a.fee_paise ?? r.amount_paise) - r.amount_paise) : 0,
       recordedBy: r.recorded_by_name, note: r.note, verifyUrl,
     };

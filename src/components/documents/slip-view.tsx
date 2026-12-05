@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, Loader2, Printer, Share2 } from "lucide-react";
 import {
-  docDate, docStamp, docTime, docWeekday, genderText, label, methodText, paymentStateText, qrMatrix, rupees, slipTimeText, statusText, statusTone, whatsappConfirmationText,
+  docDate, docStamp, docTime, docWeekday, genderText, label, methodText, paymentStateText, qrMatrix, receiptMethodShort, receiptMethodText, rupees, slipTimeText, statusText, statusTone, whatsappConfirmationText,
   type DocLang, type HospitalDoc, type ReceiptDoc, type SlipDoc,
 } from "@/lib/documents/model";
 import { cn } from "@/lib/utils";
@@ -163,43 +163,69 @@ export function ReceiptView({ doc }: { doc: ReceiptDoc }) {
   const lang = doc.lang; const L = (k: Parameters<typeof label>[1]) => label(lang, k);
   const refund = doc.kind === "refund";
   const badge = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : doc.method === "online" ? (lang === "hi" ? "भुगतान सत्यापित" : "PAYMENT VERIFIED") : (lang === "hi" ? "भुगतान प्राप्त" : "PAYMENT RECEIVED");
+  const method = receiptMethodText(doc.method, doc.providerMethod, lang);
+  const blocks = refund
+    ? [{ k: L("refundAmount"), big: rupees(doc.amountPaise), sub: doc.originalReceiptNumber ? `${L("originalReceipt")}: ${doc.originalReceiptNumber}` : "", ok: false }, { k: L("refundedVia"), big: receiptMethodShort(doc.method, doc.providerMethod, lang), sub: `${doc.method === "online" ? "Razorpay · " : ""}${docStamp(doc.issuedAt, lang)}`, ok: false }]
+    : [{ k: L("amountReceived"), big: rupees(doc.receivedPaise), sub: doc.outstandingPaise > 0 ? `${L("balanceDue")}: ${rupees(doc.outstandingPaise)}` : L("paidInFull"), ok: true }, { k: L("paidVia"), big: receiptMethodShort(doc.method, doc.providerMethod, lang), sub: `${doc.method === "online" ? "Razorpay · " : ""}${docStamp(doc.issuedAt, lang)}`, ok: false }];
+  const auth = doc.recordedBy ? `${refund ? L("refundedBy") : L("recordedBy")}: ${doc.recordedBy}` : doc.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, अस्पताल के सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
+  const notes = [auth, refund ? L("refundNote") : L("notTax"), lang === "hi" ? "कृपया यह रसीद संभालकर रखें और पूछे जाने पर रिसेप्शन पर दिखाएँ।" : "Please keep this receipt and show it at the reception if asked."].filter(Boolean) as string[];
   return (
     <article lang={lang} className="slip-doc mx-auto w-full max-w-[210mm] bg-white p-5 text-ink sm:p-8 print:max-w-none print:p-0" aria-label={refund ? L("refundTitle") : L("receiptTitle")}>
       {doc.demo && <Demo lang={lang} />}
       <Letterhead h={doc.hospital} lang={lang} />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[22px] font-bold tracking-wide text-navy">{refund ? L("refundTitle") : L("receiptTitle")}</h2>
+        <h2 className="text-[20px] font-bold tracking-wide text-navy sm:text-[22px]">{refund ? L("refundTitle") : L("receiptTitle")}</h2>
         <span className={cn("rounded-full border-[1.5px] bg-white px-3.5 py-1 text-[12.5px] font-bold", refund ? TONE.neutral : TONE.ok)}>{badge}</span>
       </div>
-      <div className="mt-3 grid gap-3 rounded-lg border border-lavender bg-[#f6f7fd] p-3.5 sm:grid-cols-3 print:grid-cols-3">
-        <div><p className="text-[11.5px] text-muted">{L("receiptNo")}</p><p className="font-mono text-[18px] font-bold text-navy">{doc.receiptNumber}</p></div>
+      <div className="mt-3 grid gap-3 rounded-lg border border-lavender bg-[#f6f7fd] p-3.5 sm:grid-cols-[1.2fr_1fr_1fr] print:grid-cols-[1.2fr_1fr_1fr]">
+        <div><p className="text-[11.5px] text-muted">{L("receiptNo")}</p><p className="font-mono text-[19px] font-bold tracking-wide text-navy">{doc.receiptNumber}</p></div>
         <div><p className="text-[11.5px] text-muted">{refund ? L("refundDate") : L("receiptDate")}</p><p className="text-[13px] font-semibold">{docStamp(doc.issuedAt, lang)}</p></div>
         <div><p className="text-[11.5px] text-muted">{L("bookingNo")}</p><p className="font-mono text-[13px] font-semibold">{doc.reference}</p></div>
       </div>
-      <Section title={refund ? L("refundedTo") : L("receivedFrom")}>
-        <Cells cells={[{ k: L("name"), v: doc.patientName, span: 2 }, ...(refund && doc.originalReceiptNumber ? [{ k: L("originalReceipt"), v: doc.originalReceiptNumber }] : [])]} />
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 print:grid-cols-2">
+        {blocks.map((b) => (
+          <div key={b.k} className="rounded-lg border-[1.5px] border-navy p-3.5">
+            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wide text-teal-strong"><span className="h-0.5 w-6 bg-teal-strong" aria-hidden />{b.k}</p>
+            <p className={cn("mt-1 text-[22px] font-bold leading-tight", b.ok ? "text-[#0f7a41]" : "text-ink")}>{b.big}</p>
+            <p className="text-[13px] text-body">{b.sub}</p>
+          </div>
+        ))}
+      </div>
+      <Section title={L("patientInfo")}>
+        <Cells cells={[
+          { k: L("name"), v: doc.patientName },
+          { k: [L("age"), genderText(doc.patientGender, lang) ? L("gender") : null].filter(Boolean).join(" / "), v: [doc.patientAge != null ? `${doc.patientAge} ${L("years")}` : "—", genderText(doc.patientGender, lang)].filter(Boolean).join(" / ") },
+          { k: L("mobile"), v: doc.patientPhone },
+          { k: L("visit"), v: L(doc.visitType) },
+        ]} />
       </Section>
-      <Section title={L("forService")}>
-        <Cells cols={2} cells={[{ k: L("consultationFor"), v: doc.consultation, sub: doc.doctor, full: true }, { k: L("date"), v: `${docDate(doc.appointmentDate, lang)} (${docWeekday(doc.appointmentDate, lang)})` }, ...(doc.appointmentTime ? [{ k: L("time"), v: doc.appointmentTime }] : [])]} />
+      <Section title={L("apptDetails")}>
+        <Cells cells={[
+          { k: L("doctor"), v: doc.doctor, sub: doc.doctorDesignation, full: true },
+          { k: L("department"), v: doc.department ?? L("general") },
+          { k: L("consultation"), v: doc.consultation },
+          { k: L("date"), v: `${docDate(doc.appointmentDate, lang)} (${docWeekday(doc.appointmentDate, lang)})` },
+          ...(doc.appointmentTime ? [{ k: L("time"), v: `${doc.appointmentTime} IST` }] : []),
+          { k: L("location"), v: doc.location, full: true },
+        ]} />
       </Section>
       <Section title={L("paymentDetails")}>
         <div className="grid gap-5 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
           <Amounts rows={refund
-            ? [{ k: L("refundAmount"), v: rupees(doc.amountPaise), strong: true }, { k: L("method"), v: methodText(doc.method, lang) }, ...(doc.transactionRef ? [{ k: L("txn"), v: doc.transactionRef }] : []), ...(doc.providerPaymentId ? [{ k: L("rzpId"), v: doc.providerPaymentId }] : [])]
+            ? [{ k: L("refundAmount"), v: rupees(doc.amountPaise), strong: true }, { k: L("method"), v: method }, ...(doc.transactionRef ? [{ k: L("txn"), v: doc.transactionRef }] : []), ...(doc.providerPaymentId ? [{ k: L("rzpId"), v: doc.providerPaymentId }] : []), ...(doc.originalReceiptNumber ? [{ k: L("originalReceipt"), v: doc.originalReceiptNumber }] : [])]
             : [
-              { k: `${L("fee")} — ${doc.doctor}`, v: rupees(doc.feePaise) }, { k: L("total"), v: rupees(doc.feePaise), strong: true }, { k: L("received"), v: rupees(doc.receivedPaise) },
-              { k: L("outstanding"), v: rupees(doc.outstandingPaise), strong: true }, { k: L("method"), v: methodText(doc.method, lang) },
+              { k: L("fee"), v: rupees(doc.feePaise) }, { k: L("total"), v: rupees(doc.feePaise), strong: true }, { k: L("received"), v: rupees(doc.receivedPaise) },
+              { k: L("outstanding"), v: rupees(doc.outstandingPaise), strong: true }, { k: L("method"), v: method },
               ...(doc.providerPaymentId ? [{ k: L("rzpId"), v: doc.providerPaymentId }] : []),
               ...(doc.transactionRef && doc.transactionRef !== doc.providerPaymentId ? [{ k: L("txn"), v: doc.transactionRef }] : []),
-              { k: L("verified"), v: paymentStateText("paid", lang), tone: "text-[#0f7a41]" },
+              { k: L("payStatus"), v: paymentStateText("paid", lang), tone: "text-[#0f7a41]" },
             ]} />
-          <div className="flex flex-col items-center justify-self-center rounded-lg border border-lavender p-2.5 sm:justify-self-end"><QrSvg text={doc.verifyUrl} size={96} /><p className="mt-1 max-w-[110px] text-center text-[11px] font-semibold text-navy">{L("scanReceipt")}</p></div>
+          <div className="flex flex-col items-center justify-self-center rounded-lg border border-lavender p-2.5 sm:justify-self-end"><a href={doc.verifyUrl} aria-label={L("scanReceipt")}><QrSvg text={doc.verifyUrl} size={112} /></a><p className="mt-1 max-w-[120px] text-center text-[11px] font-semibold leading-tight text-navy">{L("scanReceipt")}</p></div>
         </div>
       </Section>
-      <p className="mt-4 text-[12.5px] text-body">
-        {doc.recordedBy ? `${refund ? L("refundedBy") : L("recordedBy")}: ${doc.recordedBy}` : doc.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null}
-      </p>
-      <p className="text-[12.5px] text-body">{refund ? L("refundNote") : L("notTax")}</p>
+      <Section title={L("payNote")}>
+        <ul className="mt-2 space-y-1 text-[13.5px] leading-6 text-body">{notes.map((n) => <li key={n} className="flex gap-2"><span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-teal-strong" aria-hidden />{n}</li>)}</ul>
+      </Section>
       <Footer h={doc.hospital} lang={lang} />
     </article>
   );

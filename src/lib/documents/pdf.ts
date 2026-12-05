@@ -11,7 +11,7 @@ import {
   beginText, endText, popGraphicsState, pushGraphicsState, setFillingRgbColor, setFontAndSize, setTextMatrix, showText,
 } from "pdf-lib";
 import {
-  docDate, docStamp, docTime, docWeekday, genderText, label, methodText, paymentStateText, qrMatrix, rupees, slipTimeText, statusText, statusTone,
+  docDate, docStamp, docTime, docWeekday, genderText, label, methodText, paymentStateText, qrMatrix, receiptMethodShort, receiptMethodText, rupees, slipTimeText, statusText, statusTone,
   type DocLang, type HospitalDoc, type ReceiptDoc, type SlipDoc,
 } from "./model";
 
@@ -336,6 +336,23 @@ class Doc {
     const lines = this.t.wrap(caption, 7.4, size + 8, "semibold");
     lines.forEach((l, i) => this.t.draw(this.page, l, x + 8 + size / 2, this.Y(top + size + 20 + i * 9.5), { size: 7.4, weight: "semibold", color: C.navy, align: "center" }));
   }
+  /** Two prominent bordered boxes side by side (appointment date/time on the slip; amount/method on the receipt). */
+  highlights(items: [{ k: string; big: string; sub: string; color?: RGB }, { k: string; big: string; sub: string; color?: RGB }]) {
+    const bw = (CW - 12) / 2; const bh = 58; this.need(bh + 12);
+    const top = this.y;
+    items.forEach((it, i) => {
+      const x = M + i * (bw + 12);
+      roundRect(this.page, x, this.Y(top), bw, bh, 7, { fill: C.white, border: C.navy, borderWidth: 1.1 });
+      this.page.drawRectangle({ x: x + 14, y: this.Y(top + 12), width: 22, height: 2, color: C.teal });
+      this.t.draw(this.page, it.k.toUpperCase(), x + 40, this.Y(top + 14.5), { size: 7.8, weight: "semibold", color: C.teal });
+      // Long values shrink until they fit inside the box (never cut off).
+      let size = 18;
+      while (size > 10 && this.t.width(it.big, size, "bold") > bw - 28) size -= 0.5;
+      this.t.draw(this.page, it.big, x + 14, this.Y(top + 36), { size, weight: "bold", color: it.color ?? C.ink });
+      this.t.draw(this.page, it.sub, x + 14, this.Y(top + 50), { size: 9.2, color: C.body });
+    });
+    this.y = top + bh + 10;
+  }
   async save(): Promise<Uint8Array> { return this.pdf.save(); }
 }
 
@@ -356,19 +373,11 @@ export async function renderSlipPdf(d: SlipDoc, assets: PdfAssets): Promise<Uint
   doc.strip([{ k: L("bookingNo"), v: d.reference, big: true }, { k: L("bookedOn"), v: docStamp(d.bookedAt, lang) }, { k: L("issuedOn"), v: docStamp(d.issuedAt, lang) }]);
 
   // Date and time blocks (visually prominent)
-  const a = d.appointment; const bw = (CW - 12) / 2; const bh = 58; doc.need(bh + 12);
-  const top = doc.y;
-  const block = (x: number, k: string, big: string, sub: string) => {
-    roundRect(doc.page, x, doc.Y(top), bw, bh, 7, { fill: C.white, border: C.navy, borderWidth: 1.1 });
-    doc.page.drawRectangle({ x: x + 14, y: doc.Y(top + 12), width: 22, height: 2, color: C.teal });
-    t.draw(doc.page, k.toUpperCase(), x + 40, doc.Y(top + 14.5), { size: 7.8, weight: "semibold", color: C.teal });
-    const size = t.width(big, 18, "bold") > bw - 28 ? 14.5 : 18;
-    t.draw(doc.page, big, x + 14, doc.Y(top + 36), { size, weight: "bold", color: C.ink });
-    t.draw(doc.page, sub, x + 14, doc.Y(top + 50), { size: 9.2, color: C.body });
-  };
-  block(M, L("date"), docDate(a.date, lang), docWeekday(a.date, lang));
-  block(M + bw + 12, L("time"), slipTimeText(d), a.reportingTime ? `${L("reporting")}: ${docTime(a.reportingTime)} · IST` : request ? L("hospitalConfirms") : L("timezone"));
-  doc.y = top + bh + 10;
+  const a = d.appointment;
+  doc.highlights([
+    { k: L("date"), big: docDate(a.date, lang), sub: docWeekday(a.date, lang) },
+    { k: L("time"), big: slipTimeText(d), sub: a.reportingTime ? `${L("reporting")}: ${docTime(a.reportingTime)} · IST` : request ? L("hospitalConfirms") : L("timezone") },
+  ]);
 
   doc.heading(L("patientInfo"));
   const p = d.patient;
@@ -415,7 +424,7 @@ export async function renderSlipPdf(d: SlipDoc, assets: PdfAssets): Promise<Uint
   return doc.save();
 }
 
-/** Payment (or refund) receipt — a separate financial document. */
+/** Payment (or refund) receipt — a separate financial document, laid out like the appointment slip. */
 export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promise<Uint8Array> {
   const lang = r.lang; const L = (k: Parameters<typeof label>[1]) => label(lang, k);
   const refund = r.kind === "refund";
@@ -427,43 +436,60 @@ export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promis
   t.draw(doc.page, title, M, doc.Y(doc.y + 14), { size: 16.5, weight: "bold", color: C.navy });
   const verified = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : r.method === "online" ? (lang === "hi" ? "भुगतान सत्यापित" : "PAYMENT VERIFIED") : (lang === "hi" ? "भुगतान प्राप्त" : "PAYMENT RECEIVED");
   doc.badge(verified, refund ? "neutral" : "ok", W - M, doc.y);
-  doc.y += 28;
+  doc.y += 26;
   doc.strip([{ k: L("receiptNo"), v: r.receiptNumber, big: true }, { k: refund ? L("refundDate") : L("receiptDate"), v: docStamp(r.issuedAt, lang) }, { k: L("bookingNo"), v: r.reference }]);
 
-  doc.heading(refund ? L("refundedTo") : L("receivedFrom"));
-  doc.grid([{ k: L("name"), v: r.patientName, span: 2 }, ...(refund && r.originalReceiptNumber ? [{ k: L("originalReceipt"), v: r.originalReceiptNumber }] : [])]);
+  // Amount and method, as prominent as the date and time on the slip
+  const method = receiptMethodText(r.method, r.providerMethod, lang);
+  doc.highlights(refund
+    ? [{ k: L("refundAmount"), big: rupees(r.amountPaise), sub: r.originalReceiptNumber ? `${L("originalReceipt")}: ${r.originalReceiptNumber}` : "" },
+      { k: L("refundedVia"), big: receiptMethodShort(r.method, r.providerMethod, lang), sub: `${r.method === "online" ? "Razorpay · " : ""}${docStamp(r.issuedAt, lang)}` }]
+    : [{ k: L("amountReceived"), big: rupees(r.receivedPaise), sub: r.outstandingPaise > 0 ? `${L("balanceDue")}: ${rupees(r.outstandingPaise)}` : L("paidInFull"), color: C.ok },
+      { k: L("paidVia"), big: receiptMethodShort(r.method, r.providerMethod, lang), sub: `${r.method === "online" ? "Razorpay · " : ""}${docStamp(r.issuedAt, lang)}` }]);
 
-  doc.heading(L("forService"));
+  doc.heading(L("patientInfo"));
   doc.grid([
-    { k: L("consultationFor"), v: r.consultation, sub: r.doctor, full: true },
+    { k: L("name"), v: r.patientName },
+    { k: [L("age"), genderText(r.patientGender, lang) ? L("gender") : null].filter(Boolean).join(" / "), v: [r.patientAge != null ? `${r.patientAge} ${L("years")}` : "—", genderText(r.patientGender, lang)].filter(Boolean).join(" / ") },
+    { k: L("mobile"), v: r.patientPhone },
+    { k: L("visit"), v: L(r.visitType) },
+  ]);
+
+  doc.heading(L("apptDetails"));
+  doc.grid([
+    { k: L("doctor"), v: r.doctor, sub: r.doctorDesignation, full: true },
+    { k: L("department"), v: r.department ?? L("general") },
+    { k: L("consultation"), v: r.consultation },
     { k: L("date"), v: `${docDate(r.appointmentDate, lang)} (${docWeekday(r.appointmentDate, lang)})` },
-    ...(r.appointmentTime ? [{ k: L("time"), v: r.appointmentTime }] : []),
-  ], 2);
+    ...(r.appointmentTime ? [{ k: L("time"), v: `${r.appointmentTime} IST` }] : []),
+    { k: L("location"), v: r.location, full: true },
+  ]);
 
   doc.heading(L("paymentDetails"));
-  const qr = 76; const tableW = CW - qr - 40; doc.need(qr + 60);
+  const qr = 84; const tableW = CW - qr - 40; doc.need(qr + 50);
   const top = doc.y;
   doc.amounts(refund
-    ? [{ k: L("refundAmount"), v: rupees(r.amountPaise), strong: true }, { k: L("method"), v: methodText(r.method, lang) }, ...(r.transactionRef ? [{ k: L("txn"), v: r.transactionRef }] : []), ...(r.providerPaymentId ? [{ k: L("rzpId"), v: r.providerPaymentId }] : [])]
+    ? [{ k: L("refundAmount"), v: rupees(r.amountPaise), strong: true }, { k: L("method"), v: method }, ...(r.transactionRef ? [{ k: L("txn"), v: r.transactionRef }] : []), ...(r.providerPaymentId ? [{ k: L("rzpId"), v: r.providerPaymentId }] : []), ...(r.originalReceiptNumber ? [{ k: L("originalReceipt"), v: r.originalReceiptNumber }] : [])]
     : [
-      { k: `${L("fee")} — ${r.doctor}`, v: rupees(r.feePaise) },
+      { k: L("fee"), v: rupees(r.feePaise) },
       { k: L("total"), v: rupees(r.feePaise), strong: true },
       { k: L("received"), v: rupees(r.receivedPaise) },
       { k: L("outstanding"), v: rupees(r.outstandingPaise), strong: true },
-      { k: L("method"), v: methodText(r.method, lang) },
+      { k: L("method"), v: method },
       ...(r.providerPaymentId ? [{ k: L("rzpId"), v: r.providerPaymentId }] : []),
       ...(r.transactionRef && r.transactionRef !== r.providerPaymentId ? [{ k: L("txn"), v: r.transactionRef }] : []),
-      { k: L("verified"), v: paymentStateText("paid", lang), color: C.ok },
+      { k: L("payStatus"), v: paymentStateText("paid", lang), color: C.ok },
     ], M, tableW);
   doc.qrBlock(r.verifyUrl, L("scanReceipt"), W - M - qr - 16, top + 2, qr);
-  doc.y = Math.max(doc.y, top + qr + 46) + 8;
+  doc.y = Math.max(doc.y, top + qr + 42) + 2;
 
   const auth = r.recordedBy
     ? `${refund ? L("refundedBy") : L("recordedBy")}: ${r.recordedBy}`
-    : r.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
-  const notes = [auth, r.note && r.note !== "Verified online payment (Razorpay)" && r.note !== "Received at the hospital" ? r.note : null, refund ? L("refundNote") : L("notTax")].filter(Boolean) as string[];
-  doc.need(notes.length * 14 + 10);
-  for (const n of notes) for (const line of t.wrap(n, 8.8, CW)) { t.draw(doc.page, line, M, doc.Y(doc.y + 11), { size: 8.8, color: C.body }); doc.y += 12.5; }
+    : r.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, अस्पताल के सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
+  const notes = [auth, r.note && r.note !== "Verified online payment (Razorpay)" && r.note !== "Received at the hospital" ? r.note : null, refund ? L("refundNote") : L("notTax"),
+    lang === "hi" ? "कृपया यह रसीद संभालकर रखें और पूछे जाने पर रिसेप्शन पर दिखाएँ।" : "Please keep this receipt and show it at the reception if asked."].filter(Boolean) as string[];
+  doc.heading(L("payNote"));
+  doc.bullets(notes);
 
   doc.finish(null);
   return doc.save();
