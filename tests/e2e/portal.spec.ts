@@ -39,6 +39,12 @@ async function pickDate(page: Page, date: string) {
   }
   await cal.locator(`button[data-date="${date}"]`).click();
 }
+/** Clicks until the page has finished loading its scripts (a click before that does nothing). */
+async function clickUntil(page: Page, testId: string, done: () => Promise<void>) {
+  await expect(async () => { await page.getByTestId(testId).click(); await done(); }).toPass({ timeout: 90_000, intervals: [1000, 2000, 4000] });
+}
+const toRegister = (page: Page) => clickUntil(page, "auth-switch", () => baseExpect(page.getByTestId("auth-panel")).toHaveAttribute("data-mode", "register", { timeout: 2000 }));
+const toEmailTab = (page: Page) => clickUntil(page, "tab-email", () => baseExpect(page.locator("#au-email")).toBeVisible({ timeout: 2000 }));
 async function register(request: APIRequestContext, o: { method: "mobile" | "email"; identifier: string; name?: string }) {
   const r = await request.post("/api/portal/auth/register", { headers: { Origin: ORIGIN }, data: { method: o.method, fullName: o.name ?? "Portal Patient", identifier: o.identifier, password: PW, confirm: PW, consent: true, locale: "en" } });
   expect(r.status(), await r.text()).toBe(201);
@@ -56,7 +62,7 @@ async function lastEmail(request: APIRequestContext, to: string) {
 }
 const linkIn = (text: string) => /(https?:\/\/\S+\?t=[\w-]+)/.exec(text)![1]!.replace(/^https?:\/\/[^/]+/, "");
 async function uiLogin(page: Page, method: "mobile" | "email", identifier: string, password = PW) {
-  if (method === "email") await page.getByTestId("tab-email").click();
+  if (method === "email") await toEmailTab(page);
   await page.fill(method === "mobile" ? "#au-mobile" : "#au-email", identifier);
   await page.fill("#au-password", password);
   await page.getByTestId("auth-submit").click();
@@ -68,7 +74,7 @@ test("register with mobile, log in with password, wrong password and unknown acc
   await expect(page).toHaveURL(/\/portal\/login\/\?next=/); // the portal requires a login
   await expect(page.getByTestId("account-link-desktop")).toContainText("Patient Login");
   await shot(page, "desktop-1-login");
-  await page.getByTestId("auth-switch").click();
+  await toRegister(page);
   await page.getByTestId("auth-submit").click();
   await expect(page.locator("#au-fullName-e")).toBeVisible();
   const phone = phoneNo();
@@ -108,7 +114,7 @@ test("register with mobile, log in with password, wrong password and unknown acc
 test("register with email, verify through the emailed link, reset a forgotten password", async ({ page, request }) => {
   const email = emailAddr();
   await page.goto("/portal/login/?mode=register");
-  await page.getByTestId("tab-email").click();
+  await toEmailTab(page);
   await page.fill("#au-name", "Ravi Kumar"); await page.fill("#au-email", email);
   await page.fill("#au-password", PW); await page.fill("#au-confirm", PW);
   await page.getByTestId("auth-panel").locator('input[type="checkbox"]').last().check();
@@ -240,6 +246,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
 
   await page.goto("/portal/login/");
   await uiLogin(page, "mobile", phone);
+  await expect(page.getByTestId("portal")).toBeVisible();
   await page.goto("/portal/appointments/");
   await expect(page.locator(`[data-reference="${v.reference}"]`)).toBeVisible();
   await expect(page.locator(`[data-reference="${walkInRef}"]`)).toHaveCount(0); // not linked: the mobile is not verified yet
@@ -257,7 +264,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
   await expect(staff.locator("main").getByRole("alert").first()).toContainText("Tick the box");
   await staff.locator('input[name="verified"]').first().check();
   await staff.getByRole("button", { name: "Mark mobile verified" }).click();
-  await expect(staff.getByText(/Mobile number verified/)).toBeVisible();
+  await expect(staff.getByText("The mobile number is verified.")).toBeVisible();
   await shot(staff, "admin-1-patient-account");
 
   await page.goto("/portal/appointments/");
@@ -287,7 +294,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
 test("Hindi portal and every screen width", async ({ page, request }) => {
   const phone = phoneNo();
   await page.goto("/hi/portal/login/");
-  await expect(page.getByRole("heading", { name: "पेशेंट लॉगिन" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "पेशेंट लॉगिन" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await register(request, { method: "mobile", identifier: phone, name: "सीमा यादव" });
   await uiLogin(page, "mobile", phone);

@@ -117,7 +117,7 @@ for (const lang of ["en", "hi"] as const) {
       await expect(page.getByTestId("auth-panel")).toBeVisible();
       await expect(page.getByTestId("kept-selection")).toContainText(slot.date.slice(8));
       await shot(page, `${tag}-3b-login`);
-      await page.getByTestId("auth-switch").click();
+      await expect(async () => { await page.getByTestId("auth-switch").click(); await expect(page.getByTestId("auth-panel")).toHaveAttribute("data-mode", "register", { timeout: 2000 }); }).toPass({ timeout: 60_000 });
       await page.getByTestId("auth-submit").click(); // empty → errors
       await expect(page.locator("#au-identifier-e")).toBeVisible();
       const phone = phoneNo();
