@@ -1,8 +1,10 @@
 // Patient accounts and portal, end to end against the LOCAL dev server and LOCAL D1 (emails go to the local test outbox).
 import fs from "node:fs";
-import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
+import { test, expect as baseExpect, type Page, type APIRequestContext } from "@playwright/test";
 import { ACCOUNTS, E2E_PASSWORD, clearRateLimits } from "./global-setup";
 
+// Full-page navigations into the portal can take a while on a freshly started dev server (first compile).
+const expect = baseExpect.configure({ timeout: 45_000 });
 const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").origin;
 const SHOTS = "test-results/portal-screens";
 const DOC = "doc-dr-pankaj-srivastava";
