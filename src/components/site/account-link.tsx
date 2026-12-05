@@ -21,7 +21,7 @@ export function AccountLink({ href, login, account, variant }: { href: string; l
   const text = signedIn ? account : login;
   return (
     <Link href={href} aria-label={text} data-testid={`account-link-${variant}`} className={cn(
-      variant === "mobile" && "grid size-11 place-items-center rounded-full bg-page text-navy",
+      variant === "mobile" && "grid size-10 min-[360px]:size-11 place-items-center rounded-full bg-page text-navy",
       variant === "desktop" && "flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] border border-lavender-2 px-3 text-[14.5px] font-semibold text-navy hover:bg-page xl:px-4",
       variant === "drawer" && "btn-pill outline w-full justify-center",
     )}>

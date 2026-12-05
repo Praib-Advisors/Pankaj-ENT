@@ -16,11 +16,9 @@ interface Props {
   lang: Lang;
   nav: NavItem[];
   accountHref: string;
-  labels: { patientLogin: string; myAccount: string; book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; switchTo: string; hours: string; email: string; skip: string; emergency: string };
+  labels: { patientLogin: string; myAccount: string; book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; skip: string };
   phone: string;
   phoneDisplay: string;
-  email: string;
-  social: { facebook?: string; instagram?: string };
   homeHref: string;
   bookHref: string;
   whatsappHref: string;
@@ -166,7 +164,7 @@ export function Header(p: Props) {
   const renderLogo = () => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
       {/* Transparent logo. The Hindi logo is narrower, so it is drawn taller to look the same size. */}
-      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-9 min-[360px]:h-[42px] md:h-[50px]")} />
+      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-8 min-[360px]:h-[42px] md:h-[50px]")} />
     </Link>
   );
 
@@ -174,20 +172,27 @@ export function Header(p: Props) {
     <>
       <a href="#main" className="sr-only z-[60] rounded bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{p.labels.skip}</a>
 
+      {/* Only present while the admin has an announcement published. */}
+      {p.announcement && (
+        <div className="inset-x-panel mt-2 rounded-[10px] bg-navy px-4 py-1.5 text-center text-[13px] font-medium text-[#ffe58a]" data-testid="announcement">
+          {p.announcement.link ? <a href={p.announcement.link} className="hover:underline">{p.announcement.message}</a> : <p>{p.announcement.message}</p>}
+        </div>
+      )}
+
       {/* Top row: logo with the booking actions (Book Appointment opens the booking page). Desktop adds the navy menu bar below;
           on phones the row holds logo, Book and menu (Call and WhatsApp stay in the bottom bar). */}
       <header className="relative z-40">
         <div className="inset-x-panel mt-0 border-b border-lavender bg-white lg:mt-3 lg:rounded-[var(--radius-panel)] lg:border lg:shadow-[0_8px_24px_-18px_rgb(25_34_115/0.35)]">
           <div className="container-x flex h-[70px] items-center justify-between gap-2 lg:hidden">
             {renderLogo()}
-            <div className="flex items-center gap-1 md:gap-3">
+            <div className="flex items-center gap-0.5 min-[360px]:gap-1 md:gap-3">
               <LangSwitch lang={p.lang} href={switchHref} className="hidden sm:flex" />
-              <Link href={bookHref} aria-label={p.labels.book} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-[22px] bg-gradient-to-r from-blue-1 to-blue-2 px-3.5 text-[14px] font-semibold text-white md:h-[46px] md:px-5 md:text-[15px]">
+              <Link href={bookHref} aria-label={p.labels.book} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-[22px] bg-gradient-to-r from-blue-1 to-blue-2 px-2.5 min-[360px]:px-3.5 text-[14px] font-semibold text-white md:h-[46px] md:px-5 md:text-[15px]">
                 <span className="md:hidden">{p.labels.bookShort}</span><span className="hidden md:inline">{p.labels.book}</span> <ArrowRight className="hidden size-4 md:block" aria-hidden />
               </Link>
               <a href={`tel:${p.phone}`} className="hidden size-11 place-items-center rounded-full bg-page text-navy md:grid" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-5" /></a>
               <AccountLink variant="mobile" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
-              <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-11 place-items-center rounded-full text-navy" aria-label={p.labels.menu}>
+              <button ref={toggleRef} type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls="mobile-drawer" className="grid size-10 place-items-center rounded-full text-navy min-[360px]:size-11" aria-label={p.labels.menu}>
                 <Menu className="size-7" />
               </button>
             </div>

@@ -10,13 +10,13 @@ type PanelItem = { id: string; name: string; logo: string | null };
 export function InsurancePanel({ lang, items, headingId, body, children }: { lang: Lang; items: PanelItem[]; headingId: string; body?: string; children?: React.ReactNode }) {
   const hi = lang === "hi";
   return (
-    <div className="panel bg-[#ecf3f9] px-3 py-12 md:px-10 md:py-16">
+    <div className="panel bg-[#ecf3f9] px-3 py-8 md:px-10 md:py-16">
       <div className="reveal mx-auto max-w-3xl text-center">
         <h2 id={headingId} className="h-section text-balance !font-bold">{hi ? "बीमा एवं टीपीए पैनल" : "Insurance & TPA Panel"}</h2>
         {body && <p className="lead mt-4">{body}</p>}
       </div>
       {items.length > 0 && (
-        <ul className="reveal mx-auto mt-10 grid max-w-[1130px] grid-cols-3 gap-2.5 sm:grid-cols-4 md:gap-5 lg:grid-cols-6">
+        <ul className="reveal mx-auto mt-6 grid max-w-[1130px] grid-cols-4 gap-2 md:mt-10 md:gap-5 lg:grid-cols-6">
           {items.map((p) => (
             <li key={p.id} className="grid aspect-[204/172] place-items-center overflow-hidden rounded-[12px] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
               {p.logo
@@ -45,8 +45,8 @@ export function AyushmanBanner({ lang, phone, phoneDisplay, whatsapp, headingId 
       <div className="h-2 bg-gradient-to-r from-[#f7941d] via-white to-[#1f7a3a]" aria-hidden />
       <span className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-[#f7941d]/10" aria-hidden />
       <span className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-[#2e9e4f]/10" aria-hidden />
-      <div className="relative grid items-center gap-8 px-5 py-9 md:px-10 md:py-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
-        <div className="mx-auto grid size-52 place-items-center rounded-full bg-white p-3 shadow-[0_24px_50px_-22px_rgb(247_148_29/0.75)] ring-8 ring-[#f7941d]/15 lg:size-[270px]">
+      <div className="relative grid items-center gap-5 px-5 py-6 md:gap-8 md:px-10 md:py-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+        <div className="mx-auto grid size-32 place-items-center md:size-52 rounded-full bg-white p-3 shadow-[0_24px_50px_-22px_rgb(247_148_29/0.75)] ring-8 ring-[#f7941d]/15 lg:size-[270px]">
           <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat – Pradhan Mantri Jan Arogya Yojana (PM-JAY) logo", "आयुष्मान भारत – प्रधानमंत्री जन आरोग्य योजना (PM-JAY) लोगो")} width={474} height={470} unoptimized className="h-auto w-full rounded-full" />
         </div>
         <div className="min-w-0 text-center lg:text-left">
@@ -63,7 +63,7 @@ export function AyushmanBanner({ lang, phone, phoneDisplay, whatsapp, headingId 
           </li>
         ))}
       </ul>
-      <div className="relative flex flex-wrap items-center justify-center gap-3 px-5 py-8 md:px-10">
+      <div className="relative flex flex-wrap items-center justify-center gap-2.5 px-5 pb-6 pt-3 md:gap-3 md:px-10 md:py-8">
         <a href={`tel:${phone}`} className="btn-pill primary h-[52px] px-6 text-[16px]"><Phone className="size-5" aria-hidden />{L("Call", "कॉल करें")} {phoneDisplay}</a>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(L("Hello, I have an Ayushman Bharat card and would like ENT treatment at Pankaj ENT Hospital.", "नमस्ते, मेरे पास आयुष्मान भारत कार्ड है और मैं पंकज ईएनटी अस्पताल में ईएनटी उपचार कराना चाहता/चाहती हूँ।"))}`} target="_blank" rel="noopener noreferrer" className="btn-pill h-[52px] bg-whatsapp px-6 text-[16px] text-ink"><WhatsAppIcon className="size-5" />WhatsApp</a>
         <Link href={href(lang, "/ayushman-bharat/")} className="btn-pill outline h-[52px] px-6 text-[16px]">{L("Full details", "पूरी जानकारी")}<ArrowRight className="size-4" aria-hidden /></Link>

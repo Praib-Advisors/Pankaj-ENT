@@ -15,7 +15,7 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    for (const heading of [/Specialised ENT Care/, /Dedicated Ear, Nose/, /Specialised Care for Ear/, /Not sure which department/, /Complete ENT Care/, /Diagnostics & Operation Theatre/, /Your ENT Specialist/, /Explore the Ear, Nose/, /From Hearing Tests/, /What Guides Our Care/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Request an Appointment/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
+    for (const heading of [/Specialised ENT Care/, /Dedicated Ear, Nose/, /Specialised Care for Ear/, /Complete ENT Care/, /Diagnostics & Operation Theatre/, /Your ENT Specialist/, /From Hearing Tests/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Visit or Contact Us/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
   });
@@ -108,7 +108,7 @@ test.describe("homepage", () => {
     await page.getByRole("link", { name: "हिन्दी" }).first().click();
     await expect(page).toHaveURL(/\/hi\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-    await expect(page.getByText("अपॉइंटमेंट का अनुरोध करें").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /हम तक पहुँचें/ })).toBeAttached();
     await page.goto("/hi/about-us/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("हमारे बारे में");
   });

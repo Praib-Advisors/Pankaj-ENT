@@ -132,19 +132,19 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 05 — Hospital highlights (IMCH "Advanced Medical Care" panel) */}
       <section className="container-x mt-10 md:mt-20" aria-labelledby="hl-title">
-        <div className="panel lavender-lines bg-lavender px-5 py-10 md:px-12 md:py-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.4fr]">
+        <div className="panel lavender-lines bg-lavender px-4 py-7 md:px-12 md:py-14">
+          <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
               <h2 id="hl-title" className="text-[clamp(1.8rem,1.3rem+1.8vw,2.6rem)] font-normal leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में विशेष ईएनटी देखभाल" : "Specialised ENT Care at Pankaj ENT Hospital, Lucknow"}</h2>
               <p className="mt-5 text-[15.5px] leading-7">{hi ? "निदान, सर्जरी, श्रवण व स्पीच पुनर्वास, बीमा सहायता और मरीज़ मार्गदर्शन — एक ही अस्पताल में।" : "Diagnosis, surgery, hearing and speech rehabilitation, insurance assistance and patient guidance — within one hospital."}</p>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
               {highlights.map((x, i) => (
                 <li key={x.title} className="reveal" style={{ transitionDelay: `${i * 60}ms` }}>
-                  <Link href={x.href} className="group flex h-[58px] items-center gap-3 rounded-[10px] bg-white px-4 text-[15px] font-medium text-ink transition-shadow hover:shadow-[var(--shadow-card)]">
+                  <Link href={x.href} className="group flex h-full items-center gap-3 rounded-[10px] bg-white px-4 text-[15px] font-medium text-ink transition-shadow hover:shadow-[var(--shadow-card)] max-sm:min-h-[92px] max-sm:flex-col max-sm:justify-center max-sm:gap-1.5 max-sm:px-2 max-sm:py-3 max-sm:text-center max-sm:text-[12.5px] max-sm:leading-snug sm:min-h-[58px]">
                     <x.icon className="size-5 shrink-0 text-teal-strong" aria-hidden />
                     <span className="flex-1">{x.title}</span>
-                    <ArrowRight className="size-4 text-body transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight className="max-sm:hidden size-4 text-body transition-transform group-hover:translate-x-1" aria-hidden />
                   </Link>
                 </li>
               ))}
@@ -154,7 +154,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 06 — About */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="about-title">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="about-title">
         <div className="grid overflow-clip rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:grid-cols-[1fr_1.05fr]">
           <div className="reveal sticky top-3 flex flex-col gap-4 self-start p-4 pb-0 md:p-5 md:pb-0 lg:top-[90px] lg:pb-5 lg:pr-0">
             <div className="relative aspect-[3/2] overflow-hidden rounded-[12px]">
@@ -166,15 +166,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               <p className="text-[14.5px] leading-6 text-white/95">{hi ? "निदेशक डॉ. पंकज श्रीवास्तव — केजीएमसी, लखनऊ (1997)" : "Director Dr. Pankaj Srivastava — King George's Medical College, Lucknow (1997)"}</p>
             </div>
           </div>
-          <div className="reveal relative z-10 bg-white p-7 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
+          <div className="reveal relative z-10 bg-white p-5 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
             <span className="eyebrow">{t.home.aboutEyebrow}</span>
             <h2 id="about-title" className="h-section">{t.home.aboutTitle}</h2>
             <p className="lead mt-5">{t.home.aboutBody}</p>
-            <p className="mt-4 text-[15.5px] leading-7">{hi ? "हमारा उद्देश्य सटीक निदान, स्पष्ट संवाद और रोगी-केंद्रित देखभाल के साथ सुलभ, नैतिक एवं गुणवत्तापूर्ण ईएनटी देखभाल देना है।" : "Our mission is to provide accessible, ethical and high-quality ENT care under one roof, with accurate diagnosis, transparent communication and long-term patient relationships."}</p>
-            <ul className="tick-list mt-7 grid gap-x-6 gap-y-3 text-[15.5px] font-medium text-ink sm:grid-cols-2">
+            <p className="mt-4 text-[15.5px] leading-7 max-md:hidden">{hi ? "हमारा उद्देश्य सटीक निदान, स्पष्ट संवाद और रोगी-केंद्रित देखभाल के साथ सुलभ, नैतिक एवं गुणवत्तापूर्ण ईएनटी देखभाल देना है।" : "Our mission is to provide accessible, ethical and high-quality ENT care under one roof, with accurate diagnosis, transparent communication and long-term patient relationships."}</p>
+            <ul className="tick-list mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13.5px] font-medium text-ink md:mt-7 md:gap-x-6 md:gap-y-3 md:text-[15.5px]">
               {(hi ? ["ऑडियोलॉजी विभाग", "स्पीच थेरेपी", "एंडोस्कोपी यूनिट", "वर्टिगो क्लिनिक", "एलर्जी क्लिनिक", "मेडिकल स्टोर"] : ["Audiology department", "Speech therapy", "Endoscopy unit", "Vertigo clinic", "Allergy clinic", "Medical store"]).map((x) => <li key={x}>{x}</li>)}
             </ul>
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-6 flex flex-wrap gap-3 md:mt-9 md:gap-4">
               <SplitButton href={h("/about-us/")}>{hi ? "हमारे बारे में" : "About Us"}</SplitButton>
               <SplitButton href={h("/book-appointment/?from=home")} variant="outline">{t.cta.book}</SplitButton>
             </div>
@@ -183,17 +183,17 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 07 — ENT specialities */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="spec-title">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="spec-title">
         <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={t.home.specialitiesTitle} body={t.home.specialitiesBody} />
         <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang], services: hi ? "सेवाएँ" : "services" }} />
-        <ul className="mt-12 flex flex-wrap justify-center gap-y-8">
+        <ul className="mt-7 grid grid-cols-4 gap-y-5 md:mt-12 md:flex md:flex-wrap md:justify-center md:gap-y-8">
           {treatments.map((tr, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;
             return (
-              <li key={tr.slug} className="reveal basis-1/2 px-2 text-center sm:basis-1/3 lg:basis-1/6" style={{ transitionDelay: `${(i % 6) * 50}ms` }}>
-                <Link href={h(`/${tr.slug}/`)} className="group inline-flex flex-col items-center gap-3">
-                  <span className="icon-disc transition-transform group-hover:-translate-y-1" style={{ background: tone.bg, color: tone.fg }}><Icon name={tr.icon} className="size-7" /></span>
-                  <span className="text-[14.5px] font-medium leading-snug text-ink group-hover:text-navy">{pick(tr, "short_title", lang)}</span>
+              <li key={tr.slug} className="reveal min-w-0 px-0.5 text-center md:basis-1/5 md:px-2 lg:basis-1/6" style={{ transitionDelay: `${(i % 6) * 50}ms` }}>
+                <Link href={h(`/${tr.slug}/`)} className="group inline-flex flex-col items-center gap-2 md:gap-3">
+                  <span className="icon-disc transition-transform group-hover:-translate-y-1 max-md:!size-[56px]" style={{ background: tone.bg, color: tone.fg }}><Icon name={tr.icon} className="size-7" /></span>
+                  <span className="text-[11.5px] font-medium leading-snug text-ink group-hover:text-navy md:text-[14.5px]">{pick(tr, "short_title", lang)}</span>
                 </Link>
               </li>
             );
@@ -202,15 +202,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* Why choose — IMCH care-orbit composition */}
-      <section className="container-x relative mt-14 md:mt-28" aria-labelledby="why-title">
+      <section className="container-x relative mt-10 md:mt-28" aria-labelledby="why-title">
         <SectionHeading id="why-title" eyebrow={hi ? "पंकज ईएनटी क्यों?" : "Why Pankaj ENT Hospital?"} title={hi ? "एक ही छत के नीचे संपूर्ण ईएनटी देखभाल" : "Complete ENT Care Under One Roof"} body={hi ? "अस्पताल की वेबसाइट और सुविधा सूची में दर्ज सेवाएँ एवं उपकरण।" : "Services and equipment documented by the hospital — explained plainly, without exaggerated claims."} />
-        <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1fr_380px_1fr]">
+        <div className="mt-7 grid grid-cols-2 gap-2.5 md:mt-14 lg:grid-cols-[1fr_380px_1fr] lg:items-center lg:gap-10">
           {[why.slice(0, 3), why.slice(3)].map((col, ci) => (
-            <ul key={ci} className={`space-y-10 ${ci === 0 ? "lg:order-1 lg:text-right" : "lg:order-3"}`}>
+            <ul key={ci} className={`max-lg:contents lg:space-y-10 ${ci === 0 ? "lg:order-1 lg:text-right" : "lg:order-3"}`}>
               {col.map((w) => (
-                <li key={w.title} className={`reveal flex items-start gap-5 ${ci === 0 ? "lg:flex-row-reverse" : ""}`}>
-                  <span className="grid size-[64px] shrink-0 place-items-center rounded-full bg-blue-soft text-white ring-8 ring-blue-soft/20"><w.icon className="size-7" aria-hidden /></span>
-                  <span><span className="block text-[20px] font-semibold text-ink">{w.title}</span><span className="mt-1.5 block text-[15px] leading-7">{w.text}</span></span>
+                <li key={w.title} className={`reveal flex items-start gap-5 max-lg:flex-col max-lg:items-center max-lg:gap-3 max-lg:rounded-[14px] max-lg:bg-white max-lg:px-3 max-lg:py-4 max-lg:text-center max-lg:shadow-sm ${ci === 0 ? "lg:flex-row-reverse" : ""}`}>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-blue-soft text-white ring-4 ring-blue-soft/20 lg:size-[64px] lg:ring-8"><w.icon className="size-6 lg:size-7" aria-hidden /></span>
+                  <span><span className="block text-[14px] font-semibold leading-snug text-ink lg:text-[20px] lg:leading-normal">{w.title}</span><span className="mt-1.5 block text-[12.5px] leading-5 lg:text-[15px] lg:leading-7">{w.text}</span></span>
                 </li>
               ))}
             </ul>
@@ -227,13 +227,13 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 09 — Facilities & technology */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="tech-title">
-        <div className="panel bg-white px-5 py-12 md:px-12 md:py-16">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="tech-title">
+        <div className="panel bg-white px-4 py-8 md:px-12 md:py-16">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading id="tech-title" align="left" eyebrow={t.home.techEyebrow} title={t.home.techTitle} />
             <SplitButton href={h("/facilities-diagnostics/")} variant="outline">{t.nav.facilities}</SplitButton>
           </div>
-          <div className="m-slide mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="m-slide mt-6 grid gap-5 max-md:gap-3 md:mt-10 md:grid-cols-2 lg:grid-cols-4">
             {facilities.filter((f) => ["audiology", "endoscopy", "operation-theatre", "vertigo-clinic"].includes(f.slug)).map((f) => (
               <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="reveal group overflow-hidden rounded-[12px] border border-lavender bg-page/40">
                 <div className="relative aspect-[4/3] overflow-hidden"><CardPic src={f.image} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 25vw, 85vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
@@ -241,9 +241,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               </Link>
             ))}
           </div>
-          <ul className="mt-10 grid gap-x-8 gap-y-3 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 md:mt-10 md:gap-x-8 md:gap-y-3 lg:grid-cols-4">
             {equipment.map((e) => (
-              <li key={e.slug}><Link href={h(`/facilities-diagnostics/#${e.slug}`)} className="flex items-start gap-2.5 text-[15px] text-ink hover:text-navy"><Check className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden /><span>{e.name}{e.manufacturer ? <span className="text-body"> · {e.manufacturer}</span> : null}</span></Link></li>
+              <li key={e.slug}><Link href={h(`/facilities-diagnostics/#${e.slug}`)} className="flex items-start gap-1.5 text-[12.5px] leading-5 text-ink hover:text-navy md:gap-2.5 md:text-[15px] md:leading-6"><Check className="mt-0.5 size-3.5 md:mt-1 md:size-4 shrink-0 text-teal-strong" aria-hidden /><span>{e.name}{e.manufacturer ? <span className="text-body max-md:hidden"> · {e.manufacturer}</span> : null}</span></Link></li>
             ))}
           </ul>
         </div>
@@ -251,12 +251,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 10 — Meet our doctors (single-doctor showcase: photo and details side by side, equal height) */}
       {director && (
-        <section className="container-x mt-14 md:mt-28" aria-labelledby="doc-title">
+        <section className="container-x mt-10 md:mt-28" aria-labelledby="doc-title">
           <div className="panel overflow-clip bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
             <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
             <div className="mx-auto mt-8 grid max-w-[1120px] overflow-clip rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
-              <div className="sticky top-3 mx-auto aspect-[4/5] w-full max-w-[440px] self-start bg-[#eef6f6] lg:top-[90px] lg:max-w-none">
+              <div className="sticky top-3 mx-auto aspect-[4/5] w-full max-w-[440px] self-start bg-[#eef6f6] lg:relative lg:top-auto lg:aspect-auto lg:h-full lg:max-w-none lg:self-stretch">
                 <Image src={director.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={director.photo_alt ?? director.full_name} fill sizes="440px" className="object-cover object-[50%_20%]" />
               </div>
               <div className="relative z-10 min-w-0 bg-white p-5 max-lg:-mt-6 max-lg:rounded-t-[22px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-8">
@@ -265,7 +265,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
                   <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-0.5 text-[14.5px] font-semibold text-teal-deep">{director.qualifications}</p>
                   <p className="mt-2 text-[15.5px] font-medium text-ink">{pick(director, "designation", lang)}</p>
                 </div>
-                <p className="mt-3 text-[14.5px] leading-[1.7] text-body">{pick(director, "bio", lang)}</p>
+                <p className="mt-3 text-[14.5px] leading-[1.7] text-body max-md:line-clamp-4">{pick(director, "bio", lang)}</p>
                 <div className="mt-4 rounded-[10px] border border-teal/30 bg-[#effaf8] px-3 py-3 text-ink"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === director.id)} /></div>
                 <div className="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start">
                   <SplitButton href={h("/book-appointment/?from=home")}>{t.cta.book}</SplitButton>
@@ -278,7 +278,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       )}
 
       {/* Hospital film — plays muted only while on screen; nothing downloads until the visitor scrolls near it. */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="film-title">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="film-title">
         <SectionHeading id="film-title" title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
         <div className="reveal mx-auto mt-10 max-w-[960px]">
           <ScrollVideo src="/media/video/pankaj-ent-hospital-tour.mp4" poster="/media/pankaj-ent-tour-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
@@ -286,18 +286,18 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 12 — Cochlear implant & hearing care */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="hear-title">
-        <div className="panel overflow-clip bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-5 py-12 md:px-12 md:py-16">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="hear-title">
+        <div className="panel overflow-clip bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-4 py-8 md:px-12 md:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="reveal">
               <span className="eyebrow">{t.home.hearingEyebrow}</span>
               <h2 id="hear-title" className="h-section">{t.home.hearingTitle}</h2>
               <p className="lead mt-4">{hi ? "नवजात से वयस्क तक — श्रवण मूल्यांकन, हियरिंग एड, कॉक्लियर इम्प्लांट मूल्यांकन एवं सर्जरी, और स्पीच व ऑडिटरी वर्बल थेरेपी के साथ पुनर्वास।" : "From newborns to adults — hearing assessment, hearing aids, cochlear implant evaluation and surgery, and rehabilitation with speech and auditory-verbal therapy."}</p>
-              <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-5 grid grid-cols-2 gap-2.5 md:mt-7 md:gap-3">
                 {[["audiometry-in-lucknow", AudioLines], ["hearing-aids", Users], ["cochlear-implant-surgery-in-lucknow", ClipboardList], ["speech-therapy", MessagesSquare]].map(([slug, I]) => {
                   const svc = svcMap[slug as string];
                   const Ic = I as typeof AudioLines;
-                  return svc ? <li key={slug as string}><Link href={svc.href} className="group flex items-center gap-3 rounded-[10px] bg-white p-4 font-medium text-ink shadow-sm hover:shadow-[var(--shadow-card)]"><span className="grid size-10 place-items-center rounded-full bg-teal/15 text-teal-strong"><Ic className="size-5" aria-hidden /></span>{svc.title}<ArrowRight className="ml-auto size-4 text-body transition-transform group-hover:translate-x-1" aria-hidden /></Link></li> : null;
+                  return svc ? <li key={slug as string}><Link href={svc.href} className="group flex h-full items-center gap-3 rounded-[10px] bg-white p-4 font-medium text-ink shadow-sm hover:shadow-[var(--shadow-card)] max-sm:gap-2 max-sm:p-2.5 max-sm:text-[12.5px] max-sm:leading-snug"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal/15 text-teal-strong max-sm:size-8"><Ic className="size-5 max-sm:size-4" aria-hidden /></span>{svc.title}<ArrowRight className="ml-auto size-4 text-body transition-transform group-hover:translate-x-1 max-sm:hidden" aria-hidden /></Link></li> : null;
                 })}
               </ul>
               <div className="mt-8 flex flex-wrap gap-4">
@@ -319,7 +319,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </section>
 
       {/* 14 — Insurance & TPA panel with the cashless steps */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="ins-title">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="ins-title">
         <InsurancePanel lang={lang} items={insurers} headingId="ins-title" body={hi ? "कैशलेस एवं प्रतिपूर्ति सेवाओं हेतु बीमा कंपनियाँ और टीपीए। कवरेज व पात्रता की पुष्टि आपकी बीमा कंपनी/टीपीए करती है — अस्पताल की डेस्क प्रक्रिया में मदद करती है।" : "Insurance companies and TPAs for cashless and reimbursement-based services. Coverage and eligibility are confirmed by your insurer/TPA — our hospital desk helps you through the process."}>
           <ol className="m-slide reveal mx-auto mt-10 grid max-w-[1130px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -345,14 +345,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 16 — Testimonials: only consented, published entries and only when enabled (NMC guideline review required) */}
       {testimonials.length > 0 && (
-        <section className="container-x mt-14 md:mt-28" aria-labelledby="tst-title">
+        <section className="container-x mt-10 md:mt-28" aria-labelledby="tst-title">
           <SectionHeading id="tst-title" eyebrow={hi ? "मरीज़ों के अनुभव" : "Patient experiences"} title={hi ? "सहमति के साथ साझा अनुभव" : "Experiences Shared with Consent"} />
           <ul className="m-slide mt-10 grid gap-5 md:grid-cols-3">{testimonials.map((x) => <li key={x.id} className="card p-6"><p className="text-[15.5px] leading-7">{x.body}</p><p className="mt-4 font-semibold text-ink">{x.display_name}</p></li>)}</ul>
         </section>
       )}
 
       {/* 17 — Health awareness & FAQs */}
-      <section className="container-x mt-14 md:mt-28" aria-labelledby="faq-title">
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="faq-title">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
           <div className="min-w-0 lg:sticky lg:top-[90px] lg:self-start">
             <SectionHeading id="faq-title" align="left" eyebrow={t.home.faqEyebrow} title={t.home.faqTitle} />
@@ -369,8 +369,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <div className="mt-6 flex flex-wrap gap-3"><SplitButton href={h("/health-education/")} variant="outline">{t.nav.healthEducation}</SplitButton></div>
           </div>
           <div className="space-y-3">
-            {faqs.slice(0, 7).map((f) => (
-              <details key={f.id} className="reveal group rounded-[12px] bg-white shadow-sm open:shadow-[var(--shadow-card)]">
+            {faqs.slice(0, 7).map((f, i) => (
+              <details key={f.id} className={`${i > 3 ? "max-md:hidden " : ""}reveal group rounded-[12px] bg-white shadow-sm open:shadow-[var(--shadow-card)]`}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-[16.5px] font-semibold text-ink marker:hidden">{pick(f, "question", lang)}<span className="grid size-8 shrink-0 place-items-center rounded-full bg-page text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
                 <p className="px-5 pb-5 text-[15.5px] leading-7">{pick(f, "answer", lang)}</p>
               </details>
@@ -383,7 +383,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 19 — Contact strip (footer follows in layout) */}
       <section className="container-x mt-14 md:mt-24" aria-labelledby="contact-title">
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] md:grid-cols-[1.1fr_1fr]">
-          <div className="relative min-h-[260px]"><Image src={HOME_PHOTOS.contact} alt={hi ? "अस्पताल लॉबी का काँच का प्रवेश द्वार" : "Glass entrance doors leading into the hospital lobby"} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /></div>
+          <div className="relative min-h-[210px] md:min-h-[260px]"><Image src={HOME_PHOTOS.contact} alt={hi ? "अस्पताल लॉबी का काँच का प्रवेश द्वार" : "Glass entrance doors leading into the hospital lobby"} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /></div>
           <div className="p-7 md:p-10">
             <h2 id="contact-title" className="text-[28px] font-normal text-ink">{hi ? "हम तक पहुँचें" : "Visit or Contact Us"}</h2>
             <p className="mt-3 text-[15.5px] leading-7">{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city}, ${hosp.state} ${hosp.pincode}`}</p>

@@ -54,7 +54,6 @@ export default async function LangLayout({ children, params }: { children: React
   const hosp = settings.hospital;
   const nav = buildNav(lang, t, specialities, treatments);
   const ann = announcements[0];
-  const hoursText = settings.opdHours.verified ? (lang === "hi" ? settings.opdHours.hi : settings.opdHours.en) : t.top.hours;
 
   return (
     <html lang={lang} className={`no-js ${poppins.variable} ${devanagari.variable}`}>
@@ -70,11 +69,9 @@ export default async function LangLayout({ children, params }: { children: React
           lang={lang}
           nav={nav}
           accountHref={href(lang, "/portal/")}
-          labels={{ patientLogin: lang === "hi" ? "पेशेंट लॉगिन" : "Patient Login", myAccount: lang === "hi" ? "मेरा अकाउंट" : "My Account", book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, switchTo: t.switchTo, hours: hoursText, email: t.top.email, skip: t.skip, emergency: t.top.emergency }}
+          labels={{ patientLogin: lang === "hi" ? "पेशेंट लॉगिन" : "Patient Login", myAccount: lang === "hi" ? "मेरा अकाउंट" : "My Account", book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, skip: t.skip }}
           phone={hosp.phone}
           phoneDisplay={hosp.phoneDisplay}
-          email={hosp.email}
-          social={hosp.social}
           homeHref={href(lang, "/")}
           bookHref={href(lang, "/book-appointment/")}
           whatsappHref={whatsappUrl(hosp.whatsapp, lang === "hi" ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट बुक करना है।" : "Hello Pankaj ENT Hospital, I would like to book an appointment.")}
