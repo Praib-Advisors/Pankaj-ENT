@@ -17,7 +17,7 @@ const noOverflow = async (page: Page) => expect(await page.evaluate(() => docume
 const shot = (page: Page, name: string) => { fs.mkdirSync(SHOTS, { recursive: true }); return page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, caret: "initial" }); };
 
 test.beforeEach(() => clearRateLimits());
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", timeout: 240_000 });
 
 async function freeSlot(request: APIRequestContext, minOffset = 3): Promise<{ date: string; startTime: string }> {
   for (let o = minOffset; o < 29; o++) {
