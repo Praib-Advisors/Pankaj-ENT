@@ -4,8 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ChevronDown, Menu, X, Phone, ArrowRight, Mail, Clock, Languages } from "lucide-react";
-import { FacebookIcon as Facebook, InstagramIcon as Instagram, WhatsAppIcon } from "@/components/ui/brand-icons";
+import { ChevronDown, Menu, X, Phone, ArrowRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { NavItem } from "@/lib/nav";
 import { useBookHref } from "./book-link";
 import { AccountLink } from "./account-link";
@@ -30,6 +30,21 @@ interface Props {
 function otherLangPath(pathname: string, lang: Lang): string {
   if (lang === "hi") return pathname.replace(/^\/hi(?=\/|$)/, "") || "/";
   return pathname === "/" ? "/hi/" : `/hi${pathname}`;
+}
+
+/** Segmented EN | हिं language switch. The current language is the filled half; the other half links to the same page in that language. */
+function LangSwitch({ lang, href, className }: { lang: Lang; href: string; className?: string }) {
+  const opts = [{ code: "en" as const, text: "EN", name: "English" }, { code: "hi" as const, text: "हिं", name: "हिन्दी" }];
+  return (
+    <div role="group" aria-label={lang === "hi" ? "भाषा" : "Language"} data-testid="lang-switch"
+      className={cn("flex h-9 shrink-0 items-center rounded-full bg-page p-[3px] text-[13px] font-semibold ring-1 ring-lavender-2", className)}>
+      {opts.map((o) => o.code === lang ? (
+        <span key={o.code} aria-current="true" title={o.name} className="grid h-full min-w-[38px] place-items-center rounded-full bg-navy px-2.5 text-white shadow-sm">{o.text}</span>
+      ) : (
+        <Link key={o.code} href={href} hrefLang={o.code} lang={o.code} title={o.name} aria-label={o.name} className="grid h-full min-w-[38px] place-items-center rounded-full px-2.5 text-navy transition-colors hover:bg-white">{o.text}</Link>
+      ))}
+    </div>
+  );
 }
 
 export function Header(p: Props) {
@@ -104,8 +119,8 @@ export function Header(p: Props) {
           const active = isActive(item.href);
           return (
             <li key={item.label} className={cn("flex", !mega && "relative")} onMouseEnter={() => hasMenu && !pinned && setOpen(i)} onMouseLeave={() => !pinned && setOpen(null)}>
-              <div className={cn("flex items-center rounded-[10px] transition-colors hover:bg-white/10", active && "bg-white/15")}>
-                <Link href={item.href} title={item.short ? item.label : undefined} aria-current={active ? "page" : undefined} className={cn("whitespace-nowrap py-2 pl-2 text-[13.5px] font-semibold text-white min-[1200px]:pl-3 min-[1200px]:text-[15px]", !hasMenu && "pr-2 min-[1200px]:pr-3", active && "text-teal")}>
+              <div className={cn("relative flex items-center rounded-[10px] transition-colors hover:bg-white/10 after:pointer-events-none after:absolute after:inset-x-3 after:-bottom-[3px] after:h-[3px] after:rounded-full after:bg-teal after:opacity-0 after:transition-opacity", active && "bg-white/[0.08] after:opacity-100")}>
+                <Link href={item.href} title={item.short ? item.label : undefined} aria-current={active ? "page" : undefined} className={cn("whitespace-nowrap py-2 pl-2 text-[13.5px] font-semibold text-white min-[1200px]:pl-3 min-[1200px]:text-[15px]", !hasMenu && "pr-2 min-[1200px]:pr-3", active ? "text-white" : "text-white/90 hover:text-white")}>
                   {item.short ?? item.label}
                 </Link>
                 {hasMenu && (
@@ -148,10 +163,10 @@ export function Header(p: Props) {
     </nav>
   );
 
-  const renderLogo = (inverse?: boolean) => (
+  const renderLogo = () => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
-      {/* Transparent logo. On the navy bars the light version is used (white lettering, brand colours kept). The Hindi logo is narrower, so it is drawn taller to look the same size. */}
-      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}${inverse ? "-light" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", inverse ? (p.lang === "hi" ? "h-[52px]" : "h-[44px]") : p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-9 min-[360px]:h-[42px] md:h-[50px]")} />
+      {/* Transparent logo. The Hindi logo is narrower, so it is drawn taller to look the same size. */}
+      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-9 min-[360px]:h-[42px] md:h-[50px]")} />
     </Link>
   );
 
@@ -159,40 +174,14 @@ export function Header(p: Props) {
     <>
       <a href="#main" className="sr-only z-[60] rounded bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{p.labels.skip}</a>
 
-      {/* Top information bar (IMCH: navy rounded bar inset 15px) */}
-      <div className="inset-x-panel mt-2 hidden rounded-[10px] bg-navy text-white lg:block">
-        <div className="container-x flex min-h-[40px] items-center justify-between gap-4 py-1.5 text-[13.5px]">
-          <div className="flex min-w-0 items-center gap-4 whitespace-nowrap">
-            <a href={`tel:${p.phone}`} className="flex items-center gap-2 font-semibold hover:text-teal" aria-label={`${p.labels.call} ${p.phoneDisplay}`}><Phone className="size-4 text-teal" aria-hidden />{p.phoneDisplay}</a>
-            <span className="h-4 w-px bg-white/30" aria-hidden />
-            <span className="flex items-center gap-2"><Clock className="size-4 text-teal" aria-hidden />{p.labels.hours}</span>
-            <span className="hidden h-4 w-px bg-white/30 min-[1200px]:block" aria-hidden />
-            <a href={`mailto:${p.email}`} className={cn("hidden items-center gap-2 hover:text-teal", p.announcement ? "min-[1500px]:flex" : "min-[1200px]:flex")}><Mail className="size-4 text-teal" aria-hidden />{p.labels.email}: {p.email}</a>
-            {p.announcement && (
-              <>
-                <span className="h-4 w-px bg-white/30" aria-hidden />
-                {p.announcement.link ? <a href={p.announcement.link} className="min-w-0 truncate font-medium text-[#ffe58a] hover:underline">{p.announcement.message}</a> : <span className="min-w-0 truncate font-medium text-[#ffe58a]" title={p.announcement.message}>{p.announcement.message}</span>}
-              </>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-4">
-            <span className="whitespace-nowrap text-white/85">{p.labels.emergency}</span>
-            <Link href={switchHref} hrefLang={p.lang === "en" ? "hi" : "en"} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-medium hover:bg-white/20" lang={p.lang === "en" ? "hi" : "en"}>
-              <Languages className="size-4 text-teal" aria-hidden />{p.labels.switchTo}
-            </Link>
-            {p.social.facebook && <a href={p.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-teal hover:text-white"><Facebook className="size-4" /></a>}
-            {p.social.instagram && <a href={p.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-teal hover:text-white"><Instagram className="size-4" /></a>}
-          </div>
-        </div>
-      </div>
-
       {/* Top row: logo with the booking actions (Book Appointment opens the booking page). Desktop adds the navy menu bar below;
           on phones the row holds logo, Book and menu (Call and WhatsApp stay in the bottom bar). */}
       <header className="relative z-40">
-        <div className="inset-x-panel mt-0 bg-white lg:mt-2 lg:rounded-[var(--radius-panel)] lg:shadow-sm">
+        <div className="inset-x-panel mt-0 border-b border-lavender bg-white lg:mt-3 lg:rounded-[var(--radius-panel)] lg:border lg:shadow-[0_8px_24px_-18px_rgb(25_34_115/0.35)]">
           <div className="container-x flex h-[70px] items-center justify-between gap-2 lg:hidden">
             {renderLogo()}
             <div className="flex items-center gap-1 md:gap-3">
+              <LangSwitch lang={p.lang} href={switchHref} className="hidden sm:flex" />
               <Link href={bookHref} aria-label={p.labels.book} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-[22px] bg-gradient-to-r from-blue-1 to-blue-2 px-3.5 text-[14px] font-semibold text-white md:h-[46px] md:px-5 md:text-[15px]">
                 <span className="md:hidden">{p.labels.bookShort}</span><span className="hidden md:inline">{p.labels.book}</span> <ArrowRight className="hidden size-4 md:block" aria-hidden />
               </Link>
@@ -210,6 +199,7 @@ export function Header(p: Props) {
                 <span className="grid size-11 place-items-center rounded-full bg-page text-navy"><Phone className="size-5" aria-hidden /></span>
                 <span className="leading-tight"><span className="block text-[11.5px] font-medium uppercase tracking-wide text-body">{p.labels.callToBook}</span><span className="block whitespace-nowrap text-[16px] font-semibold text-navy">{p.phoneDisplay}</span></span>
               </a>
+              <LangSwitch lang={p.lang} href={switchHref} />
               <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] bg-[#e7f7ee] px-4 text-[14.5px] font-semibold text-[#0f7a41] hover:bg-[#d6f1e2]"><WhatsAppIcon className="size-5" />{p.labels.whatsapp}</a>
               <AccountLink variant="desktop" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
               <Link href={bookHref} className="flex h-[50px] items-center gap-3 whitespace-nowrap rounded-[25px] bg-gradient-to-r from-blue-1 to-blue-2 px-7 text-[16px] font-semibold text-white shadow-[0_12px_28px_-12px_var(--color-blue-1)] transition-transform hover:-translate-y-0.5">
@@ -218,21 +208,21 @@ export function Header(p: Props) {
             </div>
           </div>
         </div>
-        <div className="inset-x-panel mt-2 hidden rounded-[var(--radius-panel)] bg-navy shadow-[0_6px_24px_-16px_rgb(25_34_115/0.45)] lg:block">
-          <div className="container-x flex h-[54px] items-center justify-center">
+        <div className="inset-x-panel mt-2 hidden rounded-[var(--radius-panel)] bg-gradient-to-r from-navy-deep via-navy to-[#22309a] shadow-[0_14px_30px_-18px_rgb(25_34_115/0.6)] ring-1 ring-white/5 lg:block">
+          <div className="container-x flex h-[56px] items-center justify-center">
             {renderNav(false)}
           </div>
         </div>
 
-        {/* Sticky menu: appears after scrolling on every desktop width; logo and Book join it when there is room */}
+        {/* Sticky menu: appears after scrolling on every desktop width. Kept deliberately light (menu and Book only);
+            the logo and the language switch stay in the top header. */}
         <div aria-hidden={!scrolled} className={cn("fixed inset-x-0 top-0 z-50 hidden transition-[translate,visibility] duration-500 lg:block", scrolled ? "visible translate-y-0" : "invisible -translate-y-full")}>
-          <div className="inset-x-panel rounded-b-[18px] bg-navy shadow-[var(--shadow-header)]">
-            <div className="container-x flex h-[58px] max-w-[1420px] items-stretch justify-center gap-3 py-[8px] min-[1440px]:justify-between" {...(!scrolled ? { inert: true } : {})}>
-              <div className="hidden items-center min-[1440px]:flex [&_img]:!h-[38px] [&_img[src*=logo-hindi]]:!h-[46px]">{renderLogo(true)}</div>
+          <div className="inset-x-panel rounded-b-[18px] bg-gradient-to-r from-navy-deep via-navy to-[#22309a] shadow-[var(--shadow-header)]">
+            <div className="container-x flex h-[58px] items-stretch justify-center gap-3 py-[8px] min-[1200px]:gap-6" {...(!scrolled ? { inert: true } : {})}>
               {renderNav(true)}
               <div className="flex items-center">
-                <Link href={bookHref} aria-label={p.labels.book} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-3 text-[13.5px] font-semibold text-navy min-[1440px]:px-4 min-[1440px]:text-[14px]">
-                  <span className="min-[1440px]:hidden">{p.labels.bookShort}</span><span className="hidden min-[1440px]:inline">{p.labels.book}</span>
+                <Link href={bookHref} aria-label={p.labels.book} className="flex h-[40px] items-center whitespace-nowrap rounded-[20px] bg-white px-3 text-[13.5px] font-semibold text-navy min-[1200px]:px-4 min-[1200px]:text-[14px]">
+                  <span className="min-[1200px]:hidden">{p.labels.bookShort}</span><span className="hidden min-[1200px]:inline">{p.labels.book}</span>
                 </Link>
               </div>
             </div>
@@ -277,7 +267,7 @@ export function Header(p: Props) {
               <Link href={menuBookHref} className="btn-pill primary w-full justify-center">{p.labels.book}</Link>
               <AccountLink variant="drawer" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
               <a href={`tel:${p.phone}`} className="btn-pill outline w-full justify-center"><Phone className="size-4" aria-hidden />{p.phoneDisplay}</a>
-              <Link href={switchHref} className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium text-navy" lang={p.lang === "en" ? "hi" : "en"}><Languages className="size-4" aria-hidden />{p.labels.switchTo}</Link>
+              <div className="flex items-center justify-between gap-3 pt-1"><span className="text-[14px] font-medium text-body">{p.lang === "hi" ? "भाषा" : "Language"}</span><LangSwitch lang={p.lang} href={switchHref} /></div>
             </div>
           </div>
         </div>
