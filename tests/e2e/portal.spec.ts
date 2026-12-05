@@ -26,6 +26,17 @@ async function freeSlot(request: APIRequestContext, minOffset = 3): Promise<{ da
   }
   throw new Error("no free slot");
 }
+/** Shows the month that contains `date` (moving back or forward) and selects it. */
+async function pickDate(page: Page, date: string) {
+  const cal = page.getByTestId("booking-calendar");
+  await expect(cal.locator("button[data-date]").first()).toBeVisible();
+  for (let i = 0; i < 6 && (await cal.locator(`button[data-date="${date}"]`).count()) === 0; i++) {
+    const shown = (await cal.locator("button[data-date]").first().getAttribute("data-date"))!.slice(0, 7);
+    await cal.getByRole("button", { name: shown > date.slice(0, 7) ? "Previous month" : "Next month" }).click();
+    await expect(cal.locator("button[data-date]").first()).not.toHaveAttribute("data-date", new RegExp(`^${shown}`));
+  }
+  await cal.locator(`button[data-date="${date}"]`).click();
+}
 async function register(request: APIRequestContext, o: { method: "mobile" | "email"; identifier: string; name?: string }) {
   const r = await request.post("/api/portal/auth/register", { headers: { Origin: ORIGIN }, data: { method: o.method, fullName: o.name ?? "Portal Patient", identifier: o.identifier, password: PW, confirm: PW, consent: true, locale: "en" } });
   expect(r.status(), await r.text()).toBe(201);
@@ -148,9 +159,7 @@ test("booking keeps the chosen slot through login and rechecks it; the portal sh
   await page.goto("/book-appointment/");
   await page.getByTestId("next-1").click();
   const cal = page.getByTestId("booking-calendar");
-  await expect(cal.locator("button[data-date]").first()).toBeVisible();
-  for (let i = 0; i < 3 && (await cal.locator(`button[data-date="${slot.date}"]`).count()) === 0; i++) await cal.getByRole("button", { name: "Next month" }).click();
-  await cal.locator(`button[data-date="${slot.date}"]`).click();
+  await pickDate(page, slot.date);
   await page.locator(`[data-slot="${slot.startTime}"]`).click();
   await page.getByTestId("next-2").click();
   await expect(page.getByTestId("auth-panel")).toBeVisible();
@@ -168,8 +177,7 @@ test("booking keeps the chosen slot through login and rechecks it; the portal sh
   await expect(page.getByText(/was booked while you were logging in/)).toBeVisible();
   await expect(page.getByTestId("booking-wizard")).toHaveAttribute("data-step", "2");
   const second = await freeSlot(request, 4);
-  for (let i = 0; i < 3 && (await cal.locator(`button[data-date="${second.date}"]`).count()) === 0; i++) await cal.getByRole("button", { name: "Next month" }).click();
-  await cal.locator(`button[data-date="${second.date}"]`).click();
+  await pickDate(page, second.date);
   await page.locator(`[data-slot="${second.startTime}"]`).click();
   await page.getByTestId("next-2").click();
   await expect(page.locator("#bw-name")).toHaveValue("Kiran Joshi");
