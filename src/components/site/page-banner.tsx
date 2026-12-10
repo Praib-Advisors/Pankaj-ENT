@@ -32,7 +32,7 @@ export interface BannerStyle {
 const ACTION_TONES = {
   light: "primary",
   outline: "outline",
-  whatsapp: "bg-whatsapp text-ink hover:-translate-y-0.5",
+  whatsapp: "bg-whatsapp text-white hover:-translate-y-0.5",
 };
 
 function Anything({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {

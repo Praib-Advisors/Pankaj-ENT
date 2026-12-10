@@ -15,7 +15,7 @@ function layout(b: EmailBrand, lang: Lang, template: string, subject: string, c:
   const auto = hi ? "यह स्वचालित ईमेल है। यदि आपने यह अनुरोध नहीं किया, तो इसे अनदेखा करें।" : "This is an automated email. If you did not expect it, you can ignore it.";
   const rows = c.rows?.length
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;border:1px solid #e4e7f9;border-radius:10px;border-collapse:separate">${c.rows.map(([k, v], i) => `<tr><td style="padding:9px 14px;color:#5f5f66;font-size:13px;width:40%;vertical-align:top;${i ? "border-top:1px solid #e4e7f9;" : ""}">${esc(k)}</td><td style="padding:9px 14px;color:#1a1a1a;font-size:14px;font-weight:600;${i ? "border-top:1px solid #e4e7f9;" : ""}">${esc(v)}</td></tr>`).join("")}</table>` : "";
-  const button = c.button ? `<p style="margin:22px 0"><a href="${esc(c.button.url)}" style="display:inline-block;background:#192273;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 28px;border-radius:26px">${esc(c.button.label)}</a></p><p style="font-size:12px;color:#7a8899;word-break:break-all;margin:0 0 8px">${hi ? "बटन काम न करे तो यह लिंक खोलें:" : "If the button does not work, open this link:"}<br><a href="${esc(c.button.url)}" style="color:#3441b8">${esc(c.button.url)}</a></p>` : "";
+  const button = c.button ? `<p style="margin:22px 0"><a href="${esc(c.button.url)}" style="display:inline-block;background:#192273;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 28px;border-radius:26px">${esc(c.button.label)}</a></p><p style="font-size:12px;color:#5b6878;word-break:break-all;margin:0 0 8px">${hi ? "बटन काम न करे तो यह लिंक खोलें:" : "If the button does not work, open this link:"}<br><a href="${esc(c.button.url)}" style="color:#3441b8">${esc(c.button.url)}</a></p>` : "";
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3f3ff;font-family:${font}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f3ff;padding:24px 12px"><tr><td align="center">
@@ -26,7 +26,7 @@ function layout(b: EmailBrand, lang: Lang, template: string, subject: string, c:
 ${c.lines.map((l) => `<p style="margin:0 0 10px">${esc(l)}</p>`).join("")}${rows}${button}
 ${c.note ? `<p style="margin:12px 0 0;font-size:13px;color:#0f8f86">${esc(c.note)}</p>` : ""}
 </td></tr>
-<tr><td style="padding:16px 28px 22px;background:#f6f7fd;color:#5f5f66;font-size:12px;line-height:1.6">${footer.map(esc).join("<br>")}<br><span style="color:#7a8899">${esc(auto)}</span></td></tr>
+<tr><td style="padding:16px 28px 22px;background:#f6f7fd;color:#5f5f66;font-size:12px;line-height:1.6">${footer.map(esc).join("<br>")}<br><span style="color:#5b6878">${esc(auto)}</span></td></tr>
 </table></td></tr></table></body></html>`;
   const text = [c.title, "", ...c.lines, ...(c.rows ? ["", ...c.rows.map(([k, v]) => `${k}: ${v}`)] : []), ...(c.button ? ["", `${c.button.label}: ${c.button.url}`] : []), ...(c.note ? ["", c.note] : []), "", "--", ...footer, auto].join("\n");
   return { template, subject, html, text };

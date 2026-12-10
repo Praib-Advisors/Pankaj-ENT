@@ -19,10 +19,10 @@
   --color-lavender-2: #d3ddff;    /*                                                 rgb(211,221,255) */
   --color-ink: #1a1a1a;           /* headings */
   --color-body: #5f5f66;          /* body copy (reference #6e6e6e darkened slightly for AA on #f3f3ff) */
-  --color-muted: #7a8899;
+  --color-muted: #5b6878;
   --color-star: #fec42d;
   --color-alert: #d71215;         /* emergency red                                   rgb(215,18,21) */
-  --color-whatsapp: #25d366;
+  --color-whatsapp: #14803c;
 
   --radius-pill: 27px;            /* buttons: 27–27.5px */
   --radius-card: 10px;

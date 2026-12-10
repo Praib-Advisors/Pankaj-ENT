@@ -54,7 +54,8 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
               {/* soft pulse ring and a light sweep, so the launcher reads as "live" without being distracting */}
               <span className="absolute inset-0 -z-10 rounded-[inherit] bg-teal/60 animate-ai-ping" aria-hidden />
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden><span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ai-shine" /></span>
-              <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>
+              {/* Visible text "ENT AI" (with a real space) starts the accessible name, as WCAG 2.5.3 asks. */}
+              <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>{" "}
               <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[10px] font-extrabold leading-none text-navy md:text-[11px]" aria-hidden>AI</span>
             </>
           )}
