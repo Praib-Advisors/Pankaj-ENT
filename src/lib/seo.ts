@@ -16,6 +16,29 @@ export async function robotsForEnv(): Promise<Metadata["robots"]> {
   return env.APP_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false };
 }
 
+/** Hindi meta descriptions for pages whose metadata is written in English only (Hindi pages otherwise repeat the
+    English description). Same facts as the English text; pending the Hindi reviewer's approval like other Hindi copy. */
+const HI_DESCRIPTIONS: Record<string, string> = {
+  "/about-us/": "पंकज ईएनटी अस्पताल, सिंगार नगर, आलमबाग, लखनऊ: निदेशक डॉ. पंकज श्रीवास्तव के नेतृत्व में समर्पित ईएनटी अस्पताल, ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी, वर्टिगो व एलर्जी क्लिनिक सहित।",
+  "/specialities/": "पंकज ईएनटी अस्पताल, लखनऊ के सभी ईएनटी विभाग एवं सेवाएँ: कान, श्रवण व संतुलन; नाक व साइनस; गला, आवाज़ व वाणी; सिर एवं गर्दन।",
+  "/doctors/": "पंकज ईएनटी अस्पताल, लखनऊ के ईएनटी विशेषज्ञ — योग्यता, भूमिका, भाषाएँ और ओपीडी समय-सारणी।",
+  "/facilities-diagnostics/": "पंकज ईएनटी अस्पताल, लखनऊ में ऑडियोलॉजी (PTA, इम्पीडेंस, फ्री-फ़ील्ड, OAE, BERA), वर्टिगो जाँच, ईएनटी एंडोस्कोपी और ऑपरेशन थिएटर उपकरण।",
+  "/patient-information/": "पंकज ईएनटी अस्पताल, लखनऊ: क्या साथ लाएँ, ओपीडी प्रक्रिया, भर्ती व डिस्चार्ज की जानकारी, दवा दुकान, एम्बुलेंस और आपातकालीन मार्गदर्शन।",
+  "/gallery/": "पंकज ईएनटी अस्पताल, लखनऊ की तस्वीरें और वीडियो: भवन, सुविधाएँ, जाँच उपकरण और ऑपरेशन थिएटर।",
+  "/insurance-tpa/": "पंकज ईएनटी अस्पताल, लखनऊ में कैशलेस व प्रतिपूर्ति मार्गदर्शन, दस्तावेज़ सूची और बीमा डेस्क संपर्क। पात्रता की पुष्टि आपकी बीमा कंपनी या टीपीए करती है।",
+  "/health-education/": "पंकज ईएनटी अस्पताल, लखनऊ से मरीज़ गाइड और ईएनटी स्वास्थ्य जानकारी: श्रवण, कान, नाक व साइनस, गला व आवाज़, वर्टिगो।",
+  "/symptom-guide/": "जानें कि आपकी समस्या की जाँच सामान्यतः कौन-सा ईएनटी विभाग करता है। यह केवल मार्गदर्शन है — निदान नहीं।",
+  "/faqs/": "पंकज ईएनटी अस्पताल, लखनऊ: अपॉइंटमेंट, ओपीडी समय, पता, बीमा, विभाग और ईएनटी उपचार से जुड़े सामान्य प्रश्नों के उत्तर।",
+  "/ent-anatomy/": "कान, नाक और गले की इंटरैक्टिव शैक्षिक गाइड, पंकज ईएनटी अस्पताल की संबंधित समस्याओं और सेवाओं के साथ।",
+  "/hearing-check/": "रोज़मर्रा की सुनने की क्षमता पर एक शैक्षिक प्रश्नावली। यह क्लिनिकल श्रवण परीक्षण नहीं है; आवश्यकता होने पर ऑडियोमेट्री की सलाह देती है।",
+  "/book-appointment/": "पंकज ईएनटी अस्पताल, लखनऊ में अपॉइंटमेंट बुक करें: डॉक्टर, उपलब्ध तारीख और समय चुनें; भुगतान ऑनलाइन या अस्पताल में। पुष्टि और अपॉइंटमेंट स्लिप तुरंत।",
+  "/patient-testimonials/": "पंकज ईएनटी अस्पताल, लखनऊ की गूगल समीक्षाएँ और मरीज़ों द्वारा लिखित सहमति से साझा किए गए अनुभव।",
+  "/contact-us/": "पंकज ईएनटी अस्पताल, 56-सी, सिंगार नगर, आलमबाग, लखनऊ 226005 से संपर्क करें। फ़ोन +91 86048 32357, 0522-4010637, info@pankajent.com।",
+  "/ent-diagnostic-services/": "पंकज ईएनटी अस्पताल, लखनऊ में ईएनटी जाँच: ऑडियोमेट्री, इम्पीडेंस, OAE, BERA, नाक व फ्लेक्सिबल एंडोस्कोपी, लैरिंगोस्कोपी, स्ट्रोबोस्कोपी, VNG, एलर्जी टेस्ट और स्लीप स्टडी।",
+  "/sitemap/": "पंकज ईएनटी अस्पताल की वेबसाइट के सभी पृष्ठ।",
+  "/medical-disclaimer/": "पंकज ईएनटी अस्पताल, लखनऊ का चिकित्सा अस्वीकरण: वेबसाइट की जानकारी शैक्षिक है और परामर्श का विकल्प नहीं है।",
+};
+
 /** `absolute`: use the title as given, without the " | Pankaj ENT Hospital" template (for titles that already name the hospital). */
 export async function pageMetadata(o: { lang: Lang; path: string; title: string; description: string; image?: string; noindex?: boolean; absolute?: boolean }): Promise<Metadata> {
   const base = await siteUrl();
@@ -24,6 +47,7 @@ export async function pageMetadata(o: { lang: Lang; path: string; title: string;
   const canonical = o.lang === "hi" ? hiPath : enPath;
   const env = await getEnv();
   // Staff overrides (Admin → SEO metadata) take precedence for the matching path.
+  if (o.lang === "hi" && HI_DESCRIPTIONS[o.path] && !/[\u0900-\u097F]/.test(o.description)) o = { ...o, description: HI_DESCRIPTIONS[o.path]! };
   const ov = await getSeoOverride(await getDb(), o.path).catch(() => null);
   if (ov?.title) o = { ...o, title: ov.title };
   if (ov?.description) o = { ...o, description: ov.description };

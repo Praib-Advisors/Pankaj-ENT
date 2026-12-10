@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang, slug } = await params;
   const d = await getDoctorBySlug(await getDb(), slug);
   if (!d) return {};
+  if (lang === "hi" && d.full_name_hi) return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name_hi}, ${d.qualifications} — ईएनटी सर्जन, लखनऊ`, description: `${d.full_name_hi} (${d.qualifications})${d.designation_hi ? `, ${d.designation_hi}` : ""}। योग्यता, प्रशिक्षण, सदस्यता और ओपीडी समय-सारणी।`, image: d.photo ?? undefined });
   return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name}, ${d.qualifications} — ENT Surgeon, Lucknow`, description: `${d.full_name} (${d.qualifications}), ${d.designation}. Qualifications, training, memberships and OPD schedule.`, image: d.photo ?? undefined });
 }
 

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang, slug } = await params;
   const a = await getArticleBySlug(await getDb(), slug);
   if (!a) return {};
-  return pageMetadata({ lang, path: `/health-education/${a.slug}/`, title: a.seo_title ?? a.title, description: a.seo_description ?? a.excerpt, image: a.cover_image ?? undefined });
+  return pageMetadata({ lang, path: `/health-education/${a.slug}/`, title: lang === "hi" && a.title_hi ? a.title_hi : (a.seo_title ?? a.title), description: a.seo_description ?? a.excerpt, image: a.cover_image ?? undefined });
 }
 
 export default async function Article({ params }: P) {

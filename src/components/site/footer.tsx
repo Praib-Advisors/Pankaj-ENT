@@ -52,7 +52,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
       <div className="container-x grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1.1fr_1.3fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link href={h("/")} className="inline-block" aria-label="Pankaj ENT Hospital — home">
-            <Image src={hi ? "/media/brand/pankaj-ent-logo-hindi-light.webp" : "/media/brand/pankaj-ent-logo-light.webp"} alt={hi ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={hi ? 600 : 889} height={240} unoptimized className={hi ? "h-[68px] w-auto" : "h-14 w-auto"} />
+            <Image src={hi ? "/media/brand/pankaj-ent-logo-hindi-light-sm.webp" : "/media/brand/pankaj-ent-logo-light-sm.webp"} alt={hi ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={hi ? 600 : 889} height={240} unoptimized className={hi ? "h-[68px] w-auto" : "h-14 w-auto"} />
           </Link>
           <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-teal">PANKAJ ENT HOSPITAL</p>
           <p className="mt-1 text-[17px] font-semibold text-white">{hi ? "उन्नत ईएनटी देखभाल। विश्वसनीय विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>

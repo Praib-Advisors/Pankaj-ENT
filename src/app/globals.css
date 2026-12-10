@@ -12,7 +12,7 @@
   --color-blue-2: #475ecd;        /* button gradient end                             rgb(71,94,205) */
   --color-blue-soft: #618afb;     /* icon discs (why-choose orbit)                   rgb(97,138,251) */
   --color-teal: #1accbf;          /* accent: arrows, checks, active nav              rgb(26,204,191) */
-  --color-teal-strong: #0f8f86;   /* AA-contrast teal for text on light backgrounds */
+  --color-teal-strong: #097068;   /* AA-contrast teal for text: ≥4.8:1 on white, page and lavender backgrounds */
   --color-teal-deep: #0f6e63;     /* "Load more" button                              rgb(15,110,99) */
   --color-page: #f3f3ff;          /* body background                                 rgb(243,243,255) */
   --color-lavender: #e4e7f9;      /* tinted section panels                           rgb(228,231,249) */

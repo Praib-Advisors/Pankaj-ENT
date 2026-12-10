@@ -19,9 +19,11 @@ const shot = (page: Page, name: string) => { fs.mkdirSync(SHOTS, { recursive: tr
 test.beforeEach(() => clearRateLimits());
 test.describe.configure({ mode: "serial", timeout: 240_000 });
 
-async function freeSlot(request: APIRequestContext, minOffset = 3): Promise<{ date: string; startTime: string }> {
+/** First bookable slot from `minOffset` days ahead, skipping `skipDate` (one patient may hold only one booking per doctor per day). */
+async function freeSlot(request: APIRequestContext, minOffset = 3, skipDate?: string): Promise<{ date: string; startTime: string }> {
   for (let o = minOffset; o < 29; o++) {
     const date = istDay(o);
+    if (date === skipDate) continue;
     const r = await (await request.get(`/api/public/availability/?doctor=${DOC}&date=${date}`)).json() as { slots?: { start: string; available: boolean }[] };
     const free = (r.slots ?? []).find((s) => s.available);
     if (free) return { date, startTime: free.start };
@@ -51,9 +53,10 @@ async function register(request: APIRequestContext, o: { method: "mobile" | "ema
   return r.json();
 }
 async function book(request: APIRequestContext, name: string, phone: string) {
-  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `pt-${Date.now()}-${Math.random().toString(36).slice(2)}-zz`, doctorId: DOC, ...(await freeSlot(request)), age: 41, name, phone, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital" } });
+  const slot = await freeSlot(request);
+  const r = await request.post("/api/public/appointments", { headers: { Origin: ORIGIN }, data: { idempotencyKey: `pt-${Date.now()}-${Math.random().toString(36).slice(2)}-zz`, doctorId: DOC, ...slot, age: 41, name, phone, visitType: "new", consent: true, locale: "en", paymentMethod: "hospital" } });
   expect(r.status(), await r.text()).toBe(201);
-  return r.json() as Promise<{ reference: string; accessToken: string }>;
+  return { ...(await r.json() as { reference: string; accessToken: string }), date: slot.date };
 }
 /** The newest email that would have been sent to this address (local development outbox — nothing is delivered). */
 async function lastEmail(request: APIRequestContext, to: string) {
@@ -238,7 +241,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
   await staff.getByLabel("Email").fill(ACCOUNTS.reception); await staff.getByLabel("Password").fill(E2E_PASSWORD);
   await staff.getByRole("button", { name: "Sign in" }).click();
   await expect(staff.getByRole("heading", { name: /Welcome/ })).toBeVisible();
-  const ws = await freeSlot(request, 5);
+  const ws = await freeSlot(request, 5, v.date); // a different day from the online booking (duplicate rule)
   await staff.goto(`/admin/appointments/new/?doctor=${DOC}&date=${ws.date}`);
   await staff.locator(`label:has(input[name="start"][value="${ws.startTime}"])`).click();
   await staff.fill("#name", "Lata Singh"); await staff.fill("#phone", phone); await staff.fill("#age", "60");

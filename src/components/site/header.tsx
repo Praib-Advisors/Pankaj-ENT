@@ -164,7 +164,7 @@ export function Header(p: Props) {
   const renderLogo = () => (
     <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
       {/* Transparent logo. The Hindi logo is narrower, so it is drawn taller to look the same size. */}
-      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-8 min-[360px]:h-[42px] md:h-[50px]")} />
+      <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}-sm.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-8 min-[360px]:h-[42px] md:h-[50px]")} />
     </Link>
   );
 
@@ -241,7 +241,7 @@ export function Header(p: Props) {
           <button type="button" className="absolute inset-0 bg-navy/50 backdrop-blur-[2px]" aria-label={p.labels.close} onClick={closeDrawer} tabIndex={-1} />
           <div ref={drawerRef} className="absolute inset-y-0 right-0 flex w-[min(92vw,380px)] flex-col overflow-y-auto bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-lavender px-4 py-3">
-              <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hindi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className={p.lang === "hi" ? "h-[52px] w-auto" : "h-10 w-auto"} />
+              <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hindi-sm.webp" : "/media/brand/pankaj-ent-logo-sm.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className={p.lang === "hi" ? "h-[52px] w-auto" : "h-10 w-auto"} />
               <button type="button" onClick={closeDrawer} className="grid size-11 place-items-center rounded-full bg-page text-navy" aria-label={p.labels.close}><X className="size-6" /></button>
             </div>
             <nav aria-label="Mobile" className="flex-1 px-2 py-2">

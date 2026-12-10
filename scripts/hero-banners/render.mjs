@@ -3,8 +3,8 @@
 //                                         the hospital building on the right behind a curved edge
 //   mobile-en / mobile-hi  (1086×1448)  — text panel on top, wave, the building below
 // The building photograph (building.webp, supplied by the hospital) is always shown whole: it is scaled to fit and the
-// curved edge stops short of the building. The English name pill and headline are the designer's own lettering
-// (title-en.png, headline-en.png). Hindi is set in Noto Sans Devanagari. The rendered positions of the two buttons are
+// curved edge stops short of the building. The English name pill is the designer's own lettering (title-en.png); the
+// headline is the client-approved heading (Dec 2026), set in Poppins (English) and Noto Sans Devanagari (Hindi). The rendered positions of the two buttons are
 // measured and written to src/content/hero-banners.json, so the clickable links sit exactly over the painted buttons.
 //   node scripts/hero-banners/render.mjs
 import fs from "node:fs";
@@ -20,10 +20,10 @@ const url = (f) => pathToFileURL(path.join(HERE, f)).href;
 
 const T = {
   en: { book: "Book Appointment", explore: "Explore Specialities", font: "'Poppins'" },
-  hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["आलमबाग, लखनऊ में", "समर्पित ईएनटी अस्पताल"], book: "अपॉइंटमेंट बुक करें", explore: "विभाग देखें", font: "'Noto Sans Devanagari','Poppins'" },
+  hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["बेहतर सुनना।", "आसान साँस।", "स्वस्थ जीवन।"], book: "अपॉइंटमेंट बुक करें", explore: "विभाग देखें", font: "'Noto Sans Devanagari','Poppins'" },
 };
 const EN_TITLE = "Pankaj Ear, Nose &amp; Throat Hospital";
-const EN_H1 = ["Dedicated ENT Hospital", "in Alambagh, Lucknow"];
+const EN_H1 = ["Better Hearing.", "Easier Breathing.", "Healthier Living."];
 
 // Desktop: the 4:3 photograph at full banner height takes the right 1067px; the panel and its text use the rest.
 const PHOTO_W = 1067, MID = 406;
@@ -55,8 +55,8 @@ const LINE = "M912 0C884 100 860 190 857 320C854 480 855 660 855 800";
 function desktopHtml(t, hi) {
   const title = hi ? `<div class="pill" style="height:112px;padding:0 40px;font-size:47px;font-weight:700">${t.pill}</div>`
     : `<img src="${url("title-en.png")}" alt="${EN_TITLE}" style="width:736px;filter:drop-shadow(0 10px 10px rgba(16,64,58,.32))">`;
-  const headline = hi ? `<div><div class="h" style="font-size:57px">${t.h1.join("<br>")}</div><div class="rule" style="width:180px;margin-top:14px"></div></div>`
-    : `<img src="${url("headline-en.png")}" alt="${EN_H1.join(" ")}" style="width:535px">`;
+  const lines = hi ? t.h1 : EN_H1;
+  const headline = `<div style="text-align:center"><div class="h" style="font-size:${hi ? 56 : 54}px;line-height:1.18">${lines.join("<br>")}</div><div class="rule" style="width:180px;margin:16px auto 0"></div></div>`;
   const at = (top) => `position:absolute;left:${MID}px;top:${top}px;transform:translateX(-50%);white-space:nowrap`;
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
 body{width:1920px;height:800px;font-family:${t.font},sans-serif}
@@ -79,9 +79,9 @@ body{width:1920px;height:800px;font-family:${t.font},sans-serif}
  </g>
  <g fill="#b9dbf8"><rect x="737" y="30" width="28" height="100" rx="4"/><rect x="701" y="66" width="100" height="28" rx="4"/></g>
 </svg>
-<div style="${at(156)}">${title}</div>
-<div style="${at(321)}">${headline}</div>
-<div style="${at(494)}">${buttons(t)}</div></body></html>`;
+<div style="${at(118)}">${title}</div>
+<div style="${at(262)}">${headline}</div>
+<div style="${at(530)}">${buttons(t)}</div></body></html>`;
 }
 
 function mobileHtml(t, hi) {
@@ -95,11 +95,11 @@ body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#
 .plus:before,.plus:after{content:"";position:absolute;background:#bcd8f6;border-radius:4px}
 .plus:before{left:30px;top:0;width:30px;height:90px}.plus:after{left:0;top:30px;width:90px;height:30px}
 .wave{position:absolute;left:0;top:${MH - PH - 40}px;width:${MW}px;height:${WAVE}px}
-.col{position:absolute;left:0;right:0;top:62px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.col{position:absolute;left:0;right:0;top:44px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pill{position:relative}
-.h{position:relative;margin-top:28px;font-size:54px}
-.rule{position:relative;margin-top:20px;width:200px}
-.btns{position:relative;margin-top:34px;gap:18px;align-items:center}
+.h{position:relative;margin-top:24px;font-size:52px;line-height:1.14}
+.rule{position:relative;margin-top:16px;width:200px}
+.btns{position:relative;margin-top:26px;gap:16px;align-items:center}
 /* Mobile: each button is one wide pill with the arrow circle inside (bigger tap target, cleaner on phones). */
 .btn{width:780px;height:92px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
 .solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #0e176a;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}

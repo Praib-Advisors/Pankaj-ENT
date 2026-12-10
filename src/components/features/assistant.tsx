@@ -48,7 +48,7 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="assistant-panel"
           className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
             open ? "w-11 md:w-[54px]" : "animate-ai-float gap-1.5 px-3 md:gap-2 md:px-4")}
-          aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ईएनटी एआई सहायक खोलें" : "Open ENT AI Assistant")}>
+          aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ENT AI सहायक खोलें" : "ENT AI Assistant (open)")}>
           {open ? <X className="size-6" /> : (
             <>
               {/* soft pulse ring and a light sweep, so the launcher reads as "live" without being distracting */}

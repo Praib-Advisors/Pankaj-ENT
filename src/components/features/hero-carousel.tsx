@@ -52,8 +52,10 @@ export function HeroCarousel({ children, labels }: { children: React.ReactNode; 
           <button type="button" onClick={() => api?.scrollPrev()} className="grid size-10 place-items-center rounded-full bg-white text-navy shadow-sm ring-1 ring-lavender hover:bg-page" aria-label={labels.prev}><ChevronLeft className="size-5" /></button>
           <div className="flex items-center gap-1.5 px-1" role="tablist" aria-label={labels.region}>
             {slides.map((_, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`${labels.slide} ${i + 1}`} onClick={() => api?.scrollTo(i)}
-                className={cn("h-2.5 rounded-full transition-all", i === index ? "w-7 bg-[#075CCB]" : "w-2.5 bg-lavender-2 hover:bg-blue-2")} />
+              // 24px tap target (WCAG 2.5.8) around the small visible dot.
+              <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`${labels.slide} ${i + 1}`} onClick={() => api?.scrollTo(i)} className="group grid h-6 min-w-6 place-items-center">
+                <span aria-hidden className={cn("block h-2.5 rounded-full transition-all", i === index ? "w-7 bg-[#075CCB]" : "w-2.5 bg-lavender-2 group-hover:bg-blue-2")} />
+              </button>
             ))}
           </div>
           <button type="button" onClick={() => api?.scrollNext()} className="grid size-10 place-items-center rounded-full bg-white text-navy shadow-sm ring-1 ring-lavender hover:bg-page" aria-label={labels.next}><ChevronRight className="size-5" /></button>

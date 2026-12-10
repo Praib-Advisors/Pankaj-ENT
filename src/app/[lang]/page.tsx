@@ -48,8 +48,8 @@ function heroBanner(lang: Lang, h: (p: string) => string) {
   ];
   return {
     src: d.src, width: d.width, height: d.height, links: links(d),
-    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल — आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल।"
-      : "Pankaj Ear, Nose & Throat Hospital, dedicated ENT hospital in Alambagh, Lucknow.",
+    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल, आलमबाग, लखनऊ का भवन — बेहतर सुनना। आसान साँस। स्वस्थ जीवन।"
+      : "Pankaj Ear, Nose & Throat Hospital building in Alambagh, Lucknow — Better Hearing. Easier Breathing. Healthier Living.",
     mobile: { src: m.src, width: m.width, height: m.height, links: links(m) },
   };
 }
@@ -126,7 +126,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     [hi ? "OAE जाँच" : "OAE Testing", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
     [hi ? "हियरिंग एड प्रोग्रामिंग" : "Hearing Aid Programming", svc("hearing-aids", "/specialities/ear-hearing-balance/")],
     [hi ? "लेज़र सर्जरी" : "Laser Surgery", svc("laser-surgery-in-lucknow", "/specialities/throat-voice-speech/")],
-    [hi ? "खर्राटे एवं स्लीप एप्निया जाँच" : "Snoring & Sleep Apnea Evaluation", svc("snoring-sleep-apnea-treatment-in-lucknow", "/specialities/nose-sinus/")],
+    [hi ? "खर्राटे एवं स्लीप एपनिया जाँच" : "Snoring & Sleep Apnea Evaluation", svc("snoring-sleep-apnea-treatment-in-lucknow", "/specialities/nose-sinus/")],
     [hi ? "बच्चों की ईएनटी देखभाल" : "Pediatric ENT Care", svc("paediatric-ent-in-lucknow", "/specialities/")],
     [hi ? "ईएनटी जाँच एवं उपचार" : "ENT Diagnostic Tests & Treatments", h("/ent-diagnostic-services/")],
   ] as const;
@@ -147,11 +147,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 04 — Hero: copy and appointment button left, hospital photograph right (stacked on phones) */}
       {hero && (
-        <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={pick(hero, "title", lang)} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
+        <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null}
           banner={heroBanner(lang, h)}
-          titleIsH1={false}
           team={{
             title: hi ? ["अनुभवी चिकित्सक एवं", "समर्पित चिकित्सा टीम"] : ["Experienced Doctors &", "Dedicated Team"],
             description: hi ? "विशेषज्ञता, विश्वास और व्यक्तिगत उपचार के साथ कान, नाक एवं गले की संवेदनशील चिकित्सा सेवा के लिए समर्पित।" : "Committed to compassionate ENT care with expertise, trust and personalised treatment.",
@@ -180,8 +179,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-teal-strong">{hi ? "उन्नत ईएनटी देखभाल। विश्वसनीय विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
-              <h1 id="hl-title" className="mt-2 text-balance text-[clamp(1.8rem,1.3rem+1.8vw,2.6rem)] font-semibold leading-tight text-ink">{hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."}</h1>
-              <p className="mt-4 text-[16.5px] font-medium text-navy">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है।" : "Welcome to Pankaj ENT Hospital, Lucknow."}</p>
+              <h2 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h2>
               <p className="mt-3 text-[15.5px] leading-7">{hi ? "हम अनुभवी चिकित्सा पेशेवरों, उपयुक्त जाँच सुविधाओं और मरीज़-केंद्रित उपचार के माध्यम से कान, नाक और गले की संपूर्ण देखभाल प्रदान करने के लिए प्रतिबद्ध हैं।" : "We are committed to providing comprehensive ear, nose and throat care through experienced medical professionals, appropriate diagnostic facilities and patient-focused treatment."}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <SplitButton href={h("/book-appointment/?from=home")}>{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</SplitButton>
@@ -331,7 +329,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="container-x mt-10 md:mt-28" aria-labelledby="film-title">
         <SectionHeading id="film-title" title={hi ? "पंकज ईएनटी अस्पताल की एक झलक" : "A Glimpse of Pankaj ENT Hospital"} body={hi ? "हमारे अस्पताल, उपकरणों और डॉ. पंकज श्रीवास्तव की टीम को देखें।" : "See our hospital, our equipment and Dr. Pankaj Srivastava's team at work."} />
         <div className="reveal mx-auto mt-10 max-w-[960px]">
-          <ScrollVideo src="/media/video/pankaj-ent-hospital-tour.mp4" poster="/media/pankaj-ent-tour-poster.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
+          <ScrollVideo src="/media/video/pankaj-ent-hospital-tour.mp4" poster="/media/pankaj-ent-tour-poster-sm.webp" title={hi ? "पंकज ईएनटी अस्पताल — परिचय वीडियो" : "Pankaj ENT Hospital — introduction video"} soundLabel={hi ? "आवाज़ चालू करें" : "Tap for sound"} />
         </div>
       </section>
 

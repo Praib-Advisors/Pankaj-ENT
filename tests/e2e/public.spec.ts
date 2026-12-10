@@ -187,7 +187,9 @@ test.describe("interactive features", () => {
   });
   test("hearing questionnaire gives no score and keeps audio screening disabled", async ({ page }) => {
     await page.goto("/hearing-check/");
-    for (let i = 0; i < 8; i++) await page.getByRole("group").nth(i).getByText("Yes").click();
+    // Scoped to the page content: the header's language switch is also a "group".
+    const questions = page.getByRole("main").getByRole("group");
+    for (let i = 0; i < 8; i++) await questions.nth(i).getByText("Yes").click();
     await page.getByRole("button", { name: "See guidance" }).click();
     await expect(page.getByRole("heading", { name: /professional hearing test/ })).toBeVisible();
     await expect(page.getByText(/score|%|\/\s?\d+/i)).toHaveCount(0);
@@ -254,11 +256,13 @@ test.describe("appointment booking (end to end)", () => {
     await expect(page.getByText(/Ayushman Card Accepted/).first()).toBeVisible();
   });
   test("patient portal is honest when OTP provider is not configured", async ({ page }) => {
+    // The portal signs in with mobile/email and password. The SMS-code option (flag patient_sms_otp) stays hidden
+    // until an SMS provider is approved, so patients are never offered a code that cannot be sent.
     await page.goto("/portal/");
-    await page.getByLabel(/Mobile number/).fill("9876543210");
-    await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByText(/Sign-in by mobile code is not available yet/)).toBeVisible();
+    await expect(page).toHaveURL(/\/portal\/login\//);
+    await expect(page.getByRole("button", { name: "Log in" }).first()).toBeVisible();
+    await expect(page.getByText("SMS code", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Send code" })).toHaveCount(0);
   });
 });
 
