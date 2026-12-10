@@ -2,9 +2,14 @@ import Image from "next/image";
 import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, Phone, MapPin, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Siren, Microscope, ScanEye, MessagesSquare, Zap, BadgeCheck, ClipboardList, Users } from "lucide-react";
+import { ArrowRight, Check, Phone, MapPin, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Siren, Microscope, ScanEye, MessagesSquare, BadgeCheck, ClipboardList, Users, CalendarCheck, Ear, Wind, Flower2, MicVocal, Activity, Baby, ShieldPlus, Stethoscope, HeartHandshake } from "lucide-react";
+import { ToothIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
+import { GoogleReviews } from "@/components/features/google-reviews";
+import { googleReviewLinks } from "@/content/google-reviews";
+import { getEnv } from "@/lib/server/db";
 import { getDict, href, pick, type Lang } from "@/i18n/dictionaries";
 import { getDb } from "@/lib/server/db";
+import { whatsappUrl } from "@/lib/appointments";
 import { getSettings } from "@/lib/server/context";
 import * as C from "@/lib/server/content";
 import { HomeHero } from "@/components/site/home-hero";
@@ -12,7 +17,7 @@ import { SpecialityExplorer } from "@/components/features/speciality-explorer";
 import { ClickVideo } from "@/components/features/click-video";
 import { ScrollVideo } from "@/components/features/scroll-video";
 import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
-import { Icon, DISC_TONES } from "@/components/ui/icon";
+import { DISC_TONES } from "@/components/ui/icon";
 import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { accreditationIsDisplayable } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
@@ -23,9 +28,9 @@ import HERO_BANNERS from "@/content/hero-banners.json";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
   return pageMetadata({
-    lang, path: "/",
-    title: lang === "hi" ? "पंकज ईएनटी अस्पताल, आलमबाग, लखनऊ" : "Pankaj ENT Hospital, Alambagh, Lucknow | Ear, Nose & Throat Care",
-    description: lang === "hi" ? "कान, नाक, गला व सिर-गर्दन की देखभाल, ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी और ऑनलाइन अपॉइंटमेंट अनुरोध।" : "Dedicated ENT hospital in Singar Nagar, Alambagh, Lucknow: ear, nose, throat and head & neck care, audiology, speech therapy, endoscopy and online appointment requests.",
+    lang, path: "/", absolute: true,
+    title: lang === "hi" ? "पंकज ईएनटी अस्पताल लखनऊ | ईएनटी विशेषज्ञ एवं अस्पताल" : "Pankaj ENT Hospital Lucknow | ENT Specialist & Hospital",
+    description: lang === "hi" ? "लखनऊ में ईएनटी देखभाल चाहिए? पंकज ईएनटी अस्पताल कान, नाक और गले की समस्याओं के लिए विशेषज्ञ परामर्श, जाँच और उपचार प्रदान करता है।" : "Looking for ENT care in Lucknow? Pankaj ENT Hospital provides specialized consultation, diagnosis and treatment for ear, nose and throat conditions.",
     image: "/media/photo-exterior.webp",
   });
 }
@@ -58,9 +63,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const h = (p: string) => href(lang, p);
   const db = await getDb();
   const s = await getSettings();
-  const [banners, specialities, treatments, doctors, schedules, facilities, equipment, faqs, insurers, articles, testimonials] = await Promise.all([
+  const env = await getEnv();
+  const [banners, specialities, treatments, doctors, schedules, facilities, faqs, insurers, articles, testimonials] = await Promise.all([
     C.getBanners(db), C.getSpecialities(db), C.getPublishedTreatments(db), C.getDoctors(db), C.getDoctorSchedules(db),
-    C.getFacilities(db), C.getEquipment(db), C.getFaqs(db), C.getInsurers(db), C.getArticles(db),
+    C.getFacilities(db), C.getFaqs(db), C.getInsurers(db), C.getArticles(db),
     s.flags.testimonials_public ? C.getTestimonials(db) : Promise.resolve([]),
   ]);
   const hosp = s.hospital;
@@ -83,14 +89,51 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       : { icon: Siren, title: hi ? "आपातकालीन मार्गदर्शन" : "Emergency guidance", href: h("/patient-information/#emergency") },
   ];
 
+  // "Why Choose Us?" points approved in the Dec 2026 brief; each line states only what the hospital documents.
   const why = [
-    { icon: Hospital, title: hi ? "ईएनटी पर केंद्रित अस्पताल" : "ENT-focused hospital", text: hi ? "कान, नाक, गला एवं सिर-गर्दन की देखभाल एक ही स्थान पर।" : "Ear, nose, throat and head & neck care in one dedicated facility." },
-    { icon: AudioLines, title: hi ? "इन-हाउस ऑडियोलॉजी" : "In-house audiology", text: hi ? "PTA, इम्पीडेंस, फ्री-फ़ील्ड, OAE एवं BERA, नवजात श्रवण जाँच सहित।" : "PTA, impedance, free-field audiometry, OAE and BERA, including newborn hearing assessment." },
-    { icon: MessagesSquare, title: hi ? "स्पीच थेरेपी एवं AVT" : "Speech therapy & AVT", text: hi ? "स्पीच थेरेपिस्ट और ऑडिटरी वर्बल ट्रेनर।" : "A speech therapist and an auditory verbal trainer on the team." },
-    { icon: ScanEye, title: hi ? "एंडोस्कोपी एवं स्ट्रोबोस्कोपी" : "Endoscopy & stroboscopy", text: hi ? "HD कैमरा एंडोस्कोपी और स्वर मूल्यांकन।" : "HD camera endoscopy and voice evaluation with stroboscopy." },
-    { icon: Microscope, title: hi ? "ऑपरेटिंग माइक्रोस्कोप" : "Operating microscopes", text: hi ? "सूक्ष्म कान एवं स्वरयंत्र सर्जरी हेतु।" : "For microscopic ear and laryngeal surgery." },
-    { icon: Zap, title: hi ? "CO₂ लेज़र एवं कोब्लेशन" : "CO₂ laser & coblation", text: hi ? "चुनिंदा गले व नाक की प्रक्रियाओं हेतु।" : "Available for selected throat and nasal procedures." },
+    { icon: Hospital, title: hi ? "समर्पित ईएनटी विशेषज्ञ देखभाल" : "Dedicated ENT specialty care", text: hi ? "कान, नाक, गला एवं सिर-गर्दन की समस्याओं पर केंद्रित अस्पताल।" : "A hospital focused on ear, nose, throat and head & neck conditions." },
+    { icon: Stethoscope, title: hi ? "मरीज़-केंद्रित परामर्श" : "Patient-focused consultations", text: hi ? "आपकी बात सुनना और ध्यान से जाँच करना।" : "Time to listen to your concerns and examine you carefully." },
+    { icon: ScanEye, title: hi ? "उपयुक्त जाँच सुविधाएँ" : "Appropriate diagnostic facilities", text: hi ? "इन-हाउस ऑडियोमेट्री, OAE, इम्पीडेंस जाँच और HD एंडोस्कोपी।" : "In-house audiometry, OAE, impedance testing and HD endoscopy." },
+    { icon: Microscope, title: hi ? "व्यापक उपचार विकल्प" : "Comprehensive treatment options", text: hi ? "दवा व सर्जरी द्वारा उपचार — ऑपरेटिंग माइक्रोस्कोप, एंडोस्कोपिक सिस्टम और लेज़र के साथ।" : "Medical and surgical care, with operating microscopes, endoscopic systems and laser." },
+    { icon: ClipboardList, title: hi ? "उपचार योजना की स्पष्ट जानकारी" : "Clear explanation of treatment plans", text: hi ? "निदान, विकल्प और अगले कदम सरल भाषा में।" : "Your diagnosis, options and next steps explained in plain language." },
+    { icon: CalendarCheck, title: hi ? "आसान अपॉइंटमेंट सहायता" : "Convenient appointment assistance", text: hi ? "ऑनलाइन अनुरोध, फ़ोन या व्हाट्सऐप से।" : "Request online, call us or message us on WhatsApp." },
   ];
+
+  // "Our Specialties" (Dec 2026 brief), each linked to the existing page that covers it.
+  const svc = (slug: string, fallback: string) => (svcMap[slug] ? svcMap[slug]!.href : h(fallback));
+  const specialtiesList = [
+    { icon: Ear, label: hi ? "कान के रोग एवं श्रवण विकार" : "Ear diseases and hearing disorders", href: h("/specialities/ear-hearing-balance/") },
+    { icon: AudioLines, label: hi ? "कम सुनना एवं श्रवण जाँच" : "Hearing loss and hearing assessment", href: svc("audiometry-in-lucknow", "/specialities/ear-hearing-balance/") },
+    { icon: Wind, label: hi ? "साइनसाइटिस एवं नाक के विकार" : "Sinusitis and nasal disorders", href: svc("sinus-surgery-in-lucknow", "/specialities/nose-sinus/") },
+    { icon: Flower2, label: hi ? "नाक की एलर्जी एवं नाक बंद होना" : "Nasal allergy and nasal obstruction", href: svc("allergy-clinic", "/specialities/nose-sinus/") },
+    { icon: MicVocal, label: hi ? "टॉन्सिल एवं गले के विकार" : "Tonsils and throat disorders", href: svc("throat-surgery-in-lucknow", "/specialities/throat-voice-speech/") },
+    { icon: Activity, label: hi ? "चक्कर (वर्टिगो) एवं संतुलन विकार" : "Vertigo and balance disorders", href: svc("vertigo-clinic", "/specialities/ear-hearing-balance/") },
+    { icon: Baby, label: hi ? "बच्चों के ईएनटी रोग" : "Pediatric ENT conditions", href: svc("paediatric-ent-in-lucknow", "/specialities/") },
+    { icon: ShieldPlus, label: hi ? "सिर एवं गर्दन के विकार" : "Head and neck disorders", href: h("/specialities/head-neck/") },
+    { icon: Hospital, label: hi ? "ईएनटी सर्जिकल प्रक्रियाएँ" : "ENT surgical procedures", href: h("/specialities/") },
+    { icon: ToothIcon, label: hi ? "दंत चिकित्सा" : "Dental Care", href: h("/dental-care/") },
+  ];
+
+  // "Medical Facilities" from the brief that the hospital's own pages document. Items not yet confirmed (hearing-aid
+  // trial, ear and nose piercing, an in-house sleep lab, ear CT) are listed in docs/website-update-dec-2026.md instead.
+  const facilityList = [
+    [hi ? "कान एवं श्रवण देखभाल" : "Ear and Hearing Care", h("/specialities/ear-hearing-balance/")],
+    [hi ? "वर्टिगो क्लिनिक" : "Vertigo Clinic", svc("vertigo-clinic", "/facilities-diagnostics/#vertigo-clinic")],
+    [hi ? "एंडोस्कोपी" : "Endoscopy", svc("endoscopy", "/facilities-diagnostics/#endoscopy")],
+    [hi ? "सायलेंडोस्कोपी" : "Sialendoscopy", svc("sialendoscopy-in-lucknow", "/specialities/head-neck/")],
+    [hi ? "ऑडियोमेट्री" : "Audiometry", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
+    [hi ? "इम्पीडेंस ऑडियोमेट्री" : "Impedance Audiometry", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
+    [hi ? "OAE जाँच" : "OAE Testing", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
+    [hi ? "हियरिंग एड प्रोग्रामिंग" : "Hearing Aid Programming", svc("hearing-aids", "/specialities/ear-hearing-balance/")],
+    [hi ? "लेज़र सर्जरी" : "Laser Surgery", svc("laser-surgery-in-lucknow", "/specialities/throat-voice-speech/")],
+    [hi ? "खर्राटे एवं स्लीप एप्निया जाँच" : "Snoring & Sleep Apnea Evaluation", svc("snoring-sleep-apnea-treatment-in-lucknow", "/specialities/nose-sinus/")],
+    [hi ? "बच्चों की ईएनटी देखभाल" : "Pediatric ENT Care", svc("paediatric-ent-in-lucknow", "/specialities/")],
+    [hi ? "ईएनटी जाँच एवं उपचार" : "ENT Diagnostic Tests & Treatments", h("/ent-diagnostic-services/")],
+  ] as const;
+  const homeFaqs = [...faqs].sort((a, b) => a.sort_order - b.sort_order);
+  const reviewLinks = googleReviewLinks(env.GOOGLE_PLACE_ID);
+  const wa = whatsappUrl(hosp.whatsapp, hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट बुक करना है।" : "Hello Pankaj ENT Hospital, I would like to book an appointment.");
+
 
 
   const explorer = specialities.map((sp) => ({
@@ -108,6 +151,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "निदेशक" : "Director"}` } : null}
           banner={heroBanner(lang, h)}
+          titleIsH1={false}
           team={{
             title: hi ? ["अनुभवी चिकित्सक एवं", "समर्पित चिकित्सा टीम"] : ["Experienced Doctors &", "Dedicated Team"],
             description: hi ? "विशेषज्ञता, विश्वास और व्यक्तिगत उपचार के साथ कान, नाक एवं गले की संवेदनशील चिकित्सा सेवा के लिए समर्पित।" : "Committed to compassionate ENT care with expertise, trust and personalised treatment.",
@@ -135,8 +179,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <div className="panel lavender-lines bg-lavender px-4 py-7 md:px-12 md:py-14">
           <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
-              <h2 id="hl-title" className="text-[clamp(1.8rem,1.3rem+1.8vw,2.6rem)] font-normal leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में विशेष ईएनटी देखभाल" : "Specialised ENT Care at Pankaj ENT Hospital, Lucknow"}</h2>
-              <p className="mt-5 text-[15.5px] leading-7">{hi ? "निदान, सर्जरी, श्रवण व स्पीच पुनर्वास, बीमा सहायता और मरीज़ मार्गदर्शन — एक ही अस्पताल में।" : "Diagnosis, surgery, hearing and speech rehabilitation, insurance assistance and patient guidance — within one hospital."}</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-teal-strong">{hi ? "उन्नत ईएनटी देखभाल। विश्वसनीय विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
+              <h1 id="hl-title" className="mt-2 text-balance text-[clamp(1.8rem,1.3rem+1.8vw,2.6rem)] font-semibold leading-tight text-ink">{hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."}</h1>
+              <p className="mt-4 text-[16.5px] font-medium text-navy">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है।" : "Welcome to Pankaj ENT Hospital, Lucknow."}</p>
+              <p className="mt-3 text-[15.5px] leading-7">{hi ? "हम अनुभवी चिकित्सा पेशेवरों, उपयुक्त जाँच सुविधाओं और मरीज़-केंद्रित उपचार के माध्यम से कान, नाक और गले की संपूर्ण देखभाल प्रदान करने के लिए प्रतिबद्ध हैं।" : "We are committed to providing comprehensive ear, nose and throat care through experienced medical professionals, appropriate diagnostic facilities and patient-focused treatment."}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <SplitButton href={h("/book-appointment/?from=home")}>{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</SplitButton>
+                <a href={`tel:${hosp.phone}`} className="btn-pill outline h-[50px]"><Phone className="size-4" aria-hidden />{t.cta.call}</a>
+              </div>
             </div>
             <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
               {highlights.map((x, i) => (
@@ -168,9 +218,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           </div>
           <div className="reveal relative z-10 bg-white p-5 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
             <span className="eyebrow">{t.home.aboutEyebrow}</span>
-            <h2 id="about-title" className="h-section">{t.home.aboutTitle}</h2>
-            <p className="lead mt-5">{t.home.aboutBody}</p>
-            <p className="mt-4 text-[15.5px] leading-7 max-md:hidden">{hi ? "हमारा उद्देश्य सटीक निदान, स्पष्ट संवाद और रोगी-केंद्रित देखभाल के साथ सुलभ, नैतिक एवं गुणवत्तापूर्ण ईएनटी देखभाल देना है।" : "Our mission is to provide accessible, ethical and high-quality ENT care under one roof, with accurate diagnosis, transparent communication and long-term patient relationships."}</p>
+            <h2 id="about-title" className="h-section">{hi ? "लखनऊ में ईएनटी देखभाल के लिए आपका विश्वसनीय अस्पताल" : "Your Trusted Destination for ENT Care in Lucknow"}</h2>
+            <p className="lead mt-5">{hi ? "पंकज ईएनटी अस्पताल कान, नाक और गले की समस्याओं के निदान और उपचार के लिए समर्पित है।" : "Pankaj ENT Hospital is dedicated to the diagnosis and treatment of ear, nose and throat conditions."}</p>
+            <p className="mt-4 text-[15.5px] leading-7">{hi ? "हमारा ध्यान गुणवत्तापूर्ण चिकित्सा देखभाल, स्पष्ट संवाद और हर आयु वर्ग के मरीज़ों के लिए व्यक्तिगत उपचार योजना पर है। सिंगार नगर, आलमबाग स्थित अस्पताल का नेतृत्व निदेशक डॉ. पंकज श्रीवास्तव करते हैं।" : "Our focus is on delivering quality medical care, clear communication and individualized treatment plans for patients of all age groups. The hospital in Singar Nagar, Alambagh is led by Director Dr. Pankaj Srivastava."}</p>
             <ul className="tick-list mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13.5px] font-medium text-ink md:mt-7 md:gap-x-6 md:gap-y-3 md:text-[15.5px]">
               {(hi ? ["ऑडियोलॉजी विभाग", "स्पीच थेरेपी", "एंडोस्कोपी यूनिट", "वर्टिगो क्लिनिक", "एलर्जी क्लिनिक", "मेडिकल स्टोर"] : ["Audiology department", "Speech therapy", "Endoscopy unit", "Vertigo clinic", "Allergy clinic", "Medical store"]).map((x) => <li key={x}>{x}</li>)}
             </ul>
@@ -184,26 +234,26 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 07 — ENT specialities */}
       <section className="container-x mt-10 md:mt-28" aria-labelledby="spec-title">
-        <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={t.home.specialitiesTitle} body={t.home.specialitiesBody} />
-        <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang], services: hi ? "सेवाएँ" : "services" }} />
-        <ul className="mt-7 grid grid-cols-4 gap-y-5 md:mt-12 md:flex md:flex-wrap md:justify-center md:gap-y-8">
-          {treatments.map((tr, i) => {
+        <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={hi ? "हमारी विशेषज्ञताएँ" : "Our Specialties"} body={t.home.specialitiesBody} />
+        <ul className="mx-auto mt-7 grid max-w-[1130px] grid-cols-2 gap-2.5 md:mt-10 md:grid-cols-3 md:gap-3 lg:grid-cols-5">
+          {specialtiesList.map((x, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;
             return (
-              <li key={tr.slug} className="reveal min-w-0 px-0.5 text-center md:basis-1/5 md:px-2 lg:basis-1/6" style={{ transitionDelay: `${(i % 6) * 50}ms` }}>
-                <Link href={h(`/${tr.slug}/`)} className="group inline-flex flex-col items-center gap-2 md:gap-3">
-                  <span className="icon-disc transition-transform group-hover:-translate-y-1 max-md:!size-[56px]" style={{ background: tone.bg, color: tone.fg }}><Icon name={tr.icon} className="size-7" /></span>
-                  <span className="text-[11.5px] font-medium leading-snug text-ink group-hover:text-navy md:text-[14.5px]">{pick(tr, "short_title", lang)}</span>
+              <li key={x.label} className="reveal" style={{ transitionDelay: `${(i % 5) * 50}ms` }}>
+                <Link href={x.href} className="group flex h-full items-center gap-3 rounded-[12px] bg-white p-3 text-[13px] font-medium leading-snug text-ink shadow-sm transition-shadow hover:shadow-[var(--shadow-card)] md:p-4 md:text-[14.5px]">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full md:size-11" style={{ background: tone.bg, color: tone.fg }}><x.icon className="size-5" /></span>
+                  <span className="group-hover:text-navy">{x.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
+        <SpecialityExplorer items={explorer} labels={{ viewAll: hi ? "सभी विभाग" : "All departments & services", kinds: KIND_LABEL[lang], services: hi ? "सेवाएँ" : "services" }} />
       </section>
 
       {/* Why choose — IMCH care-orbit composition */}
       <section className="container-x relative mt-10 md:mt-28" aria-labelledby="why-title">
-        <SectionHeading id="why-title" eyebrow={hi ? "पंकज ईएनटी क्यों?" : "Why Pankaj ENT Hospital?"} title={hi ? "एक ही छत के नीचे संपूर्ण ईएनटी देखभाल" : "Complete ENT Care Under One Roof"} body={hi ? "अस्पताल की वेबसाइट और सुविधा सूची में दर्ज सेवाएँ एवं उपकरण।" : "Services and equipment documented by the hospital — explained plainly, without exaggerated claims."} />
+        <SectionHeading id="why-title" eyebrow={hi ? "पंकज ईएनटी अस्पताल" : "Pankaj ENT Hospital"} title={hi ? "हमें क्यों चुनें?" : "Why Choose Us?"} body={hi ? "अस्पताल की वेबसाइट और सुविधा सूची में दर्ज सेवाएँ एवं उपकरण।" : "Services and equipment documented by the hospital — explained plainly, without exaggerated claims."} />
         <div className="mt-7 grid grid-cols-2 gap-2.5 md:mt-14 lg:grid-cols-[1fr_380px_1fr] lg:items-center lg:gap-10">
           {[why.slice(0, 3), why.slice(3)].map((col, ci) => (
             <ul key={ci} className={`max-lg:contents lg:space-y-10 ${ci === 0 ? "lg:order-1 lg:text-right" : "lg:order-3"}`}>
@@ -242,8 +292,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             ))}
           </div>
           <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 md:mt-10 md:gap-x-8 md:gap-y-3 lg:grid-cols-4">
-            {equipment.map((e) => (
-              <li key={e.slug}><Link href={h(`/facilities-diagnostics/#${e.slug}`)} className="flex items-start gap-1.5 text-[12.5px] leading-5 text-ink hover:text-navy md:gap-2.5 md:text-[15px] md:leading-6"><Check className="mt-0.5 size-3.5 md:mt-1 md:size-4 shrink-0 text-teal-strong" aria-hidden /><span>{e.name}{e.manufacturer ? <span className="text-body max-md:hidden"> · {e.manufacturer}</span> : null}</span></Link></li>
+            {facilityList.map(([label, link]) => (
+              <li key={label}><Link href={link} className="flex items-start gap-1.5 text-[12.5px] leading-5 text-ink hover:text-navy md:gap-2.5 md:text-[15px] md:leading-6"><Check className="mt-0.5 size-3.5 shrink-0 text-teal-strong md:mt-1 md:size-4" aria-hidden /><span>{label}</span></Link></li>
             ))}
           </ul>
         </div>
@@ -253,7 +303,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {director && (
         <section className="container-x mt-10 md:mt-28" aria-labelledby="doc-title">
           <div className="panel overflow-clip bg-gradient-to-br from-[#e6f7f5] via-[#f4fbfb] to-[#e9ecff] px-3 py-10 md:px-8 md:py-12">
-            <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={t.home.doctorsTitle} />
+            <SectionHeading id="doc-title" eyebrow={t.home.doctorsEyebrow} title={hi ? "अनुभवी ईएनटी विशेषज्ञ" : doctors.length > 1 ? "Experienced ENT Specialists" : "Experienced ENT Specialist"} />
             <div className="mx-auto mt-8 grid max-w-[1120px] overflow-clip rounded-[22px] bg-white shadow-[0_30px_70px_-35px_rgb(25_34_115/0.4)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               {/* The photograph is 442×580: keeping close to that shape avoids cropping and enlargement. */}
               <div className="sticky top-3 mx-auto aspect-[4/5] w-full max-w-[440px] self-start bg-[#eef6f6] lg:relative lg:top-auto lg:aspect-auto lg:h-full lg:max-w-none lg:self-stretch">
@@ -343,6 +393,13 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <AyushmanBanner lang={lang} headingId="ayushman-title" phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
       </section>
 
+      {/* Google reviews: Places API selection when enabled and configured, otherwise links to the Google listing */}
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="reviews-title">
+        <SectionHeading id="reviews-title" eyebrow={hi ? "मरीज़ों की समीक्षाएँ" : "Patient Reviews"} title={hi ? "गूगल पर मरीज़ क्या कहते हैं" : "What Patients Say on Google"} />
+        <div className="mt-8"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} /></div>
+        <p className="mt-4 text-center"><Link href={h("/patient-testimonials/")} className="inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{hi ? "समीक्षाएँ एवं अनुभव पेज" : "Reviews & testimonials page"}<ArrowRight className="size-4" aria-hidden /></Link></p>
+      </section>
+
       {/* 16 — Testimonials: only consented, published entries and only when enabled (NMC guideline review required) */}
       {testimonials.length > 0 && (
         <section className="container-x mt-10 md:mt-28" aria-labelledby="tst-title">
@@ -350,6 +407,25 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <ul className="m-slide mt-10 grid gap-5 md:grid-cols-3">{testimonials.map((x) => <li key={x.id} className="card p-6"><p className="text-[15.5px] leading-7">{x.body}</p><p className="mt-4 font-semibold text-ink">{x.display_name}</p></li>)}</ul>
         </section>
       )}
+
+      {/* Patient information (Dec 2026 brief) */}
+      <section className="container-x mt-10 md:mt-28" aria-labelledby="pi-title">
+        <div className="panel flex flex-col gap-6 bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-5 py-8 md:px-12 md:py-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex gap-5">
+            <span className="hidden size-16 shrink-0 place-items-center rounded-full bg-white text-teal-strong shadow-sm sm:grid"><HeartHandshake className="size-8" aria-hidden /></span>
+            <div className="max-w-2xl">
+              <span className="eyebrow">{t.nav.patientInfo}</span>
+              <h2 id="pi-title" className="h-section">{hi ? "आपका स्वास्थ्य। हमारी प्राथमिकता।" : "Your Health. Our Priority."}</h2>
+              <p className="lead mt-4">{hi ? "हमारा मानना है कि हर मरीज़ ध्यान, सम्मान और स्पष्ट चिकित्सा मार्गदर्शन का हक़दार है।" : "We believe every patient deserves attention, respect and clear medical guidance."}</p>
+              <p className="mt-3 text-[15.5px] leading-7">{hi ? "हमारी टीम का प्रयास है कि अस्पताल आना आपके लिए आरामदायक, जानकारीपूर्ण और सुविधाजनक हो।" : "Our team aims to make your hospital visit comfortable, informative and convenient."}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <SplitButton href={h("/patient-information/")}>{t.nav.patientInfo}</SplitButton>
+            <SplitButton href={h("/book-appointment/?from=home")} variant="outline">{t.cta.book}</SplitButton>
+          </div>
+        </div>
+      </section>
 
       {/* 17 — Health awareness & FAQs */}
       <section className="container-x mt-10 md:mt-28" aria-labelledby="faq-title">
@@ -369,7 +445,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <div className="mt-6 flex flex-wrap gap-3"><SplitButton href={h("/health-education/")} variant="outline">{t.nav.healthEducation}</SplitButton></div>
           </div>
           <div className="space-y-3">
-            {faqs.slice(0, 7).map((f, i) => (
+            {homeFaqs.slice(0, 7).map((f, i) => (
               <details key={f.id} className={`${i > 3 ? "max-md:hidden " : ""}reveal group rounded-[12px] bg-white shadow-sm open:shadow-[var(--shadow-card)]`}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-[16.5px] font-semibold text-ink marker:hidden">{pick(f, "question", lang)}<span className="grid size-8 shrink-0 place-items-center rounded-full bg-page text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
                 <p className="px-5 pb-5 text-[15.5px] leading-7">{pick(f, "answer", lang)}</p>
@@ -385,12 +461,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] md:grid-cols-[1.1fr_1fr]">
           <div className="relative min-h-[210px] md:min-h-[260px]"><Image src={HOME_PHOTOS.contact} alt={hi ? "अस्पताल लॉबी का काँच का प्रवेश द्वार" : "Glass entrance doors leading into the hospital lobby"} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /></div>
           <div className="p-7 md:p-10">
-            <h2 id="contact-title" className="text-[28px] font-normal text-ink">{hi ? "हम तक पहुँचें" : "Visit or Contact Us"}</h2>
+            <h2 id="contact-title" className="text-[28px] font-normal text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ आएँ" : "Visit Pankaj ENT Hospital, Lucknow"}</h2>
             <p className="mt-3 text-[15.5px] leading-7">{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city}, ${hosp.state} ${hosp.pincode}`}</p>
             <p className="mt-3 rounded-[10px] border border-lavender-2 bg-page p-3 text-[14px] text-ink">{hi ? s.emergency.hi : s.emergency.en}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={hosp.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-pill primary"><MapPin className="size-4" aria-hidden />{t.cta.directions}</a>
+              <Link href={h("/book-appointment/?from=home")} className="btn-pill outline"><CalendarCheck className="size-4" aria-hidden />{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</Link>
               <a href={`tel:${hosp.phone}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{t.cta.call}</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-pill outline"><WhatsAppIcon className="size-4" />WhatsApp</a>
               <Link href={h("/contact-us/")} className="btn-pill outline">{t.cta.contact}</Link>
             </div>
           </div>

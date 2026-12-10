@@ -108,7 +108,8 @@ function presets(lang: Lang, c?: Contact) {
         { label: L("Card verified at the hospital", "अस्पताल में कार्ड सत्यापन"), icon: <BadgeCheck /> },
       ],
       actions: [
-        ...call(undefined, "light"),
+        book,
+        ...call(L("Call Now", "अभी कॉल करें"), "outline"),
         ...(c ? [{ label: "WhatsApp", href: `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(L("Hello, I have an Ayushman Bharat card and would like ENT treatment at Pankaj ENT Hospital.", "नमस्ते, मेरे पास आयुष्मान भारत कार्ड है और मैं पंकज ईएनटी अस्पताल में ईएनटी उपचार कराना चाहता/चाहती हूँ।"))}`, icon: <WhatsAppIcon />, tone: "whatsapp" as const }] : []),
         outline(L("Send enquiry", "पूछताछ भेजें"), "#ayushman-enquiry", <Mail aria-hidden />),
       ],
@@ -184,7 +185,8 @@ function presets(lang: Lang, c?: Contact) {
         { label: L("Languages: Hindi & English", "भाषाएँ: हिन्दी व अंग्रेज़ी"), icon: <Languages /> },
       ],
       actions: [
-        ...call(undefined, "light"),
+        book,
+        ...call(L("Call Now", "अभी कॉल करें"), "outline"),
         ...(c ? [{ label: "WhatsApp", href: `https://wa.me/${c.whatsapp}`, icon: <WhatsAppIcon />, tone: "whatsapp" as const }, { label: L("Directions", "रास्ता देखें"), href: c.mapUrl, icon: <MapPin aria-hidden />, tone: "outline" as const }] : []),
       ],
     },

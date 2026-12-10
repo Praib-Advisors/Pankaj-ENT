@@ -54,7 +54,7 @@ const en = {
     required: "Required", optional: "Optional", search: "Search", noResults: "No results found.", loading: "Loading…", error: "Something went wrong. Please try again or call the hospital.",
     breadcrumbHome: "Home", hindiNotice: "",
   },
-  footer: { quickLinks: "Quick Links", specialities: "Specialities", contact: "Contact", policies: "Policies", privacy: "Privacy Notice", terms: "Terms of Use", cancellation: "Appointment & Cancellation Policy", consent: "Patient Consent Information", rights: "All rights reserved." },
+  footer: { quickLinks: "Quick Links", specialities: "Our Services", contact: "Contact", policies: "Policies", privacy: "Privacy Notice", terms: "Terms of Use", cancellation: "Appointment & Cancellation Policy", consent: "Patient Consent Information", rights: "All rights reserved." },
   mobileBar: { home: "Home", call: "Call", whatsapp: "WhatsApp", book: "Book", directions: "Map" },
 };
 
@@ -109,7 +109,7 @@ const hi: Dict = {
     required: "आवश्यक", optional: "वैकल्पिक", search: "खोजें", noResults: "कोई परिणाम नहीं मिला।", loading: "लोड हो रहा है…", error: "कुछ गलत हो गया। कृपया दोबारा प्रयास करें या अस्पताल को कॉल करें।",
     breadcrumbHome: "होम", hindiNotice: "चिकित्सकीय विवरण अभी अंग्रेज़ी में है; हिन्दी अनुवाद अस्पताल की समीक्षा के बाद जोड़ा जाएगा।",
   },
-  footer: { quickLinks: "त्वरित लिंक", specialities: "विभाग", contact: "संपर्क", policies: "नीतियाँ", privacy: "गोपनीयता सूचना", terms: "उपयोग की शर्तें", cancellation: "अपॉइंटमेंट एवं रद्दीकरण नीति", consent: "मरीज़ सहमति जानकारी", rights: "सर्वाधिकार सुरक्षित।" },
+  footer: { quickLinks: "त्वरित लिंक", specialities: "हमारी सेवाएँ", contact: "संपर्क", policies: "नीतियाँ", privacy: "गोपनीयता सूचना", terms: "उपयोग की शर्तें", cancellation: "अपॉइंटमेंट एवं रद्दीकरण नीति", consent: "मरीज़ सहमति जानकारी", rights: "सर्वाधिकार सुरक्षित।" },
   mobileBar: { home: "होम", call: "कॉल", whatsapp: "व्हाट्सऐप", book: "बुक", directions: "मैप" },
 };
 

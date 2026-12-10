@@ -17,7 +17,7 @@ export function LegalPage({ lang, slug }: { lang: Lang; slug: string }) {
       <PageBanner {...pageBanner("legal", lang)} title={hi ? d.titleHi : d.title} crumbs={[{ label: t.common.breadcrumbHome, href: href(lang, "/") }, { label: hi ? d.titleHi : d.title }]} />
       <article className="container-x mt-12 max-w-3xl">
         <div className="card prose-ent p-6 md:p-10">
-          {d.sections.map((s) => <section key={s.h}><h2>{s.h}</h2>{s.p.map((p) => <p key={p}>{p}</p>)}</section>)}
+          {d.sections.map((s, i) => <section key={s.h ?? i}>{s.h && <h2>{s.h}</h2>}{s.p.map((p) => <p key={p}>{p}</p>)}</section>)}
         </div>
       </article>
     </>

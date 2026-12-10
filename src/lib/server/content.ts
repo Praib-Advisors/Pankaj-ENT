@@ -11,7 +11,7 @@ export interface DoctorProfile { education?: { degree: string; institution?: str
 export interface ScheduleRow { weekday: number; session: string; start_time: string; end_time: string; slot_minutes: number | null }
 export interface FacilityRow { id: string; slug: string; name: string; name_hi: string | null; category: string; summary: string; summary_hi: string | null; image: string | null }
 export interface EquipmentRow { id: string; slug: string; facility_id: string | null; name: string; manufacturer: string | null; description: string; used_for: string | null; image: string | null; source_note: string | null; hospital_confirmed: number }
-export interface FaqRow { id: string; category: string; treatment_id: string | null; question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string }
+export interface FaqRow { id: string; category: string; treatment_id: string | null; question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; sort_order: number }
 export interface InsurerRow { id: string; name: string; type: string; logo: string | null; cashless: string; notes: string | null }
 export interface MediaRow { id: string; url: string; alt: string; alt_hi: string | null; title: string | null; category: string; is_representative: number; video_url: string | null }
 export interface ArticleRow { id: string; slug: string; title: string; title_hi: string | null; category: string; excerpt: string; body_md: string; cover_image: string | null; author: string | null; clinical_reviewer: string | null; reviewed_at: string | null; published_at: string | null; updated_at: string; seo_title: string | null; seo_description: string | null }

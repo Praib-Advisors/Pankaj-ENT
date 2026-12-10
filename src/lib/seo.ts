@@ -16,7 +16,8 @@ export async function robotsForEnv(): Promise<Metadata["robots"]> {
   return env.APP_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false };
 }
 
-export async function pageMetadata(o: { lang: Lang; path: string; title: string; description: string; image?: string; noindex?: boolean }): Promise<Metadata> {
+/** `absolute`: use the title as given, without the " | Pankaj ENT Hospital" template (for titles that already name the hospital). */
+export async function pageMetadata(o: { lang: Lang; path: string; title: string; description: string; image?: string; noindex?: boolean; absolute?: boolean }): Promise<Metadata> {
   const base = await siteUrl();
   const enPath = o.path;
   const hiPath = o.path === "/" ? "/hi/" : `/hi${o.path}`;
@@ -31,7 +32,8 @@ export async function pageMetadata(o: { lang: Lang; path: string; title: string;
   const img = o.image?.startsWith("/media/") && /\.webp$/.test(o.image) ? o.image.replace(/^\/media\//, "/media/w1200/") : o.image;
   const canon = ov?.canonical || `${base}${canonical}`;
   return {
-    title: o.title,
+    // Titles that already name the hospital are used as they are, so the layout template does not repeat the name.
+    title: (o.absolute && !ov?.title) || /Pankaj ENT Hospital|पंकज ईएनटी अस्पताल/.test(o.title) ? { absolute: o.title } : o.title,
     description: o.description,
     alternates: { canonical: canon, languages: { "en-IN": `${base}${enPath}`, "hi-IN": `${base}${hiPath}`, "x-default": `${base}${enPath}` } },
     openGraph: { title: o.title, description: o.description, url: canon, images: img ? [{ url: img }] : undefined, locale: o.lang === "hi" ? "hi_IN" : "en_IN" },
@@ -43,10 +45,12 @@ export async function pageMetadata(o: { lang: Lang; path: string; title: string;
 export function hospitalJsonLd(h: HospitalInfo, base: string) {
   return {
     "@context": "https://schema.org",
-    "@type": ["Hospital", "MedicalClinic"],
+    "@type": ["Hospital", "MedicalOrganization", "MedicalClinic"],
     "@id": `${base}/#hospital`,
     name: h.name,
     alternateName: h.nameHi,
+    slogan: "Advanced ENT Care. Trusted Expertise.",
+    description: "ENT hospital in Singar Nagar, Alambagh, Lucknow providing consultation, diagnosis and treatment for ear, nose and throat conditions.",
     url: `${base}/`,
     logo: `${base}/media/brand/pankaj-ent-logo.webp`,
     image: `${base}/media/w1200/hospital-exterior-wide.webp`,
@@ -54,6 +58,7 @@ export function hospitalJsonLd(h: HospitalInfo, base: string) {
     email: h.email,
     medicalSpecialty: "Otolaryngologic",
     address: { "@type": "PostalAddress", streetAddress: h.addressLine, addressLocality: h.city, addressRegion: h.state, postalCode: h.pincode, addressCountry: "IN" },
+    areaServed: { "@type": "City", name: "Lucknow" },
     geo: { "@type": "GeoCoordinates", latitude: h.geo.lat, longitude: h.geo.lng },
     hasMap: h.mapUrl,
     sameAs: [h.social.facebook, h.social.instagram].filter(Boolean),

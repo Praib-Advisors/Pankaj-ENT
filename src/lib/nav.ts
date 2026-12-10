@@ -33,6 +33,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
       ],
       children: [{ label: t.nav.allSpecialities, href: h("/specialities/") }],
     },
+    { label: lang === "hi" ? "दंत चिकित्सा" : "Dental Care", href: h("/dental-care/") },
     { label: t.nav.doctors, href: h("/doctors/") },
     {
       label: t.nav.diagnostics, short: lang === "hi" ? "जाँच" : "Diagnostics", href: h("/facilities-diagnostics/"), children: [

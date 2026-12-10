@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AudioLines, BookOpen, Building2, CalendarCheck, Ear, HeartPulse, MicVocal, Stethoscope, Wind } from "lucide-react";
+import { AudioLines, BookOpen, Building2, CalendarCheck, Ear, HeartPulse, MapPin, MicVocal, PhoneCall, Stethoscope, Wind } from "lucide-react";
+import { ToothIcon } from "@/components/ui/brand-icons";
 import { Icon } from "@/components/ui/icon";
 import { href, type Lang } from "@/i18n/dictionaries";
 
@@ -77,6 +78,48 @@ export function TreatmentArt({ lang, icon, facilities }: { lang: Lang; icon: str
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+/** Dental Care banner artwork (no dental photographs exist yet): a tooth in the centre and the visitor's next steps
+    around it. Only actions are shown, never treatments, until the hospital confirms its dental services. */
+export function DentalArt({ lang }: { lang: Lang }) {
+  const L = (en: string, hi: string) => (lang === "hi" ? hi : en);
+  const cards = [
+    { label: L("Dental consultation", "दंत परामर्श"), icon: Stethoscope, tint: "from-[#17b3a6] to-[#0b756c]", path: null as string | null },
+    { label: L("Ask what is available", "उपलब्ध सेवाएँ पूछें"), icon: PhoneCall, tint: "from-[#4aa8ec] to-[#13609f]", path: "/contact-us/?topic=callback" },
+    { label: L("Request an appointment", "अपॉइंटमेंट का अनुरोध"), icon: CalendarCheck, tint: "from-[#8b80e8] to-[#4c43ad]", path: "/contact-us/?topic=callback" },
+    { label: L("Singar Nagar, Alambagh", "सिंगार नगर, आलमबाग"), icon: MapPin, tint: "from-[#f7ad4a] to-[#d97706]", path: "/contact-us/" },
+  ];
+  const places = ["left-0 top-0", "right-0 top-[6%]", "bottom-[6%] left-0", "bottom-0 right-0"];
+  return (
+    <div className="relative mx-auto aspect-[10/9] w-full max-w-[400px]">
+      <svg viewBox="0 0 100 90" preserveAspectRatio="none" className="absolute inset-0 size-full text-[#17b3a6]" aria-hidden>
+        <path d="M50 45 L17 14 M50 45 L83 19 M50 45 L17 71 M50 45 L83 76" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity="0.55" />
+      </svg>
+      <div className="absolute left-1/2 top-1/2 grid aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center" aria-hidden>
+        <span className="absolute inset-[-12%] rounded-full bg-[#17b3a6]/10" />
+        <span className="absolute inset-0 rounded-full bg-white shadow-[0_24px_50px_-22px_rgb(11_117_108/0.65)]" />
+        <span className="absolute inset-[14%] rounded-full bg-gradient-to-br from-[#e6fbf8] to-[#eef3ff]" />
+        <ToothIcon className="relative size-[46%] text-[#0b756c]" strokeWidth={1.5} />
+      </div>
+      <ul>
+        {cards.map((x, i) => {
+          const body = (
+            <>
+              <span className={`grid size-11 place-items-center rounded-full bg-gradient-to-br text-white ${x.tint}`}><x.icon className="size-6" aria-hidden /></span>
+              <span className="text-[13px] font-semibold leading-tight text-ink">{x.label}</span>
+            </>
+          );
+          const box = "flex flex-col items-center gap-1.5 rounded-[16px] bg-white px-1.5 py-2.5 text-center shadow-[var(--shadow-card)] sm:gap-2 sm:rounded-[18px] sm:px-2 sm:py-3";
+          return (
+            <li key={x.label} className={`absolute w-[38%] animate-ai-float sm:w-[34%] ${places[i]}`} style={{ animationDelay: `${i * 0.8}s` }}>
+              {x.path ? <Link href={href(lang, x.path)} className={`${box} transition-transform hover:scale-105`}>{body}</Link> : <div className={box}>{body}</div>}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

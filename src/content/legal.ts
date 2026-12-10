@@ -1,6 +1,10 @@
 // DRAFT legal/privacy copy written for this project. NOT legal advice and NOT yet approved by the hospital or counsel.
 // Each page displays a "draft pending approval" banner. Replace via CMS/content edit after review (docs/client-requirements-pending.md).
-export interface LegalDoc { slug: string; title: string; titleHi: string; sections: { h: string; p: string[] }[] }
+export interface LegalDoc {
+  slug: string; title: string; titleHi: string; sections: { h?: string; p: string[] }[];
+  /** Approved final wording: indexable and listed in the XML sitemap. Drafts stay noindex. */
+  approved?: boolean;
+}
 
 export const LEGAL: LegalDoc[] = [
   {
@@ -45,14 +49,17 @@ export const LEGAL: LegalDoc[] = [
     ],
   },
   {
-    slug: "medical-disclaimer", title: "Medical Disclaimer", titleHi: "चिकित्सा अस्वीकरण",
+    // Exact wording supplied and approved by the client (Dec 2026 brief, Phase 7). Do not edit without the hospital's approval.
+    slug: "medical-disclaimer", title: "Medical Disclaimer", titleHi: "चिकित्सा अस्वीकरण", approved: true,
     sections: [
-      { h: "Information only", p: ["The content on this website — including treatment pages, the symptom finder, the anatomy explorer, the hearing questionnaire, articles and FAQs — is general health information. It is not a diagnosis and is not a substitute for a consultation and examination by a qualified doctor."] },
-      { h: "No doctor–patient relationship", p: ["Reading this website, using its tools or submitting a form does not create a doctor–patient relationship. Advice about your condition is given only after a consultation."] },
-      { h: "Emergencies", p: ["Do not use this website for emergencies. In a life-threatening emergency, call 112 or go to the nearest emergency department immediately."] },
-      { h: "Results vary", p: ["Treatment outcomes differ between patients. Descriptions of procedures, recovery times and benefits are typical information only and are not a promise of any particular result."] },
-      { h: "Images", p: ["Some images are representative illustrations and are labelled as such. Photographs of the hospital are of its own premises and equipment."] },
-      { h: "External links", p: ["Links to other websites, such as government scheme portals, are provided for convenience. The hospital is not responsible for their content."] },
+      { p: [
+        "The information provided on the Pankaj ENT Hospital website is intended for general educational and informational purposes only.",
+        "Although we strive to keep the information accurate and up to date, the content on this website should not be considered a substitute for professional medical advice, diagnosis or treatment.",
+        "Every patient's medical condition is unique. Diagnosis and treatment decisions should be made following an appropriate consultation and clinical examination by a qualified healthcare professional.",
+        "Patients should not disregard professional medical advice or delay seeking medical attention based on information available on this website.",
+        "This website does not establish a doctor-patient relationship through browsing or reading its content.",
+        "For medical emergencies, please seek immediate medical attention at the nearest appropriate emergency facility.",
+      ] },
     ],
   },
 ];

@@ -94,18 +94,21 @@ function LinkOverlays({ links }: { links: HeroLink[] }) {
   })}</>;
 }
 
-export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner, team, carouselLabels }: {
+export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doctorLine, banner, team, carouselLabels, titleIsH1 = true }: {
   eyebrow: string | null; title: string; subtitle: string | null; image: string; alt: string;
   cta: { label: string; href: string } | null; cta2: { label: string; href: string } | null;
   doctorLine: { name: string; quals: string } | null; banner?: HeroBanner | null;
   team?: TeamSlideContent | null; carouselLabels?: CarouselLabels;
+  /** false when the page has its own visible H1 elsewhere: the banner title is then a hidden label, not a heading. */
+  titleIsH1?: boolean;
 }) {
+  const SrTitle = titleIsH1 ? "h1" : "p";
   const m = banner?.mobile;
   if (banner && m) {
     // Artwork on every screen size: one screen-reader heading, desktop and mobile artwork with clickable button overlays.
     return (
       <section className="container-x mt-2 max-sm:!px-0 lg:mt-5" aria-labelledby="hero-title-banner">
-        <h1 id="hero-title-banner" className="sr-only">{title}</h1>
+        <SrTitle id="hero-title-banner" className="sr-only">{title}</SrTitle>
         <HeroCarousel labels={carouselLabels ?? { prev: "Previous slide", next: "Next slide", pause: "Pause slideshow", play: "Play slideshow", slide: "Slide", region: "Highlights" }}>
           <div data-slide="banner">
             <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
@@ -126,7 +129,7 @@ export function HomeHero({ eyebrow, title, subtitle, image, alt, cta, cta2, doct
     <section className="container-x mt-4 lg:mt-5" aria-labelledby="hero-title">
       {banner && (
         <div className="relative hidden overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-card)] lg:block" style={{ aspectRatio: `${banner.width} / ${banner.height}` }}>
-          <h1 id="hero-title-banner" className="sr-only">{title}</h1>
+          <SrTitle id="hero-title-banner" className="sr-only">{title}</SrTitle>
           <Image src={banner.src} alt={banner.alt} fill loading="eager" fetchPriority="high" sizes="(min-width:1290px) 1242px, calc(100vw - 48px)" className="object-cover" />
           <LinkOverlays links={banner.links} />
         </div>

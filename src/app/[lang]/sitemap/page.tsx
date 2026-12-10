@@ -22,7 +22,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
   const groups: { title: string; links: [string, string][] }[] = [
     { title: L("Hospital", "अस्पताल"), links: [
       [t.nav.home, "/"], [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], ...docs.map((d) => [pick(d, "full_name", lang), `/doctors/${d.slug}/`] as [string, string]),
-      [t.nav.facilities, "/facilities-diagnostics/"], [L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ"), "/ent-diagnostic-services/"], [t.nav.gallery, "/gallery/"], [t.nav.contact, "/contact-us/"],
+      [t.nav.facilities, "/facilities-diagnostics/"], [L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ"), "/ent-diagnostic-services/"], [L("Dental Care", "दंत चिकित्सा"), "/dental-care/"], [t.nav.gallery, "/gallery/"], [t.nav.contact, "/contact-us/"],
     ] },
     { title: t.nav.specialities, links: [[t.nav.allSpecialities, "/specialities/"], ...specs.filter((sp) => SPECIALITY_PAGES[sp.slug]).map((sp) => [hi ? SPECIALITY_PAGES[sp.slug]!.titleHi : SPECIALITY_PAGES[sp.slug]!.title, `/specialities/${sp.slug}/`] as [string, string])] },
     ...specs.map((sp) => ({ title: pick(sp, "name", lang), links: trs.filter((x) => x.speciality_id === sp.id).map((x) => [pick(x, "short_title", lang), `/${x.slug}/`] as [string, string]) })),

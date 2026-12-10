@@ -24,7 +24,8 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://checkout.razorpay.com" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com",
+      // *.googleusercontent.com: Google reviewer profile photos (Places API author attribution).
+      "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com",
       "font-src 'self' data:",
       "media-src 'self' blob:",
       "connect-src 'self' https://challenges.cloudflare.com https://api.razorpay.com",

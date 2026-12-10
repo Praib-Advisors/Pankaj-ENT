@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Quote, MessageSquareHeart, MapPin, ShieldCheck } from "lucide-react";
+import { Quote, MessageSquareHeart, ShieldCheck } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getTestimonials } from "@/lib/server/content";
 import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
+import { getEnv } from "@/lib/server/db";
+import { GoogleReviews } from "@/components/features/google-reviews";
+import { googleReviewLinks } from "@/content/google-reviews";
 import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों के अनुभव" : "Patient Testimonials", description: "Experiences shared by patients of Pankaj ENT Hospital, Lucknow — published only with the patient's written consent." });
+  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों की समीक्षाएँ एवं अनुभव" : "Patient Reviews & Testimonials", description: "Google reviews of Pankaj ENT Hospital, Lucknow, and experiences shared by patients with their written consent." });
 }
 
 /**
@@ -20,9 +23,15 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
   const { lang } = await params;
   const { db, s, t, h, L } = await pageCtx(lang);
   const items = s.flags.testimonials_public ? await getTestimonials(db) : [];
+  const reviewLinks = googleReviewLinks((await getEnv()).GOOGLE_PLACE_ID);
   return (
     <>
       <PageBanner {...pageBanner("testimonials", lang, s.hospital)} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
+
+      <section className="container-x mt-12" aria-labelledby="google-reviews-h">
+        <SectionHeading id="google-reviews-h" align="left" eyebrow={L("Google Reviews", "गूगल समीक्षाएँ")} title={L("Patient Reviews on Google", "गूगल पर मरीज़ों की समीक्षाएँ")} />
+        <div className="mt-6"><GoogleReviews lang={lang} layout="grid" fallbackLinks={reviewLinks} /></div>
+      </section>
 
       {items.length > 0 ? (
         <section className="container-x mt-12">
@@ -42,10 +51,9 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
           <div className="card flex flex-col items-center gap-3 p-8 text-center md:p-12">
             <span className="grid size-16 place-items-center rounded-full bg-teal/15 text-teal-strong"><MessageSquareHeart className="size-8" aria-hidden /></span>
             <h2 className="text-[24px] font-semibold text-ink">{L("Share Your Experience", "अपना अनुभव साझा करें")}</h2>
-            <p className="max-w-2xl text-[16px] leading-7">{L("Tell us about your visit to Pankaj ENT Hospital, or read what patients say about us on Google.", "पंकज ईएनटी अस्पताल में अपने अनुभव के बारे में बताएँ, या गूगल पर मरीज़ों की समीक्षाएँ पढ़ें।")}</p>
+            <p className="max-w-2xl text-[16px] leading-7">{L("Tell us about your visit to Pankaj ENT Hospital. Testimonials are published here only with the patient's written consent.", "पंकज ईएनटी अस्पताल में अपने अनुभव के बारे में बताएँ। अनुभव यहाँ केवल मरीज़ की लिखित सहमति से प्रकाशित होते हैं।")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-3">
               <SplitButton href={h("/contact-us/")}>{L("Share your experience", "अपना अनुभव साझा करें")}</SplitButton>
-              <a href={s.hospital.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-pill outline"><MapPin className="size-4" aria-hidden />{L("Reviews on Google", "गूगल पर समीक्षाएँ")}</a>
             </div>
           </div>
         </section>

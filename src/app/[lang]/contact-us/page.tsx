@@ -10,7 +10,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क एवं रास्ता" : "Contact & Directions", description: "Contact Pankaj ENT Hospital, 56-C Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, info@pankajent.com." });
+  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क एवं रास्ता" : "Contact Pankaj ENT Hospital, Alambagh, Lucknow", description: "Contact Pankaj ENT Hospital, 56-C Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, info@pankajent.com." });
 }
 
 type SP = { searchParams: Promise<{ topic?: string }> };
@@ -25,7 +25,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
   return (
     <>
       <JsonLd data={hospitalJsonLd(hp, await siteUrl())} />
-      <PageBanner {...pageBanner("contact", lang, s.hospital)} title={L("Contact & Directions", "संपर्क एवं रास्ता")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/hospital-exterior-dusk.webp" imageAlt={L("Pankaj ENT Hospital building with the ambulance outside", "अस्पताल भवन और बाहर खड़ी एम्बुलेंस")} imagePosition="50% 70%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
+      <PageBanner {...pageBanner("contact", lang, s.hospital)} title={L("Visit Pankaj ENT Hospital, Lucknow", "पंकज ईएनटी अस्पताल, लखनऊ आएँ")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/hospital-exterior-dusk.webp" imageAlt={L("Pankaj ENT Hospital building with the ambulance outside", "अस्पताल भवन और बाहर खड़ी एम्बुलेंस")} imagePosition="50% 70%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
       <section className="container-x mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: MapPin, title: L("Address", "पता"), body: <address className="not-italic">{lang === "hi" ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city}, ${hp.state} ${hp.pincode}`}</address>, action: <a href={hp.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-1 underline">{t.cta.directions}</a> },

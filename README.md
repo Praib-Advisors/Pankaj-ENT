@@ -34,7 +34,7 @@ Fill in **[docs/deployment-data-sheet.md](docs/deployment-data-sheet.md)** from 
 ## Documentation (`docs/`)
 Research: `current-website-audit`, `existing-feature-inventory`, `existing-url-inventory.csv`, `seo-migration-plan`, `reference-ui-audit`, `design-tokens`, `reference-component-mapping`, `pdf-analysis`, `hospital-knowledge-base`, `content-verification`, `requirements-traceability`.
 Build: `architecture`, `database-schema`, `api-documentation`, `sitemap`, `admin-guide`, `security-and-privacy`, `deployment-guide`, `deployment-data-sheet`.
-Quality: `testing-report`, `client-requirements-pending`. Not yet written: visual QA report, production-readiness review.
+Quality: `testing-report`, `client-requirements-pending`. Dec 2026 update (Dental Care, Google reviews, approved copy): `website-update-dec-2026`. Not yet written: visual QA report, production-readiness review.
 Raw research captures (screenshots, extracted text/CSS) are in `research/` (screenshots git-ignored).
 
 ## Ground rules baked into the code

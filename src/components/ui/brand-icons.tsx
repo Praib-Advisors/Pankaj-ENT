@@ -24,3 +24,13 @@ export function WhatsAppIcon({ className }: P) {
     </svg>
   );
 }
+
+/** Tooth outline in the lucide style (lucide-react has no tooth icon). */
+export function ToothIcon({ className, strokeWidth = 2 }: P & { strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 3C4.8 3 3 4.8 3 7.2c0 1.6.6 3 1.2 4.4.8 1.9 1 4 1.4 6 .3 1.6.9 3.4 2.1 3.4 1.6 0 1.6-3.2 2.3-5.1.4-1 1-1.6 2-1.6s1.6.6 2 1.6c.7 1.9.7 5.1 2.3 5.1 1.2 0 1.8-1.8 2.1-3.4.4-2 .6-4.1 1.4-6 .6-1.4 1.2-2.8 1.2-4.4C21 4.8 19.2 3 17 3c-1.9 0-3 1-5 1S8.9 3 7 3Z" />
+      <path d="M9 7.5c1 .5 2 .7 3 .7" />
+    </svg>
+  );
+}

@@ -54,9 +54,12 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
           <Link href={h("/")} className="inline-block" aria-label="Pankaj ENT Hospital — home">
             <Image src={hi ? "/media/brand/pankaj-ent-logo-hindi-light.webp" : "/media/brand/pankaj-ent-logo-light.webp"} alt={hi ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={hi ? 600 : 889} height={240} unoptimized className={hi ? "h-[68px] w-auto" : "h-14 w-auto"} />
           </Link>
-          <p className="mt-5 max-w-sm text-[15px] leading-7 text-white/80">
+          <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-teal">PANKAJ ENT HOSPITAL</p>
+          <p className="mt-1 text-[17px] font-semibold text-white">{hi ? "उन्नत ईएनटी देखभाल। विश्वसनीय विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
+          <p className="mt-3 max-w-sm text-[15px] leading-7 text-white/80">
             {hi ? "आलमबाग, लखनऊ में कान, नाक, गला और सिर-गर्दन की देखभाल हेतु समर्पित अस्पताल।" : "A dedicated hospital for ear, nose, throat and head & neck care in Alambagh, Lucknow."}
           </p>
+          <p className="mt-2 flex items-center gap-2 text-[14px] text-white/70"><MapPin className="size-4 text-teal" aria-hidden />{hi ? "लखनऊ, उत्तर प्रदेश, भारत" : "Lucknow, Uttar Pradesh, India"}</p>
           <div className="mt-6 flex gap-3">
             {hospital.social.facebook && <a href={hospital.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={social}><FacebookIcon className="size-4" /></a>}
             {hospital.social.instagram && <a href={hospital.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={social}><InstagramIcon className="size-4" /></a>}
@@ -70,13 +73,15 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
             <ColHeading>{t.footer.specialities}</ColHeading>
             <ul className="space-y-2.5 text-[14.5px] md:text-[15px]">
               {specialities.slice(0, 8).map((s) => <li key={s.href}><FooterLink href={s.href}>{s.label}</FooterLink></li>)}
+              <li><FooterLink href={h("/dental-care/")}>{hi ? "दंत चिकित्सा" : "Dental Care"}</FooterLink></li>
+              <li><FooterLink href={h("/specialities/")}>{t.nav.allSpecialities}</FooterLink></li>
             </ul>
           </div>
           <div>
             <ColHeading>{t.footer.quickLinks}</ColHeading>
             <ul className="space-y-2.5 text-[14.5px] md:text-[15px]">
               {[
-                [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
+                [t.nav.about, "/about-us/"], [hi ? "दंत चिकित्सा" : "Dental Care", "/dental-care/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
                 [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.healthEducation, "/health-education/"], [t.nav.faqs, "/faqs/"], [t.nav.contact, "/contact-us/"],
                 [hi ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [hi ? "मरीज़ों के अनुभव" : "Patient Testimonials", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
               ].map(([label, p]) => <li key={p}><FooterLink href={h(p!)}>{label}</FooterLink></li>)}
@@ -105,6 +110,10 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
             <li><Link href={h("/medical-disclaimer/")} className="hover:text-white">{hi ? "चिकित्सा अस्वीकरण" : "Medical Disclaimer"}</Link></li>
             <li><Link href={h("/sitemap/")} className="hover:text-white">{hi ? "साइटमैप" : "Sitemap"}</Link></li>
           </ul>
+          <p className="mx-auto max-w-3xl text-[12.5px] leading-5 text-white/60">
+            {hi ? "इस वेबसाइट की जानकारी केवल सामान्य शैक्षिक उद्देश्य के लिए है और पेशेवर चिकित्सा सलाह, निदान या उपचार का विकल्प नहीं है। आपात स्थिति में तुरंत नज़दीकी आपातकालीन सुविधा जाएँ।" : "Information on this website is for general educational purposes only and is not a substitute for professional medical advice, diagnosis or treatment. In an emergency, seek immediate care at the nearest emergency facility."}{" "}
+            <Link href={h("/medical-disclaimer/")} className="underline hover:text-white">{hi ? "पूरा चिकित्सा अस्वीकरण" : "Read the full Medical Disclaimer"}</Link>
+          </p>
           <p className="text-white/60">© {new Date().getFullYear()} Pankaj ENT Hospital, Lucknow. {t.footer.rights}</p>
         </div>
       </div>

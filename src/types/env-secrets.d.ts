@@ -27,4 +27,8 @@ interface CloudflareEnv {
   AI_API_KEY?: string;
   AI_MODEL?: string;
   OTP_DEV_ECHO?: string;
+  /** Google Places API (New) key, server-side only. Restrict it to "Places API (New)" in Google Cloud. */
+  GOOGLE_PLACES_API_KEY?: string;
+  /** Place ID of the hospital's Google Business Profile listing (not secret; may also be a wrangler var). */
+  GOOGLE_PLACE_ID?: string;
 }
