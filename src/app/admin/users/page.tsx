@@ -3,6 +3,7 @@ import { getDb } from "@/lib/server/db";
 import { ROLES, PERMISSIONS } from "@/lib/rbac";
 import { ActionForm } from "@/components/admin/resource-form";
 import { createUserAction, updateUserAction } from "../actions";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export const metadata = { title: "Staff & roles" };
 
@@ -22,7 +23,7 @@ export default async function Users() {
               <div><p className="font-semibold">{u.name} {u.id === me.id && <span className="text-xs text-teal-strong">(you)</span>}</p><p className="text-sm text-body">{u.email}</p><p className="text-[12px] text-muted">Last sign-in: {u.last_login_at?.slice(0, 16).replace("T", " ") ?? "never"}</p></div>
               <div><label className="label" htmlFor={`r-${u.id}`}>Role</label><select id={`r-${u.id}`} name="role" defaultValue={u.role ?? ""} className="field !h-10">{roleOptions.map(([k, r]) => <option key={k} value={k}>{r.name}</option>)}</select></div>
               <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="active" defaultChecked={u.status === "active"} className="size-4 accent-[#192273]" />Active</label>
-              <div><label className="label" htmlFor={`p-${u.id}`}>Reset password (optional)</label><input id={`p-${u.id}`} name="password" type="password" autoComplete="new-password" className="field !h-10" placeholder="New temporary password" /></div>
+              <div><label className="label" htmlFor={`p-${u.id}`}>Reset password (optional)</label><PasswordInput id={`p-${u.id}`} name="password" autoComplete="new-password" className="!h-10" placeholder="New temporary password"/></div>
             </div>
           </ActionForm>
         ))}
@@ -34,7 +35,7 @@ export default async function Users() {
             <div><label className="label" htmlFor="em">Email</label><input id="em" name="email" type="email" required className="field" /></div>
             <div><label className="label" htmlFor="rl">Role</label><select id="rl" name="role" required className="field">{roleOptions.map(([k, r]) => <option key={k} value={k}>{r.name}</option>)}</select></div>
             <div><label className="label" htmlFor="dc">Linked doctor (required for Doctor role)</label><select id="dc" name="doctor_id" className="field"><option value="">—</option>{doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>
-            <div className="md:col-span-2"><label className="label" htmlFor="pw">Temporary password (min 12 chars, upper/lower/number)</label><input id="pw" name="password" type="password" autoComplete="new-password" required className="field" /></div>
+            <div className="md:col-span-2"><label className="label" htmlFor="pw">Temporary password (min 12 chars, upper/lower/number)</label><PasswordInput id="pw" name="password" autoComplete="new-password" required/></div>
           </div>
         </ActionForm>
       </section>
