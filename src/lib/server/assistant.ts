@@ -4,6 +4,7 @@
 import type { Db } from "./db";
 import type { SiteSettings } from "./settings";
 import { getDoctors, getFacilities, getInsurers, getPublishedTreatments, getSpecialities } from "./content";
+import { DENTAL_SERVICES } from "@/content/dental";
 
 export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safety" | "emergency" | "fallback" | "llm"; links: { label: string; href: string }[]; suggestions?: string[] }
 
@@ -133,6 +134,7 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
     "Doctors: " + doctors.map((d) => `${d.full_name} (${d.qualifications}) — ${d.designation}. ${cut(d.bio, 260)}`).join(" | "),
     "Departments and services:",
     ...specialities.map((sp) => `- ${sp.name}${sp.name_hi ? ` (${sp.name_hi})` : ""}: ${treatments.filter((t) => t.speciality_id === sp.id).map((t) => `${t.short_title}${t.short_title_hi ? ` / ${t.short_title_hi}` : ""}${t.summary ? ` (${cut(t.summary, 90)})` : ""}`).join("; ")}`),
+    "Dental Care (Dental Care page, appointment request form there): " + DENTAL_SERVICES.filter((d) => d.confirmed).map((d) => d.name).join(", ") + ".",
     "Facilities: " + facilities.map((f) => `${f.name} — ${cut(f.summary, 110)}`).join(" | "),
     `Insurance: help with cashless and reimbursement; ${insurers.length ? `listed insurers/TPAs: ${insurers.map((i) => i.name).join(", ")}` : "the empanelled insurer/TPA list is being confirmed by the hospital, so visitors should call the insurance desk"}. Approval is decided by the insurer/TPA. Ayushman Bharat (PM-JAY): guidance available; eligibility is checked at the hospital — no promise of free treatment.`,
     "Other website pages: Facilities & Diagnostics, Insurance & TPA, Ayushman Bharat, Patient Information, Gallery, Health Education articles, FAQs, Symptom Guide, ENT Anatomy, Hearing Check questionnaire, Contact Us.",

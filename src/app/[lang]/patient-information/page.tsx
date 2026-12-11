@@ -25,7 +25,9 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
     { id: "opd", icon: CalendarCheck, title: L("OPD process", "ओपीडी प्रक्रिया"), items: [L("Check in at reception; you may receive an OPD token.", "रिसेप्शन पर चेक-इन करें; ओपीडी टोकन मिल सकता है।"), L("Follow your token on the OPD token board.", "ओपीडी टोकन बोर्ड पर अपना टोकन देखें।"), L("Your doctor may advise tests such as audiometry or endoscopy.", "डॉक्टर ऑडियोमेट्री या एंडोस्कोपी जैसी जाँच बता सकते हैं।")] },
     { id: "admission", icon: BedDouble, title: L("Admission & discharge", "भर्ती एवं डिस्चार्ज"), items: [L("Procedure, expected stay and costs are explained before admission.", "भर्ती से पहले प्रक्रिया, अवधि व लागत बताई जाती है।"), L("Many ENT procedures are day-care or need a short stay; your doctor will advise.", "कई ईएनटी प्रक्रियाएँ डे-केयर होती हैं; डॉक्टर सलाह देंगे।"), L("Follow the written discharge advice and attend follow-ups.", "डिस्चार्ज सलाह का पालन करें और फॉलो-अप पर आएँ।")] },
     { id: "pharmacy", icon: Pill, title: L("Medical store", "मेडिकल स्टोर"), items: [L("An on-site medical store is listed by the hospital. Ask reception for timings.", "परिसर में मेडिकल स्टोर है। समय के लिए रिसेप्शन से पूछें।")] },
-    { id: "ambulance", icon: Ambulance, title: L("Ambulance", "एम्बुलेंस"), items: [L(`Ambulance services are listed by the hospital. Call ${s.hospital.phoneDisplay} to check availability.`, `अस्पताल द्वारा एम्बुलेंस सेवा दर्शाई गई है। उपलब्धता हेतु ${s.hospital.phoneDisplay} पर कॉल करें।`)] },
+    { id: "ambulance", icon: Ambulance, title: L("Ambulance", "एम्बुलेंस"), items: s.emergency.show_24x7
+      ? [L(`Ambulance service is available, with 24×7 emergency ENT care at the hospital. Call ${s.hospital.phoneDisplay}.`, `एम्बुलेंस सेवा उपलब्ध है, साथ ही अस्पताल में 24×7 आपातकालीन ईएनटी देखभाल। ${s.hospital.phoneDisplay} पर कॉल करें।`)]
+      : [L(`Ambulance services are listed by the hospital. Call ${s.hospital.phoneDisplay} to check availability.`, `अस्पताल द्वारा एम्बुलेंस सेवा दर्शाई गई है। उपलब्धता हेतु ${s.hospital.phoneDisplay} पर कॉल करें।`)] },
     { id: "accessibility", icon: Accessibility, title: L("Accessibility", "सुगम्यता"), items: [L("Tell reception if you need assistance with mobility, hearing or language.", "चलने, सुनने या भाषा में सहायता चाहिए तो रिसेप्शन को बताएँ।"), L("This website supports keyboard navigation, screen readers and browser zoom.", "यह वेबसाइट कीबोर्ड, स्क्रीन रीडर और ज़ूम का समर्थन करती है।")] },
   ];
   return (
@@ -35,8 +37,11 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
       <section id="emergency" className="container-x mt-12 scroll-mt-28">
         <div className="flex flex-col gap-4 rounded-[14px] border border-lavender-2 bg-white p-6 shadow-sm md:flex-row md:items-center">
           <Siren className="size-10 shrink-0 text-navy" aria-hidden />
-          <div className="flex-1"><h2 className="text-[20px] font-semibold text-ink">{L("Emergency guidance", "आपातकालीन मार्गदर्शन")}</h2><p className="mt-1 text-[15.5px] text-body">{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></div>
-          <a href="tel:112" className="btn-pill primary">{L("Call 112", "112 पर कॉल करें")}</a>
+          <div className="flex-1"><h2 className="text-[20px] font-semibold text-ink">{s.emergency.show_24x7 ? L("24×7 emergency care & ambulance", "24×7 आपातकालीन देखभाल एवं एम्बुलेंस") : L("Emergency guidance", "आपातकालीन मार्गदर्शन")}</h2><p className="mt-1 text-[15.5px] text-body">{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></div>
+          <div className="flex flex-wrap gap-3">
+            {s.emergency.show_24x7 && <a href={`tel:${s.hospital.phone}`} className="btn-pill primary">{L("Call the hospital", "अस्पताल को कॉल करें")}</a>}
+            <a href="tel:112" className={s.emergency.show_24x7 ? "btn-pill outline" : "btn-pill primary"}>{L("Call 112", "112 पर कॉल करें")}</a>
+          </div>
         </div>
       </section>
       <section className="even-2-md even-3 container-x mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

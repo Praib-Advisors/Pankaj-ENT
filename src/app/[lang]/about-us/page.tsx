@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import type { Metadata } from "next";
+import { HOSPITAL_FACTS } from "@/content/site";
 import { Check, ShieldCheck, Target, Compass, HeartHandshake } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { pick } from "@/i18n/dictionaries";
@@ -72,7 +73,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
           <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
             <span className="eyebrow">{t.nav.director}</span>
             <h2 id="dir-h" className="h-section">{pick(d, "full_name", lang)}</h2>
-            <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications}</p>
+            <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications} · {lang === "hi" ? `${HOSPITAL_FACTS.experienceYears} वर्षों का अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of experience`}</p>
             <p className="mt-1 text-[16px] text-ink">{pick(d, "designation", lang)}</p>
             <p className="lead mt-5">{pick(d, "bio", lang)}</p>
             {s.directorMessage.verified && <blockquote className="mt-6 border-l-4 border-teal pl-5 text-[17px] italic text-ink">{lang === "hi" ? s.directorMessage.hi : s.directorMessage.en}</blockquote>}

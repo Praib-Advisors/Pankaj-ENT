@@ -1,6 +1,7 @@
 import {
   Ear, Wind, Mic, MicVocal, Zap, ShieldPlus, Droplets, AudioLines, Rotate3d, Headphones, MessagesSquare, Flower2, ScanEye, Stethoscope,
   Hospital, Ambulance, CreditCard, BadgeCheck, Microscope, Activity, HeartPulse, Users, CalendarCheck, ClipboardList, Pill, Phone,
+  Moon, ScanLine, Gem, SlidersHorizontal,
   type LucideProps,
 } from "lucide-react";
 
@@ -9,6 +10,7 @@ const MAP = {
   "rotate-3d": Rotate3d, headphones: Headphones, "messages-square": MessagesSquare, "flower-2": Flower2, "scan-eye": ScanEye, stethoscope: Stethoscope,
   hospital: Hospital, ambulance: Ambulance, "credit-card": CreditCard, "badge-check": BadgeCheck, microscope: Microscope, activity: Activity,
   "heart-pulse": HeartPulse, users: Users, "calendar-check": CalendarCheck, "clipboard-list": ClipboardList, pill: Pill, phone: Phone,
+  moon: Moon, "scan-line": ScanLine, gem: Gem, "sliders-horizontal": SlidersHorizontal,
 } as const;
 
 export type IconName = keyof typeof MAP;

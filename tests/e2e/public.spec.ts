@@ -15,7 +15,7 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    for (const heading of [/Better Hearing\. Easier Breathing/, /Your Trusted Destination for ENT Care/, /Our Specialties/, /Why Choose Us\?/, /Diagnostics & Operation Theatre/, /Experienced ENT Specialist/, /What Patients Say on Google/, /Your Health\. Our Priority\./, /From Hearing Tests/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Visit Pankaj ENT Hospital, Lucknow/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
+    for (const heading of [/Better Hearing\. Easier Breathing/, /Your Trusted Destination for ENT Care/, /Our Specialties/, /Why Choose Us\?/, /Diagnostics & Operation Theatre/, /Experienced ENT Specialist/, /What Our Patients Say/, /Your Health\. Our Priority\./, /From Hearing Tests/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Visit Pankaj ENT Hospital, Lucknow/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
   });
@@ -279,4 +279,51 @@ test.describe("accessibility basics", () => {
       expect(await page.evaluate(() => document.activeElement?.textContent)).toContain("Skip to main content");
     });
   }
+});
+
+test.describe("Dec 2026 client confirmations", () => {
+  test("Google reviews section never sticks on loading and keeps working Google buttons (EN/HI)", async ({ page }) => {
+    for (const [path, view, write] of [["/", "View All Google Reviews", "Write a Review"], ["/hi/", "सभी गूगल समीक्षाएँ देखें", "समीक्षा लिखें"], ["/patient-testimonials/", "View All Google Reviews", "Write a Review"]] as const) {
+      await page.goto(path);
+      const viewAll = page.getByRole("link", { name: view }).first();
+      await expect(viewAll).toHaveAttribute("href", /^https:\/\/(maps\.app\.goo\.gl|search\.google\.com)\//);
+      await expect(page.getByRole("link", { name: write }).first()).toHaveAttribute("href", /^https:\/\/(share\.google|search\.google\.com)\//);
+      await expect(page.getByText(/Loading Google reviews|गूगल समीक्षाएँ लोड हो रही हैं/)).toHaveCount(0);
+    }
+  });
+  test("reviews carousel: dated Google rating snapshot, patient testimonials (not labelled Google), 3 cards, arrows and read more", async ({ page }) => {
+    await page.goto("/patient-testimonials/");
+    await expect(page.getByText(/Google rating · 545 reviews · Checked on 11 Dec 2026/)).toBeVisible();
+    const carousel = page.locator('[aria-roledescription="carousel"][aria-label="Google reviews"]');
+    await expect(carousel).toBeVisible();
+    await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(6);
+    await expect(carousel.locator('[aria-roledescription="slide"]:not([aria-hidden="true"])')).toHaveCount(3);
+    await expect(carousel.getByText("Patient testimonial", { exact: true }).first()).toBeVisible();
+    await expect(carousel.getByText("Posted on Google")).toHaveCount(0);
+    await carousel.getByRole("button", { name: "Read more" }).first().click();
+    await expect(carousel.getByRole("button", { name: "Read less" }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Next reviews" }).click();
+    await noOverflow(page);
+  });
+  test("medical facilities: the five confirmed facilities are listed and linked", async ({ page }) => {
+    await page.goto("/facilities-diagnostics/");
+    for (const id of ["hearing-aid-trial", "hearing-aid-programming", "sleep-lab", "ear-ct-diagnostics", "ear-nose-piercing"]) await expect(page.locator(`#${id}`)).toBeVisible();
+    await page.goto("/");
+    for (const name of ["Hearing Aid Trial", "Hearing Aid Programming", "Sleep Lab for Snoring", "Ear CT & Diagnostic Testing", "Ear & Nose Piercing"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+  });
+  test("dental care: confirmed treatments, appointment form and FAQs; no pending placeholders (EN/HI)", async ({ page }) => {
+    await page.goto("/dental-care/");
+    await expect(page.getByRole("heading", { name: "Dental Treatments" })).toBeVisible();
+    await expect(page.getByText("Root canal treatment", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Request Dental Appointment" })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/being confirmed|once confirmed|is confirming/i);
+    await page.goto("/hi/dental-care/");
+    await expect(page.getByRole("heading", { name: "दंत उपचार" })).toBeVisible();
+  });
+  test("24x7 emergency and ambulance wording and approved legal pages are indexable-ready", async ({ page, request }) => {
+    await page.goto("/patient-information/");
+    await expect(page.locator("#emergency")).toContainText("24×7");
+    const sm = await (await request.get("/sitemap.xml")).text();
+    for (const p of ["/privacy-policy/", "/terms/"]) expect(sm).toContain(p);
+  });
 });

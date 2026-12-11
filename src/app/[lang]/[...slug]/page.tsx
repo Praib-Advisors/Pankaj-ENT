@@ -20,11 +20,17 @@ import { LegalPage, legalDoc } from "./legal";
 
 type Params = { params: Promise<{ lang: Lang; slug: string[] }> };
 
+const LEGAL_DESCRIPTIONS: Record<string, string> = {
+  "medical-disclaimer": "Medical Disclaimer of Pankaj ENT Hospital, Lucknow: website information is educational and not a substitute for a consultation.",
+  "privacy-policy": "Privacy Notice of Pankaj ENT Hospital, Lucknow: what the website collects for appointments and enquiries, who can see it, how long it is kept and your choices.",
+  terms: "Terms of Use of the Pankaj ENT Hospital, Lucknow website: information only, appointment requests, insurance guidance and acceptable use.",
+};
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, slug } = await params;
   if (slug.length !== 1) return {};
   const legal = legalDoc(slug[0]!);
-  if (legal) return pageMetadata({ lang, path: `/${legal.slug}/`, title: lang === "hi" ? legal.titleHi : legal.title, description: legal.approved ? `${legal.title} of Pankaj ENT Hospital, Lucknow: website information is educational and not a substitute for a consultation.` : legal.title + " — Pankaj ENT Hospital, Lucknow (draft pending approval).", noindex: !legal.approved });
+  if (legal) return pageMetadata({ lang, path: `/${legal.slug}/`, title: lang === "hi" ? legal.titleHi : legal.title, description: legal.approved ? (LEGAL_DESCRIPTIONS[legal.slug] ?? `${legal.title} of Pankaj ENT Hospital, Lucknow.`) : legal.title + " — Pankaj ENT Hospital, Lucknow (draft pending approval).", noindex: !legal.approved });
   const t = await getTreatmentBySlug(await getDb(), slug[0]!);
   if (!t) return { title: "Page not found" };
   return pageMetadata({ lang, path: `/${t.slug}/`, title: lang === "hi" && t.title_hi ? t.title_hi : (t.seo_title ?? t.title), description: lang === "hi" && t.summary_hi ? t.summary_hi : (t.seo_description ?? t.summary), image: t.hero_image ?? undefined });

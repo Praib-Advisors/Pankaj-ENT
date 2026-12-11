@@ -2,10 +2,12 @@ import Image from "next/image";
 import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, Phone, MapPin, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Siren, Microscope, ScanEye, MessagesSquare, BadgeCheck, ClipboardList, Users, CalendarCheck, Ear, Wind, Flower2, MicVocal, Activity, Baby, ShieldPlus, Stethoscope, HeartHandshake } from "lucide-react";
+import { ArrowRight, Check, Phone, MapPin, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Microscope, ScanEye, MessagesSquare, BadgeCheck, ClipboardList, Users, CalendarCheck, Ear, Wind, Flower2, MicVocal, Activity, Baby, ShieldPlus, Stethoscope, HeartHandshake } from "lucide-react";
 import { ToothIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import { GoogleReviews } from "@/components/features/google-reviews";
-import { googleReviewLinks } from "@/content/google-reviews";
+import { googleReviewLinks, manualGoogleReviews, manualReviewSummary } from "@/content/google-reviews";
+import { publishedWebsiteTestimonials } from "@/content/testimonials-website";
+import { googleReviewsActive } from "@/lib/server/google-reviews";
 import { getEnv } from "@/lib/server/db";
 import { getDict, href, pick, type Lang } from "@/i18n/dictionaries";
 import { getDb } from "@/lib/server/db";
@@ -24,6 +26,7 @@ import { todayIST } from "@/lib/time";
 import { OpdSchedule } from "@/components/site/opd-schedule";
 import { AyushmanBanner, InsurancePanel } from "@/components/site/insurance";
 import HERO_BANNERS from "@/content/hero-banners.json";
+import { HOSPITAL_FACTS } from "@/content/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -83,10 +86,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     { icon: AudioLines, title: hi ? "ऑडियोलॉजी व स्पीच थेरेपी" : "Audiology & speech therapy", href: h("/audiometry-in-lucknow/") },
     { icon: CreditCard, title: hi ? "कैशलेस व बीमा सहायता" : "Cashless & insurance help desk", href: h("/insurance-tpa/") },
     { icon: BadgeCheck, title: hi ? "आयुष्मान कार्ड स्वीकार" : "Ayushman card accepted", href: h("/ayushman-bharat/") },
-    { icon: Ambulance, title: hi ? "एम्बुलेंस (उपलब्धता हेतु कॉल करें)" : "Ambulance (call for availability)", href: h("/patient-information/#ambulance") },
+    s.emergency.show_24x7
+      ? { icon: Ambulance, title: hi ? "24×7 आपातकालीन देखभाल व एम्बुलेंस" : "24×7 emergency care & ambulance", href: h("/patient-information/#emergency") }
+      : { icon: Ambulance, title: hi ? "एम्बुलेंस (उपलब्धता हेतु कॉल करें)" : "Ambulance (call for availability)", href: h("/patient-information/#ambulance") },
     showAccreditation
       ? { icon: ShieldCheck, title: `${s.accreditation.body} ${s.accreditation.programme} accredited`, href: h("/about-us/#accreditation") }
-      : { icon: Siren, title: hi ? "आपातकालीन मार्गदर्शन" : "Emergency guidance", href: h("/patient-information/#emergency") },
+      : { icon: Stethoscope, title: hi ? `${HOSPITAL_FACTS.experienceYears} वर्षों का ईएनटी अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of ENT experience`, href: h("/about-us/#dir-h") },
   ];
 
   // "Why Choose Us?" points approved in the Dec 2026 brief; each line states only what the hospital documents.
@@ -114,8 +119,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     { icon: ToothIcon, label: hi ? "दंत चिकित्सा" : "Dental Care", href: h("/dental-care/") },
   ];
 
-  // "Medical Facilities" from the brief that the hospital's own pages document. Items not yet confirmed (hearing-aid
-  // trial, ear and nose piercing, an in-house sleep lab, ear CT) are listed in docs/website-update-dec-2026.md instead.
+  // "Medical Facilities" from the Dec 2026 brief, all confirmed by the hospital (the last five on 11 Dec 2026).
   const facilityList = [
     [hi ? "कान एवं श्रवण देखभाल" : "Ear and Hearing Care", h("/specialities/ear-hearing-balance/")],
     [hi ? "वर्टिगो क्लिनिक" : "Vertigo Clinic", svc("vertigo-clinic", "/facilities-diagnostics/#vertigo-clinic")],
@@ -124,11 +128,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     [hi ? "ऑडियोमेट्री" : "Audiometry", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
     [hi ? "इम्पीडेंस ऑडियोमेट्री" : "Impedance Audiometry", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
     [hi ? "OAE जाँच" : "OAE Testing", svc("audiometry-in-lucknow", "/facilities-diagnostics/#audiology")],
-    [hi ? "हियरिंग एड प्रोग्रामिंग" : "Hearing Aid Programming", svc("hearing-aids", "/specialities/ear-hearing-balance/")],
+    [hi ? "हियरिंग एड ट्रायल" : "Hearing Aid Trial", h("/facilities-diagnostics/#hearing-aid-trial")],
+    [hi ? "हियरिंग एड प्रोग्रामिंग" : "Hearing Aid Programming", h("/facilities-diagnostics/#hearing-aid-programming")],
     [hi ? "लेज़र सर्जरी" : "Laser Surgery", svc("laser-surgery-in-lucknow", "/specialities/throat-voice-speech/")],
-    [hi ? "खर्राटे एवं स्लीप एपनिया जाँच" : "Snoring & Sleep Apnea Evaluation", svc("snoring-sleep-apnea-treatment-in-lucknow", "/specialities/nose-sinus/")],
+    [hi ? "खर्राटों के लिए स्लीप लैब" : "Sleep Lab for Snoring", svc("snoring-sleep-apnea-treatment-in-lucknow", "/facilities-diagnostics/#sleep-lab")],
+    [hi ? "कान का सीटी स्कैन एवं जाँच" : "Ear CT & Diagnostic Testing", h("/facilities-diagnostics/#ear-ct-diagnostics")],
+    [hi ? "कान एवं नाक छिदवाना" : "Ear & Nose Piercing", h("/facilities-diagnostics/#ear-nose-piercing")],
     [hi ? "बच्चों की ईएनटी देखभाल" : "Pediatric ENT Care", svc("paediatric-ent-in-lucknow", "/specialities/")],
     [hi ? "ईएनटी जाँच एवं उपचार" : "ENT Diagnostic Tests & Treatments", h("/ent-diagnostic-services/")],
+    [hi ? "24×7 आपातकालीन देखभाल एवं एम्बुलेंस" : "24×7 Emergency Care & Ambulance", h("/facilities-diagnostics/#ambulance")],
   ] as const;
   const homeFaqs = [...faqs].sort((a, b) => a.sort_order - b.sort_order);
   const reviewLinks = googleReviewLinks(env.GOOGLE_PLACE_ID);
@@ -210,8 +218,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             </div>
             {/* Kept beside the photo, not over it, so the reception signage stays visible. */}
             <div className="flex flex-col gap-2 rounded-[12px] bg-gradient-to-br from-[#2fc7b6] to-[#11a99b] px-5 py-4 text-white sm:flex-row sm:items-center sm:gap-4">
-              <p className="shrink-0 text-[24px] font-semibold leading-none">M.S. (ENT)</p>
-              <p className="text-[14.5px] leading-6 text-white/95">{hi ? "निदेशक डॉ. पंकज श्रीवास्तव — केजीएमसी, लखनऊ (1997)" : "Director Dr. Pankaj Srivastava — King George's Medical College, Lucknow (1997)"}</p>
+              <p className="shrink-0 text-[24px] font-semibold leading-none">{hi ? `${HOSPITAL_FACTS.experienceYears} वर्ष` : `${HOSPITAL_FACTS.experienceYears} Years`}</p>
+              <p className="text-[14.5px] leading-6 text-white/95">{hi ? "ईएनटी अनुभव — निदेशक डॉ. पंकज श्रीवास्तव, एम.एस. (ईएनटी), केजीएमसी लखनऊ" : "of ENT experience — Director Dr. Pankaj Srivastava, M.S. (ENT), King George's Medical College, Lucknow"}{HOSPITAL_FACTS.happyPatients ? (hi ? ` · ${HOSPITAL_FACTS.happyPatients} संतुष्ट मरीज़` : ` · ${HOSPITAL_FACTS.happyPatients} happy patients`) : ""}</p>
             </div>
           </div>
           <div className="reveal relative z-10 bg-white p-5 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
@@ -310,7 +318,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               <div className="relative z-10 min-w-0 bg-white p-5 max-lg:-mt-6 max-lg:rounded-t-[22px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-8">
                 <div className="text-center lg:text-left">
                   <h3 className="text-[clamp(1.6rem,1.3rem+0.9vw,2.05rem)] font-semibold text-navy">{pick(director, "full_name", lang)}</h3>
-                  <p className="mt-2 inline-block rounded-full bg-teal/15 px-4 py-0.5 text-[14.5px] font-semibold text-teal-deep">{director.qualifications}</p>
+                  <p className="mt-2 flex flex-wrap justify-center gap-2 lg:justify-start">
+                    <span className="inline-block rounded-full bg-teal/15 px-4 py-0.5 text-[14.5px] font-semibold text-teal-deep">{director.qualifications}</span>
+                    {director.slug === "dr-pankaj-srivastava" && <span className="inline-block rounded-full bg-navy px-4 py-0.5 text-[14.5px] font-semibold text-white">{hi ? `${HOSPITAL_FACTS.experienceYears} वर्षों का अनुभव` : `${HOSPITAL_FACTS.experienceYears} Years of Experience`}</span>}
+                  </p>
                   <p className="mt-2 text-[15.5px] font-medium text-ink">{pick(director, "designation", lang)}</p>
                 </div>
                 <p className="mt-3 text-[14.5px] leading-[1.7] text-body max-md:line-clamp-4">{pick(director, "bio", lang)}</p>
@@ -393,8 +404,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* Google reviews: Places API selection when enabled and configured, otherwise links to the Google listing */}
       <section className="container-x mt-10 md:mt-28" aria-labelledby="reviews-title">
-        <SectionHeading id="reviews-title" eyebrow={hi ? "मरीज़ों की समीक्षाएँ" : "Patient Reviews"} title={hi ? "गूगल पर मरीज़ क्या कहते हैं" : "What Patients Say on Google"} />
-        <div className="mt-8"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} /></div>
+        <SectionHeading id="reviews-title" eyebrow={hi ? "मरीज़ों की समीक्षाएँ एवं अनुभव" : "Patient Reviews & Experiences"} title={hi ? "हमारे मरीज़ क्या कहते हैं" : "What Our Patients Say"} />
+        <div className="mt-8"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} /></div>
         <p className="mt-4 text-center"><Link href={h("/patient-testimonials/")} className="inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{hi ? "समीक्षाएँ एवं अनुभव पेज" : "Reviews & testimonials page"}<ArrowRight className="size-4" aria-hidden /></Link></p>
       </section>
 

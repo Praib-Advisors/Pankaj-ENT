@@ -2,10 +2,13 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { TREATMENTS } from "../../src/content/treatments";
-import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL } from "../../src/content/site";
+import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES } from "../../src/content/site";
 import { LEGAL } from "../../src/content/legal";
 import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "../../src/content/dental";
 import { createTestDb } from "../helpers/sqlite-db";
+import { MANUAL_GOOGLE_REVIEWS, type ManualGoogleReview } from "../../src/content/google-reviews-manual";
+import { manualGoogleReviews, manualReviewSummary } from "../../src/content/google-reviews";
+import { WEBSITE_TESTIMONIALS, publishedWebsiteTestimonials } from "../../src/content/testimonials-website";
 
 // Content rules derived from INTERNAL checklist (NMC advertising guideline notes) and the master brief:
 // no superlatives, no unverified 24x7/outcome claims, no fabricated ratings/testimonials/counters.
@@ -52,11 +55,14 @@ describe("no fabricated or unverified facts are published", () => {
     expect(DOCTORS.filter((d) => d.status === "active").map((d) => d.fullName)).toEqual(["Dr. Pankaj Srivastava"]);
     expect(DOCTORS.find((d) => d.slug === "dr-ayush-agrawal")?.status).toBe("draft");
   });
-  it("unverified operational facts are flagged unverified", () => {
+  it("facts the hospital has not supplied stay unverified; confirmed ones are marked confirmed", () => {
     const s = Object.fromEntries(SETTINGS.map((x) => [x.key, x]));
-    expect(s.opd_hours!.verified).toBe(false); expect(s.consultation_fee_paise!.value).toBeNull(); expect(s.emergency!.verified).toBe(false);
-    expect((s.emergency!.value as { show_24x7: boolean }).show_24x7).toBe(false);
+    // Not supplied yet (Dec 2026): OPD timings, fee, renewed NABH certificate.
+    expect(s.opd_hours!.verified).toBe(false); expect(s.consultation_fee_paise!.value).toBeNull();
     expect((s.accreditation!.value as { display: boolean }).display).toBe(false);
+    // 24x7 emergency + ambulance confirmed by the hospital on 11 Dec 2026.
+    expect(s.emergency!.verified).toBe(true);
+    expect((s.emergency!.value as { show_24x7: boolean }).show_24x7).toBe(true);
   });
   it("risky integrations ship disabled", () => {
     const f = Object.fromEntries(FEATURE_FLAGS.map((x) => [x.key, x.enabled]));
@@ -92,10 +98,14 @@ describe("no fabricated or unverified facts are published", () => {
 });
 
 describe("Dec 2026 website update", () => {
-  it("dental services, facilities and specialist stay unpublished until the hospital confirms them", () => {
-    // Flip an item to confirmed only with the hospital's written confirmation, and record it in confirmedBy.
+  it("dental items are published only with a recorded confirmation; the specialist needs a registration number", () => {
     for (const d of [...DENTAL_SERVICES, ...DENTAL_FACILITIES]) if (d.confirmed) expect(d.confirmedBy, d.key).toBeTruthy();
+    expect(DENTAL_SERVICES.filter((d) => d.confirmed).length).toBe(12);
     expect(DENTAL_SPECIALIST === null || DENTAL_SPECIALIST.registration.length > 0).toBe(true);
+    expect(JSON.stringify(DENTAL_FAQS)).not.toMatch(/being confirm|is confirming/i);
+  });
+  it("only the approved legal pages are indexable", () => {
+    expect(LEGAL.filter((d) => d.approved).map((d) => d.slug).sort()).toEqual(["medical-disclaimer", "privacy-policy", "terms"]);
   });
   it("the medical disclaimer carries the client-approved wording exactly", () => {
     const d = LEGAL.find((x) => x.slug === "medical-disclaimer")!;
@@ -113,6 +123,42 @@ describe("Dec 2026 website update", () => {
     expect(FEATURE_FLAGS.find((f) => f.key === "google_reviews")?.enabled).toBe(false);
     const seo = fs.readFileSync(path.resolve(__dirname, "../../src/lib/seo.ts"), "utf8");
     expect(seo).not.toMatch(/aggregateRating|reviewRating/);
+  });
+  it("migration 0019 publishes the confirmed facilities and the 24x7/ambulance wording, and leaves unsupplied facts alone", () => {
+    const db = createTestDb();
+    const slugs = (db.raw.prepare("SELECT slug FROM facilities WHERE status = 'published'").all() as { slug: string }[]).map((r) => r.slug);
+    for (const f of ["hearing-aid-trial", "hearing-aid-programming", "sleep-lab", "ear-ct-diagnostics", "ear-nose-piercing"]) expect(slugs).toContain(f);
+    for (const f of FACILITIES) expect(slugs, f.slug).toContain(f.slug);
+    const em = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'emergency'").get() as { v: string }).v);
+    expect(em.show_24x7).toBe(true); expect(em.en).toMatch(/24×7/); expect(em.hi).toMatch(/24×7/);
+    const opd = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'opd_hours'").get() as { v: string }).v);
+    expect(opd.verified).toBe(false);
+    const acc = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'accreditation'").get() as { v: string }).v);
+    expect(acc.display).toBe(false);
+    const body = (slug: string) => JSON.parse((db.raw.prepare("SELECT body_json b FROM treatments WHERE slug = ?").get(slug) as { b: string }).b);
+    expect(body("hearing-aids").facilities).toEqual(["audiology", "hearing-aid-trial", "hearing-aid-programming"]);
+    expect(body("snoring-sleep-apnea-treatment-in-lucknow").facilities[0]).toBe("sleep-lab");
+    // Database copy of each treatment's facilities matches src/content.
+    for (const t of TREATMENTS) expect(body(t.slug).facilities, t.slug).toEqual(t.facilities);
+  });
+  it("manual Google reviews: none invented, and only approved, complete entries are shown", () => {
+    expect(MANUAL_GOOGLE_REVIEWS.every((r) => r.approval?.approvedBy)).toBe(true);
+    const base: ManualGoogleReview = { author: "A", photo: null, rating: 5, date: "2026-01-02", text: "x", reviewUrl: null, approval: { approvedBy: "Hospital", approvedOn: "2026-12-11" } };
+    expect(manualGoogleReviews([base, { ...base, approval: null }, { ...base, rating: 6 }, { ...base, date: "2 months ago" }, { ...base, text: " " }])).toHaveLength(1);
+    expect(manualGoogleReviews([base])[0]!.publishTime).toBe("2026-01-02T00:00:00Z");
+  });
+  it("previous-website testimonials are copied word for word, with their photos, and carry no rating or date", () => {
+    const crawl = fs.readFileSync(path.resolve(__dirname, "../../research/pankajent/pages/home.txt"), "utf8");
+    expect(publishedWebsiteTestimonials().length).toBe(6);
+    for (const t of WEBSITE_TESTIMONIALS) {
+      expect(crawl, t.name).toContain(`${t.text}\n\n${t.name}`);
+      if (t.title) expect(crawl, t.name).toContain(`${t.title}\n\n${t.text}`);
+      expect(fs.existsSync(path.resolve(__dirname, "../../public", `.${t.photo}`)), t.name).toBe(true);
+      expect(Object.keys(t)).not.toContain("rating");
+    }
+  });
+  it("the Google rating is a dated snapshot", () => {
+    expect(manualReviewSummary()).toEqual({ rating: 4.2, count: 545, checkedOn: "2026-12-11" });
   });
   it("migration 0018 publishes the approved FAQs first and adds the flag switched off", () => {
     const db = createTestDb();

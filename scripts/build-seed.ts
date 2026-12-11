@@ -64,7 +64,7 @@ DOCTORS.forEach((d, i) => {
   d.specialities.forEach((s) => out.push(ins("doctor_specialities", { doctor_id: `doc-${d.slug}`, speciality_id: `spec-${s}` })));
 });
 
-FACILITIES.forEach((f, i) => out.push(ins("facilities", { id: `fac-${f.slug}`, slug: f.slug, name: f.name, name_hi: f.nameHi, category: f.category, summary: f.summary, image: f.image, status: "published", sort_order: i })));
+FACILITIES.forEach((f, i) => out.push(ins("facilities", { id: `fac-${f.slug}`, slug: f.slug, name: f.name, name_hi: f.nameHi, category: f.category, summary: f.summary, summary_hi: "summaryHi" in f ? f.summaryHi : null, image: f.image, status: "published", sort_order: i })));
 EQUIPMENT.forEach((e, i) => out.push(ins("equipment", { id: `eq-${e.slug}`, slug: e.slug, facility_id: `fac-${e.facility}`, name: e.name, manufacturer: e.manufacturer, description: e.description, used_for: e.usedFor, image: e.image, source_note: e.sourceNote, hospital_confirmed: 0, status: "published", sort_order: i })));
 GENERAL_FAQS.forEach((f, i) => out.push(ins("faqs", { id: `faq-general-${i}`, category: f.category, treatment_id: null, question: f.q, question_hi: f.qHi ?? null, answer: f.a, answer_hi: f.aHi ?? null, keywords: f.keywords, sort_order: i, status: "published" })));
 BANNERS.forEach((b, i) => out.push(ins("homepage_banners", {

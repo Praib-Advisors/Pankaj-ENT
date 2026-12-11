@@ -26,15 +26,31 @@ export const HOSPITAL = {
   social: { facebook: "https://www.facebook.com/pankajent", instagram: "https://www.instagram.com/drpankajsrivastavaentlucknow/" },
 };
 
+/** 24x7 emergency and ambulance wording, confirmed by the hospital on 11 Dec 2026 (migration 0019). */
+export const EMERGENCY = {
+  show_24x7: true,
+  en: "Emergency ENT care is available 24×7 at the hospital, with ambulance service. Call +91 86048 32357. In a life-threatening emergency you can also call 112.",
+  hi: "अस्पताल में 24×7 आपातकालीन ईएनटी देखभाल और एम्बुलेंस सेवा उपलब्ध है। +91 86048 32357 पर कॉल करें। जानलेवा आपात स्थिति में 112 पर भी कॉल कर सकते हैं।",
+};
+
+/**
+ * Figures the hospital has confirmed for public display. `null` = not supplied yet; the UI shows nothing for it
+ * (never an estimate). Experience: "over 30 years" for Dr. Pankaj Srivastava on pankajent.com, confirmed 11 Dec 2026.
+ */
+export const HOSPITAL_FACTS: { experienceYears: string; happyPatients: string | null } = {
+  experienceYears: "30+",
+  happyPatients: null, // confirmed as a requirement, but the figure itself has not been supplied
+};
+
 export const SETTINGS: Array<{ key: string; value: unknown; description: string; verified: boolean }> = [
   { key: "hospital", value: HOSPITAL, description: "Name, contact numbers, email, address, map and social links (single source of truth).", verified: true },
   { key: "opd_hours", value: { verified: false, en: "Please call +91 86048 32357 for current OPD timings before visiting.", hi: "वर्तमान ओपीडी समय के लिए आने से पहले +91 86048 32357 पर कॉल करें।", schedule_text: [] }, description: "Public OPD hours text. Not published on pankajent.com; awaiting hospital confirmation.", verified: false },
-  { key: "emergency", value: { show_24x7: false, en: "For a life-threatening emergency, call 112 or go to the nearest emergency department. For urgent ENT problems, call the hospital to check availability.", hi: "जानलेवा आपात स्थिति में 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग जाएँ। तत्काल ईएनटी समस्या के लिए उपलब्धता जानने हेतु अस्पताल को कॉल करें।" }, description: "24x7 emergency wording is not approved (PDF-A open decision #9).", verified: false },
+  { key: "emergency", value: EMERGENCY, description: "24x7 emergency ENT care and ambulance service, confirmed by the hospital (11 Dec 2026; closes PDF-A open decision #9).", verified: true },
   { key: "consultation_fee_paise", value: null, description: "Default consultation fee in paise. The client brief mentions INR 800 but it was not found on pankajent.com; set after hospital confirmation.", verified: false },
   { key: "booking", value: { mode: "session", advance_days: 30, min_notice_minutes: 120, cancel_cutoff_minutes: 120, max_requests_per_phone_per_day: 3 }, description: "Booking mode: 'session' (request for morning/evening session, reception confirms; PDF-B p.3) or 'timed' (specific slot).", verified: true },
   { key: "accreditation", value: { display: false, body: "NABH", programme: "SHCO", entity: "Pankaj ENT Clinic Private Limited", certificate: "SHCO-2023-0826", valid_from: "2023-06-01", valid_to: "2026-05-31", scope: ["Anesthesiology", "Otorhinolaryngology", "Audiometry", "Dispensary", "Speech & Language Therapy", "Ambulance"], note: "Listed validity has passed; display only after the renewed certificate is received (PDF-A #3)." }, description: "Accreditation details shown only when display=true and a current certificate is recorded.", verified: false },
   { key: "retention", value: { appointment_days: 180, enquiry_days: 180, notification_log_days: 90, audit_log_days: 730 }, description: "Data retention periods (PDF-A §3 default 180 days; configurable).", verified: true },
-  { key: "privacy_notice_version", value: "2026-11-draft-1", description: "Version of the privacy notice shown with consent checkboxes.", verified: false },
+  { key: "privacy_notice_version", value: "2026-12-approved-1", description: "Version of the privacy notice shown with consent checkboxes (approved by the hospital 11 Dec 2026).", verified: true },
   { key: "director_message", value: { verified: false, en: "", hi: "" }, description: "Director's message text. Awaiting the hospital's own approved wording.", verified: false },
 ];
 
@@ -74,7 +90,7 @@ export const DOCTORS = [
     photoAlt: "Dr. Pankaj Srivastava, Director, in his ENT consultation room",
     status: "active" as const,
     specialities: ["ear-hearing-balance", "nose-sinus", "throat-voice-speech", "head-neck"],
-    verificationNote: "Medical registration (SMR/NMR) number, OPD days/timings and the single spelling of the surname (Srivastava/Shrivastava) to be confirmed by the hospital (PDF-A #6, PDF-B p.4). Experience shown as qualification year to avoid the 25+/30+ conflict on the live site.",
+    verificationNote: "Medical registration (SMR/NMR) number, OPD days/timings and the single spelling of the surname (Srivastava/Shrivastava) to be confirmed by the hospital (PDF-A #6, PDF-B p.4). Experience: 30+ years, confirmed by the hospital (11 Dec 2026).",
     bio: "Dr. Pankaj Srivastava is the Director of Pankaj ENT Hospital and a Senior Consultant ENT and Head & Neck Surgeon in Lucknow. He completed his MBBS and MS (ENT) at King George's Medical College, Lucknow, where he was awarded Best Postgraduate Student of the Year (1997) and later served as Chief Resident in the ENT Department. His clinical work covers ear, nose and throat surgery, hearing care including cochlear implantation, sialendoscopy and head and neck surgery.",
     bioHi: "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल के निदेशक तथा लखनऊ में वरिष्ठ परामर्शदाता ईएनटी एवं सिर-गर्दन सर्जन हैं। उन्होंने किंग जॉर्ज मेडिकल कॉलेज, लखनऊ से एमबीबीएस और एमएस (ईएनटी) किया।",
     profile: {
@@ -141,7 +157,13 @@ export const FACILITIES = [
   { slug: "voice-clinic", name: "Voice Clinic", nameHi: "वॉइस क्लिनिक", category: "clinic", image: "/media/photo-voice-clinic.webp", summary: "Evaluation of voice and vocal cord disorders including stroboscopy." },
   { slug: "allergy-clinic", name: "Allergy Clinic", nameHi: "एलर्जी क्लिनिक", category: "clinic", image: "/media/photo-allergy-exam.webp", summary: "Evaluation and management of nasal allergy." },
   { slug: "medical-store", name: "Medical Store / Dispensary", nameHi: "मेडिकल स्टोर", category: "support", image: null, summary: "An on-site medical store is listed on the hospital website and dispensary is included in the NABH scope listing." },
-  { slug: "ambulance", name: "Ambulance", nameHi: "एम्बुलेंस", category: "support", image: "/media/hospital-exterior-dusk.webp", summary: "Ambulance services are listed by the hospital. Please call to check availability; round-the-clock availability is not yet confirmed." },
+  { slug: "ambulance", name: "Ambulance", nameHi: "एम्बुलेंस", category: "support", image: "/media/hospital-exterior-dusk.webp", summary: "Ambulance service is available, with 24×7 emergency ENT care at the hospital. Call +91 86048 32357.", summaryHi: "एम्बुलेंस सेवा उपलब्ध है, साथ ही अस्पताल में 24×7 आपातकालीन ईएनटी देखभाल। +91 86048 32357 पर कॉल करें।" },
+  // Added Dec 2026 after the hospital confirmed them (migration 0019).
+  { slug: "hearing-aid-trial", name: "Hearing Aid Trial", nameHi: "हियरिंग एड ट्रायल", category: "clinic", image: "/media/photo-hearing-aid-fitting.webp", summary: "After your hearing test, try a hearing aid with guidance from the audiology team before you decide.", summaryHi: "श्रवण जाँच के बाद, निर्णय लेने से पहले ऑडियोलॉजी टीम के मार्गदर्शन में हियरिंग एड आज़माएँ।" },
+  { slug: "hearing-aid-programming", name: "Hearing Aid Programming", nameHi: "हियरिंग एड प्रोग्रामिंग", category: "clinic", image: "/media/photo-hearing-aid-counselling.webp", summary: "Digital hearing aids are programmed to your hearing test results and fine-tuned at follow-up visits.", summaryHi: "डिजिटल हियरिंग एड को आपकी श्रवण जाँच के परिणामों के अनुसार प्रोग्राम किया जाता है और फॉलो-अप में समायोजित किया जाता है।" },
+  { slug: "sleep-lab", name: "Sleep Lab for Snoring", nameHi: "खर्राटों के लिए स्लीप लैब", category: "diagnostic", image: null, summary: "Sleep study for snoring and suspected sleep apnea, recording breathing and oxygen levels during sleep to guide treatment.", summaryHi: "खर्राटे और स्लीप एपनिया की आशंका में स्लीप स्टडी: नींद के दौरान साँस और ऑक्सीजन रिकॉर्ड कर उपचार तय करने में मदद।" },
+  { slug: "ear-ct-diagnostics", name: "Ear CT & Diagnostic Testing", nameHi: "कान का सीटी स्कैन एवं जाँच", category: "diagnostic", image: null, summary: "CT scan of the ear (temporal bone) and related diagnostic tests when the ENT specialist advises them, for example before ear surgery.", summaryHi: "ईएनटी विशेषज्ञ की सलाह पर कान (टेम्पोरल बोन) का सीटी स्कैन और संबंधित जाँचें, जैसे कान की सर्जरी से पहले।" },
+  { slug: "ear-nose-piercing", name: "Ear & Nose Piercing", nameHi: "कान एवं नाक छिदवाना", category: "clinic", image: null, summary: "Ear and nose piercing done at the hospital by the clinical team, with aftercare advice.", summaryHi: "अस्पताल में क्लिनिकल टीम द्वारा कान व नाक छिदवाना, बाद की देखभाल की सलाह के साथ।" },
   { slug: "insurance-desk", name: "Insurance & TPA Desk", nameHi: "बीमा एवं टीपीए डेस्क", category: "support", image: "/media/photo-tpa-desk.webp", summary: "Guidance on cashless and reimbursement processes with empanelled insurers and TPAs." },
 ];
 

@@ -29,7 +29,8 @@ describe("Google reviews (Places API)", () => {
     expect(await getGoogleReviews({ GOOGLE_PLACES_API_KEY: "k", GOOGLE_PLACE_ID: "p" }, false, "en", fetcher)).toMatchObject({ status: "disabled" });
     expect(await getGoogleReviews({ GOOGLE_PLACE_ID: "p" }, true, "en", fetcher)).toMatchObject({ status: "not_configured" });
     expect(fetcher).not.toHaveBeenCalled();
-    expect(googleReviewLinks(undefined)).toEqual({ reviewsUrl: GOOGLE_LISTING.mapsUrl, writeReviewUrl: GOOGLE_LISTING.shareUrl });
+    // Without the env variable the supplied Place ID of the listing is used (links only; the API stays off).
+    expect(googleReviewLinks(undefined)).toEqual({ reviewsUrl: `https://search.google.com/local/reviews?placeid=${GOOGLE_LISTING.placeId}`, writeReviewUrl: `https://search.google.com/local/writereview?placeid=${GOOGLE_LISTING.placeId}` });
     expect(googleReviewLinks("ChIJ x").writeReviewUrl).toBe("https://search.google.com/local/writereview?placeid=ChIJ%20x");
   });
 

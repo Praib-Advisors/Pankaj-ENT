@@ -92,6 +92,11 @@ async function writeCache(key: string, value: ReviewsResult, ttl: number) {
   if (edge) await edge.put(key, new Response(JSON.stringify(value), { headers: { "content-type": "application/json", "cache-control": `max-age=${ttl}` } })).catch(() => undefined);
 }
 
+/** True only when the flag is ON and the Place ID and API key are both set, i.e. when a live request can succeed. */
+export function googleReviewsActive(env: Env, enabled: boolean): boolean {
+  return Boolean(enabled && env.GOOGLE_PLACE_ID?.trim() && env.GOOGLE_PLACES_API_KEY);
+}
+
 export async function getGoogleReviews(env: Env, enabled: boolean, lang: "en" | "hi" = "en", fetcher: typeof fetch = fetch): Promise<ReviewsResult> {
   const placeId = env.GOOGLE_PLACE_ID?.trim();
   const links = googleReviewLinks(placeId);

@@ -9,7 +9,8 @@ import type { Lang } from "@/i18n/dictionaries";
 
 type EType = "contact" | "callback" | "insurance" | "ayushman" | "hearing_care" | "general";
 
-export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers = [], title }: { lang: Lang; type: EType; allowTypeChoice?: boolean; insurers?: string[]; title?: string }) {
+/** `messagePrefix` tags the request for reception (e.g. "Dental appointment request") without a new enquiry type. */
+export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers = [], title, messagePrefix, submitLabel }: { lang: Lang; type: EType; allowTypeChoice?: boolean; insurers?: string[]; title?: string; messagePrefix?: string; submitLabel?: string }) {
   const hi = lang === "hi";
   const captcha = useTurnstile(lang);
   const [type, setType] = useState<EType>(initialType);
@@ -35,7 +36,7 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
     if (Object.keys(er).length) return;
     setBusy(true); setErr(null);
     const r = await apiFetch<{ id: string }>("/api/public/enquiries", {
-      body: { type, name: f.name, phone: f.phone, email: f.email, message: f.message, preferredTime: f.preferredTime, insurer: f.insurer, scheme: type === "insurance" ? f.scheme : undefined, hasCard: f.hasCard === "" ? undefined : f.hasCard === "yes", consent: true, locale: lang, website: f.website, turnstileToken: captcha.token },
+      body: { type, name: f.name, phone: f.phone, email: f.email, message: messagePrefix ? `[${messagePrefix}] ${f.message}`.trim() : f.message, preferredTime: f.preferredTime, insurer: f.insurer, scheme: type === "insurance" ? f.scheme : undefined, hasCard: f.hasCard === "" ? undefined : f.hasCard === "yes", consent: true, locale: lang, website: f.website, turnstileToken: captcha.token },
     });
     setBusy(false);
     if (!r.ok) {
@@ -106,7 +107,7 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
         )}
         <div className="md:col-span-2">
           <label htmlFor="eq-message" className="label">{L("Message (optional)", "संदेश (वैकल्पिक)")}</label>
-          <textarea id="eq-message" className="field" maxLength={1000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
+          <textarea id="eq-message" className="field" maxLength={1000 - (messagePrefix ? messagePrefix.length + 3 : 0)} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
         </div>
         <div className="hidden" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} /></div>
       </div>
@@ -116,7 +117,7 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
       </label>
       {errors.consent && <p className="mt-1 text-[13.5px] text-alert">{errors.consent}</p>}
       {captcha.widget}
-      <button type="submit" disabled={busy || !captcha.ready} className="btn-pill primary mt-6">{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : L("Send enquiry", "पूछताछ भेजें")}</button>
+      <button type="submit" disabled={busy || !captcha.ready} className="btn-pill primary mt-6">{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : submitLabel ?? L("Send enquiry", "पूछताछ भेजें")}</button>
     </form>
   );
 }

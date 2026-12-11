@@ -25,6 +25,8 @@ const TESTS = (L: (en: string, hi: string) => string) => [
     [L("BERA", "BERA"), L("Tests the hearing nerve pathway; useful in infants.", "श्रवण तंत्रिका मार्ग की जाँच; शिशुओं में उपयोगी।")],
     [L("Hearing assessment & tinnitus matching", "श्रवण मूल्यांकन एवं टिनिटस मैचिंग"), L("Detailed hearing evaluation and assessment of ringing in the ears.", "विस्तृत श्रवण मूल्यांकन और कान में आवाज़ की जाँच।")],
     [L("Otoendoscopy", "ओटोएंडोस्कोपी"), L("Magnified camera view of the ear canal and eardrum.", "कान की नली व पर्दे का कैमरे से बड़ा दृश्य।")],
+    [L("Ear CT (temporal bone)", "कान का सीटी स्कैन (टेम्पोरल बोन)"), L("CT imaging of the ear when the ENT specialist advises it, for example before ear surgery.", "ईएनटी विशेषज्ञ की सलाह पर कान की सीटी इमेजिंग, जैसे कान की सर्जरी से पहले।")],
+    [L("Hearing aid trial", "हियरिंग एड ट्रायल"), L("Try a hearing aid after your hearing test, before you decide.", "श्रवण जाँच के बाद, निर्णय से पहले हियरिंग एड आज़माएँ।")],
   ] },
   { icon: Activity, title: L("Balance", "संतुलन"), items: [
     [L("VNG / ENG", "VNG / ENG"), L("Records eye movements to assess the balance system in vertigo.", "वर्टिगो में संतुलन तंत्र जाँचने हेतु आँखों की गति रिकॉर्ड करता है।")],
@@ -32,7 +34,7 @@ const TESTS = (L: (en: string, hi: string) => string) => [
   { icon: Wind, title: L("Nose, sinus & sleep", "नाक, साइनस एवं नींद"), items: [
     [L("Nasal endoscopy", "नाक की एंडोस्कोपी"), L("Camera examination of the nose and sinus openings.", "नाक और साइनस के मार्गों की कैमरे से जाँच।")],
     [L("Allergy test", "एलर्जी टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "नाक की एलर्जी के कारक पहचानता है।")],
-    [L("Sleep study", "स्लीप स्टडी"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे व स्लीप एपनिया हेतु नींद में साँस व ऑक्सीजन रिकॉर्ड करता है।")],
+    [L("Sleep study (sleep lab)", "स्लीप स्टडी (स्लीप लैब)"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे व स्लीप एपनिया हेतु नींद में साँस व ऑक्सीजन रिकॉर्ड करता है।")],
   ] },
   { icon: MicVocal, title: L("Throat & voice", "गला एवं आवाज़"), items: [
     [L("Laryngoscopy", "लैरिंगोस्कोपी"), L("Examination of the voice box and vocal cords.", "स्वरयंत्र और स्वर तंतुओं की जाँच।")],

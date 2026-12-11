@@ -7,7 +7,9 @@ import { PageBanner, SectionHeading, SplitButton } from "@/components/site/block
 import { pageMetadata } from "@/lib/seo";
 import { getEnv } from "@/lib/server/db";
 import { GoogleReviews } from "@/components/features/google-reviews";
-import { googleReviewLinks } from "@/content/google-reviews";
+import { googleReviewLinks, manualGoogleReviews, manualReviewSummary } from "@/content/google-reviews";
+import { publishedWebsiteTestimonials } from "@/content/testimonials-website";
+import { googleReviewsActive } from "@/lib/server/google-reviews";
 import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
@@ -23,14 +25,15 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
   const { lang } = await params;
   const { db, s, t, h, L } = await pageCtx(lang);
   const items = s.flags.testimonials_public ? await getTestimonials(db) : [];
-  const reviewLinks = googleReviewLinks((await getEnv()).GOOGLE_PLACE_ID);
+  const env = await getEnv();
+  const reviewLinks = googleReviewLinks(env.GOOGLE_PLACE_ID);
   return (
     <>
       <PageBanner {...pageBanner("testimonials", lang, s.hospital)} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
 
       <section className="container-x mt-12" aria-labelledby="google-reviews-h">
-        <SectionHeading id="google-reviews-h" align="left" eyebrow={L("Google Reviews", "गूगल समीक्षाएँ")} title={L("Patient Reviews on Google", "गूगल पर मरीज़ों की समीक्षाएँ")} />
-        <div className="mt-6"><GoogleReviews lang={lang} layout="grid" fallbackLinks={reviewLinks} /></div>
+        <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों की समीक्षाएँ एवं अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />
+        <div className="mt-6"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} /></div>
       </section>
 
       {items.length > 0 ? (

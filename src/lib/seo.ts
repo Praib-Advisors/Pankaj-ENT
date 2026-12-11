@@ -65,7 +65,7 @@ export async function pageMetadata(o: { lang: Lang; path: string; title: string;
   };
 }
 
-/** Hospital / MedicalClinic structured data from verified settings only (no ratings, no 24x7 hours, no keywords). */
+/** Hospital / MedicalClinic structured data from confirmed facts only (no ratings, no opening hours until OPD timings are supplied, no keywords). */
 export function hospitalJsonLd(h: HospitalInfo, base: string) {
   return {
     "@context": "https://schema.org",
@@ -80,7 +80,12 @@ export function hospitalJsonLd(h: HospitalInfo, base: string) {
     image: `${base}/media/w1200/hospital-exterior-wide.webp`,
     telephone: h.phone,
     email: h.email,
-    medicalSpecialty: "Otolaryngologic",
+    medicalSpecialty: ["Otolaryngologic", "Dentistry"],
+    // Facilities confirmed by the hospital (Dec 2026).
+    availableService: [
+      ...["Audiometry", "Sleep Study for Snoring", "Ear CT Scan", "ENT Endoscopy"].map((name) => ({ "@type": "MedicalTest", name })),
+      ...["Hearing Aid Trial", "Hearing Aid Programming", "Ear & Nose Piercing", "Dental Care", "24×7 Emergency ENT Care", "Ambulance Service"].map((name) => ({ "@type": "MedicalProcedure", name })),
+    ],
     address: { "@type": "PostalAddress", streetAddress: h.addressLine, addressLocality: h.city, addressRegion: h.state, postalCode: h.pincode, addressCountry: "IN" },
     areaServed: { "@type": "City", name: "Lucknow" },
     geo: { "@type": "GeoCoordinates", latitude: h.geo.lat, longitude: h.geo.lng },

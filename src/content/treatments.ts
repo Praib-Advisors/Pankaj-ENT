@@ -98,7 +98,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Mild discomfort or a blocked feeling is common at first; contact the hospital if pain, fever or bleeding increases.",
       ] },
     ],
-    facilities: ["operation-theatre", "audiology", "endoscopy"],
+    facilities: ["operation-theatre", "audiology", "endoscopy", "ear-ct-diagnostics"],
     related: ["audiometry-in-lucknow", "cochlear-implant-surgery-in-lucknow", "hearing-aids"],
     faqs: [
       { q: "Is ear surgery safe for chronic ear infections?", a: "Ear surgery for chronic infection is a routine ENT procedure. Like every surgery it has risks, which your surgeon will discuss with you. Careful diagnosis, surgical planning and follow-up care help reduce those risks." },
@@ -449,7 +449,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         "A standard test usually takes about 20–40 minutes; additional tests may take longer.",
       ] },
     ],
-    facilities: ["audiology", "vertigo-clinic"],
+    facilities: ["audiology", "vertigo-clinic", "ear-ct-diagnostics"],
     related: ["hearing-aids", "cochlear-implant-surgery-in-lucknow", "speech-therapy"],
     faqs: [
       { q: "Is audiometry painful?", a: "No. You listen to sounds through headphones and respond as instructed. Nothing is inserted into the ear for routine audiometry." },
@@ -634,7 +634,8 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "steps", heading: "Hearing aid process", items: [
         { title: "Ear examination", text: "To exclude wax, infection or other treatable causes." },
         { title: "Hearing assessment", text: "Audiometry to measure the type and degree of hearing loss." },
-        { title: "Selection & fitting", text: "Discussion of device styles and features, followed by fitting and programming." },
+        { title: "Hearing aid trial", text: "Try a suitable hearing aid before you decide." },
+        { title: "Fitting & programming", text: "The chosen hearing aid is fitted and programmed to your hearing test results." },
         { title: "Follow-up", text: "Fine-tuning and guidance while you adapt to the hearing aid." },
       ] },
       { type: "list", heading: "Tips for adapting", items: [
@@ -647,7 +648,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         "If speech remains unclear despite properly fitted hearing aids, a cochlear implant evaluation may be discussed.",
       ] },
     ],
-    facilities: ["audiology"],
+    facilities: ["audiology", "hearing-aid-trial", "hearing-aid-programming"],
     related: ["audiometry-in-lucknow", "cochlear-implant-surgery-in-lucknow", "speech-therapy"],
     faqs: [
       { q: "Do I need a hearing test before buying a hearing aid?", a: "Yes. A hearing test identifies the type and degree of hearing loss and whether a hearing aid is appropriate." },
@@ -915,7 +916,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       ] },
       { type: "steps", heading: "How it is evaluated", items: [
         { title: "ENT examination", text: "Examination of the nose, mouth and throat, often with endoscopy." },
-        { title: "Sleep study", text: "Records breathing, oxygen levels and sleep to confirm and grade sleep apnea." },
+        { title: "Sleep study", text: "A sleep study in the hospital's sleep lab records breathing, oxygen levels and sleep to confirm and grade sleep apnea." },
         { title: "Treatment plan", text: "Options are discussed based on the findings and the severity." },
       ] },
       { type: "cards", heading: "Treatment options", intro: EVALUATION_NOTE, items: [
@@ -925,7 +926,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         { title: "Throat and palate surgery", text: "Selected procedures, such as tonsillectomy, when the evaluation shows a suitable site of narrowing." },
       ] },
     ],
-    facilities: ["endoscopy", "operation-theatre"],
+    facilities: ["sleep-lab", "endoscopy", "operation-theatre"],
     related: ["nose-surgery-in-lucknow", "throat-surgery-in-lucknow", "sinus-surgery-in-lucknow"],
     faqs: [
       { q: "Is snoring always harmless?", a: "Not always. Loud snoring with pauses in breathing or daytime sleepiness can be a sign of obstructive sleep apnea, which should be evaluated." },

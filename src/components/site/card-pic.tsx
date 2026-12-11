@@ -31,6 +31,7 @@ export function isWeakImage(src: string | null | undefined): boolean {
 export const FACILITY_ICON: Record<string, string> = {
   audiology: "audio-lines", endoscopy: "scan-eye", "vertigo-clinic": "rotate-3d", "speech-therapy": "messages-square", "voice-clinic": "mic-vocal",
   "allergy-clinic": "flower-2", "operation-theatre": "activity", "medical-store": "pill", ambulance: "ambulance", "insurance-desk": "credit-card",
+  "hearing-aid-trial": "headphones", "hearing-aid-programming": "sliders-horizontal", "sleep-lab": "moon", "ear-ct-diagnostics": "scan-line", "ear-nose-piercing": "gem",
 };
 
 /** Fills its (positioned, sized) parent with the photo, or with a soft gradient and the given icon when the photo is weak. */

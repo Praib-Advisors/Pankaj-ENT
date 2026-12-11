@@ -1,5 +1,6 @@
-// DRAFT legal/privacy copy written for this project. NOT legal advice and NOT yet approved by the hospital or counsel.
-// Each page displays a "draft pending approval" banner. Replace via CMS/content edit after review (docs/client-requirements-pending.md).
+// Legal/privacy copy for this website. `approved: true` = wording approved by the hospital (indexable, in the XML sitemap):
+// Medical Disclaimer (Dec 2026 brief), Privacy Notice and Terms of Use (approved 11 Dec 2026, notice version
+// 2026-12-approved-1). The Cancellation Policy and Patient Consent pages are still drafts (noindex).
 export interface LegalDoc {
   slug: string; title: string; titleHi: string; sections: { h?: string; p: string[] }[];
   /** Approved final wording: indexable and listed in the XML sitemap. Drafts stay noindex. */
@@ -8,7 +9,7 @@ export interface LegalDoc {
 
 export const LEGAL: LegalDoc[] = [
   {
-    slug: "privacy-policy", title: "Privacy Notice", titleHi: "गोपनीयता सूचना",
+    slug: "privacy-policy", title: "Privacy Notice", titleHi: "गोपनीयता सूचना", approved: true,
     sections: [
       { h: "Who we are", p: ["Pankaj ENT Hospital, 56-C Singar Nagar, Alambagh, Lucknow 226005 (\"the hospital\") operates this website. Contact: info@pankajent.com, +91 86048 32357."] },
       { h: "What we collect and why", p: ["Appointment requests: patient name, mobile number, optional email, chosen doctor, date and session, and visit type (new/follow-up). We use these only to arrange, confirm, change or cancel your appointment and to contact you about it.", "Enquiries (contact, call-back, insurance, Ayushman Bharat, hearing care): name, mobile number, optional email, your message and preferred call time. We use these only to respond to you.", "We ask you NOT to share medical reports or detailed medical history through the website. Bring them to your consultation.", "Consent records: when you submit a form we record that you agreed, the notice version, the time, and a hashed (non-reversible) form of your IP address for security and audit."] },
@@ -22,7 +23,7 @@ export const LEGAL: LegalDoc[] = [
     ],
   },
   {
-    slug: "terms", title: "Terms of Use", titleHi: "उपयोग की शर्तें",
+    slug: "terms", title: "Terms of Use", titleHi: "उपयोग की शर्तें", approved: true,
     sections: [
       { h: "Information only", p: ["Content on this website is general information about the hospital and ENT conditions. It is not medical advice and is not a substitute for consultation with a doctor. In an emergency call 112 or go to the nearest emergency department."] },
       { h: "Appointment requests", p: ["Submitting a form creates a request, not a confirmed appointment. The hospital confirms by phone. The hospital may reschedule or decline requests."] },

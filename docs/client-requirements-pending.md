@@ -2,6 +2,8 @@
 
 Nothing below can be invented by the developer. Each item states **what is blocked**, **who provides it**, and **where it goes**. Status of every item: ⏳ open.
 
+**Update 11 Dec 2026:** the client confirmed the pending requirements (except Google Reviews API activation). Done: A4 (24×7 emergency + ambulance), B2 for the Privacy Notice and Terms, the dental treatments, and the five medical facilities. **Values still needed** for A1 (one street address), A2 (OPD timings), A5 (renewed NABH certificate), the patient count, the dental specialist and equipment, and the Google review content: see `docs/website-update-dec-2026.md` §10.3.
+
 ## A. Facts to confirm in writing (blocks publishing the related content)
 | # | Item | Why it matters | Where it goes |
 |---|---|---|---|

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { CalendarCheck, Mail, MapPin, Phone, ShieldCheck, ClipboardList, Info } from "lucide-react";
 import { ToothIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
@@ -8,6 +9,7 @@ import { whatsappUrl } from "@/lib/appointments";
 import { PageBanner, JsonLd, SectionHeading } from "@/components/site/blocks";
 import { DentalArt } from "@/components/site/banner-art";
 import { FaqSection } from "@/components/site/faq-section";
+import { EnquiryForm } from "@/components/features/enquiry-form";
 import type { FaqRow } from "@/lib/server/content";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "@/content/dental";
@@ -24,8 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 }
 
 /**
- * Dental Care & Treatment. Only items the hospital has confirmed (src/content/dental.ts, `confirmed: true`) are shown;
- * until then each block says plainly that details are being confirmed and offers a way to ask.
+ * Dental Care & Treatment. Treatments come from src/content/dental.ts (client-confirmed, Dec 2026). The specialist and
+ * equipment blocks render only when their values are supplied there; nothing is shown in their place meanwhile.
+ * Appointment requests use the call-back form, tagged "Dental appointment request" for reception.
  */
 export default async function DentalCare({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
@@ -35,9 +38,8 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
   const services = DENTAL_SERVICES.filter((x) => x.confirmed);
   const facilities = DENTAL_FACILITIES.filter((x) => x.confirmed);
   const doctor = DENTAL_SPECIALIST;
-  const complete = services.length > 0 && Boolean(doctor);
   const faqs: FaqRow[] = DENTAL_FAQS.map((f, i) => ({ id: `dental-${i}`, category: "dental", treatment_id: null, question: f.q, question_hi: f.qHi, answer: f.a, answer_hi: f.aHi, keywords: "", sort_order: i }));
-  const callback = h("/contact-us/?topic=callback");
+  const callback = "#dental-appointment";
   const wa = whatsappUrl(hp.whatsapp, hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे दंत चिकित्सा के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to ask about dental care.");
   const address = hi ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city}, ${hp.state} ${hp.pincode}`;
 
@@ -45,14 +47,15 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
     <>
       <JsonLd data={[
         breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Dental Care", path: h("/dental-care/") }]),
-        { "@context": "https://schema.org", "@type": "MedicalWebPage", name: "Dental Care & Treatment", url: `${base}${h("/dental-care/")}`, inLanguage: hi ? "hi-IN" : "en-IN", specialty: "Dentistry", publisher: { "@id": `${base}/#hospital` } },
+        { "@context": "https://schema.org", "@type": "MedicalWebPage", name: "Dental Care & Treatment", url: `${base}${h("/dental-care/")}`, inLanguage: hi ? "hi-IN" : "en-IN", specialty: "Dentistry", publisher: { "@id": `${base}/#hospital` },
+          about: services.map((x) => ({ "@type": "MedicalProcedure", name: x.name })) },
         faqJsonLd(faqs.map((f) => ({ question: hi ? f.question_hi! : f.question, answer: hi ? f.answer_hi! : f.answer }))),
       ]} />
 
       <PageBanner
         theme="teal" eyebrow={L("Dental Care & Treatment", "दंत चिकित्सा एवं उपचार")} icon={<ToothIcon />} art={<DentalArt lang={lang} />}
         title={L("Dental Care & Treatment in Lucknow", "लखनऊ में दंत चिकित्सा एवं उपचार")}
-        subtitle={L("Dental consultation and oral healthcare at Pankaj ENT Hospital, Alambagh. Contact our team for the treatments currently available and to arrange an appointment.", "पंकज ईएनटी अस्पताल, आलमबाग में दंत परामर्श और मुख स्वास्थ्य सेवाएँ। उपलब्ध उपचारों और अपॉइंटमेंट के लिए हमारी टीम से संपर्क करें।")}
+        subtitle={L("Dental consultation, treatment and oral healthcare at Pankaj ENT Hospital, Alambagh. Request a dental appointment online or call us.", "पंकज ईएनटी अस्पताल, आलमबाग में दंत परामर्श, उपचार और मुख स्वास्थ्य सेवाएँ। ऑनलाइन दंत अपॉइंटमेंट का अनुरोध करें या हमें कॉल करें।")}
         actions={[
           { label: L("Book an Appointment", "अपॉइंटमेंट बुक करें"), href: callback, icon: <CalendarCheck aria-hidden /> },
           { label: L("Call Now", "अभी कॉल करें"), href: `tel:${hp.phone}`, icon: <Phone aria-hidden />, tone: "outline" },
@@ -65,15 +68,13 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
         <div className="reveal">
           <span className="eyebrow">{L("Dental Department", "दंत विभाग")}</span>
           <h2 id="dental-intro" className="h-section">{L("Dental Care at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में दंत चिकित्सा")}</h2>
-          <p className="lead mt-4">{L("Pankaj ENT Hospital offers dental consultation and oral healthcare guidance at its hospital in Singar Nagar, Alambagh, Lucknow.", "पंकज ईएनटी अस्पताल सिंगार नगर, आलमबाग, लखनऊ स्थित अपने अस्पताल में दंत परामर्श और मुख स्वास्थ्य मार्गदर्शन प्रदान करता है।")}</p>
+          <p className="lead mt-4">{L("Pankaj ENT Hospital offers dental consultation and treatment for adults and children at its hospital in Singar Nagar, Alambagh, Lucknow.", "पंकज ईएनटी अस्पताल सिंगार नगर, आलमबाग, लखनऊ स्थित अपने अस्पताल में वयस्कों और बच्चों के लिए दंत परामर्श और उपचार प्रदान करता है।")}</p>
           <p className="mt-4 text-[15.5px] leading-7">{L("The teeth, gums and mouth are closely linked with the nose, sinuses and throat. Our team will guide you to the right consultation and explain the options available to you clearly.", "दाँत, मसूड़े और मुँह, नाक, साइनस और गले से जुड़े होते हैं। हमारी टीम आपको सही परामर्श तक पहुँचाएगी और उपलब्ध विकल्प स्पष्ट रूप से समझाएगी।")}</p>
         </div>
-        {!complete && (
-          <div role="note" className="reveal flex gap-3 rounded-[14px] border border-lavender-2 bg-white p-5 text-[15px] leading-7 text-body">
-            <Info className="mt-1 size-5 shrink-0 text-navy" aria-hidden />
-            <p>{L("To find out which dental treatments are currently available, and on which days, please call us or send a call-back request. Details of treatments, the dental specialist and facilities will be listed on this page once confirmed by the hospital.", "अभी कौन-से दंत उपचार किन दिनों उपलब्ध हैं, यह जानने के लिए कृपया हमें कॉल करें या कॉल-बैक अनुरोध भेजें। उपचारों, दंत विशेषज्ञ और सुविधाओं का विवरण अस्पताल की पुष्टि के बाद इस पेज पर दिया जाएगा।")}</p>
-          </div>
-        )}
+        <div role="note" className="reveal flex gap-3 rounded-[14px] border border-lavender-2 bg-white p-5 text-[15px] leading-7 text-body">
+          <Info className="mt-1 size-5 shrink-0 text-navy" aria-hidden />
+          <p>{L(`Dental consultations are by appointment. Request one with the form on this page or call ${hp.phoneDisplay}; our team will confirm the day and time with you.`, `दंत परामर्श अपॉइंटमेंट से होता है। इस पेज के फ़ॉर्म से अनुरोध करें या ${hp.phoneDisplay} पर कॉल करें; हमारी टीम आपके साथ दिन और समय तय करेगी।`)}</p>
+        </div>
       </section>
 
       {/* Treatments grid: confirmed treatments only (src/content/dental.ts) */}
@@ -97,11 +98,14 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
           {doctor && (
             <div>
               <h2 className="mb-4 text-[24px] font-semibold text-ink">{L("Dental Specialist", "दंत विशेषज्ञ")}</h2>
-              <div className="card p-6">
+              <div className="card flex flex-col gap-5 p-6 sm:flex-row">
+                {doctor.photo && <span className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[12px] bg-page sm:w-40"><Image src={doctor.photo} alt={doctor.photoAlt ?? doctor.name} fill sizes="160px" className="object-cover object-top" /></span>}
+                <div>
                 <p className="text-[20px] font-semibold text-navy">{hi ? doctor.nameHi : doctor.name}</p>
                 <p className="mt-1 text-[15px] text-ink">{doctor.qualifications}</p>
                 <p className="mt-1 text-[13.5px] text-muted">{L("Registration", "पंजीकरण")}: {doctor.registration}</p>
                 <p className="mt-3 text-[15px] leading-7">{hi ? doctor.bioHi : doctor.bio}</p>
+                </div>
               </div>
             </div>
           )}
@@ -119,8 +123,8 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
         <SectionHeading id="dental-steps" eyebrow={L("Your Visit", "आपकी विज़िट")} title={L("How to Arrange a Dental Consultation", "दंत परामर्श कैसे लें")} />
         <ol className="mx-auto mt-8 grid max-w-[1130px] gap-4 md:grid-cols-3">
           {[
-            { icon: Phone, title: L("Call or message us", "कॉल या संदेश करें"), text: L(`Call ${hp.phoneDisplay}, message us on WhatsApp, or send a call-back request.`, `${hp.phoneDisplay} पर कॉल करें, व्हाट्सऐप पर संदेश भेजें या कॉल-बैक अनुरोध भेजें।`) },
-            { icon: CalendarCheck, title: L("Confirm day and time", "दिन और समय तय करें"), text: L("Our team tells you the treatments currently available and the consultation days and timings.", "हमारी टीम अभी उपलब्ध उपचार तथा परामर्श के दिन और समय बताएगी।") },
+            { icon: Phone, title: L("Request an appointment", "अपॉइंटमेंट का अनुरोध करें"), text: L(`Use the form below, call ${hp.phoneDisplay} or message us on WhatsApp.`, `नीचे दिया फ़ॉर्म भरें, ${hp.phoneDisplay} पर कॉल करें या व्हाट्सऐप पर संदेश भेजें।`) },
+            { icon: CalendarCheck, title: L("Confirm day and time", "दिन और समय तय करें"), text: L("Our team calls you back to confirm the day and time of your dental consultation.", "हमारी टीम कॉल करके आपके दंत परामर्श का दिन और समय तय करेगी।") },
             { icon: ClipboardList, title: L("Bring your records", "अपने रिकॉर्ड साथ लाएँ"), text: L("Bring any previous dental X-rays, prescriptions and a list of the medicines you take.", "पुराने डेंटल एक्स-रे, पर्चे और आप जो दवाइयाँ लेते हैं उनकी सूची साथ लाएँ।") },
           ].map((x, i) => (
             <li key={x.title} className="reveal card flex gap-4 p-5" style={{ transitionDelay: `${i * 60}ms` }}>
@@ -131,18 +135,20 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
         </ol>
       </section>
 
-      {/* Appointment CTA */}
-      <section className="container-x mt-14" aria-labelledby="dental-cta">
+      {/* Dental appointment request (call-back form, tagged for reception) */}
+      <section id="dental-appointment" className="container-x mt-14 scroll-mt-28" aria-labelledby="dental-cta">
         <div className="panel wave-bg flex flex-col gap-6 bg-navy p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
           <div>
             <h2 id="dental-cta" className="text-[clamp(1.4rem,1.1rem+1vw,2rem)] font-semibold !text-white">{L("Request a Dental Appointment", "दंत अपॉइंटमेंट का अनुरोध करें")}</h2>
-            <p className="mt-2 max-w-xl text-[15.5px] leading-7 text-white/85">{L("Send a call-back request or call us. Our team will confirm availability, days and timings with you.", "कॉल-बैक अनुरोध भेजें या हमें कॉल करें। हमारी टीम उपलब्धता, दिन और समय की पुष्टि करेगी।")}</p>
+            <p className="mt-2 max-w-xl text-[15.5px] leading-7 text-white/85">{L("Fill in the form and our team will call you back to confirm the day and time. Prefer to talk? Call or message us.", "फ़ॉर्म भरें, हमारी टीम कॉल करके दिन और समय तय करेगी। बात करना चाहें तो कॉल या संदेश करें।")}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href={callback} className="btn-pill justify-center bg-white text-navy hover:bg-teal hover:text-white"><CalendarCheck className="size-4" aria-hidden />{L("Book an Appointment", "अपॉइंटमेंट बुक करें")}</Link>
             <a href={`tel:${hp.phone}`} className="btn-pill justify-center border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{L("Call Now", "अभी कॉल करें")}</a>
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-pill justify-center bg-whatsapp text-white"><WhatsAppIcon className="size-4" />WhatsApp</a>
           </div>
+        </div>
+        <div className="mx-auto mt-6 max-w-[860px]">
+          <EnquiryForm lang={lang} type="callback" messagePrefix="Dental appointment request" title={L("Dental Appointment Request", "दंत अपॉइंटमेंट अनुरोध")} submitLabel={L("Request Dental Appointment", "दंत अपॉइंटमेंट का अनुरोध भेजें")} />
         </div>
       </section>
 

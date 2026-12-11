@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { HOSPITAL_FACTS } from "@/content/site";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getDoctorSchedules, getDoctorSpecialityMap, getSpecialities } from "@/lib/server/content";
@@ -26,7 +27,7 @@ export default async function Doctors({ params }: { params: Promise<{ lang: Lang
             <div className="relative aspect-[442/580] md:aspect-auto md:min-h-[420px]"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill sizes="320px" className="object-cover object-[50%_20%]" /></div>
             <div className="min-w-0 p-6 md:p-9">
               <h2 className="text-[28px] font-semibold text-ink">{pick(d, "full_name", lang)}</h2>
-              <p className="mt-1 text-[17px] font-medium text-teal-strong">{d.qualifications}</p>
+              <p className="mt-1 text-[17px] font-medium text-teal-strong">{d.qualifications}{d.slug === "dr-pankaj-srivastava" && (lang === "hi" ? ` · ${HOSPITAL_FACTS.experienceYears} वर्षों का अनुभव` : ` · ${HOSPITAL_FACTS.experienceYears} years of experience`)}</p>
               <p className="mt-1 text-[15.5px] text-ink">{pick(d, "designation", lang)}</p>
               <div className="mt-4 flex flex-wrap gap-2">{map.filter((m) => m.doctor_id === d.id).map((m) => { const sp = specs.find((x) => x.id === m.speciality_id); return sp ? <span key={sp.id} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(sp, "name", lang)}</span> : null; })}</div>
               <dl className="mt-5 grid gap-3 text-[14.5px] sm:grid-cols-2">
