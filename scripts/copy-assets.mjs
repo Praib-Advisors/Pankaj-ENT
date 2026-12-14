@@ -75,7 +75,7 @@ const VIDEOS = {
   "ent-endoscopy.mp4": "media-pack/ent-endoscopy-view.mp4",
   "opd-consultation.mp4": "media-pack/opd-consultation-clip.mp4",
   "hearing-aids.mp4": "media-pack/mobile-friendly-hearing-aids.mp4",
-  "csom-ear-discharge.mp4": "media-pack/chronic-ear-discharge-csom.mp4",
+  // Held back until a corrected version is approved (old address, NABH branding): "csom-ear-discharge.mp4": "media-pack/chronic-ear-discharge-csom.mp4",
 };
 
 const manifest = {};

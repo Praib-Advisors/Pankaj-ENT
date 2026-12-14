@@ -5,6 +5,7 @@ import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/ui/brand
 import type { Dict, Lang } from "@/i18n/dictionaries";
 import { href } from "@/i18n/dictionaries";
 import type { HospitalInfo } from "@/lib/server/settings";
+import { OPEN_24X7 } from "@/content/site";
 
 function ColHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -24,7 +25,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dict; hospital: HospitalInfo; specialities: { label: string; href: string }[] }) {
+export function Footer({ lang, t, hospital, open24x7, specialities }: { lang: Lang; t: Dict; hospital: HospitalInfo; open24x7: boolean; specialities: { label: string; href: string }[] }) {
   const h = (p: string) => href(lang, p);
   const hi = lang === "hi";
   const address = hi ? `${hospital.addressLineHi}, ${hospital.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hospital.pincode}` : `${hospital.addressLine}, ${hospital.landmark}, ${hospital.city}, ${hospital.state} ${hospital.pincode}`;
@@ -40,7 +41,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
         <div className="flex flex-col items-start gap-5 rounded-[18px] border border-white/15 bg-gradient-to-r from-white/[0.09] to-teal/[0.12] p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <div>
             <p className="text-[clamp(1.25rem,1.05rem+0.8vw,1.65rem)] font-semibold leading-snug">{hi ? "कान, नाक या गले की समस्या? आज ही परामर्श लें।" : "Ear, nose or throat trouble? Consult a specialist today."}</p>
-            <p className="mt-1.5 text-[15px] text-white/75">{hi ? "अपॉइंटमेंट बुक करें या सीधे अस्पताल को कॉल करें।" : "Book an appointment online or call the hospital directly."}</p>
+            <p className="mt-1.5 text-[15px] text-white/75">{open24x7 && <strong className="font-semibold text-teal">{OPEN_24X7[lang]}{hi ? "। " : ". "}</strong>}{hi ? "अपॉइंटमेंट बुक करें या सीधे अस्पताल को कॉल करें।" : "Book an appointment online or call the hospital directly."}</p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <a href={`tel:${hospital.phone}`} className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full border border-white/30 px-6 text-[15px] font-semibold transition-colors hover:border-teal hover:text-teal"><Phone className="size-4" aria-hidden />{hospital.phoneDisplay}</a>
@@ -93,7 +94,7 @@ export function Footer({ lang, t, hospital, specialities }: { lang: Lang; t: Dic
           <ColHeading>{t.footer.contact}</ColHeading>
           <ul className="space-y-4 text-[15px] text-white/90">
             <li className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><MapPin className="size-[18px] text-teal" aria-hidden /></span><address className="not-italic leading-7">{address}</address></li>
-            <li className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><Phone className="size-[18px] text-teal" aria-hidden /></span><span className="leading-7"><a href={`tel:${hospital.phone}`} className="hover:text-teal">{hospital.phoneDisplay}</a><br /><a href={`tel:${hospital.landline}`} className="hover:text-teal">{hospital.landlineDisplay}</a></span></li>
+            <li className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><Phone className="size-[18px] text-teal" aria-hidden /></span><span className="leading-7"><a href={`tel:${hospital.phone}`} className="hover:text-teal">{hospital.phoneDisplay}</a><br /><a href={`tel:${hospital.landline}`} className="hover:text-teal">{hospital.landlineDisplay}</a>{hospital.landline2Display && <><br /><a href={`tel:${hospital.landline2}`} className="hover:text-teal">{hospital.landline2Display}</a></>}</span></li>
             <li className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><Mail className="size-[18px] text-teal" aria-hidden /></span><a href={`mailto:${hospital.email}`} className="break-all hover:text-teal">{hospital.email}</a></li>
             <li><a href={hospital.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-teal hover:text-white">{t.cta.directions}<ArrowRight className="size-4" aria-hidden /></a></li>
           </ul>

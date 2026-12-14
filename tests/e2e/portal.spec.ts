@@ -238,7 +238,7 @@ test("payments page and receipt after the reception records a fee; staff verify 
   // A walk-in booking made at the reception with the same mobile number.
   const staff = await browser.newPage();
   await staff.goto("/admin/login/");
-  await staff.getByLabel("Email").fill(ACCOUNTS.reception); await staff.getByLabel("Password").fill(E2E_PASSWORD);
+  await staff.getByLabel("Email").fill(ACCOUNTS.reception); await staff.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD);
   await staff.getByRole("button", { name: "Sign in" }).click();
   await expect(staff.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   const ws = await freeSlot(request, 5, v.date); // a different day from the online booking (duplicate rule)

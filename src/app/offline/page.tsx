@@ -10,7 +10,7 @@ export default function Offline() {
         <h1 className="mt-6 text-[24px] font-semibold text-navy">You are offline</h1>
         <p className="mt-3">This page needs an internet connection. You can still reach the hospital directly:</p>
         <p className="mt-4"><a className="btn-pill primary" href="tel:+918604832357">Call +91 86048 32357</a></p>
-        <p className="mt-4 text-[14px]">56-C Singar Nagar, Alambagh, Lucknow 226005 · info@pankajent.com</p>
+        <p className="mt-4 text-[14px]">0522-4010637 · 0522-4071220 · 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005 · info@pankajent.com</p>
         <p className="mt-4 text-[13px] text-muted">In an emergency call 112.</p>
       </div>
     </main>

@@ -14,6 +14,9 @@ const MEDICAL_ADVICE = /(which (medicine|tablet|drug)|what (medicine|tablet)|dos
 const STOP = new Set("a an the is are am i you we my me of to for in on at and or with how what when where which who do does can could please about your our this that it be will need tell hai ka ki ke ko se me mein kya kaise kab".split(" "));
 const tokenize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
 
+/** Every published phone number, mobile first. */
+const phones = (h: SiteSettings["hospital"]) => [h.phoneDisplay, h.landlineDisplay, h.landline2Display].filter((x): x is string => Boolean(x));
+
 export function stripIdentifiers(s: string): string {
   return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/\+?\d[\d\s-]{7,}\d/g, "[number]").replace(/(PENT-\d{8}|PEH-\d{6})-[A-Z2-9]{5}/gi, "[reference]");
 }
@@ -34,10 +37,10 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
 
   const q = message.toLowerCase();
   const intents: Array<{ re: RegExp; reply: () => AssistantReply }> = [
-    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `वर्तमान ओपीडी समय के लिए आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `Please call ${h.phoneDisplay} for current OPD timings before visiting.`), links: [callLink, { label: hi ? "डॉक्टर व ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
+    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: (s.emergency.show_24x7 ? (hi ? "अस्पताल आपातकालीन ईएनटी देखभाल के लिए सभी दिन 24×7 खुला है। डॉक्टरों का ओपीडी समय अलग है। " : "The hospital is open 24×7, all days, for emergency ENT care. Doctors' OPD timings are separate. ") : "") + (s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `वर्तमान ओपीडी समय के लिए आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `Please call ${h.phoneDisplay} for current OPD timings before visiting.`)), links: [callLink, { label: hi ? "डॉक्टर व ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
     { re: /(where|address|location|direction|map|reach|पता|कहाँ|रास्ता)/i, reply: () => ({ kind: "intent", answer: hi ? `${h.addressLineHi}, ${h.landmarkHi}, लखनऊ ${h.pincode}।` : `${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}.`, links: [{ label: hi ? "रास्ता देखें" : "Get directions", href: h.mapUrl }, { label: hi ? "संपर्क" : "Contact page", href: `${pre}/contact-us/` }] }) },
     { re: /(book|appointment|consult|बुक|अपॉइंटमेंट)/i, reply: () => ({ kind: "intent", answer: hi ? "आप ऑनलाइन अपॉइंटमेंट का अनुरोध कर सकते हैं। आपको रेफरेंस नंबर मिलेगा और रिसेप्शन पुष्टि के लिए कॉल करेगा।" : "You can request an appointment online. You'll get a reference number immediately and reception will call to confirm.", links: [{ label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` }, { label: hi ? "स्थिति देखें" : "Check status", href: `${pre}/appointment-status/` }] }) },
-    { re: /(contact|phone|call|number|email|whatsapp|संपर्क|फ़ोन|नंबर)/i, reply: () => ({ kind: "intent", answer: hi ? `फ़ोन: ${h.phoneDisplay}, ${h.landlineDisplay} · ईमेल: ${h.email}` : `Phone: ${h.phoneDisplay} or ${h.landlineDisplay} · Email: ${h.email}`, links: [callLink, waLink] }) },
+    { re: /(contact|phone|call|number|email|whatsapp|संपर्क|फ़ोन|नंबर)/i, reply: () => ({ kind: "intent", answer: hi ? `फ़ोन: ${phones(h).join(", ")} · ईमेल: ${h.email}` : `Phone: ${phones(h).join(", ")} · Email: ${h.email}`, links: [callLink, waLink] }) },
     { re: /(doctor|surgeon|dr\.?|specialist|डॉक्टर)/i, reply: () => ({ kind: "intent", answer: hi ? "डॉ. पंकज श्रीवास्तव (एमबीबीएस, एमएस ईएनटी) अस्पताल के निदेशक एवं वरिष्ठ परामर्शदाता ईएनटी व सिर-गर्दन सर्जन हैं।" : "Dr. Pankaj Srivastava (M.B.B.S., M.S. ENT) is the Director and Senior Consultant ENT & Head and Neck Surgeon.", links: [{ label: hi ? "डॉक्टर्स" : "Doctors", href: `${pre}/doctors/` }] }) },
   ];
 
@@ -79,7 +82,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
 async function callLLM(env: Partial<CloudflareEnv>, question: string, context: string, h: SiteSettings["hospital"], lang: string): Promise<string | null> {
   const system = `You are the friendly information assistant on the website of ${h.name}, Lucknow. ` +
     `Answer using ONLY the hospital information provided (website summary and FAQs). Give complete, practical answers: name the relevant department, services and facilities, and say what the visitor can do next (book online, call, visit). ` +
-    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs, and never invent facts (timings, fees, doctors, insurers, statistics). ` +
+    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs (no guaranteed results, recovery or cure), never describe individual patients, case histories or treatment results, and never invent facts (timings, fees, doctors, insurers, statistics). ` +
     `If something is not in the information, say so and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
     `Reply in ${lang === "hi" ? "simple Hindi (Devanagari)" : "simple English"}, plain text: one short paragraph, optionally followed by up to 4 short lines starting with "• " that add new details (do not repeat the paragraph). Match the visitor's problem to the correct department (nose/sinus problems → Nose & Sinus, ear/hearing → Ear, Hearing & Balance, throat/voice → Throat, Voice & Speech). No headings, tables or markdown symbols.`;
   const prompt = `Hospital context:
@@ -126,7 +129,8 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
   const cut = (t: string | null | undefined, n: number) => { const x = (t ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n).replace(/\s\S*$/, "")}…` : x; };
   const lines = [
     "WEBSITE SUMMARY",
-    `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Phone ${h.phoneDisplay}, landline ${h.landlineDisplay}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
+    `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Phone ${h.phoneDisplay}, landlines ${phones(h).slice(1).join(" and ")}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
+    ...(s.emergency.show_24x7 ? ["Hospital hours: open 24×7, all days, for emergency ENT care. This is the hospital's availability, not a doctor's: individual doctors' OPD timings are separate and no doctor should be described as available round the clock."] : []),
     `OPD timings: ${s.opdHours.verified ? s.opdHours.en : "visitors should call the hospital for current timings before visiting"}.`,
     `Consultation fee: ${s.consultationFeePaise ? `Rs ${s.consultationFeePaise / 100} (confirmed by reception)` : "not published; confirmed by reception"}.`,
     `Emergency: ${s.emergency.en}`,

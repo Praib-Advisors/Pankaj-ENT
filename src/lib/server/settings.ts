@@ -2,7 +2,7 @@ import type { Db } from "./db";
 import { safeJsonParse } from "../utils";
 
 export interface HospitalInfo {
-  name: string; nameHi: string; phone: string; phoneDisplay: string; landline: string; landlineDisplay: string; whatsapp: string; email: string;
+  name: string; nameHi: string; phone: string; phoneDisplay: string; landline: string; landlineDisplay: string; landline2?: string; landline2Display?: string; whatsapp: string; email: string;
   addressLine: string; addressLineHi: string; landmark: string; landmarkHi: string; city: string; state: string; pincode: string;
   mapUrl: string; geo: { lat: number; lng: number }; social: { facebook?: string; instagram?: string };
 }

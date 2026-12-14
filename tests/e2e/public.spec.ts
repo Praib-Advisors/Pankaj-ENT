@@ -296,7 +296,7 @@ test.describe("Dec 2026 client confirmations", () => {
     await expect(page.getByText(/Google rating · 545 reviews · Checked on 11 Dec 2026/)).toBeVisible();
     const carousel = page.locator('[aria-roledescription="carousel"][aria-label="Google reviews"]');
     await expect(carousel).toBeVisible();
-    await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(6);
+    await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(4);
     await expect(carousel.locator('[aria-roledescription="slide"]:not([aria-hidden="true"])')).toHaveCount(3);
     await expect(carousel.getByText("Patient testimonial", { exact: true }).first()).toBeVisible();
     await expect(carousel.getByText("Posted on Google")).toHaveCount(0);
@@ -326,4 +326,21 @@ test.describe("Dec 2026 client confirmations", () => {
     const sm = await (await request.get("/sitemap.xml")).text();
     for (const p of ["/privacy-policy/", "/terms/"]) expect(sm).toContain(p);
   });
+});
+
+test.describe("14 Dec 2026 contact and 24x7 update", () => {
+  for (const [path, open, street] of [["/contact-us/", "Open 24×7 – All Days", "56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005"], ["/hi/contact-us/", "24×7 खुला – सभी दिन", "56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग"]] as const) {
+    test(`${path}: three click-to-call numbers, full address and 24x7 in header, page and footer`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      for (const area of [page.locator("main"), page.locator("footer")]) {
+        for (const tel of ["+918604832357", "+915224010637", "+915224071220"]) await expect(area.locator(`a[href="tel:${tel}"]`).first()).toBeVisible();
+        await expect(area.locator("address").first()).toContainText(street);
+        await expect(area.getByText(open).first()).toBeVisible();
+      }
+      await expect(page.locator("header").getByText(open).first()).toBeVisible();
+      const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+      expect(ld).toContain("+915224071220"); expect(ld).toContain("Seth Ghannumal Road");
+    });
+  }
 });

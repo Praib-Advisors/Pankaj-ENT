@@ -18,7 +18,7 @@ import { HomeHero } from "@/components/site/home-hero";
 import { SpecialityExplorer } from "@/components/features/speciality-explorer";
 import { ClickVideo } from "@/components/features/click-video";
 import { ScrollVideo } from "@/components/features/scroll-video";
-import { SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
+import { Highlight247, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { DISC_TONES } from "@/components/ui/icon";
 import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { accreditationIsDisplayable } from "@/lib/server/settings";
@@ -87,7 +87,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     { icon: CreditCard, title: hi ? "कैशलेस व बीमा सहायता" : "Cashless & insurance help desk", href: h("/insurance-tpa/") },
     { icon: BadgeCheck, title: hi ? "आयुष्मान कार्ड स्वीकार" : "Ayushman card accepted", href: h("/ayushman-bharat/") },
     s.emergency.show_24x7
-      ? { icon: Ambulance, title: hi ? "24×7 आपातकालीन देखभाल व एम्बुलेंस" : "24×7 emergency care & ambulance", href: h("/patient-information/#emergency") }
+      ? { icon: Ambulance, title: hi ? "24×7 खुला – सभी दिन: आपातकालीन देखभाल व एम्बुलेंस" : "Open 24×7 – All Days: emergency care & ambulance", href: h("/patient-information/#emergency") }
       : { icon: Ambulance, title: hi ? "एम्बुलेंस (उपलब्धता हेतु कॉल करें)" : "Ambulance (call for availability)", href: h("/patient-information/#ambulance") },
     showAccreditation
       ? { icon: ShieldCheck, title: `${s.accreditation.body} ${s.accreditation.programme} accredited`, href: h("/about-us/#accreditation") }
@@ -472,7 +472,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="p-7 md:p-10">
             <h2 id="contact-title" className="text-[28px] font-normal text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ आएँ" : "Visit Pankaj ENT Hospital, Lucknow"}</h2>
             <p className="mt-3 text-[15.5px] leading-7">{hi ? `${hosp.addressLineHi}, ${hosp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hosp.pincode}` : `${hosp.addressLine}, ${hosp.landmark}, ${hosp.city}, ${hosp.state} ${hosp.pincode}`}</p>
-            <p className="mt-3 rounded-[10px] border border-lavender-2 bg-page p-3 text-[14px] text-ink">{hi ? s.emergency.hi : s.emergency.en}</p>
+            <p className="mt-3 rounded-[10px] border border-lavender-2 bg-page p-3 text-[14px] text-ink"><Highlight247 text={hi ? s.emergency.hi : s.emergency.en} /></p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={hosp.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-pill primary"><MapPin className="size-4" aria-hidden />{t.cta.directions}</a>
               <Link href={h("/book-appointment/?from=home")} className="btn-pill outline"><CalendarCheck className="size-4" aria-hidden />{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</Link>

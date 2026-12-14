@@ -3,14 +3,14 @@ import { MapPin, Phone, Mail, Clock, Siren } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
-import { PageBanner, JsonLd } from "@/components/site/blocks";
+import { Highlight247, PageBanner, JsonLd } from "@/components/site/blocks";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata, hospitalJsonLd, siteUrl } from "@/lib/seo";
 import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क एवं रास्ता" : "Contact Pankaj ENT Hospital, Alambagh, Lucknow", description: "Contact Pankaj ENT Hospital, 56-C Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, info@pankajent.com." });
+  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क एवं रास्ता" : "Contact Pankaj ENT Hospital, Alambagh, Lucknow", description: "Contact Pankaj ENT Hospital, 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, 0522-4071220. Open 24×7, all days." });
 }
 
 type SP = { searchParams: Promise<{ topic?: string }> };
@@ -29,12 +29,12 @@ export default async function Contact({ params, searchParams }: { params: Promis
       <section className="container-x mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: MapPin, title: L("Address", "पता"), body: <address className="not-italic">{lang === "hi" ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ, उत्तर प्रदेश ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city}, ${hp.state} ${hp.pincode}`}</address>, action: <a href={hp.mapUrl} target="_blank" rel="noopener noreferrer" className="text-blue-1 underline">{t.cta.directions}</a> },
-          { icon: Phone, title: L("Phone", "फ़ोन"), body: <><a href={`tel:${hp.phone}`} className="block font-medium text-ink">{hp.phoneDisplay}</a><a href={`tel:${hp.landline}`} className="block font-medium text-ink">{hp.landlineDisplay}</a></>, action: <a href={`https://wa.me/${hp.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[#1a8f47]"><WhatsAppIcon className="size-4" />WhatsApp</a> },
+          { icon: Phone, title: L("Phone", "फ़ोन"), body: <><a href={`tel:${hp.phone}`} className="block font-medium text-ink">{hp.phoneDisplay}</a><a href={`tel:${hp.landline}`} className="block font-medium text-ink">{hp.landlineDisplay}</a>{hp.landline2Display && <a href={`tel:${hp.landline2}`} className="block font-medium text-ink">{hp.landline2Display}</a>}</>, action: <a href={`https://wa.me/${hp.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[#1a8f47]"><WhatsAppIcon className="size-4" />WhatsApp</a> },
           { icon: Mail, title: L("Email", "ईमेल"), body: <a href={`mailto:${hp.email}`} className="font-medium text-ink">{hp.email}</a>, action: null },
           { icon: Clock, title: L("OPD timings", "ओपीडी समय"), body: <p>{lang === "hi" ? s.opdHours.hi : s.opdHours.en}</p>, action: null },
         ].map((c) => <div key={c.title} className="reveal card p-6"><span className="grid size-12 place-items-center rounded-full bg-teal/15 text-teal-strong"><c.icon className="size-6" aria-hidden /></span><h2 className="mt-4 text-[19px] font-semibold text-ink">{c.title}</h2><div className="mt-2 text-[15px] leading-7">{c.body}</div>{c.action && <div className="mt-3 text-[14.5px]">{c.action}</div>}</div>)}
       </section>
-      <section className="container-x mt-6"><p className="flex items-center gap-3 rounded-[12px] border border-lavender-2 bg-white p-4 text-[15px] text-ink"><Siren className="size-5 shrink-0 text-navy" aria-hidden />{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></section>
+      <section className="container-x mt-6"><p className="flex items-center gap-3 rounded-[12px] border border-lavender-2 bg-white p-4 text-[15px] text-ink"><Siren className="size-5 shrink-0 text-navy" aria-hidden /><span><Highlight247 text={lang === "hi" ? s.emergency.hi : s.emergency.en} /></span></p></section>
       <section className="container-x mt-12 grid gap-8 lg:grid-cols-2">
         <div className="overflow-hidden rounded-[16px] bg-white shadow-[var(--shadow-card)]">
           <iframe title={L("Map showing Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का नक्शा")} src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`} className="h-[420px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />

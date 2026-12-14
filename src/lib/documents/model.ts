@@ -13,6 +13,8 @@ export interface HospitalDoc {
   phoneDisplay: string;
   landlineDisplay: string | null;
   landline: string | null;
+  landline2Display?: string | null;
+  landline2?: string | null;
   whatsapp: string;
   whatsappDisplay: string;
   email: string;

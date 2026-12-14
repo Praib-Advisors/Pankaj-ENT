@@ -8,6 +8,8 @@
 //  * Their origin beyond the old website is not confirmed, so they are NOT labelled as Google reviews.
 //  * The hospital confirms it holds each patient's consent to publish (see the policy on /patient-testimonials/).
 //    To remove one, delete it here; to add consented testimonials later, use Admin → Testimonials.
+//  * 14 Dec 2026: two entries that described the reviewer's own treatment or operation were removed at the hospital's
+//    request. Publish general, non-medical feedback only: no diagnosis, treatment, surgery or outcome of a patient.
 
 export interface WebsiteTestimonial {
   name: string;
@@ -24,9 +26,7 @@ export const WEBSITE_TESTIMONIALS_SOURCE = "https://pankajent.com/";
 export const WEBSITE_TESTIMONIALS: WebsiteTestimonial[] = [
   { name: "Saumya Maurya", photo: "/media/testimonials/saumya-maurya.webp", title: null, text: "This hospital has very experienced doctors that’s why they give their better performance to save the life of people .", approval: APPROVAL },
   { name: "Shyam K Pandey", photo: "/media/testimonials/shyam-k-pandey.webp", title: null, text: "For ENT related problems, Pankaj ENT hospital Lucknow is the best place. Excellent facility for ENT treatment.", approval: APPROVAL },
-  { name: "Medicus Conventus", photo: "/media/testimonials/medicus-conventus.webp", title: "Great ENT Doctor", text: "Timely management and treatment of my problem was done. I and grateful to this hospital for taking proper care me. Staff was very helpful.", approval: APPROVAL },
   { name: "Arbaz Khan", photo: "/media/testimonials/arbaz-khan.webp", title: "Caring ENT Doctor in Lucknow", text: "Dr. Pankaj Shrivastava is a very knowledgeable and caring doctor. He listens patiently and explains everything clearly. The staff is also very polite, supportive, and well-mannered. Overall, a great experience. Highly recommended.", approval: APPROVAL },
-  { name: "Jeet Lal", photo: "/media/testimonials/jeet-lal.webp", title: null, text: "Very very good hospital doctor all staff thanku sir mera bahut achha operation ho gya", approval: APPROVAL },
   { name: "Kavita Sahi", photo: "/media/testimonials/kavita-sahi.webp", title: null, text: "Well equipped hospital, clean environment, skilled doctors and supportive staff. Best ENT hospital in lucknow.", approval: APPROVAL },
 ];
 

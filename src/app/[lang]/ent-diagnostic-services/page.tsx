@@ -16,30 +16,35 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   return pageMetadata({ lang, path: "/ent-diagnostic-services/", title: lang === "hi" ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services in Lucknow", description: "ENT tests at Pankaj ENT Hospital, Lucknow: audiometry, impedance, OAE, BERA, nasal and flexible endoscopy, laryngoscopy, stroboscopy, VNG, allergy test and sleep study.", image: "/media/photo-audiometer.webp" });
 }
 
-// Tests listed on the hospital's services board (DSC_4316). Charges are not published until confirmed by the hospital.
+// Tests listed on the hospital's services board (DSC_4316) and, for speech and free-field audiometry, on pankajent.com. Charges are not published until confirmed by the hospital.
 const TESTS = (L: (en: string, hi: string) => string) => [
   { icon: Ear, title: L("Hearing & ear", "श्रवण एवं कान"), items: [
-    [L("Pure tone audiometry (PTA)", "प्योर टोन ऑडियोमेट्री (PTA)"), L("Measures hearing at different pitches.", "अलग-अलग आवृत्तियों पर सुनने की क्षमता मापता है।")],
-    [L("Impedance audiometry", "इम्पीडेंस ऑडियोमेट्री"), L("Checks middle-ear and eardrum function.", "मध्य कान और कान के पर्दे की कार्यक्षमता जाँचता है।")],
-    [L("OAE", "OAE"), L("Quick hearing screen, used for newborns and children.", "त्वरित श्रवण जाँच, नवजात व बच्चों हेतु।")],
-    [L("BERA", "BERA"), L("Tests the hearing nerve pathway; useful in infants.", "श्रवण तंत्रिका मार्ग की जाँच; शिशुओं में उपयोगी।")],
+    [L("Pure tone audiometry (PTA)", "प्योर टोन ऑडियोमेट्री (PTA)"), L("Finds the softest sounds you can hear at different pitches.", "अलग-अलग आवृत्तियों पर सबसे धीमी सुनाई देने वाली ध्वनि पता करता है।")],
+    [L("Impedance audiometry (tympanometry)", "इम्पीडेंस ऑडियोमेट्री (टिम्पेनोमेट्री)"), L("Checks eardrum movement, middle-ear pressure and fluid behind the eardrum.", "कान के पर्दे की गति, मध्य कान का दबाव और पर्दे के पीछे का द्रव जाँचता है।")],
+    [L("OAE (otoacoustic emissions)", "OAE (ओटोअकूस्टिक एमिशन)"), L("Records the inner ear's response to sound; a quick screen for newborns and children.", "ध्वनि पर आंतरिक कान की प्रतिक्रिया रिकॉर्ड करता है; नवजात व बच्चों हेतु त्वरित जाँच।")],
+    [L("BERA / ABR (brainstem evoked response audiometry)", "BERA / ABR (ब्रेनस्टेम रिस्पॉन्स ऑडियोमेट्री)"), L("Tests the hearing nerve pathway without needing a response; useful in infants.", "मरीज़ की प्रतिक्रिया के बिना श्रवण तंत्रिका मार्ग की जाँच; शिशुओं में उपयोगी।")],
     [L("Hearing assessment & tinnitus matching", "श्रवण मूल्यांकन एवं टिनिटस मैचिंग"), L("Detailed hearing evaluation and assessment of ringing in the ears.", "विस्तृत श्रवण मूल्यांकन और कान में आवाज़ की जाँच।")],
-    [L("Otoendoscopy", "ओटोएंडोस्कोपी"), L("Magnified camera view of the ear canal and eardrum.", "कान की नली व पर्दे का कैमरे से बड़ा दृश्य।")],
+    [L("Ear endoscopy (otoendoscopy)", "कान की एंडोस्कोपी (ओटोएंडोस्कोपी)"), L("Magnified camera view of the ear canal and eardrum.", "कान की नली व पर्दे का कैमरे से बड़ा दृश्य।")],
+    [L("Otoscopy", "ओटोस्कोपी"), L("First look at the ear canal and eardrum with a lighted instrument.", "रोशनी वाले उपकरण से कान की नली और पर्दे की शुरुआती जाँच।")],
+    [L("Speech audiometry", "स्पीच ऑडियोमेट्री"), L("Checks how clearly you hear and understand words.", "शब्द कितने साफ़ सुनाई देते और समझ आते हैं, यह जाँचता है।")],
+    [L("Free-field audiometry", "फ्री-फ़ील्ड ऑडियोमेट्री"), L("Sounds are played through speakers; useful for young children and hearing-aid users.", "स्पीकर से ध्वनि सुनाई जाती है; छोटे बच्चों और हियरिंग एड उपयोगकर्ताओं हेतु उपयोगी।")],
+    [L("Newborn hearing screening", "नवजात श्रवण स्क्रीनिंग"), L("OAE, with BERA when needed, to find hearing loss early.", "सुनने की कमी जल्दी पहचानने हेतु OAE और आवश्यकता होने पर BERA।")],
     [L("Ear CT (temporal bone)", "कान का सीटी स्कैन (टेम्पोरल बोन)"), L("CT imaging of the ear when the ENT specialist advises it, for example before ear surgery.", "ईएनटी विशेषज्ञ की सलाह पर कान की सीटी इमेजिंग, जैसे कान की सर्जरी से पहले।")],
     [L("Hearing aid trial", "हियरिंग एड ट्रायल"), L("Try a hearing aid after your hearing test, before you decide.", "श्रवण जाँच के बाद, निर्णय से पहले हियरिंग एड आज़माएँ।")],
   ] },
   { icon: Activity, title: L("Balance", "संतुलन"), items: [
-    [L("VNG / ENG", "VNG / ENG"), L("Records eye movements to assess the balance system in vertigo.", "वर्टिगो में संतुलन तंत्र जाँचने हेतु आँखों की गति रिकॉर्ड करता है।")],
+    [L("Hearing & balance assessment", "श्रवण एवं संतुलन मूल्यांकन"), L("Ear examination, hearing tests and positional tests for dizziness and unsteadiness.", "चक्कर और असंतुलन हेतु कान की परीक्षा, श्रवण जाँच और स्थिति-आधारित परीक्षण।")],
+    [L("VNG / ENG (videonystagmography)", "VNG / ENG (वीडियोनिस्टैग्मोग्राफी)"), L("Records eye movements to assess the balance system in vertigo.", "वर्टिगो में संतुलन तंत्र जाँचने हेतु आँखों की गति रिकॉर्ड करता है।")],
   ] },
   { icon: Wind, title: L("Nose, sinus & sleep", "नाक, साइनस एवं नींद"), items: [
     [L("Nasal endoscopy", "नाक की एंडोस्कोपी"), L("Camera examination of the nose and sinus openings.", "नाक और साइनस के मार्गों की कैमरे से जाँच।")],
-    [L("Allergy test", "एलर्जी टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "नाक की एलर्जी के कारक पहचानता है।")],
+    [L("Allergy assessment & test", "एलर्जी मूल्यांकन एवं टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "नाक की एलर्जी के कारक पहचानता है।")],
     [L("Sleep study (sleep lab)", "स्लीप स्टडी (स्लीप लैब)"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे व स्लीप एपनिया हेतु नींद में साँस व ऑक्सीजन रिकॉर्ड करता है।")],
   ] },
   { icon: MicVocal, title: L("Throat & voice", "गला एवं आवाज़"), items: [
     [L("Laryngoscopy", "लैरिंगोस्कोपी"), L("Examination of the voice box and vocal cords.", "स्वरयंत्र और स्वर तंतुओं की जाँच।")],
     [L("Flexible endoscopy", "फ्लेक्सिबल एंडोस्कोपी"), L("Thin flexible camera through the nose to view the throat.", "गले को देखने हेतु नाक से पतला लचीला कैमरा।")],
-    [L("Stroboscopy", "स्ट्रोबोस्कोपी"), L("Shows vocal cord vibration in slow motion.", "स्वर तंतुओं के कंपन को धीमी गति में दिखाता है।")],
+    [L("Videostroboscopy", "वीडियोस्ट्रोबोस्कोपी"), L("Shows vocal cord vibration in slow motion.", "स्वर तंतुओं के कंपन को धीमी गति में दिखाता है।")],
     [L("Pan endoscopy", "पैन एंडोस्कोपी"), L("Combined endoscopic examination of the upper airway.", "ऊपरी श्वास मार्ग की संयुक्त एंडोस्कोपिक जाँच।")],
   ] },
 ];

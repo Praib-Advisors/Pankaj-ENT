@@ -159,7 +159,7 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
           <h2 id="dental-contact" className="text-[20px] font-semibold text-ink">{L("Contact Information", "संपर्क जानकारी")}</h2>
           <ul className="card space-y-4 p-6 text-[15px]">
             <li className="flex gap-3"><MapPin className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><span><address className="not-italic leading-7">{address}</address><a href={hp.mapUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-1 underline">{t.cta.directions}</a></span></li>
-            <li className="flex gap-3"><Phone className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><a href={`tel:${hp.phone}`} className="font-medium text-ink">{hp.phoneDisplay}</a></li>
+            <li className="flex gap-3"><Phone className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><span><a href={`tel:${hp.phone}`} className="block font-medium text-ink">{hp.phoneDisplay}</a><a href={`tel:${hp.landline}`} className="block font-medium text-ink">{hp.landlineDisplay}</a>{hp.landline2Display && <a href={`tel:${hp.landline2}`} className="block font-medium text-ink">{hp.landline2Display}</a>}</span></li>
             <li className="flex gap-3"><Mail className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><a href={`mailto:${hp.email}`} className="break-all font-medium text-ink">{hp.email}</a></li>
           </ul>
           <p className="flex gap-3 rounded-[12px] border border-lavender-2 bg-white p-4 text-[13.5px] leading-6 text-body">

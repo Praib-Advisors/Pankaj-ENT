@@ -89,6 +89,7 @@ export default async function BookingSettings() {
           <div><label className="label" htmlFor="hc-phone">Phone / appointment helpline</label><input id="hc-phone" name="phone" defaultValue={h.phone} className="field !h-10" /></div>
           <div><label className="label" htmlFor="hc-wa">WhatsApp number</label><input id="hc-wa" name="whatsapp" defaultValue={`+${h.whatsapp}`} className="field !h-10" /></div>
           <div><label className="label" htmlFor="hc-land">Landline</label><input id="hc-land" name="landline" defaultValue={h.landlineDisplay} className="field !h-10" /></div>
+          <div><label className="label" htmlFor="hc-land2">Landline 2</label><input id="hc-land2" name="landline2" defaultValue={h.landline2Display} className="field !h-10" /></div>
           <div><label className="label" htmlFor="hc-email">Email</label><input id="hc-email" name="email" type="email" defaultValue={h.email} className="field !h-10" /></div>
           <div><label className="label" htmlFor="hc-addr">Address (English)</label><input id="hc-addr" name="address" defaultValue={h.addressLine} className="field !h-10" /></div>
           <div><label className="label" htmlFor="hc-addr-hi">Address (Hindi)</label><input id="hc-addr-hi" name="address_hi" lang="hi" defaultValue={h.addressLineHi} className="field !h-10" /></div>

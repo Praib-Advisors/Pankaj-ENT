@@ -16,7 +16,7 @@ interface Props {
   lang: Lang;
   nav: NavItem[];
   accountHref: string;
-  labels: { patientLogin: string; myAccount: string; book: string; bookShort: string; whatsapp: string; callToBook: string; call: string; menu: string; close: string; skip: string };
+  labels: { patientLogin: string; myAccount: string; book: string; bookShort: string; whatsapp: string; callToBook: string; open24x7: string | null; call: string; menu: string; close: string; skip: string };
   phone: string;
   phoneDisplay: string;
   homeHref: string;
@@ -200,9 +200,9 @@ export function Header(p: Props) {
           <div className="container-x hidden h-[80px] items-center justify-between gap-4 lg:flex">
             {renderLogo()}
             <div className="flex items-center gap-3">
-              <a href={`tel:${p.phone}`} className="flex items-center gap-3 rounded-[24px] pr-2" aria-label={`${p.labels.callToBook} ${p.phoneDisplay}`}>
+              <a href={`tel:${p.phone}`} className="flex items-center gap-3 rounded-[24px] pr-2" aria-label={`${p.labels.open24x7 ? `${p.labels.open24x7}. ` : ""}${p.labels.callToBook} ${p.phoneDisplay}`}>
                 <span className="grid size-11 place-items-center rounded-full bg-page text-navy"><Phone className="size-5" aria-hidden /></span>
-                <span className="leading-tight"><span className="block text-[11.5px] font-medium uppercase tracking-wide text-body">{p.labels.callToBook}</span><span className="block whitespace-nowrap text-[16px] font-semibold text-navy">{p.phoneDisplay}</span></span>
+                <span className="leading-tight">{p.labels.open24x7 ? <span className="block whitespace-nowrap text-[11.5px] font-semibold text-teal-strong">{p.labels.open24x7}</span> : <span className="block text-[11.5px] font-medium uppercase tracking-wide text-body">{p.labels.callToBook}</span>}<span className="block whitespace-nowrap text-[16px] font-semibold text-navy">{p.phoneDisplay}</span></span>
               </a>
               <LangSwitch lang={p.lang} href={switchHref} />
               <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] bg-[#e7f7ee] px-4 text-[14.5px] font-semibold text-[#0f7a41] hover:bg-[#d6f1e2]"><WhatsAppIcon className="size-5" />{p.labels.whatsapp}</a>

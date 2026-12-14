@@ -206,10 +206,10 @@ Abhi `hospital` me ye bhara hai. Sahi hai ya nahi, mark karein:
 |---|---|---|
 | Mobile | +91 86048 32357 | |
 | WhatsApp | 918604832357 | |
-| Landline | 0522-4010637 | |
+| Landline | 0522-4010637, 0522-4071220 | |
 | Email | info@pankajent.com | |
-| Address | 56-C, Singar Nagar, Alambagh, Lucknow 226005 | |
-| Landmark | Near Puran Nagar chauraha | |
+| Address | 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Lucknow 226005 | |
+| Landmark | Near Puran Nagar Chauraha | |
 | Google Maps link | https://maps.app.goo.gl/R5QhmUrmXgFtfi856 | |
 | Facebook / Instagram | facebook.com/pankajent, instagram.com/drpankajsrivastavaentlucknow | |
 

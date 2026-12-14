@@ -1,3 +1,4 @@
+import { OPEN_24X7 } from "@/content/site";
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,4 +42,10 @@ export function ArrowLink({ href, children, className }: { href: string; childre
       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
     </Link>
   );
+}
+
+/** Emergency wording with its leading "Open 24×7 – All Days" in bold. Other wording is shown as it is. */
+export function Highlight247({ text }: { text: string }) {
+  const lead = Object.values(OPEN_24X7).find((x) => text.startsWith(x));
+  return lead ? <><strong className="font-semibold text-navy">{lead}</strong>{text.slice(lead.length)}</> : <>{text}</>;
 }

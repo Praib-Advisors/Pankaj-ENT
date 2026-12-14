@@ -32,7 +32,8 @@ export interface TreatmentSeed {
   sections: BodySection[];
   facilities: string[];
   related: string[];
-  faqs: { q: string; a: string }[];
+  /** kw: extra search words for the website assistant. */
+  faqs: { q: string; a: string; qHi?: string; aHi?: string; kw?: string }[];
   source: string;
 }
 
@@ -47,27 +48,36 @@ export const TREATMENTS: TreatmentSeed[] = [
     titleHi: "लखनऊ में कान की सर्जरी",
     shortTitle: "Ear Surgery",
     shortTitleHi: "कान की सर्जरी",
-    summary: "Evaluation and surgical treatment for chronic ear discharge, eardrum perforation, mastoid disease and conductive hearing loss.",
-    summaryHi: "लगातार कान बहना, कान के पर्दे में छेद, मास्टॉयड रोग और सुनने की समस्या के लिए जाँच एवं सर्जिकल उपचार।",
+    summary: "Assessment and treatment of ear pain, infection and discharge, ear wax, eardrum perforation, cholesteatoma, mastoid disease and hearing loss.",
+    summaryHi: "कान दर्द, संक्रमण, कान बहना, कान का मैल, पर्दे में छेद, कोलेस्टीटोमा, मास्टॉयड रोग और कम सुनाई देने की जाँच एवं उपचार।",
     icon: "ear",
     heroImage: "/media/ot-microscope-surgery.webp",
     cardImage: "/media/ot-microscope-surgery.webp",
     representative: true,
-    video: "/media/video/csom-ear-discharge.mp4",
+    // Video hidden on 14 Dec 2026 until the hospital approves a corrected version: every frame shows an old address and NABH
+    // branding. The file is kept in research/held-media/ (not deployed).
     seoTitle: "Ear Surgery in Lucknow | Tympanoplasty, Mastoidectomy | Pankaj ENT Hospital",
-    seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: evaluation and treatment for chronic ear discharge (CSOM), eardrum perforation, mastoid infection and conductive hearing loss.",
+    seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: assessment and treatment of ear infection and discharge, eardrum perforation, cholesteatoma, mastoiditis and hearing loss.",
     sections: [
       { type: "intro", paragraphs: [
         "Ear discharge, blockage or reduced hearing often improves with medicines but can return when the underlying problem is in the eardrum or middle ear. In such cases an ENT surgeon may recommend surgical correction after a full evaluation.",
         "At Pankaj ENT Hospital, ear surgery is planned after examination of the ear, hearing tests and endoscopic evaluation, so that the procedure matches the specific condition.",
       ] },
       { type: "cards", heading: "Conditions addressed", items: [
+        { title: "Ear pain and acute ear infection", text: "Infection of the ear canal or middle ear can cause pain, fever, discharge or a blocked feeling. An examination shows which part of the ear is affected." },
         { title: "Chronic ear infection with discharge (CSOM)", text: "Persistent or recurrent discharge from a middle-ear infection that does not settle with medicines alone." },
         { title: "Perforated eardrum", text: "A hole in the eardrum can reduce hearing and allow repeated infections." },
-        { title: "Mastoid infection", text: "Infection that has spread to the mastoid bone behind the ear may need removal of diseased tissue." },
-        { title: "Hearing loss from structural damage", text: "Damage to the small hearing bones (ossicles) can reduce sound conduction and may be reconstructed." },
-        { title: "Fluid behind the eardrum", text: "Persistent middle-ear fluid, especially in children, may be managed with myringotomy and grommet insertion." },
+        { title: "Mastoid infection (mastoiditis)", text: "Infection that has spread to the mastoid bone behind the ear causes pain, swelling or redness there and needs prompt treatment. Some patients need surgery to remove diseased tissue." },
+        { title: "Conductive hearing loss", text: "Sound is blocked in the outer or middle ear, for example by wax, fluid or a perforation. Damage to the small hearing bones (ossicles) can reduce sound conduction and may be reconstructed." },
+        { title: "Fluid behind the eardrum (glue ear)", text: "Persistent middle-ear fluid, especially in children, may be managed with myringotomy and grommet insertion." },
         { title: "Otosclerosis", text: "Fixation of the stapes bone causing conductive hearing loss may be treated with stapedectomy where suitable." },
+        { title: "Cholesteatoma", text: "An abnormal growth of skin behind the eardrum. It is not a cancer, but it can damage the hearing bones and nearby structures, and it is usually treated with surgery." },
+        { title: "Ear wax and blockage", text: "Hardened wax can cause blockage, discomfort and reduced hearing. Cotton buds tend to push it deeper." },
+        { title: "Foreign body in the ear", text: "Beads, seeds, insects and cotton can become stuck in the ear canal. They should be removed under direct vision, not at home." },
+        { title: "Sensorineural and mixed hearing loss", text: "Sensorineural loss comes from the inner ear or hearing nerve. Mixed loss combines this with a middle-ear problem. Hearing tests tell them apart." },
+        { title: "Sudden hearing loss", text: "Hearing loss that develops within hours or up to three days is urgent. See an ENT specialist straight away, as treatment works better when it starts early." },
+        { title: "Tinnitus", text: "Ringing, buzzing or hissing without an outside sound. Assessment looks for causes such as wax, middle-ear disease or hearing loss." },
+        { title: "Vertigo and balance disorders", text: "The inner ear also controls balance. Spinning or unsteadiness is assessed in the hospital's Vertigo Clinic." },
       ] },
       { type: "list", heading: "Symptoms that need evaluation", items: [
         "Ear discharge lasting several weeks",
@@ -77,18 +87,23 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Persistent pressure or blockage in the ear",
       ], outro: "Delaying evaluation of chronic ear disease can allow it to progress to surrounding structures; an early assessment helps you understand your options." },
       { type: "steps", heading: "Diagnostic evaluation", items: [
-        { title: "Clinical examination", text: "Microscopic or endoscopic examination of the ear canal and eardrum." },
-        { title: "Hearing tests", text: "Pure tone audiometry and impedance testing to measure the type and degree of hearing loss." },
+        { title: "Clinical examination", text: "Otoscopy (looking into the ear with a lighted instrument), with a microscope or ear endoscope (otoendoscopy) when a closer view is needed." },
+        { title: "Hearing tests", text: "Pure tone audiometry (PTA) and impedance testing measure the type and degree of hearing loss. Speech audiometry, OAE, BERA or a balance assessment are added when needed." },
         { title: "Imaging when required", text: "A CT scan may be advised when mastoid or deeper involvement is suspected." },
         { title: "Treatment plan", text: "The diagnosis, recommended procedure, recovery timeline and costs are explained before surgery." },
       ] },
       { type: "cards", heading: "Available treatment approaches", intro: EVALUATION_NOTE, items: [
         { title: "Tympanoplasty", text: "Repair of a perforated eardrum using a graft, to restore the eardrum and protect the middle ear from repeated infection." },
+        { title: "Myringoplasty", text: "Repair limited to the eardrum itself, used for selected perforations when the hearing bones and middle ear are healthy. This is general information; please ask the hospital about availability." },
         { title: "Mastoidectomy", text: "Removal of infected or diseased mastoid air cells behind the ear to control persistent infection." },
         { title: "Ossiculoplasty / TORP / PORP", text: "Reconstruction of damaged hearing bones, sometimes using prosthetic ossicles." },
-        { title: "Stapedectomy", text: "Replacement of a fixed stapes bone in selected patients with otosclerosis." },
+        { title: "Stapes surgery (stapedectomy)", text: "Replacement of a fixed stapes bone in selected patients with otosclerosis." },
         { title: "Myringotomy and grommet insertion", text: "A small opening in the eardrum to drain fluid, with a tiny ventilation tube when needed." },
-        { title: "Ear cosmetic surgery", text: "Procedures that change the shape or position of the outer ear, such as correction of prominent ears or split earlobes." },
+        { title: "Ear plasty (otoplasty)", text: "Cosmetic outer-ear correction that changes the shape or position of the ear, for example for prominent ears. This is general information; please ask the hospital about availability." },
+        { title: "Split-earlobe correction", text: "Repair of an earlobe torn or stretched by earrings or injury." },
+        { title: "Ear infection treatment", text: "Ear cleaning and medicines chosen after examination. Surgery is considered only when the infection keeps returning or there is structural damage." },
+        { title: "Ear wax and foreign-body removal", text: "Wax or a trapped object is removed under direct vision by suction, syringing or fine instruments, depending on the condition of the eardrum." },
+        { title: "Hearing aids and hearing rehabilitation", text: "When hearing loss cannot be corrected with medicines or surgery, hearing aids, speech therapy or a cochlear implant evaluation may help." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Keep the ear dry during the initial healing phase, as advised.",
@@ -106,6 +121,8 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "Can ear infections come back after surgery?", a: "Treating the underlying cause usually lowers the chance of recurrence, but aftercare and follow-up visits remain important, especially in long-standing or complex disease." },
       { q: "What tests are required before ear surgery?", a: "Evaluation usually includes hearing tests and endoscopic examination of the ear, and sometimes imaging such as a CT scan." },
       { q: "When can I go home after ear surgery?", a: "Many patients are discharged the same day or within about 24 hours, depending on the procedure and recovery. Your doctor will advise you individually." },
+      { q: "Can I remove ear wax at home?", a: "Do not use cotton buds, hairpins or ear candles; they can push wax deeper or injure the eardrum. If your ear feels blocked, painful or is discharging, have it examined first, because the safe method depends on the condition of the eardrum.", qHi: "क्या मैं घर पर कान का मैल निकाल सकता/सकती हूँ?", aHi: "कॉटन बड, हेयरपिन या ईयर कैंडल का उपयोग न करें; इनसे मैल और अंदर जा सकता है या कान के पर्दे को चोट लग सकती है। कान बंद लगे, दर्द हो या बह रहा हो तो पहले जाँच कराएँ, क्योंकि सुरक्षित तरीका पर्दे की स्थिति पर निर्भर करता है।", kw: "ear wax earwax blocked cotton bud मैल" },
+      { q: "What should I do if I suddenly lose hearing?", a: "Treat it as urgent and see an ENT specialist as soon as possible, ideally the same day. A hearing test shows whether the cause is a blockage or the inner ear. Inner-ear loss responds better when treatment starts early.", qHi: "अचानक सुनाई देना बंद हो जाए तो क्या करें?", aHi: "इसे तत्काल समस्या मानें और जल्द से जल्द, हो सके तो उसी दिन, ईएनटी विशेषज्ञ को दिखाएँ। श्रवण जाँच से पता चलता है कि कारण रुकावट है या आंतरिक कान। आंतरिक कान की समस्या में जल्दी शुरू किया गया उपचार अधिक लाभ देता है।", kw: "sudden hearing loss deaf अचानक" },
     ],
     source: "https://pankajent.com/ear-surgery-in-lucknow/",
   },
@@ -117,8 +134,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     titleHi: "लखनऊ में नाक एवं साइनस सर्जरी",
     shortTitle: "Nose Surgery",
     shortTitleHi: "नाक की सर्जरी",
-    summary: "Endoscopic evaluation and surgery for deviated nasal septum, chronic sinusitis and nasal polyps.",
-    summaryHi: "नाक की हड्डी टेढ़ी होना, पुराना साइनस और नाक के पॉलिप के लिए एंडोस्कोपिक जाँच एवं सर्जरी।",
+    summary: "Assessment and treatment of nasal blockage, deviated septum (DNS), sinusitis, polyps, nosebleeds, nasal injury and loss of smell.",
+    summaryHi: "नाक बंद रहना, नाक की हड्डी टेढ़ी होना (DNS), साइनस, पॉलिप, नकसीर, नाक की चोट और सूँघने की क्षमता कम होने की जाँच एवं उपचार।",
     icon: "wind",
     heroImage: "/media/lic-septoplasty-surgery.webp",
     cardImage: "/media/lic-septoplasty-surgery.webp",
@@ -133,9 +150,17 @@ export const TREATMENTS: TreatmentSeed[] = [
       ] },
       { type: "cards", heading: "Conditions addressed", items: [
         { title: "Deviated nasal septum (DNS)", text: "A shifted septum can cause one-sided blockage, uneven airflow and repeated infections." },
-        { title: "Chronic sinusitis", text: "Sinus infections that return or do not clear completely are often linked to blocked drainage pathways." },
+        { title: "Acute and chronic sinusitis", text: "Acute sinusitis often follows a cold and settles within weeks. Sinusitis that returns or does not clear is often linked to blocked drainage pathways." },
         { title: "Nasal polyps", text: "Soft growths of the nasal lining caused by long-term inflammation can block airflow and reduce smell." },
         { title: "Combined conditions", text: "A deviated septum may co-exist with sinusitis or polyps; these are evaluated together and planned as one treatment." },
+        { title: "Allergic rhinitis", text: "Sneezing, itching and a runny or blocked nose triggered by dust mites, pollen, mould or animal dander." },
+        { title: "Turbinate enlargement", text: "The turbinates warm and moisten the air you breathe. Allergy or long-term irritation can enlarge them and block the nose." },
+        { title: "Nosebleeds (epistaxis)", text: "Often caused by dryness, injury or irritation. Repeated or heavy bleeding needs an examination to find the site and cause." },
+        { title: "Foreign body in the nose", text: "More common in children. One-sided, foul-smelling discharge can be a clue. It should be removed by a doctor." },
+        { title: "Nasal injury", text: "A blow to the nose can fracture the bone or shift the septum. Early assessment also checks for a collection of blood in the septum, which needs urgent care." },
+        { title: "Loss of smell", text: "Can follow a cold, allergy, polyps, sinus disease or a head injury. Assessment looks for a treatable cause; recovery varies." },
+        { title: "Fungal sinusitis", text: "Fungal disease of the sinuses has several forms. It can be serious in people with uncontrolled diabetes or low immunity, who need urgent assessment." },
+        { title: "Snoring linked to nasal blockage", text: "A blocked nose can contribute to snoring. Suspected sleep apnea is assessed with an ENT examination and a sleep study." },
       ] },
       { type: "list", heading: "Signs you may need an evaluation", items: [
         "Constant nasal blockage on one or both sides",
@@ -149,6 +174,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "steps", heading: "Diagnostic evaluation", items: [
         { title: "Nasal endoscopy", text: "Direct visualisation of the internal nasal structures in the OPD." },
         { title: "Imaging when needed", text: "A CT scan of the sinuses is advised when sinus disease needs mapping." },
+        { title: "Allergy assessment", text: "Your history and, when advised, an allergy test help identify triggers." },
         { title: "Treatment planning", text: "Your condition, the recommended procedure and expected recovery are explained in advance." },
       ] },
       { type: "cards", heading: "Available treatment approaches", intro: EVALUATION_NOTE, items: [
@@ -156,6 +182,10 @@ export const TREATMENTS: TreatmentSeed[] = [
         { title: "Functional Endoscopic Sinus Surgery (FESS)", text: "Opening blocked sinus pathways using an endoscope through the nostrils to restore drainage." },
         { title: "Nasal polypectomy", text: "Endoscopic removal of nasal polyps, often combined with sinus surgery." },
         { title: "Microdebrider-assisted surgery", text: "The hospital's operation theatre has a Medtronic microdebrider for sinus surgery." },
+        { title: "Medical treatment", text: "Nasal sprays, saline rinses, allergy treatment or other medicines are usually tried before surgery is considered." },
+        { title: "Turbinate reduction", text: "Reduces enlarged turbinates when blockage continues despite medical treatment. This is general information; please ask the hospital about availability." },
+        { title: "Rhinoplasty", text: "Surgery on the shape or structure of the nose, planned after a separate consultation. This is general information; please ask the hospital about availability." },
+        { title: "Care for nosebleeds, injury and foreign bodies", text: "Treatment depends on the cause and may include controlling the bleeding, removing the object or realigning a fracture. Please ask the hospital about fracture treatment." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Avoid blowing your nose during the first few days.",
@@ -172,6 +202,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "How much does nose surgery cost?", a: "Cost depends on the condition and the procedure required. After diagnosis you receive an estimate based on your treatment plan. Insurance and cashless options can be discussed with the insurance desk." },
       { q: "How long does nose surgery take, and when can I go home?", a: "Many nasal procedures take around one to two hours, and patients are often discharged the same day or within about 24 hours, depending on the procedure and recovery." },
       { q: "Will a blocked nose come back after surgery?", a: "Correcting a structural problem usually helps, but inflammatory conditions such as allergy or polyps may need ongoing care to keep symptoms under control." },
+      { q: "What should I do during a nosebleed?", a: "Sit upright, lean slightly forward and pinch the soft part of the nose for 10 to 15 minutes while breathing through the mouth. Do not tilt your head back. Seek urgent care if bleeding is heavy, does not stop, follows a head injury, or you take blood-thinning medicines.", qHi: "नाक से खून आने पर क्या करें?", aHi: "सीधे बैठें, थोड़ा आगे झुकें और नाक के नरम हिस्से को 10 से 15 मिनट तक दबाकर रखें, मुँह से साँस लें। सिर पीछे न झुकाएँ। खून अधिक बहे, न रुके, सिर की चोट के बाद आए या आप खून पतला करने की दवा लेते हों तो तुरंत चिकित्सा सहायता लें।", kw: "nosebleed nose bleed bleeding epistaxis नकसीर" },
     ],
     source: "https://pankajent.com/nose-surgery-in-lucknow/",
   },
@@ -183,8 +214,8 @@ export const TREATMENTS: TreatmentSeed[] = [
     titleHi: "लखनऊ में गले की सर्जरी",
     shortTitle: "Throat Surgery",
     shortTitleHi: "गले की सर्जरी",
-    summary: "Evaluation and surgery for recurrent tonsillitis, vocal cord lesions and structural throat conditions affecting swallowing, voice or breathing.",
-    summaryHi: "बार-बार टॉन्सिल, स्वर तंत्र की गांठ और निगलने, आवाज़ या साँस को प्रभावित करने वाली गले की समस्याओं की जाँच एवं सर्जरी।",
+    summary: "Assessment and treatment of sore throat, tonsils and adenoids, acid reflux (LPR), hoarseness, vocal cord problems and swallowing difficulty.",
+    summaryHi: "गले में दर्द, टॉन्सिल व एडेनॉइड, एसिड रिफ्लक्स (LPR), आवाज़ बैठना, स्वर तंतुओं की समस्या और निगलने में कठिनाई की जाँच एवं उपचार।",
     icon: "mic",
     heroImage: "/media/lic-tonsillectomy-surgery.webp",
     cardImage: "/media/lic-tonsillectomy-surgery.webp",
@@ -198,9 +229,15 @@ export const TREATMENTS: TreatmentSeed[] = [
       ] },
       { type: "cards", heading: "Conditions addressed", items: [
         { title: "Chronic or recurrent tonsillitis", text: "Repeated infections can lead to enlarged, inflamed tonsils with pain and difficulty swallowing." },
-        { title: "Vocal cord nodules, polyps or lesions", text: "These can affect voice clarity and may worsen without treatment." },
+        { title: "Hoarseness, vocal cord nodules and polyps", text: "Nodules and polyps often relate to voice strain and can make the voice rough or weak. Hoarseness beyond three weeks needs an examination." },
         { title: "Throat obstruction", text: "Enlarged tissues or structural changes can interfere with breathing or swallowing, especially during sleep." },
-        { title: "Persistent throat infections", text: "Infections that do not resolve with medicines need evaluation for an underlying cause." },
+        { title: "Sore throat, pharyngitis and laryngitis", text: "Inflammation of the throat or voice box, often from a viral infection. Infections that return or do not settle need evaluation for an underlying cause." },
+        { title: "Adenoid enlargement", text: "Enlarged adenoids behind the nose can cause mouth breathing, snoring and ear problems, mostly in children." },
+        { title: "Acid reflux / laryngopharyngeal reflux (LPR)", text: "Stomach contents reaching the throat can cause throat clearing, a lump-like feeling, cough or hoarseness, sometimes without heartburn." },
+        { title: "Vocal cord paralysis", text: "One or both vocal cords do not move normally, causing a weak voice, choking on liquids or breathing difficulty. The cause needs to be investigated." },
+        { title: "Swallowing difficulty (dysphagia)", text: "Food sticking, coughing while eating or pain on swallowing should be assessed, especially with weight loss." },
+        { title: "Foreign body in the throat", text: "A fish bone, coin or other object may lodge in the throat. Breathing difficulty or inability to swallow saliva is an emergency." },
+        { title: "Throat and laryngeal cancer warning signs", text: "Persistent hoarseness, painful swallowing, a neck lump or a non-healing ulcer needs prompt examination, particularly in people who use tobacco." },
       ] },
       { type: "list", heading: "Symptoms that need evaluation", items: [
         "Repeated throat infections",
@@ -210,15 +247,19 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Snoring or breathing difficulty linked to throat obstruction",
       ] },
       { type: "steps", heading: "Diagnostic evaluation", items: [
-        { title: "Endoscopic throat examination", text: "Visualisation of the throat and voice box in the OPD." },
-        { title: "Stroboscopy for voice problems", text: "The hospital has a STORZ stroboscope for detailed vocal fold assessment." },
+        { title: "Endoscopic throat examination", text: "Laryngoscopy or flexible throat endoscopy shows the throat and voice box in the OPD." },
+        { title: "Videostroboscopy for voice problems", text: "The hospital has a STORZ stroboscope for detailed vocal fold assessment." },
         { title: "Treatment planning", text: "The diagnosis, procedure, expected results and recovery timeline are explained before surgery." },
       ] },
       { type: "cards", heading: "Available treatment approaches", intro: EVALUATION_NOTE, items: [
         { title: "Tonsillectomy", text: "Removal of infected or enlarged tonsils causing recurrent infection or obstruction." },
+        { title: "Adenoidectomy", text: "Removal of enlarged adenoids that affect breathing, sleep or the ears, sometimes together with tonsillectomy. This is general information; please ask the hospital about availability." },
         { title: "Microlaryngeal surgery", text: "Removal of nodules, polyps or lesions from the vocal cords using specialised instruments." },
         { title: "Laryngeal procedures", text: "Procedures for structural or functional problems of the voice box and airway." },
         { title: "Coblation-assisted procedures", text: "The hospital's theatre has coblator units, used in some tonsil and airway procedures." },
+        { title: "CO₂ laser surgery", text: "The CO₂ laser is used under the microscope for selected vocal cord and throat lesions." },
+        { title: "Medical treatment and reflux care", text: "Medicines, diet and lifestyle changes suited to the cause. Many throat problems do not need surgery." },
+        { title: "Speech and voice therapy", text: "Exercises and voice-care guidance for voice strain, nodules, vocal cord weakness and some swallowing problems." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Take medicines exactly as advised.",
@@ -234,6 +275,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "What happens if throat problems are left untreated?", a: "Repeated infections, voice strain or swallowing difficulty can worsen over time. An evaluation helps identify the cause and the right time for treatment." },
       { q: "Will my voice improve after throat surgery?", a: "This depends on the underlying condition. For vocal cord nodules, polyps or lesions, voice often improves after treatment combined with voice care, but individual results vary." },
       { q: "How long does throat surgery take?", a: "Many throat procedures take between 30 minutes and 1.5 hours, followed by observation. Discharge is often the same day or within about 24 hours." },
+      { q: "Can acid reflux cause throat symptoms?", a: "Yes. In laryngopharyngeal reflux (LPR), stomach contents reach the throat and voice box. It can cause throat clearing, cough, hoarseness or a feeling of something stuck, even without heartburn. An examination helps rule out other causes.", qHi: "क्या एसिड रिफ्लक्स से गले की समस्या हो सकती है?", aHi: "हाँ। लैरिंगोफेरिंजियल रिफ्लक्स (LPR) में पेट का अम्ल गले और स्वरयंत्र तक पहुँचता है। इससे बार-बार गला साफ़ करना, खाँसी, आवाज़ बैठना या गले में कुछ अटका हुआ लगना हो सकता है, भले ही सीने में जलन न हो। जाँच से अन्य कारणों का पता लगाया जाता है।", kw: "acid reflux lpr gerd acidity throat clearing एसिड" },
     ],
     source: "https://pankajent.com/throat-surgery-in-lucknow/",
   },
@@ -288,6 +330,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "How do I know if I am a candidate for laser surgery?", a: "Laser is considered for selected soft-tissue conditions after an ENT evaluation. Your doctor will explain whether laser or another approach suits your condition." },
       { q: "Is laser surgery better than conventional surgery?", a: "Laser is a tool that can be useful for specific conditions; it is not automatically better. The choice depends on the diagnosis, location and extent of the problem." },
       { q: "Will I need to stay in hospital?", a: "Many laser procedures are day-care procedures, with discharge the same day or within about 24 hours depending on recovery." },
+      { q: "Is laser used for ear surgery?", a: "Some centres use a laser in selected ear operations, such as stapes surgery. It is one of several techniques. Please ask the hospital whether it is available here and suitable for your condition.", qHi: "क्या कान की सर्जरी में लेज़र का उपयोग होता है?", aHi: "कुछ केंद्रों में चुनिंदा कान के ऑपरेशन, जैसे स्टेपीज़ सर्जरी, में लेज़र का उपयोग किया जाता है। यह कई तकनीकों में से एक है। यहाँ इसकी उपलब्धता और आपके लिए उपयुक्तता के बारे में कृपया अस्पताल से पूछें।", kw: "laser ear" },
     ],
     source: "https://pankajent.com/laser-surgery-in-lucknow/",
   },
@@ -311,6 +354,8 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "intro", paragraphs: [
         "Many neck swellings are benign, but a lump that does not settle within about three weeks, keeps growing, or appears with voice change or swallowing difficulty needs prompt evaluation by an ENT specialist.",
         "Surgery is recommended only after the diagnosis is confirmed and the extent of the condition is understood. Cancer care often involves other specialists, and your doctor will discuss whether additional treatment is needed.",
+        "Neck symptoms assessed by an ENT specialist include enlarged lymph nodes, thyroid disorders and thyroid swelling (goitre or nodules), salivary gland swelling, and suspected cancer of the mouth, throat or voice box (larynx).",
+        "The procedures on this page are described for general information. Please contact the hospital to confirm which are available.",
       ] },
       { type: "list", heading: "Warning signs that need prompt assessment", items: [
         "A neck lump present for more than three weeks",
@@ -319,6 +364,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Persistent hoarseness or voice change",
         "Unexplained weight loss",
         "A non-healing ulcer in the mouth or throat",
+        "A swelling in the front of the neck (thyroid area)",
         "Breathing difficulty",
       ] },
       { type: "steps", heading: "Diagnostic evaluation", items: [
@@ -332,7 +378,8 @@ export const TREATMENTS: TreatmentSeed[] = [
         { title: "Modified radical neck dissection", text: "Removal of multiple lymph node levels while preserving key nerves and vessels where possible." },
         { title: "Primary tumour removal", text: "Removal of the tumour with clear margins, planned to preserve swallowing, breathing and voice where possible." },
         { title: "Excision biopsy", text: "When initial tests are inconclusive, removal of the lump establishes a definitive diagnosis." },
-        { title: "Thyroid surgery (thyroidectomy)", text: "Removal of part or all of the thyroid gland for selected thyroid swellings, planned after evaluation." },
+        { title: "Thyroid swelling assessment", text: "Examination, blood tests, ultrasound and FNAC help decide whether a thyroid swelling needs monitoring, medicines or surgery. Please ask the hospital about thyroid surgery." },
+        { title: "Salivary gland disorders", text: "Stones, infection and lumps of the salivary glands are assessed, with sialendoscopy for selected duct blockages." },
       ] },
       { type: "list", heading: "Recovery", items: [
         "Hospital stay is typically a few days, depending on the procedure.",
@@ -346,6 +393,8 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "Is a neck lump always cancer?", a: "No. Many neck lumps result from infection or benign conditions. A lump that persists, grows, or comes with other symptoms needs evaluation to find the cause." },
       { q: "When should I worry about a neck lump?", a: "Seek evaluation if a lump lasts more than two to three weeks, grows, or is associated with pain, difficulty swallowing or voice change." },
       { q: "What tests are done to diagnose neck cancer?", a: "Diagnosis usually involves FNAC or biopsy, together with imaging such as ultrasound or CT scan." },
+      { q: "Is surgery the only treatment for head and neck cancer?", a: "No. Depending on the type and stage, treatment may involve surgery, radiotherapy, medicines such as chemotherapy, or a combination, planned by a team of specialists. Radiotherapy and chemotherapy are not listed among this hospital's services; your doctor can discuss referral if they are needed.", qHi: "क्या सिर-गर्दन के कैंसर का इलाज केवल सर्जरी है?", aHi: "नहीं। कैंसर के प्रकार और चरण के अनुसार सर्जरी, रेडियोथेरेपी, कीमोथेरेपी जैसी दवाएँ या इनका संयोजन विशेषज्ञों की टीम तय करती है। रेडियोथेरेपी और कीमोथेरेपी इस अस्पताल की सूचीबद्ध सेवाओं में नहीं हैं; आवश्यकता होने पर डॉक्टर रेफ़रल पर चर्चा कर सकते हैं।", kw: "cancer radiotherapy chemotherapy radiation कैंसर" },
+      { q: "What causes a thyroid swelling?", a: "A thyroid swelling (goitre) may be due to iodine deficiency, nodules, inflammation or an over- or under-active gland. Most thyroid nodules are not cancer. Blood tests, ultrasound and sometimes FNAC help find the cause. If surgery is advised, please ask the hospital about the options.", qHi: "थायरॉयड में सूजन क्यों होती है?", aHi: "थायरॉयड की सूजन (घेंघा) आयोडीन की कमी, गांठ, सूजन या ग्रंथि के अधिक या कम काम करने से हो सकती है। अधिकांश थायरॉयड गांठें कैंसर नहीं होतीं। रक्त जाँच, अल्ट्रासाउंड और कभी-कभी FNAC से कारण का पता चलता है। सर्जरी की सलाह हो तो विकल्पों के बारे में अस्पताल से पूछें।", kw: "thyroid thyroid surgery goitre थायरॉयड" },
     ],
     source: "https://pankajent.com/neck-cancer-surgery-in-lucknow/",
   },
@@ -369,6 +418,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "intro", paragraphs: [
         "Swelling near the jaw or under the chin during meals is often caused by a blockage in a salivary duct. Sialendoscopy uses a very thin endoscope passed through the natural opening of the duct to see and treat the cause directly.",
         "The aim is to clear the obstruction and preserve the gland wherever possible.",
+        "Salivary glands can also swell because of infection, dryness-related conditions or a lump in the gland. These need different treatment, so the cause is confirmed first.",
       ] },
       { type: "list", heading: "Signs you may need evaluation", items: [
         "Swelling near the jaw that appears during meals and settles afterwards",
@@ -422,17 +472,22 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Difficulty following conversations, especially in noise",
         "Needing higher volume on the TV or phone",
         "Ringing or buzzing in the ears (tinnitus)",
+        "Dizziness, spinning or loss of balance",
         "A sensation of blockage or pressure",
         "Sudden or gradual hearing loss — sudden loss needs urgent attention",
         "Concerns about a child's response to sound or speech development",
       ] },
       { type: "cards", heading: "Hearing tests available", intro: "Test selection depends on age, symptoms and examination.", items: [
-        { title: "Pure Tone Audiometry (PTA)", text: "Measures hearing thresholds across frequencies using air and bone conduction." },
+        { title: "Pure Tone Audiometry (PTA)", text: "Finds the softest sounds you can hear at different pitches, through headphones and a small vibrator behind the ear. It shows the type and degree of hearing loss." },
         { title: "Speech audiometry", text: "Assesses how clearly words are heard and understood." },
-        { title: "Impedance audiometry (tympanometry)", text: "Assesses eardrum movement and middle-ear pressure." },
+        { title: "Impedance audiometry (tympanometry)", text: "A soft probe changes the air pressure in the ear canal to check eardrum movement, middle-ear pressure and fluid behind the eardrum." },
         { title: "Free-field audiometry", text: "Testing through speakers, useful for young children and hearing-aid assessment." },
         { title: "Otoacoustic Emissions (OAE)", text: "Records sounds produced by the inner ear; commonly used for newborn hearing screening." },
-        { title: "BERA (Brainstem Evoked Response Audiometry)", text: "Measures the hearing nerve and brainstem response; used when detailed or objective assessment is needed." },
+        { title: "BERA / ABR (Brainstem Evoked Response Audiometry)", text: "Small sensors on the skin record how the hearing nerve and brainstem respond to sound. No response is needed from the patient, so it suits babies." },
+        { title: "Newborn hearing screening", text: "OAE, with BERA when needed, checks a baby's hearing in the first weeks of life, so that support can begin early if hearing loss is found." },
+        { title: "Otoscopy and ear endoscopy (otoendoscopy)", text: "The ear canal and eardrum are examined before testing, because wax, infection or a perforation can affect the results." },
+        { title: "Hearing and balance assessment", text: "Hearing tests are combined with a balance evaluation, such as VNG (recording of eye movements), when dizziness and hearing symptoms occur together." },
+        { title: "Tinnitus matching", text: "Finds the pitch and loudness closest to the ringing you hear, to help plan its management." },
       ] },
       { type: "table", heading: "Understanding hearing levels", intro: "Commonly used hearing-level categories (decibels hearing level).", rows: [
         ["Up to 25 dB", "Normal hearing"],
@@ -441,7 +496,7 @@ export const TREATMENTS: TreatmentSeed[] = [
         ["56 – 70 dB", "Moderately severe hearing loss"],
         ["71 – 90 dB", "Severe hearing loss"],
         ["Above 90 dB", "Profound hearing loss"],
-      ], outro: "Hearing loss may be conductive (outer/middle ear), sensorineural (inner ear or nerve) or mixed. Only a clinician can interpret your audiogram." },
+      ], outro: "Hearing loss may be conductive (outer/middle ear), sensorineural (inner ear or nerve) or mixed (both). Only a clinician can interpret your audiogram." },
       { type: "list", heading: "Preparing for your test", items: [
         "No special preparation is usually needed.",
         "Avoid loud noise exposure for several hours before the test.",
@@ -455,6 +510,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "Is audiometry painful?", a: "No. You listen to sounds through headphones and respond as instructed. Nothing is inserted into the ear for routine audiometry." },
       { q: "Can audiometry detect all types of hearing loss?", a: "It identifies most types, including conductive and sensorineural loss. Additional tests such as BERA or OAE may be recommended for more detailed assessment." },
       { q: "Can newborn babies be tested?", a: "Yes. The hospital lists OAE and BERA testing, which are used for hearing assessment of newborns and infants." },
+      { q: "What do PTA, OAE and BERA mean?", a: "PTA (pure tone audiometry) finds the softest sounds you can hear. OAE (otoacoustic emissions) checks the inner ear's response to sound. BERA, also called ABR, records how the hearing nerve and brainstem respond. Your doctor chooses the tests that suit your age and symptoms.", qHi: "PTA, OAE और BERA का क्या अर्थ है?", aHi: "PTA (प्योर टोन ऑडियोमेट्री) से पता चलता है कि आप कितनी धीमी आवाज़ सुन सकते हैं। OAE (ओटोअकूस्टिक एमिशन) आंतरिक कान की प्रतिक्रिया जाँचता है। BERA, जिसे ABR भी कहते हैं, श्रवण तंत्रिका और मस्तिष्क-तने की प्रतिक्रिया रिकॉर्ड करता है। उम्र और लक्षणों के अनुसार जाँच डॉक्टर चुनते हैं।", kw: "pta oae bera abr audiometry meaning" },
     ],
     source: "https://pankajent.com/audiometry-in-lucknow/ ; https://pankajent.com/case-details/",
   },
@@ -533,6 +589,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "intro", heading: "Understanding vertigo", paragraphs: [
         "Vertigo is a false sense that you or your surroundings are spinning. It is a symptom, not a disease, and can come from the inner ear (the balance organ) or, less commonly, from the brain.",
         "A complete work-up is provided for patients with vertigo. The clinic focuses on finding the cause through history, examination and tests.",
+        "Common inner-ear causes include BPPV (brief spinning when the head changes position), Ménière's disease (attacks with hearing change or ringing) and inflammation of the balance nerve. Migraine can also cause vertigo.",
       ] },
       { type: "list", heading: "Symptoms evaluated", items: [
         "Spinning sensation, especially with head movement",
@@ -548,7 +605,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "steps", heading: "Evaluation pathway", items: [
         { title: "History & examination", text: "Detailed questions about episodes, triggers and associated symptoms, with ear and positional examination." },
         { title: "Hearing tests", text: "Audiometry and impedance to check for associated ear conditions." },
-        { title: "Balance assessment", text: "Vestibular tests as indicated by the clinician." },
+        { title: "Balance assessment", text: "Positional tests and, where advised, VNG (videonystagmography), which records eye movements to assess the balance system." },
         { title: "Management plan", text: "Treatment may include repositioning manoeuvres, medicines, vestibular exercises or referral, depending on the cause." },
       ] },
     ],
@@ -557,6 +614,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     faqs: [
       { q: "Is vertigo always an ear problem?", a: "No. Many cases are related to the inner ear, but some causes involve the brain or circulation. A clinical evaluation helps tell them apart." },
       { q: "What should I bring to a vertigo consultation?", a: "Bring a list of your medicines, any previous test reports or scans, and notes on when episodes happen and how long they last." },
+      { q: "What is BPPV?", a: "BPPV (benign paroxysmal positional vertigo) causes short spells of spinning when you turn in bed, look up or bend down. It happens when tiny crystals in the inner ear move out of place. After a positional test confirms it, guided head movements are often used to treat it.", qHi: "BPPV क्या है?", aHi: "BPPV में करवट लेने, ऊपर देखने या झुकने पर कुछ देर के लिए चक्कर आते हैं। यह आंतरिक कान के सूक्ष्म कणों के अपनी जगह से हटने पर होता है। जाँच से पुष्टि होने पर प्रायः सिर की विशेष गतिविधियों द्वारा इसका उपचार किया जाता है।", kw: "bppv positional vertigo crystals" },
     ],
     source: "https://pankajent.com/ (homepage: Vertigo Clinic) ; https://pankajent.com/case-details/",
   },
@@ -606,6 +664,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     faqs: [
       { q: "When is hoarseness a concern?", a: "Hoarseness lasting more than two to three weeks, or any voice change with breathing or swallowing difficulty, should be evaluated by an ENT specialist." },
       { q: "Does every voice problem need surgery?", a: "No. Many voice problems improve with voice therapy and medical treatment. Surgery is considered only for specific findings." },
+      { q: "What are vocal cord nodules, polyps and paralysis?", a: "Nodules are small thickenings caused by voice strain. A polyp is a softer swelling, usually on one cord. In paralysis, a vocal cord does not move normally because its nerve supply is affected. Laryngoscopy and stroboscopy help tell them apart.", qHi: "स्वर तंतुओं की गांठ (नोड्यूल), पॉलिप और पैरालिसिस क्या हैं?", aHi: "नोड्यूल आवाज़ पर ज़ोर पड़ने से बनी छोटी गांठें हैं। पॉलिप नरम सूजन है, जो प्रायः एक तंतु पर होती है। पैरालिसिस में तंत्रिका प्रभावित होने से स्वर तंतु सामान्य रूप से नहीं हिलता। लैरिंगोस्कोपी और स्ट्रोबोस्कोपी से इनमें अंतर पता चलता है।", kw: "vocal cord nodules polyps paralysis" },
     ],
     source: "https://pankajent.com/ (homepage: Voice Clinic) ; https://pankajent.com/case-details/ (STORZ stroboscope)",
   },
@@ -729,6 +788,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       ] },
       { type: "steps", heading: "Evaluation and management", items: [
         { title: "History & examination", text: "Identifying triggers and examining the nose, often with endoscopy." },
+        { title: "Allergy test", text: "When advised, an allergy test helps identify the substances that trigger your symptoms." },
         { title: "Treatment plan", text: "Trigger avoidance and medical treatment as prescribed by the doctor." },
         { title: "Follow-up", text: "Review of symptoms, and evaluation of structural problems such as polyps or septal deviation if present." },
       ] },
@@ -779,6 +839,7 @@ export const TREATMENTS: TreatmentSeed[] = [
     related: ["nose-surgery-in-lucknow", "voice-clinic", "throat-surgery-in-lucknow"],
     faqs: [
       { q: "Is ENT endoscopy painful?", a: "It is usually well tolerated. A local anaesthetic spray may be used, and you may feel mild pressure or the urge to sneeze." },
+      { q: "What types of ENT endoscopy are there?", a: "Nasal endoscopy views the nose and sinus openings. Otoendoscopy views the ear canal and eardrum. Laryngoscopy and flexible endoscopy view the throat and voice box. Videostroboscopy shows vocal cord vibration in slow motion. Your doctor chooses the one that matches your symptoms.", qHi: "ईएनटी एंडोस्कोपी कितने प्रकार की होती है?", aHi: "नेज़ल एंडोस्कोपी से नाक व साइनस के मार्ग, ओटोएंडोस्कोपी से कान की नली व पर्दा, और लैरिंगोस्कोपी व फ्लेक्सिबल एंडोस्कोपी से गला व स्वरयंत्र देखा जाता है। वीडियोस्ट्रोबोस्कोपी स्वर तंतुओं का कंपन धीमी गति में दिखाती है। लक्षणों के अनुसार जाँच डॉक्टर चुनते हैं।", kw: "endoscopy types laryngoscopy otoendoscopy stroboscopy" },
     ],
     source: "https://pankajent.com/case-details/ ; homepage: Endoscopy unit",
   },
@@ -815,12 +876,14 @@ export const TREATMENTS: TreatmentSeed[] = [
       { type: "steps", heading: "How sinusitis is evaluated", items: [
         { title: "Consultation and examination", text: "Your doctor asks about your symptoms and examines the nose." },
         { title: "Nasal endoscopy", text: "A thin camera shows the drainage pathways, swelling and any polyps." },
-        { title: "Imaging if needed", text: "A CT scan of the sinuses may be advised when surgery is being considered." },
+        { title: "Imaging if needed", text: "A CT scan of the sinuses may be advised when surgery is being considered, or when fungal sinusitis or a complication is suspected." },
       ] },
       { type: "cards", heading: "Treatment options", intro: EVALUATION_NOTE, items: [
         { title: "Medical treatment", text: "Nasal sprays, saline rinses and other medicines chosen for the type of sinusitis." },
         { title: "Allergy management", text: "Where allergy contributes, it is assessed and treated in the allergy clinic." },
         { title: "Functional endoscopic sinus surgery (FESS)", text: "Opens blocked sinus drainage pathways through the nose using an endoscope, without external cuts." },
+        { title: "Microdebrider-assisted sinus surgery", text: "A powered instrument removes polyps and swollen tissue during endoscopic sinus surgery while sparing healthy lining." },
+        { title: "Treatment of fungal sinusitis", text: "Depends on the type. It may include surgery to clear fungal material, medicines and control of conditions such as diabetes. This is general information; please ask the hospital about availability." },
         { title: "Septoplasty or turbinate reduction", text: "Corrects a deviated septum or enlarged turbinates that block sinus drainage, when present." },
       ] },
       { type: "list", heading: "After sinus surgery", items: [
@@ -835,6 +898,8 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "When is sinus surgery needed?", a: "Surgery is considered when chronic or recurrent sinusitis does not settle with adequate medical treatment, or when polyps or a structural blockage are found. Your doctor will explain whether it suits you." },
       { q: "Does FESS leave a scar on the face?", a: "No. Functional endoscopic sinus surgery is performed through the nostrils with an endoscope." },
       { q: "Can sinusitis come back after surgery?", a: "Surgery improves drainage, but the lining can still become inflamed, for example with allergy. Follow-up and ongoing care help keep symptoms under control." },
+      { q: "What is the difference between acute and chronic sinusitis?", a: "Acute sinusitis usually follows a cold and settles within about four weeks. Chronic sinusitis means symptoms last 12 weeks or more, and it needs an ENT evaluation to look for polyps, allergy or a structural blockage.", qHi: "एक्यूट और क्रॉनिक साइनसाइटिस में क्या अंतर है?", aHi: "एक्यूट साइनसाइटिस प्रायः सर्दी-ज़ुकाम के बाद होता है और लगभग चार सप्ताह में ठीक हो जाता है। लक्षण 12 सप्ताह या उससे अधिक रहें तो उसे क्रॉनिक साइनसाइटिस कहते हैं; इसमें पॉलिप, एलर्जी या नाक की बनावट से जुड़ी रुकावट की ईएनटी जाँच ज़रूरी है।", kw: "acute chronic sinusitis" },
+      { q: "When is a sinus infection an emergency?", a: "Seek emergency care for swelling or redness around the eye, double or reduced vision, severe headache, confusion, or facial numbness or darkening of the skin, especially if you have diabetes or low immunity.", qHi: "साइनस का संक्रमण कब आपात स्थिति है?", aHi: "आँख के आसपास सूजन या लाली, दोहरा या कम दिखना, तेज़ सिरदर्द, भ्रम, चेहरे का सुन्न होना या त्वचा का काला पड़ना — ऐसे में तुरंत आपातकालीन देखभाल लें, विशेषकर यदि मधुमेह या कम प्रतिरोधक क्षमता हो।", kw: "sinus emergency fungal diabetes" },
     ],
     source: "Site content (Dec 2026); equipment per pankajent.com/case-details/ (endoscopic system, microdebrider). To be clinically reviewed.",
   },
@@ -846,18 +911,19 @@ export const TREATMENTS: TreatmentSeed[] = [
     titleHi: "लखनऊ में कॉस्मेटिक नाक सर्जरी (राइनोप्लास्टी)",
     shortTitle: "Rhinoplasty",
     shortTitleHi: "राइनोप्लास्टी",
-    summary: "Surgery to change the shape of the nose or correct breathing problems from its structure, planned after a detailed consultation.",
-    summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या ठीक करने हेतु सर्जरी, विस्तृत परामर्श के बाद नियोजित।",
+    summary: "General information on surgery to change the shape of the nose or correct breathing problems from its structure. Ask the hospital about availability.",
+    summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या की सर्जरी के बारे में सामान्य जानकारी। उपलब्धता के लिए अस्पताल से पूछें।",
     icon: "wind",
     heroImage: "/media/web-rhinoplasty-consultation.webp",
     cardImage: "/media/web-rhinoplasty-consultation.webp",
     representative: true,
     seoTitle: "Rhinoplasty (Cosmetic & Functional Nose Surgery) in Lucknow | Pankaj ENT Hospital",
-    seoDescription: "Consultation for cosmetic and functional rhinoplasty at Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
+    seoDescription: "General information on cosmetic and functional rhinoplasty from Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
     sections: [
       { type: "intro", paragraphs: [
         "Rhinoplasty is surgery on the bone and cartilage of the nose. It may be done to change the appearance of the nose (cosmetic rhinoplasty), to improve breathing (functional rhinoplasty), or both — often together with septoplasty.",
         "A detailed consultation comes first: your concerns, a nasal examination, and an honest discussion of what surgery can and cannot change.",
+        "This page is general information. Please ask the hospital whether the procedure is currently available.",
       ] },
       { type: "list", heading: "Reasons people consider rhinoplasty", items: [
         "A hump, crooked or deviated nose",
@@ -962,13 +1028,15 @@ export const TREATMENTS: TreatmentSeed[] = [
         "Snoring, mouth breathing or pauses in breathing during sleep",
         "Frequent sore throats or tonsillitis",
         "Blocked or runny nose for long periods",
-        "A foreign body in the ear or nose",
+        "A foreign body in the ear, nose or throat",
       ] },
       { type: "cards", heading: "Services for children", intro: EVALUATION_NOTE, items: [
         { title: "Newborn and child hearing tests", text: "OAE and BERA for babies; age-appropriate audiometry for older children." },
-        { title: "Ear infection care", text: "Assessment and treatment of middle-ear infections and fluid behind the eardrum." },
+        { title: "Ear infections and glue ear", text: "Assessment and treatment of middle-ear infections and glue ear, the fluid behind the eardrum that can dull a child's hearing." },
         { title: "Tonsils and adenoids", text: "Evaluation of recurrent infection or enlargement affecting breathing or sleep." },
         { title: "Hearing aids, cochlear implants and speech therapy", text: "Rehabilitation for children with hearing loss, including auditory-verbal therapy." },
+        { title: "Nasal allergy and blocked nose", text: "Evaluation of long-standing blockage, sneezing or mouth breathing, including allergy and adenoid enlargement." },
+        { title: "Foreign-body removal", text: "Removal of objects from the ear or nose under direct vision. An object in the throat or airway is an emergency." },
       ] },
       { type: "list", heading: "Tips for parents", items: [
         "Do not put cotton buds, oil or other objects into a child's ear.",
@@ -982,6 +1050,7 @@ export const TREATMENTS: TreatmentSeed[] = [
       { q: "At what age can a child's hearing be tested?", a: "Hearing can be tested at any age, including newborns. OAE and BERA do not need the baby to respond and are commonly used in infants." },
       { q: "When are tonsils or adenoids removed?", a: "Surgery is considered for frequent infections or when enlargement affects breathing or sleep. The decision is made after an examination and discussion with parents." },
       { q: "My child is not talking yet. Should I get a hearing test?", a: "Yes. Hearing loss is one of the causes of delayed speech, and a hearing test is a simple first step." },
+      { q: "My child has put something in the ear or nose. What should I do?", a: "Do not try to pull it out with tweezers or a finger, as it can be pushed deeper. Bring your child to an ENT doctor. A button battery needs emergency care immediately, as does any object that causes choking or breathing difficulty.", qHi: "बच्चे ने कान या नाक में कुछ डाल लिया है, क्या करें?", aHi: "चिमटी या उँगली से निकालने की कोशिश न करें, वस्तु और अंदर जा सकती है। बच्चे को ईएनटी डॉक्टर के पास लाएँ। बटन बैटरी हो, दम घुट रहा हो या साँस में कठिनाई हो तो तुरंत आपातकालीन देखभाल लें।", kw: "child foreign body object stuck button battery bead बच्चा" },
     ],
     source: "Site content (Dec 2026); newborn OAE/BERA, speech therapist and AVT per pankajent.com/case-details/. To be clinically reviewed.",
   },

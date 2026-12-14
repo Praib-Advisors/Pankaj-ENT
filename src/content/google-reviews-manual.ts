@@ -12,8 +12,8 @@
 //  5. text       — the original review text, word for word, including the reviewer's own spelling.
 //  6. reviewUrl  — the review's own Google Maps link (review menu → Share), or null.
 //  7. approval   — who at the hospital approved publishing it, and when. Reviews without approval are not shown.
-// Do not add reviews that mention a patient's diagnosis, treatment details or other sensitive health information
-// unless the reviewer and the hospital have agreed to it (NMC advertising guidance; DPDP Act).
+// Never add reviews that mention a patient's diagnosis, treatment, surgery, outcome or other sensitive health information
+// (hospital instruction, 14 Dec 2026; NMC advertising guidance; DPDP Act).
 //
 // Status (11 Dec 2026): no individual Google review has been supplied yet (Google Maps shows automated browsers only a
 // "limited view" without reviews), so this list is empty. The section shows the dated rating snapshot, the Google

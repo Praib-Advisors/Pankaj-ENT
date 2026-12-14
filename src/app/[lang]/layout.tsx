@@ -15,6 +15,7 @@ import { MobileBar } from "@/components/site/mobile-bar";
 import { ClientEffects } from "@/components/site/client-effects";
 import { Assistant } from "@/components/features/assistant";
 import { siteUrl, robotsForEnv } from "@/lib/seo";
+import { OPEN_24X7 } from "@/content/site";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-poppins", display: "swap" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-devanagari", display: "swap" });
@@ -69,7 +70,7 @@ export default async function LangLayout({ children, params }: { children: React
           lang={lang}
           nav={nav}
           accountHref={href(lang, "/portal/")}
-          labels={{ patientLogin: lang === "hi" ? "पेशेंट लॉगिन" : "Patient Login", myAccount: lang === "hi" ? "मेरा अकाउंट" : "My Account", book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", call: t.top.call, menu: t.nav.menu, close: t.nav.close, skip: t.skip }}
+          labels={{ patientLogin: lang === "hi" ? "पेशेंट लॉगिन" : "Patient Login", myAccount: lang === "hi" ? "मेरा अकाउंट" : "My Account", book: t.cta.book, bookShort: t.mobileBar.book, whatsapp: t.mobileBar.whatsapp, callToBook: lang === "hi" ? "बुकिंग के लिए कॉल करें" : "Call to book", open24x7: settings.emergency.show_24x7 ? OPEN_24X7[lang] : null, call: t.top.call, menu: t.nav.menu, close: t.nav.close, skip: t.skip }}
           phone={hosp.phone}
           phoneDisplay={hosp.phoneDisplay}
           homeHref={href(lang, "/")}
@@ -78,8 +79,8 @@ export default async function LangLayout({ children, params }: { children: React
           announcement={ann ? { message: lang === "hi" && ann.message_hi ? ann.message_hi : ann.message, link: ann.link } : null}
         />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
-        <Footer lang={lang} t={t} hospital={hosp} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
-        <MobileBar labels={t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
+        <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
+        <MobileBar labels={settings.emergency.show_24x7 ? { ...t.mobileBar, call: `${t.mobileBar.call} 24×7` } : t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
         <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
         <ClientEffects />
       </body>

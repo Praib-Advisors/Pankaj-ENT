@@ -35,7 +35,7 @@ function Letterhead({ h, lang }: { h: HospitalDoc; lang: DocLang }) {
       <div className="text-[12.5px] leading-[1.55] text-body sm:text-right print:text-right">
         <p className="text-[20px] font-bold leading-tight text-navy">{h.name}</p>
         {h.addressLines.map((l) => <p key={l}>{l}</p>)}
-        <p><a href={`tel:${h.phone}`} className="text-navy">{L("phone")}: {h.phoneDisplay}</a>{h.landlineDisplay && <> · <a href={`tel:${h.landline}`} className="text-navy">{h.landlineDisplay}</a></>}</p>
+        <p><a href={`tel:${h.phone}`} className="text-navy">{L("phone")}: {h.phoneDisplay}</a>{h.landlineDisplay && <> · <a href={`tel:${h.landline}`} className="text-navy">{h.landlineDisplay}</a></>}{h.landline2Display && <> · <a href={`tel:${h.landline2}`} className="text-navy">{h.landline2Display}</a></>}</p>
         <p><a href={`https://wa.me/${h.whatsapp}`} className="text-navy">{L("whatsapp")}: {h.whatsappDisplay}</a> · <a href={`mailto:${h.email}`} className="text-navy">{h.email}</a></p>
         <p>{L("helpline")}: {h.phoneDisplay} · <a href={h.website} className="text-navy">{h.websiteDisplay}</a></p>
       </div>

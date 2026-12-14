@@ -17,9 +17,9 @@ Source keys: **PDF-A** = INTERNAL research checklist · **PDF-B** = PRAIB propos
 | Fact | Value | Source | Status |
 |---|---|---|---|
 | Mobile / WhatsApp | +91 86048 32357 (tel:+918604832357, wa.me/918604832357) | WEB:/ links, footer, brief | ✅ |
-| Landline | 0522-4010637 | WEB service pages ("Call … or 0522 4010637"), JSON-LD | 🟡 (appears on service pages, not home header) |
+| Landlines | 0522-4010637, 0522-4071220 | WEB service pages; hospital brief, 14 Dec 2026 | ✅ |
 | Email | info@pankajent.com | WEB:/ , /contact-us/, brief | ✅ |
-| Address | 56-C, Singar Nagar, Alambagh, Lucknow, Uttar Pradesh 226005 (near 200 m from Puran Nagar chauraha) | WEB:/ (Manak Nagar Station Rd), WEB:/contact-us/ (Seth Ghannumal Road), brief | 🟡 **two street names published**; only common parts shown |
+| Address | 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005 | Hospital brief, 14 Dec 2026 | ✅ |
 | Map | https://maps.app.goo.gl/R5QhmUrmXgFtfi856 ; geo 26.8080041, 80.8964313 | WEB:/ , JSON-LD | ✅ |
 | Social | facebook.com/pankajent ; instagram.com/drpankajsrivastavaentlucknow | WEB footer, JSON-LD `sameAs` | ✅ (X/LinkedIn links point to root domains → omitted) |
 | OPD timings | **Not published** anywhere | — | ❌ shown as "to be confirmed" |

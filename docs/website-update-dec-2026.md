@@ -1,5 +1,7 @@
 # Website update — December 2026 (branding, Dental Care, Google reviews, SEO)
 
+> Latest pass: **§11 (14 Dec 2026)** replaces earlier notes here about the address, landlines, 24×7 wording, thyroid surgery and testimonials.
+
 Work is on `main` (no feature branches). A local backup tag, `backup/pre-dec-2026-update`, marks `main` before this work.
 **Status:** the first and second passes (§2–§9) are committed on `main` (latest `4f908aa`). The third pass (§10, 11 Dec 2026) is **uncommitted and not deployed, awaiting approval**. Google Places API activation is still on hold and no Google Cloud billing has been switched on.
 
@@ -217,3 +219,25 @@ New: `migrations/0019_client_confirmations.sql`, `src/content/google-reviews-man
 Changed: `src/app/[lang]/page.tsx`, `src/app/[lang]/{dental-care,patient-testimonials,patient-information,about-us,ent-diagnostic-services}/page.tsx`, `src/app/[lang]/doctors/{page,[slug]/page}.tsx`, `src/app/[lang]/[...slug]/page.tsx`, `src/components/features/{google-reviews,enquiry-form}.tsx`, `src/components/site/card-pic.tsx`, `src/components/ui/icon.tsx`, `src/content/{dental,google-reviews,legal,site,treatments}.ts`, `src/lib/seo.ts`, `src/lib/server/{assistant,google-reviews}.ts`, `scripts/build-seed.ts` (also seeds `summary_hi` for facilities), `tests/e2e/public.spec.ts`, `tests/integration/content-compliance.test.ts`.
 
 **Deployment after approval:** commit on `main`, then run `npm run db:migrate:staging` (applies `0019`) and `npm run deploy:staging`, check on staging, then do the same for production. Google API activation stays on hold (§4).
+
+## 11. Fourth pass (14 Dec 2026): contact details, 24×7 wording, ENT content and patient privacy
+**Status:** approved for staging on 14 Dec 2026; production waits for the hospital's approval. Needs migration `0020_contact_and_ent_content.sql` (content rows only; no patient, appointment, doctor or schedule data).
+
+| Area | Change |
+|---|---|
+| Contact | Second landline `0522-4071220` (`landline2` in the `hospital` setting; editable in Admin → Booking settings). Address now includes "Seth Ghannumal Road". WhatsApp number and map coordinates unchanged. |
+| 24×7 | "Open 24×7 – All Days" in the header, phone bottom bar, homepage, contact page, patient information and footer. It describes the hospital; OPD timings are stated separately. Shown only while `emergency.show_24x7` is true. |
+| ENT content | Ear, nose, throat and head & neck topics added inside existing sections. No new pages, sections or URLs. 14 new FAQs in English and Hindi. Page bodies on `/hi/` stay in English, as before. |
+| Patient privacy | Two testimonials that described the reviewer's own treatment or operation were removed, with their photos. |
+| Sources | The Apollo Lucknow ENT page refuses automated access (HTTP 403) and was not read. Topics come from the client brief; the safety-critical facts (sudden hearing loss, cholesteatoma, mastoiditis, hoarseness, LPR, nosebleeds, fungal sinusitis) were checked against NHS, NIDCD and AAO-HNS patient information. The rest is general ENT knowledge and needs the hospital's clinical review. |
+
+**Needs hospital confirmation**
+| # | Item | What the site says now |
+|---|---|---|
+| 1 | Thyroid surgery | Assessment only; "ask the hospital about thyroid surgery" |
+| 2 | Laser ear procedures | Educational FAQ only |
+| 3 | Rhinoplasty and cosmetic ear surgery | Labelled as general information; "ask the hospital about availability" |
+| 4 | Head & neck cancer surgery | Existing page kept with a general-information note; states that radiotherapy and chemotherapy are not listed services |
+| 5 | Myringoplasty, adenoidectomy, turbinate reduction, fungal sinusitis surgery, nasal fracture care | Labelled as general information or "ask the hospital"; not itemised in the hospital's own documents |
+| 6 | Clinical review of the new text, and native review of the new Hindi | Pending |
+| 7 | Ear-discharge video | Hidden; every frame shows the old "Kanpur Road" address and NABH branding. File kept in `research/held-media/`, not deployed. To restore: supply a corrected video and set `video` again |

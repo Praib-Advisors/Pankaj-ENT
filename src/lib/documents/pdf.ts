@@ -212,7 +212,7 @@ class Doc {
         if (i > 0) { x -= t.draw(page, sep, x, this.Y(y), { size: 8.5, color: C.muted, align: "right" }); }
       }
     };
-    contact([{ text: `${this.L("phone")}: ${h.phoneDisplay}`, url: `tel:${h.phone}` }, ...(h.landlineDisplay ? [{ text: h.landlineDisplay, url: h.landline ? `tel:${h.landline}` : undefined }] : [])]);
+    contact([{ text: `${this.L("phone")}: ${h.phoneDisplay}`, url: `tel:${h.phone}` }, ...(h.landlineDisplay ? [{ text: h.landlineDisplay, url: h.landline ? `tel:${h.landline}` : undefined }] : []), ...(h.landline2Display ? [{ text: h.landline2Display, url: h.landline2 ? `tel:${h.landline2}` : undefined }] : [])]);
     contact([{ text: `${this.L("whatsapp")}: ${h.whatsappDisplay}`, url: `https://wa.me/${h.whatsapp}` }, { text: h.email, url: `mailto:${h.email}` }]);
     contact([{ text: `${this.L("helpline")}: ${h.phoneDisplay}`, url: `tel:${h.phone}` }, { text: h.websiteDisplay, url: h.website }]);
     const bottom = Math.max(top + logoH, y) + 9;

@@ -270,8 +270,10 @@ export async function saveHospitalContactAction(_: FormState, fd: FormData): Pro
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
   const fmt = (p: string) => p.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
   const land = str(fd, "landline").replace(/[^\d-]/g, "");
+  const land2 = str(fd, "landline2").replace(/[^\d-]/g, "");
   const hospital = { ...s.hospital, phone, phoneDisplay: fmt(phone), whatsapp: whatsapp.replace(/^\+/, ""), email,
     landlineDisplay: land || s.hospital.landlineDisplay, landline: land ? `+91${land.replace(/\D/g, "").replace(/^0/, "")}` : s.hospital.landline,
+    landline2Display: land2 || s.hospital.landline2Display, landline2: land2 ? `+91${land2.replace(/\D/g, "").replace(/^0/, "")}` : s.hospital.landline2,
     addressLine: str(fd, "address") || s.hospital.addressLine, addressLineHi: str(fd, "address_hi") || s.hospital.addressLineHi, landmark: str(fd, "landmark"), landmarkHi: str(fd, "landmark_hi"), pincode: str(fd, "pincode") || s.hospital.pincode };
   await db.prepare("UPDATE website_settings SET value_json = ?, updated_by = ?, updated_at = ? WHERE key = 'hospital'").bind(JSON.stringify(hospital), user.id, nowISO()).run();
   await log("settings.hospital_contact_saved", "website_settings", "hospital", "Hospital contact details changed", { phone: hospital.phoneDisplay, email });

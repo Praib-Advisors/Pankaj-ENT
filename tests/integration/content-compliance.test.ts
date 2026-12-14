@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { TREATMENTS } from "../../src/content/treatments";
-import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES } from "../../src/content/site";
+import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES, EMERGENCY, OPEN_24X7 } from "../../src/content/site";
 import { LEGAL } from "../../src/content/legal";
 import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "../../src/content/dental";
 import { createTestDb } from "../helpers/sqlite-db";
@@ -11,11 +11,11 @@ import { manualGoogleReviews, manualReviewSummary } from "../../src/content/goog
 import { WEBSITE_TESTIMONIALS, publishedWebsiteTestimonials } from "../../src/content/testimonials-website";
 
 // Content rules derived from INTERNAL checklist (NMC advertising guideline notes) and the master brief:
-// no superlatives, no unverified 24x7/outcome claims, no fabricated ratings/testimonials/counters.
+// no superlatives, no unverified outcome claims (24x7 is confirmed for the hospital and allowed in its general FAQs only), no fabricated ratings/testimonials/counters.
 const BANNED: [RegExp, string][] = [
   [/\bbest\b/i, "superlative 'best'"], [/\b(guarantee|guaranteed)\b/i, "guarantee"], [/\b100\s?%/, "100%"], [/\bno\s+pain\b/i, "no pain"],
   [/24\s?[x×]\s?7/i, "24x7 claim"], [/\bworld[- ]class|number one|#1|top[- ]rated|leading\b/i, "comparative/superlative"], [/\b(happy patients|5[- ]star|five[- ]star|successful surgeries)\b/i, "outcome/review counters"],
-  [/\bcure[sd]?\b(?! rate)/i, "cure claim"],
+  [/\bcure[sd]?\b(?! rate)/i, "cure claim"], [/\b(permanent(ly)?|assured|faster recovery|quick recovery|long[- ]lasting)\b/i, "outcome promise"],
 ];
 const walk = (v: unknown, out: string[] = []): string[] => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach((x) => walk(x, out)); else if (v && typeof v === "object") Object.values(v).forEach((x) => walk(x, out)); return out; };
 
@@ -30,7 +30,7 @@ describe("published content compliance", () => {
     ...DENTAL_FAQS.flatMap((f) => [[`dental-faq:${f.q}`, f.a] as [string, string]]),
   ];
   it("contains no banned promotional or unverifiable claims", () => {
-    const hits = corpus.flatMap(([src, text]) => BANNED.filter(([re]) => re.test(text)).map(([, why]) => `${src}: ${why} — "${text.slice(0, 60)}"`));
+    const hits = corpus.flatMap(([src, text]) => BANNED.filter(([re, why]) => re.test(text) && !(why === "24x7 claim" && src.startsWith("faq:"))).map(([, why]) => `${src}: ${why} — "${text.slice(0, 60)}"`));
     expect(hits).toEqual([]);
   });
   it("does not present HBOT/CBCT as hospital services (belong to a separate clinic / unconfirmed)", () => {
@@ -149,7 +149,9 @@ describe("Dec 2026 website update", () => {
   });
   it("previous-website testimonials are copied word for word, with their photos, and carry no rating or date", () => {
     const crawl = fs.readFileSync(path.resolve(__dirname, "../../research/pankajent/pages/home.txt"), "utf8");
-    expect(publishedWebsiteTestimonials().length).toBe(6);
+    expect(publishedWebsiteTestimonials().map((t) => t.name)).toEqual(["Saumya Maurya", "Shyam K Pandey", "Arbaz Khan", "Kavita Sahi"]);
+    // General feedback only: nothing about a reviewer's own treatment, operation or outcome.
+    for (const t of WEBSITE_TESTIMONIALS) expect(t.text, t.name).not.toMatch(/\b(my (problem|treatment|surgery)|operation|operated|surgery|cured|recovered)\b/i);
     for (const t of WEBSITE_TESTIMONIALS) {
       expect(crawl, t.name).toContain(`${t.text}\n\n${t.name}`);
       if (t.title) expect(crawl, t.name).toContain(`${t.title}\n\n${t.text}`);
@@ -165,5 +167,44 @@ describe("Dec 2026 website update", () => {
     const rows = db.raw.prepare("SELECT question FROM faqs WHERE treatment_id IS NULL AND status = 'published' ORDER BY sort_order LIMIT 4").all() as { question: string }[];
     expect(rows.map((r) => r.question)).toEqual(["Which doctor should I consult for ear, nose and throat problems?", "Do I need an appointment?", "Does the hospital provide sinus treatment?", "Does the hospital treat children?"]);
     expect((db.raw.prepare("SELECT enabled FROM feature_flags WHERE key = 'google_reviews'").get() as { enabled: number }).enabled).toBe(0);
+  });
+});
+
+describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
+  const db = createTestDb();
+  const get = <T,>(sql: string) => db.raw.prepare(sql).get() as T;
+  it("publishes three phone numbers and the full address, and leaves WhatsApp and the map alone", () => {
+    const h = JSON.parse(get<{ v: string }>("SELECT value_json v FROM website_settings WHERE key = 'hospital'").v);
+    expect(h).toEqual(HOSPITAL);
+    expect([h.phoneDisplay, h.landlineDisplay, h.landline2Display]).toEqual(["+91 86048 32357", "0522-4010637", "0522-4071220"]);
+    expect(h.landline2).toBe("+915224071220"); expect(h.whatsapp).toBe("918604832357"); expect(h.geo).toEqual({ lat: 26.8080041, lng: 80.8964313 });
+    expect(`${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}`).toBe("56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005");
+  });
+  it("states 24x7 for the hospital and keeps doctors' OPD timings separate", () => {
+    const em = JSON.parse(get<{ v: string }>("SELECT value_json v FROM website_settings WHERE key = 'emergency'").v);
+    expect(em).toEqual(EMERGENCY); expect(em.en.startsWith(OPEN_24X7.en)).toBe(true); expect(em.hi.startsWith(OPEN_24X7.hi)).toBe(true); expect(em.en).toMatch(/OPD timings are separate/);
+  });
+  it("the database copy of every service page and FAQ matches src/content", () => {
+    for (const t of TREATMENTS) {
+      const r = get<{ b: string; s: string; h: string; d: string }>(`SELECT body_json b, summary s, summary_hi h, seo_description d FROM treatments WHERE slug = '${t.slug}'`);
+      expect(JSON.parse(r.b).sections, t.slug).toEqual(t.sections); expect([r.s, r.h, r.d], t.slug).toEqual([t.summary, t.summaryHi, t.seoDescription]);
+      const f = db.raw.prepare("SELECT question q, answer a FROM faqs WHERE treatment_id = ? ORDER BY sort_order").all(`trt-${t.slug}`).map((x) => ({ ...x }));
+      expect(f, t.slug).toEqual(t.faqs.map(({ q, a }) => ({ q, a })));
+    }
+  });
+  it("covers the requested ear, nose, throat and head & neck topics", () => {
+    const of = (...slugs: string[]) => JSON.stringify(TREATMENTS.filter((t) => slugs.includes(t.slug))).toLowerCase();
+    const ear = of("ear-surgery-in-lucknow", "audiometry-in-lucknow", "hearing-aids", "cochlear-implant-surgery-in-lucknow", "vertigo-clinic");
+    for (const x of ["ear pain", "ear wax", "foreign body", "perforated eardrum", "conductive hearing loss", "sensorineural", "mixed hearing loss", "sudden hearing loss", "tinnitus", "otosclerosis", "cholesteatoma", "mastoiditis", "glue ear", "vertigo", "otoendoscopy", "otoscopy", "pta", "bera / abr", "oae", "speech audiometry", "impedance", "tympanometry", "free-field", "newborn hearing screening", "balance assessment", "myringoplasty", "tympanoplasty", "mastoidectomy", "ossiculoplasty / torp / porp", "stapes surgery", "grommet", "otoplasty", "outer-ear correction", "split-earlobe", "cochlear implant"]) expect(ear, x).toContain(x);
+    const nose = of("nose-surgery-in-lucknow", "sinus-surgery-in-lucknow", "allergy-clinic", "rhinoplasty-in-lucknow", "snoring-sleep-apnea-treatment-in-lucknow", "endoscopy");
+    for (const x of ["nasal blockage", "acute and chronic sinusitis", "allergic rhinitis", "dns", "nasal polyps", "nosebleeds", "foreign body in the nose", "nasal injury", "loss of smell", "fungal sinusitis", "turbinate enlargement", "nasal endoscopy", "allergy assessment", "septoplasty", "fess", "polypectomy", "rhinoplasty", "microdebrider", "sleep apnea"]) expect(nose, x).toContain(x);
+    const throat = of("throat-surgery-in-lucknow", "voice-clinic", "laser-surgery-in-lucknow", "speech-therapy", "neck-cancer-surgery-in-lucknow", "sialendoscopy-in-lucknow");
+    for (const x of ["sore throat", "tonsillitis", "adenoid enlargement", "pharyngitis", "laryngitis", "lpr", "hoarseness", "nodules", "polyps", "paralysis", "dysphagia", "foreign body in the throat", "thyroid swelling", "neck lump", "salivary gland disorders", "laryngeal cancer", "head and neck cancer", "laryngoscopy", "videostroboscopy", "tonsillectomy", "adenoidectomy", "microlaryngeal", "co₂ laser", "coblation", "voice therapy", "sialendoscopy"]) expect(throat, x).toContain(x);
+  });
+  it("does not advertise unconfirmed thyroid surgery, radiotherapy or chemotherapy", () => {
+    const n = TREATMENTS.find((t) => t.slug === "neck-cancer-surgery-in-lucknow")!;
+    expect(JSON.stringify(TREATMENTS)).not.toMatch(/thyroidectomy/i);
+    expect(JSON.stringify(n.sections)).not.toMatch(/radiotherap|chemotherap|radiation/i);
+    expect(JSON.stringify(n.faqs)).toMatch(/not listed among this hospital's services/);
   });
 });

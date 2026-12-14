@@ -18,10 +18,10 @@ export function hospitalDoc(s: SiteSettings, lang: DocLang): HospitalDoc {
     name: hi ? h.nameHi || h.name : h.name,
     tagline: null, // no official tagline has been supplied
     addressLines: [
-      hi ? [h.addressLineHi, h.landmarkHi].filter(Boolean).join(", ") : [h.addressLine, h.landmark].filter(Boolean).join(", "),
-      hi ? `लखनऊ, उत्तर प्रदेश – ${h.pincode}` : `${h.city}, ${h.state} – ${h.pincode}`,
+      hi ? h.addressLineHi : h.addressLine, // the landmark goes on the second line so the first never reaches the logo
+      [hi ? h.landmarkHi : h.landmark, hi ? `लखनऊ, उत्तर प्रदेश – ${h.pincode}` : `${h.city}, ${h.state} – ${h.pincode}`].filter(Boolean).join(", "),
     ],
-    phone: h.phone, phoneDisplay: h.phoneDisplay, landline: h.landline || null, landlineDisplay: h.landlineDisplay || null,
+    phone: h.phone, phoneDisplay: h.phoneDisplay, landline: h.landline || null, landlineDisplay: h.landlineDisplay || null, landline2: h.landline2 || null, landline2Display: h.landline2Display || null,
     whatsapp: h.whatsapp.replace(/\D/g, ""), whatsappDisplay: h.phoneDisplay && h.whatsapp.replace(/\D/g, "") === h.phone.replace(/\D/g, "") ? h.phoneDisplay : `+${h.whatsapp.replace(/\D/g, "")}`,
     email: h.email, website: `${OFFICIAL_WEBSITE}/`, websiteDisplay: OFFICIAL_WEBSITE.replace(/^https?:\/\//, ""), mapUrl: h.mapUrl,
     logo: hi ? "/media/brand/pankaj-ent-logo-hindi.png" : "/media/brand/pankaj-ent-logo.png",
