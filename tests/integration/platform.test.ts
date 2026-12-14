@@ -278,6 +278,15 @@ describe("information assistant safety", () => {
     expect(await q("Will a cochlear implant restore normal hearing?")).toMatch(/^No\./);
     expect((await ask("कॉक्लियर इम्प्लांट के बाद मशीन कब चालू होती है?", "hi")).answer).toMatch(/एक्टिवेशन|सर्जरी के कुछ सप्ताह/);
   });
+  it("gives the AI provider the cochlear implant FAQs that match the question", async () => {
+    const sent: string[] = []; const real = globalThis.fetch;
+    globalThis.fetch = (async (_u: unknown, init?: RequestInit) => { sent.push(String(init?.body)); return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] })); }) as typeof fetch;
+    try {
+      const s = await loadSettings(db);
+      for (const m of ["Is a cochlear implant processor waterproof?", "कॉक्लियर इम्प्लांट के बाद मशीन कब चालू होती है?"]) await answer(db, { ...s, flags: { ...s.flags, assistant_llm: true } }, m, "en", { AI_PROVIDER: "groq", AI_API_KEY: "test" });
+    } finally { globalThis.fetch = real; }
+    expect(sent[0]).toContain("water-resistant"); expect(sent[1]).toContain("after activation");
+  });
   it("routes emergencies to 112 without further advice", async () => { const r = await ask("I cannot breathe and my throat is closing"); expect(r.kind).toBe("emergency"); expect(r.answer).toMatch(/112/); });
   it("refuses diagnosis, medicines and report interpretation", async () => {
     for (const q of ["which medicine should I take for ear pain", "what dose of antibiotic", "do I have cancer", "interpret my report", "mujhe konsi dawai leni chahiye? दवा"]) expect((await ask(q)).kind, q).toBe("safety");

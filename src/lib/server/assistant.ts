@@ -59,7 +59,11 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   if (s.flags.assistant_llm && env.AI_API_KEY && (env.AI_PROVIDER === "anthropic" || env.AI_PROVIDER === "groq")) {
     // Website summary + only the most relevant FAQs: complete enough to answer, small enough for provider rate limits.
     const knowledge = await siteKnowledge(db, s);
-    const related = scored.filter((x) => x.score > 0).slice(0, 5).map((x) => `Q: ${x.f.question}\nA: ${x.f.answer}`).join("\n\n");
+    // A cochlear implant question gets that service's FAQs that match what is asked, not just the ones sharing its name.
+    const cochlear = /cochlear|कॉक्लियर/i.test(message)
+      ? rankByDetail(faqs.filter((f) => f.slug && DETAILED_FAQ_SERVICES.has(f.slug)), new Set(tokenize(message).filter((w) => !/^(cochlear|implants?|कॉक्लियर|इम्प्लांट)$/.test(w)))).map((x) => x.f)
+      : [];
+    const related = (cochlear.length ? cochlear : scored.filter((x) => x.score > 0).map((x) => x.f)).slice(0, 5).map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n");
     const context = `${knowledge}${related ? `\n\nRELATED FAQs\n${related}` : ""}`;
     const llm = await callLLM(env, stripIdentifiers(message), context, h, lang).catch((e) => { console.error("assistant_llm_failed", (e as Error).message); return null; });
     if (llm) {
@@ -151,6 +155,12 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
 type FaqHit = { question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; slug: string | null };
 const DETAILED_FAQ_SERVICES = new Set(["cochlear-implant-surgery-in-lucknow"]);
 
+/** FAQs ordered by how many of the given words they share (keyword matches count double). */
+function rankByDetail(faqs: FaqHit[], words: Set<string>) {
+  const rank = (f: FaqHit) => { const kw = new Set(tokenize(f.keywords)); return [...new Set(tokenize(`${f.question} ${f.question_hi ?? ""} ${f.keywords}`))].filter((w) => words.has(w)).reduce((n, w) => n + (kw.has(w) ? 2 : 1), 0); };
+  return faqs.map((f) => ({ f, n: rank(f) })).sort((a, b) => b.n - a.n);
+}
+
 /** Answers "which departments / services" and questions naming a service, straight from the published catalogue. */
 async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }, faqs: FaqHit[]): Promise<AssistantReply | null> {
   const [specialities, treatments] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
@@ -173,8 +183,7 @@ async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callL
   if (DETAILED_FAQ_SERVICES.has(hit.slug)) {
     const name = new Set([...words(hit.short_title), ...words(hit.short_title_hi)]);
     const extra = new Set(tokenize(q).filter((w) => !generic.has(w) && !name.has(w) && !name.has(w.replace(/s$/, ""))));
-    const rank = (f: FaqHit) => { const kw = new Set(tokenize(f.keywords)); return [...new Set(tokenize(`${f.question} ${f.question_hi ?? ""} ${f.keywords}`))].filter((w) => extra.has(w)).reduce((n, w) => n + (kw.has(w) ? 2 : 1), 0); };
-    const top = faqs.filter((f) => f.slug === hit.slug).map((f) => ({ f, n: rank(f) })).sort((a, b) => b.n - a.n)[0];
+    const top = rankByDetail(faqs.filter((f) => f.slug === hit.slug), extra)[0];
     if (top && top.n >= 2) return { kind: "faq", answer: hi && top.f.answer_hi ? top.f.answer_hi : top.f.answer, links: [{ label: hi ? "और पढ़ें" : "Read more", href: `${pre}/${hit.slug}/` }, book, callLink] };
   }
   const title = hi && hit.short_title_hi ? hit.short_title_hi : hit.short_title;
