@@ -241,3 +241,7 @@ Changed: `src/app/[lang]/page.tsx`, `src/app/[lang]/{dental-care,patient-testimo
 | 5 | Myringoplasty, adenoidectomy, turbinate reduction, fungal sinusitis surgery, nasal fracture care | Labelled as general information or "ask the hospital"; not itemised in the hospital's own documents |
 | 6 | Clinical review of the new text, and native review of the new Hindi | Pending |
 | 7 | Ear-discharge video | Hidden; every frame shows the old "Kanpur Road" address and NABH branding. File kept in `research/held-media/`, not deployed. To restore: supply a corrected video and set `video` again |
+
+**ENT AI:** unconfirmed services are listed in `UNCONFIRMED_SERVICES` (`src/content/site.ts`), so the assistant neither offers nor denies them. Remove an entry when the hospital confirms it.
+
+**Deployment note (14 Dec 2026):** a push to `main` was followed within three minutes by a new version of the **staging** worker `pankaj-ent`, although the GitHub workflow is manual-only. This points to a Cloudflare build connected to the repository (Cloudflare dashboard → Workers → `pankaj-ent` → Settings → Builds). It does not run database migrations, so apply them before pushing. No production worker exists yet.

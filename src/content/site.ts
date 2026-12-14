@@ -30,6 +30,13 @@ export const HOSPITAL = {
 /** Hospital availability label. It describes the hospital, never an individual doctor: OPD timings are stated separately. */
 export const OPEN_24X7 = { en: "Open 24×7 – All Days", hi: "24×7 खुला – सभी दिन" };
 
+/** Services the hospital has not confirmed yet (docs/website-update-dec-2026.md §11). Pages describe them as general information
+    and ENT AI neither offers nor denies them. Remove an entry once the hospital confirms it. */
+export const UNCONFIRMED_SERVICES = [
+  "thyroid surgery", "laser ear procedures", "rhinoplasty", "cosmetic ear surgery (otoplasty)", "head and neck cancer surgery", "myringoplasty",
+  "adenoidectomy", "turbinate reduction", "surgery for fungal sinusitis", "nasal fracture treatment",
+];
+
 /** 24x7 emergency and ambulance wording, confirmed by the hospital on 11 Dec 2026 (migration 0019; updated in 0020). */
 export const EMERGENCY = {
   show_24x7: true,

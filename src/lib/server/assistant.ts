@@ -5,6 +5,7 @@ import type { Db } from "./db";
 import type { SiteSettings } from "./settings";
 import { getDoctors, getFacilities, getInsurers, getPublishedTreatments, getSpecialities } from "./content";
 import { DENTAL_SERVICES } from "@/content/dental";
+import { UNCONFIRMED_SERVICES } from "@/content/site";
 
 export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safety" | "emergency" | "fallback" | "llm"; links: { label: string; href: string }[]; suggestions?: string[] }
 
@@ -82,7 +83,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
 async function callLLM(env: Partial<CloudflareEnv>, question: string, context: string, h: SiteSettings["hospital"], lang: string): Promise<string | null> {
   const system = `You are the friendly information assistant on the website of ${h.name}, Lucknow. ` +
     `Answer using ONLY the hospital information provided (website summary and FAQs). Give complete, practical answers: name the relevant department, services and facilities, and say what the visitor can do next (book online, call, visit). ` +
-    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs (no guaranteed results, recovery or cure), never describe individual patients, case histories or treatment results, and never invent facts (timings, fees, doctors, insurers, statistics). ` +
+    `Never diagnose, never suggest medicines or doses, never interpret reports, never promise outcomes or costs (no guaranteed results, recovery or cure), never describe individual patients, case histories or treatment results, never state that a service marked NOT CONFIRMED is or is not performed here (say its availability must be confirmed by phone), and never invent facts (timings, fees, doctors, insurers, statistics). ` +
     `If something is not in the information, say so and suggest calling ${h.phoneDisplay}. For emergencies say: call 112. ` +
     `Reply in ${lang === "hi" ? "simple Hindi (Devanagari)" : "simple English"}, plain text: one short paragraph, optionally followed by up to 4 short lines starting with "• " that add new details (do not repeat the paragraph). Match the visitor's problem to the correct department (nose/sinus problems → Nose & Sinus, ear/hearing → Ear, Hearing & Balance, throat/voice → Throat, Voice & Speech). No headings, tables or markdown symbols.`;
   const prompt = `Hospital context:
@@ -129,7 +130,7 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
   const cut = (t: string | null | undefined, n: number) => { const x = (t ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n).replace(/\s\S*$/, "")}…` : x; };
   const lines = [
     "WEBSITE SUMMARY",
-    `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Phone ${h.phoneDisplay}, landlines ${phones(h).slice(1).join(" and ")}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
+    `Hospital: ${h.name} (${h.nameHi}), a dedicated ENT (ear, nose, throat, head & neck) hospital. Address: ${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}. Address in Hindi (copy exactly): ${h.addressLineHi}, ${h.landmarkHi}, लखनऊ, उत्तर प्रदेश ${h.pincode}. Phone ${h.phoneDisplay}, landlines ${phones(h).slice(1).join(" and ")}, WhatsApp ${h.phoneDisplay}, email ${h.email}.`,
     ...(s.emergency.show_24x7 ? ["Hospital hours: open 24×7, all days, for emergency ENT care. This is the hospital's availability, not a doctor's: individual doctors' OPD timings are separate and no doctor should be described as available round the clock."] : []),
     `OPD timings: ${s.opdHours.verified ? s.opdHours.en : "visitors should call the hospital for current timings before visiting"}.`,
     `Consultation fee: ${s.consultationFeePaise ? `Rs ${s.consultationFeePaise / 100} (confirmed by reception)` : "not published; confirmed by reception"}.`,
@@ -140,6 +141,7 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
     ...specialities.map((sp) => `- ${sp.name}${sp.name_hi ? ` (${sp.name_hi})` : ""}: ${treatments.filter((t) => t.speciality_id === sp.id).map((t) => `${t.short_title}${t.short_title_hi ? ` / ${t.short_title_hi}` : ""}${t.summary ? ` (${cut(t.summary, 90)})` : ""}`).join("; ")}`),
     "Dental Care (Dental Care page, appointment request form there): " + DENTAL_SERVICES.filter((d) => d.confirmed).map((d) => d.name).join(", ") + ".",
     "Facilities: " + facilities.map((f) => `${f.name} — ${cut(f.summary, 110)}`).join(" | "),
+    `NOT CONFIRMED — ${UNCONFIRMED_SERVICES.join(", ")}: the website describes these as general information only. If asked, never say the hospital performs them and never say it does not; say availability must be confirmed by calling ${h.phoneDisplay}. This overrides the service list above. Radiotherapy and chemotherapy are not listed among the hospital's services.`,
     `Insurance: help with cashless and reimbursement; ${insurers.length ? `listed insurers/TPAs: ${insurers.map((i) => i.name).join(", ")}` : "the empanelled insurer/TPA list is being confirmed by the hospital, so visitors should call the insurance desk"}. Approval is decided by the insurer/TPA. Ayushman Bharat (PM-JAY): guidance available; eligibility is checked at the hospital — no promise of free treatment.`,
     "Other website pages: Facilities & Diagnostics, Insurance & TPA, Ayushman Bharat, Patient Information, Gallery, Health Education articles, FAQs, Symptom Guide, ENT Anatomy, Hearing Check questionnaire, Contact Us.",
   ];

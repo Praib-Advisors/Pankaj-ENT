@@ -2,10 +2,12 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { TREATMENTS } from "../../src/content/treatments";
-import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES, EMERGENCY, OPEN_24X7 } from "../../src/content/site";
+import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES, EMERGENCY, OPEN_24X7, UNCONFIRMED_SERVICES } from "../../src/content/site";
 import { LEGAL } from "../../src/content/legal";
 import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "../../src/content/dental";
 import { createTestDb } from "../helpers/sqlite-db";
+import { siteKnowledge } from "../../src/lib/server/assistant";
+import { loadSettings } from "../../src/lib/server/settings";
 import { MANUAL_GOOGLE_REVIEWS, type ManualGoogleReview } from "../../src/content/google-reviews-manual";
 import { manualGoogleReviews, manualReviewSummary } from "../../src/content/google-reviews";
 import { WEBSITE_TESTIMONIALS, publishedWebsiteTestimonials } from "../../src/content/testimonials-website";
@@ -200,6 +202,11 @@ describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
     for (const x of ["nasal blockage", "acute and chronic sinusitis", "allergic rhinitis", "dns", "nasal polyps", "nosebleeds", "foreign body in the nose", "nasal injury", "loss of smell", "fungal sinusitis", "turbinate enlargement", "nasal endoscopy", "allergy assessment", "septoplasty", "fess", "polypectomy", "rhinoplasty", "microdebrider", "sleep apnea"]) expect(nose, x).toContain(x);
     const throat = of("throat-surgery-in-lucknow", "voice-clinic", "laser-surgery-in-lucknow", "speech-therapy", "neck-cancer-surgery-in-lucknow", "sialendoscopy-in-lucknow");
     for (const x of ["sore throat", "tonsillitis", "adenoid enlargement", "pharyngitis", "laryngitis", "lpr", "hoarseness", "nodules", "polyps", "paralysis", "dysphagia", "foreign body in the throat", "thyroid swelling", "neck lump", "salivary gland disorders", "laryngeal cancer", "head and neck cancer", "laryngoscopy", "videostroboscopy", "tonsillectomy", "adenoidectomy", "microlaryngeal", "co₂ laser", "coblation", "voice therapy", "sialendoscopy"]) expect(throat, x).toContain(x);
+  });
+  it("ENT AI is told which services are unconfirmed and gets the exact Hindi address", async () => {
+    const k = await siteKnowledge(db, await loadSettings(db));
+    expect(k).toContain("NOT CONFIRMED"); for (const x of UNCONFIRMED_SERVICES) expect(k).toContain(x);
+    expect(k).toContain("56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग, पूरन नगर चौराहे के पास"); expect(k).toContain("0522-4071220");
   });
   it("does not advertise unconfirmed thyroid surgery, radiotherapy or chemotherapy", () => {
     const n = TREATMENTS.find((t) => t.slug === "neck-cancer-surgery-in-lucknow")!;
