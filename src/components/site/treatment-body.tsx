@@ -6,7 +6,9 @@ export function TreatmentBody({ sections }: { sections: BodySection[] }) {
   return (
     <div className="space-y-12">
       {sections.map((s, i) => {
-        const id = "heading" in s && s.heading ? s.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-") : `section-${i}`;
+        // Hindi headings have no Latin letters, so they fall back to the section number to keep ids unique.
+        const slug = "heading" in s && s.heading ? s.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "";
+        const id = /[a-z0-9]/.test(slug) ? slug : `section-${i}`;
         switch (s.type) {
           case "intro":
             return (

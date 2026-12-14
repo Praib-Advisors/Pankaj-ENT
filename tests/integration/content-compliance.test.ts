@@ -23,7 +23,7 @@ const walk = (v: unknown, out: string[] = []): string[] => { if (typeof v === "s
 
 describe("published content compliance", () => {
   const corpus: [string, string][] = [
-    ...TREATMENTS.flatMap((t) => walk([t.title, t.summary, t.seoTitle, t.seoDescription, t.sections, t.faqs]).map((s) => [`treatment:${t.slug}`, s] as [string, string])),
+    ...TREATMENTS.flatMap((t) => walk([t.title, t.summary, t.seoTitle, t.seoDescription, t.sections, t.sectionsHi, t.faqs]).map((s) => [`treatment:${t.slug}`, s] as [string, string])),
     ...BANNERS.flatMap((b) => walk([b.title, b.subtitle]).map((s) => [`banner:${b.title}`, s] as [string, string])),
     ...GENERAL_FAQS.flatMap((f) => [[`faq:${f.q}`, f.a] as [string, string]]),
     ...ARTICLES.filter((a) => a.status === "published").map((a) => [`article:${a.slug}`, a.body] as [string, string]),
@@ -193,6 +193,17 @@ describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
       const f = db.raw.prepare("SELECT question q, answer a FROM faqs WHERE treatment_id = ? ORDER BY sort_order").all(`trt-${t.slug}`).map((x) => ({ ...x }));
       expect(f, t.slug).toEqual(t.faqs.map(({ q, a }) => ({ q, a })));
     }
+  });
+  it("cochlear implant page: Hindi mirrors English, the database matches, and no brands, prices or figures of success are published", () => {
+    const t = TREATMENTS.find((x) => x.slug === "cochlear-implant-surgery-in-lucknow")!;
+    const shape = (s: typeof t.sections) => s.map((x) => [x.type, x.type === "intro" ? x.paragraphs.length : x.type === "table" ? x.rows.length : x.items.length]);
+    expect(shape(t.sectionsHi!)).toEqual(shape(t.sections));
+    expect(JSON.parse(get<{ b: string }>(`SELECT body_json b FROM treatments WHERE slug = '${t.slug}'`).b).sectionsHi).toEqual(t.sectionsHi);
+    const hiFaqs = db.raw.prepare(`SELECT question_hi q, answer_hi a FROM faqs WHERE treatment_id = 'trt-${t.slug}' ORDER BY sort_order`).all().map((x) => ({ ...x }));
+    expect(hiFaqs).toEqual(t.faqs.map((f) => ({ q: f.qHi, a: f.aHi })));
+    const all = JSON.stringify(t).toLowerCase();
+    for (const x of ["electrode array", "sound processor", "congenital", "acquired", "pta", "speech audiometry", "bera", "oae", "ct scan", "mri", "mapping", "auditory-verbal", "speech therapy", "bluetooth", "water-resistant", "waterproof", "meningitis", "würzburg", "insurance", "cost"]) expect(all, x).toContain(x);
+    expect(all).not.toMatch(/cochlear (ltd|limited|americas)|nucleus|med-?el|advanced bionics|oticon|₹|\brs\.? ?\d|lakh|\d ?%|success rate|\bbest\b|2\.4 ghz/);
   });
   it("covers the requested ear, nose, throat and head & neck topics", () => {
     const of = (...slugs: string[]) => JSON.stringify(TREATMENTS.filter((t) => slugs.includes(t.slug))).toLowerCase();

@@ -12,8 +12,8 @@ export interface AssistantReply { answer: string; kind: "faq" | "intent" | "safe
 const EMERGENCY = /(can'?t breathe|cannot breathe|breathing difficult|not breathing|choking|unconscious|heavy bleeding|bleeding (won'?t|not) stop|stroke|faint|सांस नहीं|साँस नहीं|बेहोश|खून बह)/i;
 const MEDICAL_ADVICE = /(which (medicine|tablet|drug)|what (medicine|tablet)|dose|dosage|prescri|antibiotic|should i take|diagnos|do i have|is it cancer|treat (it|this) at home|home remed|interpret (my )?report|report (says|shows)|दवा|दवाई|खुराक|गोली)/i;
 
-const STOP = new Set("a an the is are am i you we my me of to for in on at and or with how what when where which who do does can could please about your our this that it be will need tell hai ka ki ke ko se me mein kya kaise kab".split(" "));
-const tokenize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+const STOP = new Set("a an the is are am i you we my me of to for in on at and or with how what when where which who do does can could please about your our this that it be will need tell hai ka ki ke ko se me mein kya kaise kab है हैं का की के को से में पर और क्या कब कैसे होता होती होते".split(" "));
+const tokenize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
 
 /** Every published phone number, mobile first. */
 const phones = (h: SiteSettings["hospital"]) => [h.phoneDisplay, h.landlineDisplay, h.landline2Display].filter((x): x is string => Boolean(x));
@@ -46,7 +46,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   ];
 
   // FAQ retrieval
-  const faqs = (await db.prepare("SELECT f.question, f.question_hi, f.answer, f.answer_hi, f.keywords, t.slug FROM faqs f LEFT JOIN treatments t ON t.id = f.treatment_id WHERE f.status = 'published'").all<{ question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; slug: string | null }>()).results;
+  const faqs = (await db.prepare("SELECT f.question, f.question_hi, f.answer, f.answer_hi, f.keywords, t.slug FROM faqs f LEFT JOIN treatments t ON t.id = f.treatment_id WHERE f.status = 'published'").all<FaqHit>()).results;
   const qt = new Set(tokenize(message));
   const scored = faqs.map((f) => {
     const hay = tokenize(`${f.question} ${f.question_hi ?? ""} ${f.keywords}`);
@@ -68,7 +68,7 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
     }
   }
 
-  const catalogue = await catalogueReply(db, q, hi, pre, callLink);
+  const catalogue = await catalogueReply(db, q, hi, pre, callLink, faqs);
   if (catalogue) return catalogue;
 
   const intent = intents.find((i) => i.re.test(q));
@@ -148,19 +148,35 @@ export async function siteKnowledge(db: Db, s: SiteSettings): Promise<string> {
   return lines.join("\n");
 }
 
+type FaqHit = { question: string; question_hi: string | null; answer: string; answer_hi: string | null; keywords: string; slug: string | null };
+const DETAILED_FAQ_SERVICES = new Set(["cochlear-implant-surgery-in-lucknow"]);
+
 /** Answers "which departments / services" and questions naming a service, straight from the published catalogue. */
-async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }): Promise<AssistantReply | null> {
+async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }, faqs: FaqHit[]): Promise<AssistantReply | null> {
   const [specialities, treatments] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
   const book = { label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` };
   if (/(department|speciali|services|विभाग|सेवाएँ|सेवाएं)/i.test(q)) {
     const list = specialities.map((s) => `• ${hi && s.name_hi ? s.name_hi : s.name}`).join("\n");
     return { kind: "intent", answer: `${hi ? "अस्पताल के विभाग:" : "Our departments:"}\n${list}`, links: [{ label: hi ? "सभी विभाग देखें" : "View all specialities", href: `${pre}/specialities/` }, book, callLink] };
   }
-  // A service is matched when a distinctive word of its name appears in the question.
+  // A service is matched when a distinctive word of its name appears in the question as a whole word (singular or
+  // plural), so "ear" does not match inside "cochlear" or "hearing". The service with most matching words wins.
   const generic = new Set(["surgery", "treatment", "clinic", "the", "and", "सर्जरी", "उपचार", "क्लिनिक", "एवं"]);
   const words = (t: string | null) => (t ?? "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !generic.has(w));
-  const hit = treatments.find((t) => [...words(t.short_title), ...words(t.short_title_hi)].some((w) => q.includes(w)));
+  const asked = new Set(q.split(/[^\p{L}\p{M}\p{N}]+/u));
+  const named = (w: string) => asked.has(w) || asked.has(`${w}s`) || (w.endsWith("s") && asked.has(w.slice(0, -1)));
+  const score = (t: (typeof treatments)[number]) => new Set([...words(t.short_title), ...words(t.short_title_hi)].filter(named)).size;
+  const hit = treatments.map((t) => ({ t, n: score(t) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0]?.t;
   if (!hit) return null;
+  // Services with a detailed FAQ set: a question that asks for more than the name is answered by the FAQ sharing most of
+  // its other words (keyword matches count double). Every FAQ shares the service name, so the name is ignored here.
+  if (DETAILED_FAQ_SERVICES.has(hit.slug)) {
+    const name = new Set([...words(hit.short_title), ...words(hit.short_title_hi)]);
+    const extra = new Set(tokenize(q).filter((w) => !generic.has(w) && !name.has(w) && !name.has(w.replace(/s$/, ""))));
+    const rank = (f: FaqHit) => { const kw = new Set(tokenize(f.keywords)); return [...new Set(tokenize(`${f.question} ${f.question_hi ?? ""} ${f.keywords}`))].filter((w) => extra.has(w)).reduce((n, w) => n + (kw.has(w) ? 2 : 1), 0); };
+    const top = faqs.filter((f) => f.slug === hit.slug).map((f) => ({ f, n: rank(f) })).sort((a, b) => b.n - a.n)[0];
+    if (top && top.n >= 2) return { kind: "faq", answer: hi && top.f.answer_hi ? top.f.answer_hi : top.f.answer, links: [{ label: hi ? "और पढ़ें" : "Read more", href: `${pre}/${hit.slug}/` }, book, callLink] };
+  }
   const title = hi && hit.short_title_hi ? hit.short_title_hi : hit.short_title;
   const summary = hi && hit.summary_hi ? hit.summary_hi : hit.summary;
   return { kind: "intent", answer: `${title}: ${summary}`, links: [{ label: hi ? "पूरी जानकारी" : "Read more", href: `${pre}/${hit.slug}/` }, book, callLink] };

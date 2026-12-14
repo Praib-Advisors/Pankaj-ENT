@@ -268,6 +268,16 @@ describe("data retention", () => {
 
 describe("information assistant safety", () => {
   const ask = async (m: string, lang: "en" | "hi" = "en") => answer(db, await loadSettings(db), m, lang, {});
+  it("matches services by whole words and lets a close cochlear implant FAQ answer", async () => {
+    const q = async (m: string) => (await ask(m)).answer;
+    expect(await q("Tell me about cochlear implant")).toMatch(/^Cochlear Implant:/);
+    expect(await q("Ear surgery")).toMatch(/^Ear Surgery:/);
+    expect(await q("Can I have an MRI scan with a cochlear implant?")).toMatch(/implant model/);
+    expect(await q("Are cochlear implant processors waterproof?")).toMatch(/depends on the model/);
+    expect(await q("How much does cochlear implant treatment cost?")).toMatch(/written estimate/);
+    expect(await q("Will a cochlear implant restore normal hearing?")).toMatch(/^No\./);
+    expect((await ask("कॉक्लियर इम्प्लांट के बाद मशीन कब चालू होती है?", "hi")).answer).toMatch(/एक्टिवेशन|सर्जरी के कुछ सप्ताह/);
+  });
   it("routes emergencies to 112 without further advice", async () => { const r = await ask("I cannot breathe and my throat is closing"); expect(r.kind).toBe("emergency"); expect(r.answer).toMatch(/112/); });
   it("refuses diagnosis, medicines and report interpretation", async () => {
     for (const q of ["which medicine should I take for ear pain", "what dose of antibiotic", "do I have cancer", "interpret my report", "mujhe konsi dawai leni chahiye? दवा"]) expect((await ask(q)).kind, q).toBe("safety");

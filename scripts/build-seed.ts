@@ -36,7 +36,7 @@ const treatmentRows = (t: (typeof TREATMENTS)[number], i: number) => [
     id: `trt-${t.slug}`, slug: t.slug, kind: t.kind, speciality_id: `spec-${t.speciality}`, title: t.title, title_hi: t.titleHi,
     short_title: t.shortTitle, short_title_hi: t.shortTitleHi, summary: t.summary, summary_hi: t.summaryHi, icon: t.icon,
     hero_image: t.heroImage, card_image: t.cardImage, image_is_representative: t.representative, video: t.video ?? null,
-    body_json: JSON.stringify({ sections: t.sections, facilities: t.facilities, related: t.related, source: t.source }),
+    body_json: JSON.stringify({ sections: t.sections, sectionsHi: t.sectionsHi, facilities: t.facilities, related: t.related, source: t.source }),
     seo_title: t.seoTitle, seo_description: t.seoDescription, status: "published", sort_order: i,
   }),
   ...t.faqs.map((f, j) => ins("faqs", { id: `faq-${t.slug}-${j}`, category: "treatment", treatment_id: `trt-${t.slug}`, question: f.q, question_hi: f.qHi ?? null, answer: f.a, answer_hi: f.aHi ?? null, keywords: [t.shortTitle.toLowerCase(), f.kw].filter(Boolean).join(" "), sort_order: j, status: "published" })),
@@ -46,7 +46,7 @@ TREATMENTS.forEach((t, i) => {
     id: `trt-${t.slug}`, slug: t.slug, kind: t.kind, speciality_id: `spec-${t.speciality}`, title: t.title, title_hi: t.titleHi,
     short_title: t.shortTitle, short_title_hi: t.shortTitleHi, summary: t.summary, summary_hi: t.summaryHi, icon: t.icon,
     hero_image: t.heroImage, card_image: t.cardImage, image_is_representative: t.representative, video: t.video ?? null,
-    body_json: JSON.stringify({ sections: t.sections, facilities: t.facilities, related: t.related, source: t.source }),
+    body_json: JSON.stringify({ sections: t.sections, sectionsHi: t.sectionsHi, facilities: t.facilities, related: t.related, source: t.source }),
     seo_title: t.seoTitle, seo_description: t.seoDescription, status: "published", sort_order: i,
   }));
   t.faqs.forEach((f, j) => out.push(ins("faqs", { id: `faq-${t.slug}-${j}`, category: "treatment", treatment_id: `trt-${t.slug}`, question: f.q, question_hi: f.qHi ?? null, answer: f.a, answer_hi: f.aHi ?? null, keywords: [t.shortTitle.toLowerCase(), f.kw].filter(Boolean).join(" "), sort_order: j, status: "published" })));

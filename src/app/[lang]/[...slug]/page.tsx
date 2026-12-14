@@ -93,7 +93,7 @@ export default async function TreatmentPage({ params }: Params) {
               
             </figure>
           )}
-          <TreatmentBody sections={tr.body.sections} />
+          <TreatmentBody sections={(hi && tr.body.sectionsHi) || tr.body.sections} />
 
           {tr.video && (
             <section className="mt-12" aria-labelledby="video-h">

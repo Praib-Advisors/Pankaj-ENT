@@ -245,3 +245,12 @@ Changed: `src/app/[lang]/page.tsx`, `src/app/[lang]/{dental-care,patient-testimo
 **ENT AI:** unconfirmed services are listed in `UNCONFIRMED_SERVICES` (`src/content/site.ts`), so the assistant neither offers nor denies them. Remove an entry when the hospital confirms it.
 
 **Deployment note (14 Dec 2026):** a push to `main` was followed within three minutes by a new version of the **staging** worker `pankaj-ent`, although the GitHub workflow is manual-only. This points to a Cloudflare build connected to the repository (Cloudflare dashboard → Workers → `pankaj-ent` → Settings → Builds). It does not run database migrations, so apply them before pushing. No production worker exists yet.
+
+## 12. Cochlear implant content (Dec 2026)
+Migration `0021_cochlear_implant_content.sql` (website content only). Same page, sections and URL; no new pages.
+
+* English page body expanded; new Hindi body (`sectionsHi`, shown on `/hi/`); 15 FAQs in both languages; card summary and meta description updated; Paediatric ENT added to related services.
+* ENT AI: service names now match whole words only, Hindi vowel signs are kept when matching, and cochlear implant questions are answered from its FAQs.
+* Sources: the hospital's old cochlear implant and About pages (crawl and live), NIDCD and FDA cochlear implant pages. No brands, prices, coverage, surgical counts or success figures are published.
+
+**Needs hospital confirmation:** the programme wording ("introduced a cochlear implant programme in a private-sector setup in Uttar Pradesh", from the old About page); which implant systems are offered; typical activation timing (the page says about 3 to 6 weeks, per FDA); clinical review of the text and native review of the Hindi.
