@@ -12,7 +12,7 @@ import { FaqSection } from "@/components/site/faq-section";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import type { FaqRow } from "@/lib/server/content";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
-import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "@/content/dental";
+import { DENTAL_SERVICES, DENTAL_TREATMENT_IMAGES, DENTAL_VISIT_PHOTOS, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "@/content/dental";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -53,7 +53,21 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
       ]} />
 
       <PageBanner
-        theme="teal" eyebrow={L("Dental Care & Treatment", "दाँतों का इलाज")} icon={<ToothIcon />} art={<DentalArt lang={lang} />}
+        theme="teal"
+        eyebrow={L("Dental Care & Treatment", "दाँतों का इलाज")}
+        icon={<ToothIcon />}
+        art={
+          <Image
+            src="/media/dental-instrument-tray.webp"
+            alt={L("Dental mirrors, probes and forceps on the treatment tray at Pankaj ENT Hospital, Lucknow", "पंकज ईएनटी अस्पताल, लखनऊ की डेंटल ट्रे पर रखे दाँतों की जाँच के शीशे, प्रोब और फोर्सेप्स")}
+            width={1136}
+            height={624}
+            sizes="(min-width: 1290px) 540px, (min-width: 1024px) 43vw, (min-width: 768px) 80vw, calc(100vw - 72px)"
+            loading="eager"
+            fetchPriority="high"
+            className="h-auto w-full rounded-[16px] shadow-[var(--shadow-card)]"
+          />
+        }
         title={L("Dental Care & Treatment in Lucknow", "लखनऊ में दाँतों का इलाज")}
         subtitle={L("Dental consultation, treatment and oral healthcare at Pankaj ENT Hospital, Alambagh. Request a dental appointment online or call us.", "पंकज ईएनटी अस्पताल, आलमबाग में दाँतों की जाँच, इलाज और मुख स्वास्थ्य सेवाएँ। ऑनलाइन डेंटल अपॉइंटमेंट की रिक्वेस्ट भेजें या हमें कॉल करें।")}
         actions={[
@@ -70,10 +84,38 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
           <h2 id="dental-intro" className="h-section">{L("Dental Care at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में दाँतों का इलाज")}</h2>
           <p className="lead mt-4">{L("Pankaj ENT Hospital offers dental consultation and treatment for adults and children at its hospital in Singar Nagar, Alambagh, Lucknow.", "पंकज ईएनटी अस्पताल सिंगार नगर, आलमबाग, लखनऊ स्थित अपने अस्पताल में बड़ों और बच्चों के लिए दाँतों की जाँच और इलाज देता है।")}</p>
           <p className="mt-4 text-[15.5px] leading-7">{L("The teeth, gums and mouth are closely linked with the nose, sinuses and throat. Our team will guide you to the right consultation and explain the options available to you clearly.", "दाँत, मसूड़े और मुँह का नाक, साइनस और गले से भी रिश्ता होता है। हमारी टीम आपको सही डॉक्टर तक पहुँचाएगी और आपके विकल्प आसान भाषा में समझाएगी।")}</p>
+          <div role="note" className="mt-6 flex gap-3 rounded-[14px] border border-lavender-2 bg-white p-5 text-[15px] leading-7 text-body">
+            <Info className="mt-1 size-5 shrink-0 text-navy" aria-hidden />
+            <p>{L(`Dental consultations are by appointment. Request one with the form on this page or call ${hp.phoneDisplay}; our team will confirm the day and time with you.`, `दाँत दिखाने के लिए अपॉइंटमेंट लेना होता है। इस पेज के फ़ॉर्म से रिक्वेस्ट भेजें या ${hp.phoneDisplay} पर कॉल करें; हमारी टीम आपके साथ दिन और समय तय करेगी।`)}</p>
+          </div>
         </div>
-        <div role="note" className="reveal flex gap-3 rounded-[14px] border border-lavender-2 bg-white p-5 text-[15px] leading-7 text-body">
-          <Info className="mt-1 size-5 shrink-0 text-navy" aria-hidden />
-          <p>{L(`Dental consultations are by appointment. Request one with the form on this page or call ${hp.phoneDisplay}; our team will confirm the day and time with you.`, `दाँत दिखाने के लिए अपॉइंटमेंट लेना होता है। इस पेज के फ़ॉर्म से रिक्वेस्ट भेजें या ${hp.phoneDisplay} पर कॉल करें; हमारी टीम आपके साथ दिन और समय तय करेगी।`)}</p>
+        <DentalArt lang={lang} />
+      </section>
+
+      <section className="container-x mt-14" aria-labelledby="dental-visit-photos">
+        <SectionHeading
+          id="dental-visit-photos"
+          title={L("Inside the Dental Department", "हमारे डेंटल विभाग की एक झलक")}
+          body={L("Photos from Pankaj ENT Hospital showing the treatment room, dental instruments and an oral health examination.", "पंकज ईएनटी अस्पताल के डेंटल उपचार कक्ष, जाँच के उपकरण और मुँह की जाँच की तस्वीरें।")}
+        />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {DENTAL_VISIT_PHOTOS.map((photo) => (
+            <figure key={photo.src} className="reveal card overflow-hidden">
+              <div className="relative aspect-video bg-page">
+                <Image
+                  src={photo.src}
+                  alt={L(photo.alt, photo.altHi)}
+                  fill
+                  unoptimized
+                  className="object-cover object-[center_80%]"
+                />
+              </div>
+              <figcaption className="p-5">
+                <h3 className="text-[17px] font-semibold text-ink">{L(photo.title, photo.titleHi)}</h3>
+                <p className="mt-1 text-[14.5px] leading-6">{L(photo.description, photo.descriptionHi)}</p>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
@@ -82,12 +124,28 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
         <section className="container-x mt-14" aria-labelledby="dental-treatments">
           <SectionHeading id="dental-treatments" eyebrow={L("Treatments", "इलाज")} title={L("Dental Treatments", "दाँतों के इलाज")} />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((x) => (
-              <li key={x.key} className="reveal card flex gap-4 p-5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-teal/15 text-teal-strong"><ToothIcon className="size-6" /></span>
-                <span><span className="block text-[17px] font-semibold text-ink">{hi ? x.nameHi : x.name}</span><span className="mt-1 block text-[14.5px] leading-6">{hi ? x.summaryHi : x.summary}</span></span>
-              </li>
-            ))}
+            {services.map((service) => {
+              const image = DENTAL_TREATMENT_IMAGES[service.key];
+              return (
+                <li key={service.key} className="reveal card overflow-hidden">
+                  {image && (
+                    <div className="relative aspect-video bg-page">
+                      <Image
+                        src={`/media/dental-treatments/${image.file ?? service.key}.webp`}
+                        alt={L(image.alt, image.altHi)}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5">
+                    <h3 className="text-[17px] font-semibold text-ink">{hi ? service.nameHi : service.name}</h3>
+                    <p className="mt-1 text-[14.5px] leading-6">{hi ? service.summaryHi : service.summary}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
