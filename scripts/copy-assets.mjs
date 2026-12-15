@@ -18,7 +18,6 @@ const IMAGES = {
   "hospital-exterior-wide": ["assets/hospital/hospital-building-exterior-wide.webp", "photo"],
   "hospital-exterior-dusk": ["assets/hospital/hospital-building-dusk.webp", "photo"],
   "hospital-side-view": ["assets/hospital/hospital-building-side-view.webp", "photo"],
-  "hospital-facade": ["assets/hospital/hospital-facade-front.webp", "photo"],
   "hospital-entrance": ["assets/hospital/hospital-main-entrance.webp", "photo"],
   "hospital-front-panorama": ["assets/originals/hospital/3385-image-1.png", "photo"],
   "hospital-entrance-close": ["assets/originals/hospital/3345-1000-x-700-px-ent.png", "photo"],
@@ -32,8 +31,6 @@ const IMAGES = {
   "ot-complete": ["assets/originals/hospital/658-complete-ent-care.webp", "photo"],
   "ot-microscope-surgery": ["assets/originals/thumbnails/3215-Pankaj-ENT-Video-Thumbnail.webp", "photo"],
   "ot-head-neck-surgery": ["assets/originals/hospital/3568-neck-treatment.webp", "photo"],
-  "ot-ear-surgery": ["assets/originals/treatments/3646-Ear-Surgery-in-Lucknow.webp", "photo"],
-  "ot-throat-surgery": ["assets/originals/treatments/3643-Throat-Surgery-in-Lucknow.webp", "photo"],
   "audiometry-booth": ["assets/diagnostic-equipment/audiometry-sound-booth.webp", "photo"],
   "endoscopy-system": ["assets/diagnostic-equipment/endoscopy-display-system.webp", "photo"],
   "laser-unit": ["assets/diagnostic-equipment/surgical-laser-unit.webp", "photo"],
@@ -44,15 +41,8 @@ const IMAGES = {
   "dr-pankaj-srivastava-scrubs": ["assets/originals/treatments/3854-Common-Causes-of-Eardrum-Perforation.webp", "photo"],
   "dr-ayush-agrawal": ["assets/originals/doctors/479-dr-ayush.webp", "photo"],
   // representative / stock imagery already used on pankajent.com — always captioned as representative
-  "illus-nasal-septum": ["assets/originals/treatments/4104-sept.jpg", "illustrative"],
-  "illus-ear-anatomy": ["assets/originals/treatments/4092-gro.webp", "illustrative"],
-  "illus-voice": ["assets/originals/treatments/4000-voice.webp", "illustrative"],
-  "illus-hearing-aid": ["assets/originals/treatments/4007-digita.webp", "illustrative"],
-  "illus-hearing-aid-case": ["assets/originals/treatments/4020-MOBILEhearing-copy.webp", "illustrative"],
-  "illus-cochlear-child": ["assets/originals/treatments/4077-coch.webp", "illustrative"],
   "illus-cochlear-adult": ["assets/originals/treatments/2585-What-Is-a-Cochlear-Implant.webp", "illustrative"],
   "illus-ent-exam-child": ["assets/originals/treatments/2554-What-Is-Audiometry.webp", "illustrative"],
-  "illus-nose-exam": ["assets/originals/treatments/3641-Nose-Surgery-in-Lucknow.webp", "illustrative"],
 };
 
 const STATIC = {
@@ -60,7 +50,6 @@ const STATIC = {
   "brand/logo-hindi.png": "assets/branding/pankaj-ent-hospital-logo-hindi.png",
   "brand/mark.webp": "assets/branding/pankaj-ent-hospital-mark.webp",
   "brand/ayushman-pmjay.webp": "assets/originals/branding/3557-ayushman-yojna-logo.webp",
-  "brand/nabh.webp": "assets/originals/branding/3448-nabh-logo.webp",
 };
 const INSURERS = {
   "pmjay": "1244-Empanelment-Logo.svg", "alankit": "1245-Empanelment-Logo-1.svg", "ericson-tpa": "1249-Empanelment-Logo-2.svg",
@@ -75,7 +64,6 @@ const VIDEOS = {
   "ent-endoscopy.mp4": "media-pack/ent-endoscopy-view.mp4",
   "opd-consultation.mp4": "media-pack/opd-consultation-clip.mp4",
   "hearing-aids.mp4": "media-pack/mobile-friendly-hearing-aids.mp4",
-  // Held back until a corrected version is approved (old address, NABH branding): "csom-ear-discharge.mp4": "media-pack/chronic-ear-discharge-csom.mp4",
 };
 
 const manifest = {};

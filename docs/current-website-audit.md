@@ -1,6 +1,6 @@
 # Current website audit — pankajent.com
 
-Audit date: 25 Nov 2026. Method: Playwright (Chromium) with full-page screenshots at 1440 px and 375 px, DOM/computed-style extraction, `robots.txt`, WordPress core sitemaps, per-page text/metadata/JSON-LD/link/image extraction, plus the findings recorded in PDF-A. **No authentication was attempted and no protected area was accessed.** Raw captures: `research/pankajent/` (pages as text, `pages.json`, sitemaps, screenshots).
+Audit date: 25 Nov 2026. Method: Playwright (Chromium) with full-page screenshots at 1440 px and 375 px, DOM/computed-style extraction, `robots.txt`, WordPress core sitemaps, per-page text/metadata/JSON-LD/link/image extraction, plus the findings recorded in PDF-A. **No authentication was attempted and no protected area was accessed.** Extracted pages and sitemaps are in `research/pankajent/`.
 
 Legend: **[C]** confirmed by direct observation · **[P]** confirmed only in PDF-A · **[A]** assumption / inference.
 

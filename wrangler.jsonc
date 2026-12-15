@@ -7,7 +7,12 @@
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/media/video/pankaj-ent-hospital-intro-2026-12-15.mp4"]
+  },
   "version_metadata": { "binding": "WORKER_VERSION" },
   "durable_objects": { "bindings": [{ "name": "RENDERER", "class_name": "SiteRenderer" }] },
   "migrations": [{ "tag": "site-renderer-v1", "new_sqlite_classes": ["SiteRenderer"] }],

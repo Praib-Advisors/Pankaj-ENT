@@ -240,7 +240,7 @@ Changed: `src/app/[lang]/page.tsx`, `src/app/[lang]/{dental-care,patient-testimo
 | 4 | Head & neck cancer surgery | Existing page kept with a general-information note; states that radiotherapy and chemotherapy are not listed services |
 | 5 | Myringoplasty, adenoidectomy, turbinate reduction, fungal sinusitis surgery, nasal fracture care | Labelled as general information or "ask the hospital"; not itemised in the hospital's own documents |
 | 6 | Clinical review of the new text, and native review of the new Hindi | Pending |
-| 7 | Ear-discharge video | Hidden; every frame shows the old "Kanpur Road" address and NABH branding. File kept in `research/held-media/`, not deployed. To restore: supply a corrected video and set `video` again |
+| 7 | Ear-discharge video | Removed because it showed the old "Kanpur Road" address and NABH branding. A corrected video can be assigned in the CMS after approval. |
 
 **ENT AI:** unconfirmed services are listed in `UNCONFIRMED_SERVICES` (`src/content/site.ts`), so the assistant neither offers nor denies them. Remove an entry when the hospital confirms it.
 

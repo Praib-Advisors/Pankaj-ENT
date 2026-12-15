@@ -58,8 +58,7 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/ot-microscope-surgery.webp",
     cardImage: "/media/ot-microscope-surgery.webp",
     representative: true,
-    // Video hidden on 14 Dec 2026 until the hospital approves a corrected version: every frame shows an old address and NABH
-    // branding. The file is kept in research/held-media/ (not deployed).
+    // The old clip showed an outdated address and NABH branding. A replacement requires hospital approval.
     seoTitle: "Ear Surgery in Lucknow | Tympanoplasty, Mastoidectomy | Pankaj ENT Hospital",
     seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: assessment and treatment of ear infection and discharge, eardrum perforation, cholesteatoma, mastoiditis and hearing loss.",
     sections: [

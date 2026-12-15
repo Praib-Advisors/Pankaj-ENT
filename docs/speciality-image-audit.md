@@ -79,5 +79,3 @@ Done locally:
 - 18 cards and 4 panels at 1440 px and 390 px, English and Hindi: 88 captures, all images loaded, no console errors.
 - No "Representative" or credit text anywhere on the page.
 - Typecheck clean; 93/93 tests pass.
-
-Preview boards (local, git-ignored): `research/image-audit/specialities-cards-{en,hi}-{desktop,mobile}.png`.

@@ -39,11 +39,7 @@ export const PHOTOS = {
   "photo-allergy-exam": { file: "DSC_4362.JPG", wb: true, crop: [0.1, 0, 0.72, 0.92], alt: "Nose and sinus examination with an LED headlight" },
   "photo-tpa-desk": { file: "DSC_4302.JPG", crop: [0.38, 0.1, 0.61, 0.83], alt: "Scope of services and TPA empanelled list boards at the hospital" },
   // Treatment and department cards that had low-resolution pictures (Dec 2026). One frame per card, no repeats.
-  "photo-ot-ready": { file: "DSC_4374.JPG", wb: true, alt: "ENT operation theatre prepared for surgery" },
-  "photo-ot-close": { file: "DSC_4380.JPG", wb: true, crop: [0, 0.2, 1, 0.55], alt: "Operation table and surgical lights in the ENT operation theatre" },
-  "photo-ot-lights": { file: "DSC_4378.JPG", wb: true, crop: [0.15, 0, 0.7, 0.62], alt: "Surgical lights over the operation table" },
   "photo-endoscopy-tower": { file: "DSC_4370.JPG", wb: true, crop: [0, 0.18, 1, 0.6], alt: "ENT endoscopy tower with camera, light source and monitor" },
-  "photo-consultation-room": { file: "DSC_4338.JPG", wb: true, alt: "Dr. Pankaj Srivastava talking with a patient in the ENT consultation room" },
   "photo-endoscopy-unit": { file: "DSC_4372.JPG", wb: true, alt: "ENT endoscopy unit with the HD camera tower and examination chair" },
   "photo-operation-theatre": { file: "DSC_4379.JPG", wb: true, alt: "Operation theatre with operating table and ceiling lights" },
   "photo-exterior": { file: "iphone/IMG_6312.HEIC", crop: [0, 0.08, 1, 0.889], alt: "Pankaj ENT Hospital building, Singar Nagar, Alambagh" },

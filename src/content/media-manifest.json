@@ -20,13 +20,6 @@
     "kind": "photo",
     "source": "assets/hospital/hospital-building-side-view.webp"
   },
-  "hospital-facade": {
-    "src": "/media/hospital-facade.webp",
-    "width": 911,
-    "height": 662,
-    "kind": "photo",
-    "source": "assets/hospital/hospital-facade-front.webp"
-  },
   "hospital-entrance": {
     "src": "/media/hospital-entrance.webp",
     "width": 1366,
@@ -118,20 +111,6 @@
     "kind": "photo",
     "source": "assets/originals/hospital/3568-neck-treatment.webp"
   },
-  "ot-ear-surgery": {
-    "src": "/media/ot-ear-surgery.webp",
-    "width": 1920,
-    "height": 600,
-    "kind": "photo",
-    "source": "assets/originals/treatments/3646-Ear-Surgery-in-Lucknow.webp"
-  },
-  "ot-throat-surgery": {
-    "src": "/media/ot-throat-surgery.webp",
-    "width": 1920,
-    "height": 600,
-    "kind": "photo",
-    "source": "assets/originals/treatments/3643-Throat-Surgery-in-Lucknow.webp"
-  },
   "audiometry-booth": {
     "src": "/media/audiometry-booth.webp",
     "width": 1000,
@@ -195,48 +174,6 @@
     "kind": "photo",
     "source": "assets/originals/doctors/479-dr-ayush.webp"
   },
-  "illus-nasal-septum": {
-    "src": "/media/illus-nasal-septum.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4104-sept.jpg"
-  },
-  "illus-ear-anatomy": {
-    "src": "/media/illus-ear-anatomy.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4092-gro.webp"
-  },
-  "illus-voice": {
-    "src": "/media/illus-voice.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4000-voice.webp"
-  },
-  "illus-hearing-aid": {
-    "src": "/media/illus-hearing-aid.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4007-digita.webp"
-  },
-  "illus-hearing-aid-case": {
-    "src": "/media/illus-hearing-aid-case.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4020-MOBILEhearing-copy.webp"
-  },
-  "illus-cochlear-child": {
-    "src": "/media/illus-cochlear-child.webp",
-    "width": 268,
-    "height": 300,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/4077-coch.webp"
-  },
   "illus-cochlear-adult": {
     "src": "/media/illus-cochlear-adult.webp",
     "width": 830,
@@ -250,13 +187,6 @@
     "height": 580,
     "kind": "illustrative",
     "source": "assets/originals/treatments/2554-What-Is-Audiometry.webp"
-  },
-  "illus-nose-exam": {
-    "src": "/media/illus-nose-exam.webp",
-    "width": 1920,
-    "height": 600,
-    "kind": "illustrative",
-    "source": "assets/originals/treatments/3641-Nose-Surgery-in-Lucknow.webp"
   },
   "photo-ent-examination": {
     "src": "/media/photo-ent-examination.webp",
@@ -484,22 +414,6 @@
     "source": "media-pack/vertigo-clinic-walkthrough.mp4 (frame at 8.5s, no caption)",
     "alt": "Vertigo clinic room with the examination couch and the eye-movement (VNG) monitor"
   },
-  "photo-ot-ready": {
-    "src": "/media/photo-ot-ready.webp",
-    "width": 4528,
-    "height": 3016,
-    "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4374.JPG",
-    "alt": "ENT operation theatre prepared for surgery"
-  },
-  "photo-ot-lights": {
-    "src": "/media/photo-ot-lights.webp",
-    "width": 3170,
-    "height": 1870,
-    "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4378.JPG",
-    "alt": "Surgical lights over the operation table"
-  },
   "photo-endoscopy-tower": {
     "src": "/media/photo-endoscopy-tower.webp",
     "width": 3016,
@@ -507,22 +421,6 @@
     "kind": "photo",
     "source": "photo-shoot-2026-11/DSC_4370.JPG",
     "alt": "ENT endoscopy tower with camera, light source and monitor"
-  },
-  "photo-consultation-room": {
-    "src": "/media/photo-consultation-room.webp",
-    "width": 4528,
-    "height": 3016,
-    "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4338.JPG",
-    "alt": "Dr. Pankaj Srivastava talking with a patient in the ENT consultation room"
-  },
-  "photo-ot-close": {
-    "src": "/media/photo-ot-close.webp",
-    "width": 3016,
-    "height": 2490,
-    "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4380.JPG",
-    "alt": "Operation table and surgical lights in the ENT operation theatre"
   },
   "lic-septoplasty-surgery": {
     "src": "/media/lic-septoplasty-surgery.webp",

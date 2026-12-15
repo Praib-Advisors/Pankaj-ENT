@@ -2,7 +2,7 @@
 
 **Role of this document.** IMCH Patna is used **only** for visual language, layout patterns and interaction ideas. No IMCH text, medical content, photographs, logos, department list or theme code was copied; Pankaj ENT content/branding is used throughout. The IMCH site is a WordPress/Elementor build on the commercial **"Mediverse"** theme (Case-Themes `pxl-*` classes); this project re-implements the *look* independently in Tailwind/React.
 
-**Method.** Real Chromium (Playwright) at 1440×900, 768×1024 and 390×844; the site shows a ~5 s "Checking your browser" interstitial that was waited out; viewport-by-viewport screenshots (`research/imch/home-*-s00…s13.png`, plus Our-Doctors, Gallery, Contact, FAQ, Doctor-Detail pages) and **computed styles** from the live DOM (`research/imch/computed-styles*.json`). Where Elementor containers did not expose a computed value (section padding) the measure is taken from the screenshots and is marked *(≈ from screenshot)*.
+**Method.** Real Chromium (Playwright) at 1440×900, 768×1024 and 390×844. Captures were taken after the site's browser check cleared. The review covered the homepage, Our Doctors, Gallery, Contact, FAQ and Doctor Detail. Computed styles are in `research/imch/computed-styles*.json`. Values measured from screenshots are marked *(≈ from screenshot)*.
 
 ## 1. Page anatomy (homepage, top → bottom)
 1. **Loader** — full-screen white (`.pxl-loader`, `transition: .6s cubic-bezier(.645,.045,.355,1)`), centred three-dot "bounce" spinner in teal `#1accbf`; hidden once loaded (`.is-loaded`).

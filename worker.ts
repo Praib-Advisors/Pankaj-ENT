@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { serveVideoAsset } from "./src/lib/video-asset";
 import { publicCacheKey } from "./src/lib/public-cache";
 
 // The same Next application handles cache misses and dynamic requests. The
@@ -20,6 +21,10 @@ function documentResponse(response: Response, cacheStatus: string) {
 
 export default {
   async fetch(request, env, ctx) {
+    if (env.ASSETS && new URL(request.url).pathname === "/media/video/pankaj-ent-hospital-intro-2026-12-15.mp4") {
+      // Byte length of this versioned MP4. The Assets binding may hide Content-Length.
+      return serveVideoAsset(request, env.ASSETS, ctx, 20_435_932);
+    }
     const render = (input: Request) => env.RENDERER.getByName("website", { locationHint: "apac" }).fetch(input);
     const key = await publicCacheKey(request, env);
     if (!key) return render(request);
