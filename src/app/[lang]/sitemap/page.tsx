@@ -35,7 +35,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
   ];
   return (
     <>
-      <PageBanner {...pageBanner("sitemap", lang, s.hospital)} title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पेज एक जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
+      <PageBanner {...pageBanner("sitemap", lang, s.hospital)} image="/media/photo-entrance.webp" imageAlt={L("Main entrance of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का मुख्य द्वार")} title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पेज एक जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
       <div className="container-x mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {groups.filter((g) => g.links.length).map((g) => (
           <section key={g.title} className="card p-6" aria-label={g.title}>

@@ -220,11 +220,17 @@ describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
     expect(k).toContain("NOT CONFIRMED"); for (const x of UNCONFIRMED_SERVICES) expect(k).toContain(x);
     expect(k).toContain("56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग, पूरन नगर चौराहे के पास"); expect(k).toContain("0522-4071220");
   });
-  it("does not advertise unconfirmed thyroid surgery, radiotherapy or chemotherapy", () => {
+  it("presents thyroid surgery and mouth cancer as general information, and keeps radiotherapy and chemotherapy out of the page sections", () => {
     const n = TREATMENTS.find((t) => t.slug === "neck-cancer-surgery-in-lucknow")!;
-    expect(JSON.stringify(TREATMENTS)).not.toMatch(/thyroidectomy/i);
-    expect(JSON.stringify(n.sections)).not.toMatch(/radiotherap|chemotherap|radiation/i);
+    const sections = JSON.stringify(n.sections);
+    expect(sections).toContain("Please ask the hospital whether thyroid surgery is available");
+    expect(sections).toContain("Please ask the hospital which treatments are available");
+    expect(sections).not.toMatch(/radiotherap|chemotherap|radiation/i);
     expect(JSON.stringify(n.faqs)).toMatch(/not listed among this hospital's services/);
+    expect(UNCONFIRMED_SERVICES).toContain("thyroid surgery");
+  });
+  it("publishes no success rates, free-surgery promises, CBCT or ward-room claims from the old site", () => {
+    expect(JSON.stringify(TREATMENTS.map((t) => [t.sections, t.sectionsHi, t.faqs]))).not.toMatch(/success rate of \w+ is|\d+ (to|-|–) ?\d+%|free of cost|cbct|cone beam|air-conditioned|NABH/i);
   });
 });
 

@@ -254,3 +254,29 @@ Migration `0021_cochlear_implant_content.sql` (website content only). Same page,
 * Sources: the hospital's old cochlear implant and About pages (crawl and live), NIDCD and FDA cochlear implant pages. No brands, prices, coverage, surgical counts or success figures are published.
 
 **Needs hospital confirmation:** the programme wording ("introduced a cochlear implant programme in a private-sector setup in Uttar Pradesh", from the old About page); which implant systems are offered; typical activation timing (the page says about 3 to 6 weeks, per FDA); clinical review of the text and native review of the Hindi.
+
+## 12. Old-site content added (15 Dec 2026)
+Added inside existing pages only (migration `0023_old_site_content.sql`); no new URLs, images or videos.
+
+| Topic | Page |
+|---|---|
+| Tympanoplasty (types, grafting, procedure, recovery, precautions, FAQs); ear wax, ear pain and removal | `/ear-surgery-in-lucknow/` |
+| Thyroidectomy (indications, types, procedure, recovery, risks, FAQs); mouth care and oral cancer | `/neck-cancer-surgery-in-lucknow/` |
+| Non-surgical sinus treatment and FAQs | `/sinus-surgery-in-lucknow/` |
+| Facial cosmetic procedures | `/rhinoplasty-in-lucknow/` |
+| Laser: what to expect, FAQs | `/laser-surgery-in-lucknow/` |
+| Sialendoscopy: why chosen, risks, FAQs | `/sialendoscopy-in-lucknow/` |
+| Extra FAQs | `/nose-surgery-in-lucknow/`, `/throat-surgery-in-lucknow/` |
+| CPMT rank, national scholarship, live surgical demonstrations and related achievements | `/doctors/dr-pankaj-srivastava/` |
+
+**Not carried over:** success-rate figures, "free of cost" promises, the NABH accreditation statement, "best" claims, patient reviews about treatment, and old address/phone text.
+
+**Held until the hospital confirms (not published)**
+| Item | Proposed wording once confirmed |
+|---|---|
+| Ward facilities | "Air-conditioned and standard ward rooms are available." / «वातानुकूलित (AC) और सामान्य, दोनों तरह के वार्ड कमरे उपलब्ध हैं।» |
+| CBCT 3D imaging | "Cone beam CT (CBCT) gives 3D images that help plan ENT and dental surgery. It is available at the hospital." / «कोन बीम सीटी (CBCT) से 3D तस्वीरें बनती हैं, जिनसे कान, नाक, गले और दाँतों के ऑपरेशन की योजना बनाने में मदद मिलती है। यह सुविधा अस्पताल में उपलब्ध है।» |
+| Dr. Ayush Agrawal | Profile (MS Hind Institute Sitapur, UP Medical Council, ALS/BLS) is filled in on the DRAFT record. Confirm the current association, role, registration number and OPD timings, then set the status to active. This adds one new URL. |
+| "Uttar Pradesh's first hearing and vertigo clinic" | A priority claim; needs evidence before publishing. |
+| Facial cosmetic unit, thyroid surgery, oral cancer surgery, allergy immunotherapy | Pages give general information and ask patients to confirm availability. |
+| Clinical review | A doctor should review the new medical text (English and Hindi) before production. |

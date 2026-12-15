@@ -59,7 +59,7 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
   return (
     <>
       {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs, lang)} />}
-      <PageBanner {...pageBanner("diagnostics", lang, s.hospital)} title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "सुनने, बैलेंस, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
+      <PageBanner {...pageBanner("diagnostics", lang, s.hospital)} image="/media/photo-ent-examination.webp" imageAlt={L("Doctor examining a patient's ear", "डॉक्टर मरीज़ के कान की जाँच करते हुए")} title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "सुनने, बैलेंस, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
 
       <section className="container-x mt-12" aria-labelledby="tests-h">
         <SectionHeading id="tests-h" eyebrow={L("Tests available", "उपलब्ध जाँचें")} title={L("ENT Tests at the Hospital", "अस्पताल में ईएनटी जाँचें")} body={L("Your doctor advises which tests you need after examining you.", "जाँच के बाद डॉक्टर बताते हैं कि आपको कौन-सी जाँच चाहिए।")} />

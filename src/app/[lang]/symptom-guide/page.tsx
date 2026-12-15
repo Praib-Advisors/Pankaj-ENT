@@ -18,7 +18,7 @@ export default async function SymptomGuide({ params }: { params: Promise<{ lang:
   const [trs, specs] = await Promise.all([getPublishedTreatments(db), getSpecialities(db)]);
   return (
     <>
-      <PageBanner {...pageBanner("symptoms", lang, s.hospital)} title={t.nav.symptomGuide} subtitle={t.home.symptomBody} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.symptomGuide }]} />
+      <PageBanner {...pageBanner("symptoms", lang, s.hospital)} image="/media/photo-consultation.webp" imageAlt={lang === "hi" ? "कंसल्टेशन रूम में मरीज़ की बात सुनते डॉक्टर" : "A doctor listening to a patient in the consultation room"} title={t.nav.symptomGuide} subtitle={t.home.symptomBody} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.symptomGuide }]} />
       <div className="container-x mt-12">
         <SymptomFinder lang={lang} services={Object.fromEntries(trs.map((x) => [x.slug, { title: pick(x, "short_title", lang), href: h(`/${x.slug}/`) }]))} specialities={Object.fromEntries(specs.map((x) => [x.slug, { name: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }]))} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
       </div>

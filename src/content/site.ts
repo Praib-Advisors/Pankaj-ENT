@@ -35,6 +35,7 @@ export const OPEN_24X7 = { en: "Open 24×7 – All Days", hi: "24×7 खुल�
 export const UNCONFIRMED_SERVICES = [
   "thyroid surgery", "laser ear procedures", "rhinoplasty", "cosmetic ear surgery (otoplasty)", "head and neck cancer surgery", "myringoplasty",
   "adenoidectomy", "turbinate reduction", "surgery for fungal sinusitis", "nasal fracture treatment",
+  "oral (mouth) cancer treatment", "allergy immunotherapy", "facial cosmetic procedures",
 ];
 
 /** 24x7 emergency and ambulance wording, confirmed by the hospital on 11 Dec 2026 (migration 0019; updated in 0020). */
@@ -105,9 +106,10 @@ export const DOCTORS = [
     bio: "Dr. Pankaj Srivastava is the Director of Pankaj ENT Hospital and a Senior Consultant ENT and Head & Neck Surgeon in Lucknow. He completed his MBBS and MS (ENT) at King George's Medical College, Lucknow, where he was awarded Best Postgraduate Student of the Year (1997) and later served as Chief Resident in the ENT Department. His clinical work covers ear, nose and throat surgery, hearing care including cochlear implantation, sialendoscopy and head and neck surgery.",
     bioHi: "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल के डायरेक्टर और लखनऊ के सीनियर ईएनटी और हेड-नेक सर्जन हैं। उन्होंने किंग जॉर्ज मेडिकल कॉलेज, लखनऊ से एमबीबीएस और एमएस (ईएनटी) किया, जहाँ उन्हें साल 1997 का सबसे अच्छा पोस्टग्रेजुएट छात्र चुना गया और बाद में वे ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट रहे। वे कान, नाक और गले की सर्जरी, कॉक्लियर इम्प्लांट समेत सुनने की देखभाल, सायलेंडोस्कोपी और सिर-गर्दन की सर्जरी करते हैं।",
     profile: {
-      hi: {"education": [{"degree": "एम.बी.बी.एस.", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "note": "एमबीबीएस के दौरान चार सिल्वर और एक गोल्ड मेडल"}, {"degree": "एम.एस. (ईएनटी)", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "year": 1997, "note": "साल 1997 के सबसे अच्छे पोस्टग्रेजुएट छात्र; बाद में ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट"}], "training": ["कॉक्लियर इम्प्लांट – वुर्ज़बर्ग यूनिवर्सिटी, जर्मनी", "लेज़र ईएनटी सर्जरी – सियोल, कोरिया", "माइक्रो ईयर सर्जरी – सिंगापुर", "माइक्रो ईयर सर्जरी – हाउस ईयर इंस्टिट्यूट, अमेरिका", "डिजिटल हियरिंग एड – कोपेनहेगन, डेनमार्क", "माइक्रो ईयर सर्जरी – ज़्यूरिख, स्विट्ज़रलैंड"], "memberships": ["एसोसिएशन ऑफ़ ओटोलैरिंगोलॉजिस्ट्स ऑफ़ इंडिया (AOI)", "इंडियन मेडिकल एसोसिएशन (IMA)", "कॉक्लियर इम्प्लांट ग्रुप ऑफ़ इंडिया", "न्यूरो-इक्विलिब्रियोमेट्रिक सोसाइटी ऑफ़ इंडिया", "AOI लखनऊ – सेक्रेटरी (2014), बाद में वाइस प्रेसिडेंट"], "academic": ["कॉन्फ्रेंस में 12 रिसर्च पेपर पेश किए", "राष्ट्रीय जर्नल में 30 से ज़्यादा वैज्ञानिक लेख", "कॉक्लियर इम्प्लांट और सायलेंडोस्कोपी की राष्ट्रीय वर्कशॉप में फ़ैकल्टी और वक्ता", "100 से ज़्यादा राष्ट्रीय और अंतरराष्ट्रीय वर्कशॉप और कॉन्फ्रेंस में हिस्सा"], "community": ["गाँवों में मुफ़्त ओपीडी और सेहत जागरूकता कैंप", "अस्पताल में छोटी अवधि की ट्रेनिंग से ईएनटी सर्जनों को सिखाते हैं"], "other_roles": ["डायरेक्टर, लखनऊ HBOT क्लिनिक (अलग जगह; HBOT को पंकज ईएनटी अस्पताल की सेवा के रूप में नहीं बताया गया है)"], "areas": ["कान की सर्जरी और सुनना वापस लाने का इलाज", "कॉक्लियर इम्प्लांट", "साइनस और नाक की दूरबीन वाली सर्जरी", "लेज़र और वोकल कॉर्ड की सर्जरी", "सायलेंडोस्कोपी", "सिर और गर्दन की सर्जरी", "चक्कर (वर्टिगो) की जाँच"]},
+      hi: {"education": [{"degree": "इंटरमीडिएट", "institution": "गवर्नमेंट इंटर कॉलेज", "note": "ऑनर्स के साथ पास; राष्ट्रीय छात्रवृत्ति (नेशनल स्कॉलरशिप) मिली"}, {"degree": "एम.बी.बी.एस.", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "note": "CPMT (उ.प्र.) में 27वीं रैंक; पढ़ाई में चार सिल्वर और एक गोल्ड मेडल"}, {"degree": "एम.एस. (ईएनटी)", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "year": 1997, "note": "साल 1997 के सबसे अच्छे पोस्टग्रेजुएट छात्र; बाद में ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट"}], "training": ["कॉक्लियर इम्प्लांट – वुर्ज़बर्ग यूनिवर्सिटी, जर्मनी", "लेज़र ईएनटी सर्जरी – सियोल, कोरिया", "माइक्रो ईयर सर्जरी – सिंगापुर", "माइक्रो ईयर सर्जरी – हाउस ईयर इंस्टिट्यूट, अमेरिका", "डिजिटल हियरिंग एड – कोपेनहेगन, डेनमार्क", "माइक्रो ईयर सर्जरी – ज़्यूरिख, स्विट्ज़रलैंड"], "memberships": ["एसोसिएशन ऑफ़ ओटोलैरिंगोलॉजिस्ट्स ऑफ़ इंडिया (AOI)", "इंडियन मेडिकल एसोसिएशन (IMA)", "कॉक्लियर इम्प्लांट ग्रुप ऑफ़ इंडिया", "न्यूरो-इक्विलिब्रियोमेट्रिक सोसाइटी ऑफ़ इंडिया", "AOI लखनऊ – सेक्रेटरी (2014), बाद में वाइस प्रेसिडेंट"], "academic": ["कॉन्फ्रेंस में 12 रिसर्च पेपर पेश किए", "राष्ट्रीय जर्नल में 30 से ज़्यादा वैज्ञानिक लेख", "कॉक्लियर इम्प्लांट और सायलेंडोस्कोपी पर राष्ट्रीय वर्कशॉप आयोजित कीं; कई कॉन्फ्रेंस में फ़ैकल्टी और वक्ता", "100 से ज़्यादा राष्ट्रीय और अंतरराष्ट्रीय वर्कशॉप और कॉन्फ्रेंस में हिस्सा", "लाइव ऑपरेशन करके दिखाना (सर्जिकल डेमॉन्स्ट्रेशन) और ईएनटी सर्जनों को सिखाना", "उत्तर प्रदेश में निजी क्षेत्र में कॉक्लियर इम्प्लांट कार्यक्रम शुरू किया"], "community": ["गाँवों में मुफ़्त ओपीडी और सेहत जागरूकता कैंप", "अस्पताल में छोटी अवधि की ट्रेनिंग से ईएनटी सर्जनों को सिखाते हैं"], "other_roles": ["डायरेक्टर, लखनऊ HBOT क्लिनिक (अलग जगह; HBOT को पंकज ईएनटी अस्पताल की सेवा के रूप में नहीं बताया गया है)"], "areas": ["कान की सर्जरी और सुनना वापस लाने का इलाज", "कॉक्लियर इम्प्लांट", "साइनस और नाक की दूरबीन वाली सर्जरी", "लेज़र और वोकल कॉर्ड की सर्जरी", "सायलेंडोस्कोपी", "सिर और गर्दन की सर्जरी", "चक्कर (वर्टिगो) की जाँच"]},
       education: [
-        { degree: "M.B.B.S.", institution: "King George's Medical College, Lucknow", note: "Four silver medals and one gold medal during MBBS" },
+        { degree: "Intermediate", institution: "Government Inter College", note: "Passed with honours; received a national scholarship" },
+        { degree: "M.B.B.S.", institution: "King George's Medical College, Lucknow", note: "Ranked 27th in the CPMT (U.P.); four silver medals and one gold medal for academic achievement" },
         { degree: "M.S. (ENT)", institution: "King George's Medical College, Lucknow", year: 1997, note: "Best Postgraduate Student of the Year, 1997; subsequently Chief Resident, ENT Department" },
       ],
       training: [
@@ -128,8 +130,10 @@ export const DOCTORS = [
       academic: [
         "Presented 12 research papers at conferences",
         "More than 30 scientific articles published in national journals",
-        "Faculty and speaker at national workshops on cochlear implants and sialendoscopy",
+        "Conducted national workshops on cochlear implants and sialendoscopy; faculty and speaker at numerous conferences",
         "Participated in over 100 national and international workshops and conferences",
+        "Live surgical demonstrations and mentoring of ENT surgeons",
+        "Introduced a cochlear implant programme in a private-sector setup in Uttar Pradesh",
       ],
       community: [
         "Conducts free rural OPDs and health awareness camps",
@@ -146,16 +150,20 @@ export const DOCTORS = [
     fullNameHi: "डॉ. आयुष अग्रवाल",
     designation: "",
     designationHi: "",
-    qualifications: "",
+    qualifications: "M.S. (Otorhinolaryngology)",
     languages: "Hindi, English",
     photo: "/media/dr-ayush-agrawal.webp",
     photoAlt: "Dr. Ayush Agrawal",
     status: "draft" as const,
     specialities: [] as string[],
-    verificationNote: "Photographs supplied in the client asset folder, but no qualifications, role or registration details are published on pankajent.com. Keep as DRAFT (not public) until the hospital provides verified details.",
-    bio: "",
-    bioHi: "",
-    profile: {},
+    verificationNote: "Profile text taken from the thyroidectomy and tympanoplasty pages of pankajent.com. Keep as DRAFT (not public) until the hospital confirms Dr. Agrawal is currently associated with it, and supplies the role, UP Medical Council registration number and OPD timings.",
+    bio: "Dr. Ayush Agrawal holds an MS in Otorhinolaryngology from Hind Institute of Medical Sciences, Sitapur, and is registered with the UP Medical Council. He is certified in Advanced Life Support and Basic Life Support, with clinical grounding in ENT and head and neck conditions.",
+    bioHi: "डॉ. आयुष अग्रवाल ने हिंद इंस्टिट्यूट ऑफ़ मेडिकल साइंसेज़, सीतापुर से एमएस (ईएनटी) किया है और वे यूपी मेडिकल काउंसिल में रजिस्टर्ड हैं। उनके पास एडवांस्ड लाइफ़ सपोर्ट और बेसिक लाइफ़ सपोर्ट का प्रमाणपत्र है, और कान, नाक, गले व सिर-गर्दन की बीमारियों का क्लिनिकल अनुभव है।",
+    profile: {
+      education: [{ degree: "M.S. (Otorhinolaryngology)", institution: "Hind Institute of Medical Sciences, Sitapur" }],
+      training: ["Advanced Life Support (ALS) certification", "Basic Life Support (BLS) certification"],
+      hi: { education: [{ degree: "एम.एस. (ईएनटी)", institution: "हिंद इंस्टिट्यूट ऑफ़ मेडिकल साइंसेज़, सीतापुर" }], training: ["एडवांस्ड लाइफ़ सपोर्ट (ALS) प्रमाणपत्र", "बेसिक लाइफ़ सपोर्ट (BLS) प्रमाणपत्र"] },
+    },
     source: "Client asset folder: assets/originals/doctors/479-dr-ayush.webp",
   },
 ];
@@ -173,7 +181,7 @@ export const FACILITIES = [
   // Added Dec 2026 after the hospital confirmed them (migration 0019).
   { slug: "hearing-aid-trial", name: "Hearing Aid Trial", nameHi: "हियरिंग एड ट्रायल", category: "clinic", image: "/media/photo-hearing-aid-fitting.webp", summary: "After your hearing test, try a hearing aid with guidance from the audiology team before you decide.", summaryHi: "सुनने की जाँच के बाद, निर्णय लेने से पहले ऑडियोलॉजी टीम के मार्गदर्शन में हियरिंग एड आज़माएँ।" },
   { slug: "hearing-aid-programming", name: "Hearing Aid Programming", nameHi: "हियरिंग एड प्रोग्रामिंग", category: "clinic", image: "/media/photo-hearing-aid-counselling.webp", summary: "Digital hearing aids are programmed to your hearing test results and fine-tuned at follow-up visits.", summaryHi: "डिजिटल हियरिंग एड को आपकी सुनने की जाँच के नतीजों के हिसाब से प्रोग्राम किया जाता है और फॉलो-अप में समायोजित किया जाता है।" },
-  { slug: "sleep-lab", name: "Sleep Lab for Snoring", nameHi: "खर्राटों के लिए स्लीप लैब", category: "diagnostic", image: null, summary: "Sleep study for snoring and suspected sleep apnea, recording breathing and oxygen levels during sleep to guide treatment.", summaryHi: "खर्राटे और स्लीप एपनिया की आशंका में स्लीप स्टडी: नींद के दौरान साँस और ऑक्सीजन रिकॉर्ड कर इलाज तय करने में मदद।" },
+  { slug: "sleep-lab", name: "Sleep Lab for Snoring", nameHi: "खर्राटों के लिए स्लीप लैब", category: "diagnostic", image: "/media/lic-cpap-machine.webp", summary: "Sleep study for snoring and suspected sleep apnea, recording breathing and oxygen levels during sleep to guide treatment.", summaryHi: "खर्राटे और स्लीप एपनिया की आशंका में स्लीप स्टडी: नींद के दौरान साँस और ऑक्सीजन रिकॉर्ड कर इलाज तय करने में मदद।" },
   { slug: "ear-ct-diagnostics", name: "Ear CT & Diagnostic Testing", nameHi: "कान का सीटी स्कैन और जाँच", category: "diagnostic", image: null, summary: "CT scan of the ear (temporal bone) and related diagnostic tests when the ENT specialist advises them, for example before ear surgery.", summaryHi: "ईएनटी विशेषज्ञ की सलाह पर कान (टेम्पोरल बोन) का सीटी स्कैन और संबंधित जाँचें, जैसे कान की सर्जरी से पहले।" },
   { slug: "ear-nose-piercing", name: "Ear & Nose Piercing", nameHi: "कान और नाक छिदवाना", category: "clinic", image: null, summary: "Ear and nose piercing done at the hospital by the clinical team, with aftercare advice.", summaryHi: "अस्पताल में क्लिनिकल टीम द्वारा कान और नाक छिदवाना, बाद की देखभाल की सलाह के साथ।" },
   { slug: "insurance-desk", name: "Insurance & TPA Desk", nameHi: "बीमा और टीपीए डेस्क", category: "support", summaryHi: "जुड़ी हुई बीमा कंपनियों और TPA के साथ कैशलेस और रीइम्बर्समेंट में मदद।", image: "/media/photo-tpa-desk.webp", summary: "Guidance on cashless and reimbursement processes with empanelled insurers and TPAs." },
@@ -186,7 +194,7 @@ export const EQUIPMENT = [
   { slug: "endoscopic-system", facility: "endoscopy", name: "Endoscopic system with HD camera", manufacturer: "KARL STORZ", description: "Rigid endoscopes, light source, HD camera and monitor for diagnostic endoscopy and endoscopic sinus surgery.", usedFor: "Nasal, sinus, ear and laryngeal endoscopy; FESS", nameHi: "HD कैमरे वाला एंडोस्कोपी सिस्टम", descriptionHi: "जाँच वाली एंडोस्कोपी और साइनस के ऑपरेशन के लिए दूरबीन, रोशनी, HD कैमरा और स्क्रीन।", usedForHi: "नाक, साइनस, कान और वॉइस बॉक्स की एंडोस्कोपी; FESS", image: "/media/endoscopy-system.webp", sourceNote: "Listed as 'STORZ TOPLINE endoscopic system with monitor Spykar HD Camera System' — camera model to be confirmed" },
   { slug: "microdebrider", facility: "operation-theatre", name: "Microdebrider for sinus surgery", manufacturer: "Medtronic", description: "A powered instrument that removes soft tissue such as polyps with precision during endoscopic sinus surgery.", usedFor: "Endoscopic sinus surgery, polypectomy", nameHi: "साइनस सर्जरी का माइक्रोडिब्राइडर", descriptionHi: "बिजली से चलने वाला बारीक औज़ार, जो साइनस ऑपरेशन में पॉलिप जैसा नरम हिस्सा सफ़ाई से निकालता है।", usedForHi: "साइनस का दूरबीन वाला ऑपरेशन, पॉलिप निकालना", image: "/media/ot-complete.webp", sourceNote: "Listed as 'Medtronic microdebrider for Sinus surgeries'" },
   { slug: "stroboscope", facility: "voice-clinic", name: "Stroboscope", manufacturer: "KARL STORZ", description: "Uses synchronised flashing light to show vocal fold vibration in slow motion for voice assessment.", usedFor: "Voice clinic evaluation", nameHi: "स्ट्रोबोस्कोप", descriptionHi: "तालमेल से चमकती रोशनी से वोकल कॉर्ड का हिलना धीमी गति में दिखाता है, ताकि आवाज़ की जाँच हो सके।", usedForHi: "वॉइस क्लिनिक में जाँच", image: "/media/photo-endoscopy-tower.webp", sourceNote: "Listed as 'STORZ Stroboscope'" },
-  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", nameHi: "कोब्लेशन मशीन", descriptionHi: "रेडियोफ्रीक्वेंसी वाली मशीन, जो टॉन्सिल, एडेनॉइड और साँस की नली के कुछ ऑपरेशन में इस्तेमाल होती है।", usedForHi: "गले और साँस की नली के कुछ ऑपरेशन", image: null, sourceNote: "Listed as 'System Coblator Units' — manufacturer to be confirmed" },
+  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", nameHi: "कोब्लेशन मशीन", descriptionHi: "रेडियोफ्रीक्वेंसी वाली मशीन, जो टॉन्सिल, एडेनॉइड और साँस की नली के कुछ ऑपरेशन में इस्तेमाल होती है।", usedForHi: "गले और साँस की नली के कुछ ऑपरेशन", image: "/media/ot-wide.webp", sourceNote: "Listed as 'System Coblator Units' — manufacturer to be confirmed" },
   { slug: "co2-laser", facility: "operation-theatre", name: "CO₂ laser with micromanipulator", manufacturer: null, description: "Surgical CO₂ laser coupled to the operating microscope through a micromanipulator for precise laryngeal and selected nasal procedures.", usedFor: "Laser microlaryngeal surgery", nameHi: "माइक्रोमैनिपुलेटर वाला CO₂ लेज़र", descriptionHi: "ऑपरेटिंग माइक्रोस्कोप से जुड़ा सर्जिकल CO₂ लेज़र, वॉइस बॉक्स और नाक के कुछ बारीक ऑपरेशन के लिए।", usedForHi: "लेज़र से वोकल कॉर्ड की सर्जरी", image: "/media/laser-unit.webp", sourceNote: "Listed as 'LOKTAL radiofrequency CO2 Laser with micromanupulator' — manufacturer/model to be confirmed" },
 ];
 

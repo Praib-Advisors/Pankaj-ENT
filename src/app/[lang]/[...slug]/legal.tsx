@@ -14,7 +14,7 @@ export function LegalPage({ lang, slug }: { lang: Lang; slug: string }) {
   const hi = lang === "hi";
   return (
     <>
-      <PageBanner {...pageBanner("legal", lang)} title={hi ? d.titleHi : d.title} crumbs={[{ label: t.common.breadcrumbHome, href: href(lang, "/") }, { label: hi ? d.titleHi : d.title }]} />
+      <PageBanner {...pageBanner("legal", lang)} image="/media/photo-reception.webp" imageAlt={hi ? "पंकज ईएनटी अस्पताल का रिसेप्शन" : "Reception at Pankaj ENT Hospital"} title={hi ? d.titleHi : d.title} crumbs={[{ label: t.common.breadcrumbHome, href: href(lang, "/") }, { label: hi ? d.titleHi : d.title }]} />
       <article className="container-x mt-12 max-w-3xl">
         <div className="card prose-ent p-6 md:p-10">
           {(hi ? d.sectionsHi : d.sections).map((s, i) => <section key={s.h ?? i}>{s.h && <h2>{s.h}</h2>}{s.p.map((p) => <p key={p}>{p}</p>)}</section>)}

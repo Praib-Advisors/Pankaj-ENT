@@ -29,7 +29,7 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
   const reviewLinks = googleReviewLinks(env.GOOGLE_PLACE_ID);
   return (
     <>
-      <PageBanner {...pageBanner("testimonials", lang, s.hospital)} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
+      <PageBanner {...pageBanner("testimonials", lang, s.hospital)} image="/media/photo-waiting-hall.webp" imageAlt={L("Patients sitting in the hospital waiting hall", "अस्पताल के वेटिंग हॉल में बैठे मरीज़")} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
 
       <section className="container-x mt-12" aria-labelledby="google-reviews-h">
         <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों के रिव्यू और अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />
