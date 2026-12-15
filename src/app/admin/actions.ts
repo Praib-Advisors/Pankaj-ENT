@@ -313,7 +313,10 @@ export async function deleteMediaAction(id: string) {
   if (m) {
     const used = await mediaUsage(db, m.url);
     if (used.length) redirect(`/admin/media/?error=${encodeURIComponent(`In use by: ${used.join(", ")}. Remove those references first.`)}`);
-    if (m.storage === "r2") await env.MEDIA.delete(m.object_key);
+    if (m.storage === "r2") {
+      if (!env.MEDIA) redirect("/admin/media/?error=Media%20storage%20(R2)%20is%20not%20configured.");
+      await env.MEDIA.delete(m.object_key);
+    }
     await db.prepare("DELETE FROM media_assets WHERE id = ?").bind(id).run();
     await log("media.deleted", "media_assets", id, m.object_key);
   }

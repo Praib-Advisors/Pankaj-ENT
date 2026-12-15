@@ -4,10 +4,13 @@
   // Database IDs below are placeholders: create resources with `wrangler d1 create` only after approval.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pankaj-ent-dev",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "version_metadata": { "binding": "WORKER_VERSION" },
+  "durable_objects": { "bindings": [{ "name": "RENDERER", "class_name": "SiteRenderer" }] },
+  "migrations": [{ "tag": "site-renderer-v1", "new_sqlite_classes": ["SiteRenderer"] }],
   "observability": { "enabled": true },
   "vars": { "APP_ENV": "development", "SITE_URL": "http://localhost:3000" },
   "d1_databases": [
@@ -22,6 +25,8 @@
     // The D1 database keeps its original name, "pankaj-ent-staging".
     "staging": {
       "name": "pankaj-ent",
+      "version_metadata": { "binding": "WORKER_VERSION" },
+      "durable_objects": { "bindings": [{ "name": "RENDERER", "class_name": "SiteRenderer" }] },
       "vars": { "APP_ENV": "staging", "SITE_URL": "https://pankaj-ent.officepraibadvisors.workers.dev" },
       // Staging is currently a preview deployment: it needs only the D1 database. No R2 buckets are bound,
       // so admin image upload reports "not configured"; the photographs in public/media are unaffected.
@@ -31,6 +36,8 @@
     },
     "production": {
       "name": "pankaj-ent-production",
+      "version_metadata": { "binding": "WORKER_VERSION" },
+      "durable_objects": { "bindings": [{ "name": "RENDERER", "class_name": "SiteRenderer" }] },
       // SITE_URL must be the address visitors actually use (canonical links, sitemap, emails).
       // Before the first deploy to a workers.dev address, set it to that address.
       // At cut-over, after the hospital approves, attach the domain by adding:

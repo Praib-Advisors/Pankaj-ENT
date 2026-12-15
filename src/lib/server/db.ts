@@ -1,5 +1,6 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { cache } from "react";
 
 /** Minimal subset of the Cloudflare D1 API used by the application (also implemented by the test adapter). */
 export interface Stmt {
@@ -13,10 +14,10 @@ export interface Db {
   batch(statements: Stmt[]): Promise<Array<{ results?: unknown[]; meta: { changes: number } }>>;
 }
 
-export async function getEnv(): Promise<CloudflareEnv> {
+export const getEnv = cache(async (): Promise<CloudflareEnv> => {
   const ctx = await getCloudflareContext({ async: true });
   return ctx.env as CloudflareEnv;
-}
+});
 
 export async function getDb(): Promise<Db> {
   const env = await getEnv();

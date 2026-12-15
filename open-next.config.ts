@@ -1,5 +1,6 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-// No incremental cache is configured: public pages are rendered per request from D1
-// so CMS changes appear immediately. Add an R2 incremental cache here if ISR is adopted.
-export default defineCloudflareConfig({});
+// Use the bundled prerenders for routes such as /offline/. The Worker caches
+// anonymous CMS-backed HTML separately, keyed by the current CMS revision.
+export default defineCloudflareConfig({ incrementalCache: staticAssetsIncrementalCache });

@@ -1,4 +1,5 @@
 import type { Db } from "./db";
+import { cache } from "react";
 import { safeJsonParse } from "../utils";
 import type { BodySection } from "@/content/treatments";
 
@@ -23,16 +24,17 @@ export const getBanners = (db: Db) => {
   const now = new Date().toISOString();
   return all<BannerRow>(db, "SELECT * FROM homepage_banners WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY sort_order", now, now);
 };
-export const getSpecialities = (db: Db) => all<SpecialityRow>(db, "SELECT * FROM specialities WHERE status = 'published' ORDER BY sort_order");
+export const getSpecialities = cache((db: Db) => all<SpecialityRow>(db, "SELECT * FROM specialities WHERE status = 'published' ORDER BY sort_order"));
 /** Lists never need the page body (it is large and is read for every page via the layout), so it is left out. */
 export type TreatmentListRow = Omit<TreatmentRow, "body_json">;
 const TREATMENT_LIST_COLUMNS = "id, slug, kind, speciality_id, title, title_hi, short_title, short_title_hi, summary, summary_hi, icon, hero_image, card_image, image_is_representative, video, seo_title, seo_description, clinical_reviewer, clinical_reviewed_at, updated_at";
-export const getPublishedTreatments = (db: Db) => all<TreatmentListRow>(db, `SELECT ${TREATMENT_LIST_COLUMNS} FROM treatments WHERE status = 'published' ORDER BY sort_order`);
-export async function getTreatmentBySlug(db: Db, slug: string) {
+export const getPublishedTreatments = cache((db: Db) => all<TreatmentListRow>(db, `SELECT ${TREATMENT_LIST_COLUMNS} FROM treatments WHERE status = 'published' ORDER BY sort_order`));
+export const getTreatmentBySlug = cache(async (db: Db, slug: string) => {
   const t = await db.prepare("SELECT * FROM treatments WHERE slug = ? AND status = 'published'").bind(slug).first<TreatmentRow>();
   return t ? { ...t, body: safeJsonParse<TreatmentBody>(t.body_json, { sections: [], facilities: [], related: [] }) } : null;
-}
-export const getDoctors = (db: Db) => all<DoctorRow>(db, "SELECT * FROM doctors WHERE status = 'active' ORDER BY sort_order");
+});
+type DoctorListRow = Omit<DoctorRow, "profile_json">;
+export const getDoctors = cache((db: Db) => all<DoctorListRow>(db, "SELECT id, slug, full_name, full_name_hi, designation, designation_hi, qualifications, registration_council, registration_number, languages, bio, bio_hi, photo, photo_alt, consultation_fee_paise, accepts_online_booking FROM doctors WHERE status = 'active' ORDER BY sort_order"));
 export async function getDoctorBySlug(db: Db, slug: string) {
   const d = await db.prepare("SELECT * FROM doctors WHERE slug = ? AND status = 'active'").bind(slug).first<DoctorRow>();
   if (!d) return null;
@@ -60,7 +62,8 @@ export async function getFaqDigest(db: Db, treatmentIds: string[], limit = 8): P
 export const getAllPublishedFaqs = (db: Db) => all<FaqRow>(db, "SELECT * FROM faqs WHERE status = 'published' ORDER BY category, sort_order");
 export const getInsurers = (db: Db) => all<InsurerRow>(db, "SELECT id, name, type, logo, cashless, notes FROM insurance_providers WHERE status = 'published' ORDER BY sort_order, name");
 export const getGallery = (db: Db) => all<MediaRow>(db, "SELECT id, url, alt, alt_hi, title, category, is_representative, video_url FROM media_assets WHERE in_gallery = 1 ORDER BY sort_order, created_at");
-export const getArticles = (db: Db) => all<ArticleRow>(db, "SELECT * FROM articles WHERE status = 'published' ORDER BY published_at DESC");
+type ArticleListRow = Omit<ArticleRow, "body_md" | "body_md_hi">;
+export const getArticles = (db: Db) => all<ArticleListRow>(db, "SELECT id, slug, title, title_hi, category, excerpt, excerpt_hi, cover_image, author, clinical_reviewer, reviewed_at, published_at, updated_at, seo_title, seo_description FROM articles WHERE status = 'published' ORDER BY published_at DESC");
 export const getArticleBySlug = (db: Db, slug: string) => db.prepare("SELECT * FROM articles WHERE slug = ? AND status = 'published'").bind(slug).first<ArticleRow>();
 export const getAnnouncements = (db: Db) => {
   const now = new Date().toISOString();
