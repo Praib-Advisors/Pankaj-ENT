@@ -109,7 +109,7 @@ export function Header(p: Props) {
   // `sticky` is the copy shown after scrolling. Both sit on navy, so the menu is always high-contrast.
   // The wide "Specialities" panel is positioned against the whole menu (not its own item) so it never leaves the screen.
   const renderNav = (sticky: boolean) => (
-    <nav ref={sticky ? stickyNavRef : navRef} aria-label="Main" className="relative">
+    <nav ref={sticky ? stickyNavRef : navRef} aria-label={p.lang === "hi" ? "मुख्य मेनू" : "Main"} className="relative">
       <ul className="flex items-stretch justify-center min-[1200px]:gap-1 min-[1440px]:gap-2">
         {p.nav.map((item, i) => {
           const hasMenu = Boolean(item.children?.length || item.groups?.length);
@@ -122,7 +122,7 @@ export function Header(p: Props) {
                   {item.short ?? item.label}
                 </Link>
                 {hasMenu && (
-                  <button type="button" aria-expanded={open === i} aria-label={`${item.label} submenu`} onClick={() => { if (open === i && pinned) { setOpen(null); setPinned(false); } else { setOpen(i); setPinned(true); } }} className="rounded py-2 pl-0.5 pr-1 text-white min-[1200px]:pr-2">
+                  <button type="button" aria-expanded={open === i} aria-label={p.lang === "hi" ? `${item.label} के और विकल्प` : `${item.label} submenu`} onClick={() => { if (open === i && pinned) { setOpen(null); setPinned(false); } else { setOpen(i); setPinned(true); } }} className="rounded py-2 pl-0.5 pr-1 text-white min-[1200px]:pr-2">
                     <ChevronDown className={cn("size-3.5 transition-transform", open === i && "rotate-180")} />
                   </button>
                 )}
@@ -162,7 +162,7 @@ export function Header(p: Props) {
   );
 
   const renderLogo = () => (
-    <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label="Pankaj ENT Hospital — home">
+    <Link href={p.homeHref} className="flex shrink-0 items-center rounded-[10px]" aria-label={p.lang === "hi" ? "पंकज ईएनटी अस्पताल — होम" : "Pankaj ENT Hospital — home"}>
       {/* Transparent logo. The Hindi logo is narrower, so it is drawn taller to look the same size. */}
       <Image src={`/media/brand/pankaj-ent-logo${p.lang === "hi" ? "-hindi" : ""}-sm.webp`} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} priority unoptimized className={cn("w-auto", p.lang === "hi" ? "h-[46px] min-[360px]:h-[54px] md:h-[62px]" : "h-8 min-[360px]:h-[42px] md:h-[50px]")} />
     </Link>
@@ -244,7 +244,7 @@ export function Header(p: Props) {
               <Image src={p.lang === "hi" ? "/media/brand/pankaj-ent-logo-hindi-sm.webp" : "/media/brand/pankaj-ent-logo-sm.webp"} alt={p.lang === "hi" ? "पंकज कान, नाक, गला अस्पताल" : "Pankaj ENT Hospital"} width={p.lang === "hi" ? 600 : 889} height={240} unoptimized className={p.lang === "hi" ? "h-[52px] w-auto" : "h-10 w-auto"} />
               <button type="button" onClick={closeDrawer} className="grid size-11 place-items-center rounded-full bg-page text-navy" aria-label={p.labels.close}><X className="size-6" /></button>
             </div>
-            <nav aria-label="Mobile" className="flex-1 px-2 py-2">
+            <nav aria-label={p.lang === "hi" ? "मोबाइल मेनू" : "Mobile"} className="flex-1 px-2 py-2">
               <ul>
                 {p.nav.map((item, i) => {
                   const links = [...(item.groups?.flatMap((g) => g.links) ?? []), ...(item.children ?? [])];
@@ -253,7 +253,7 @@ export function Header(p: Props) {
                       <div className="flex items-center">
                         <Link href={item.href} className="flex-1 px-3 py-3.5 text-[15px] font-semibold text-ink">{item.label}</Link>
                         {links.length > 0 && (
-                          <button type="button" className="grid size-11 place-items-center text-navy" aria-expanded={mobileOpen === i} aria-label={`${item.label} submenu`} onClick={() => setMobileOpen(mobileOpen === i ? null : i)}>
+                          <button type="button" className="grid size-11 place-items-center text-navy" aria-expanded={mobileOpen === i} aria-label={p.lang === "hi" ? `${item.label} के और विकल्प` : `${item.label} submenu`} onClick={() => setMobileOpen(mobileOpen === i ? null : i)}>
                             <ChevronDown className={cn("size-5 transition-transform", mobileOpen === i && "rotate-180")} />
                           </button>
                         )}

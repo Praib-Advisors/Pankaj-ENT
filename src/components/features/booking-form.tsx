@@ -71,7 +71,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
 
   const department = options.departments.find((d) => `dept:${d.id}` === speciality || d.services.some((s) => `trt:${s.id}` === speciality));
   const service = department?.services.find((s) => `trt:${s.id}` === speciality);
-  const specialityLabel = service?.name ?? department?.name ?? L("General ENT Consultation", "सामान्य ईएनटी परामर्श");
+  const specialityLabel = service?.name ?? department?.name ?? L("General ENT Consultation", "सामान्य ईएनटी कंसल्टेशन");
   const doctorLabel = options.doctors.find((d) => d.id === doctorId)?.name ?? L("Any available doctor", "कोई भी उपलब्ध डॉक्टर");
   const preference = availability?.mode !== "slot";
   const choices = availability
@@ -87,10 +87,10 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
     if (!time) e.window = L("Choose a preferred time", "पसंदीदा समय चुनें");
     const name = form.name.trim();
     if (name.length < 2) e.name = L("Enter the patient's full name", "मरीज़ का पूरा नाम लिखें");
-    else if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) e.name = L("Use letters only (no digits or symbols)", "नाम में केवल अक्षर लिखें");
-    if (!/^\d{1,3}$/.test(form.age.trim()) || Number(form.age) > 120) e.age = L("Enter age in years", "आयु वर्षों में लिखें");
-    if (!/^[6-9]\d{9}$/.test(digits(form.phone))) e.phone = L("Enter a valid 10-digit mobile number", "मान्य 10 अंकों का मोबाइल नंबर लिखें");
-    if (!form.consent) e.consent = L("Please give consent so we can contact you", "संपर्क के लिए सहमति आवश्यक है");
+    else if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) e.name = L("Use letters only (no digits or symbols)", "नाम में सिर्फ़ अक्षर लिखें");
+    if (!/^\d{1,3}$/.test(form.age.trim()) || Number(form.age) > 120) e.age = L("Enter age in years", "उम्र सालों में लिखें");
+    if (!/^[6-9]\d{9}$/.test(digits(form.phone))) e.phone = L("Enter a valid 10-digit mobile number", "सही 10 अंकों का मोबाइल नंबर लिखें");
+    if (!form.consent) e.consent = L("Please give consent so we can contact you", "संपर्क के लिए सहमति ज़रूरी है");
     setErrors(e);
     if (Object.keys(e).length) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus());
     return Object.keys(e).length === 0;
@@ -111,16 +111,16 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
     busy.current = false; setSubmitting(false);
     if (r.ok) { setSaved(r.data); requestAnimationFrame(() => doneRef.current?.focus()); return; }
     captcha.reset();
-    if (r.status === 0) { setApiError(L("Network problem. Please try again; your request will not be duplicated.", "नेटवर्क समस्या। दोबारा प्रयास करें; अनुरोध दो बार नहीं बनेगा।")); return; }
+    if (r.status === 0) { setApiError(L("Network problem. Please try again; your request will not be duplicated.", "नेटवर्क समस्या। दोबारा कोशिश करें; रिक्वेस्ट दो बार नहीं जाएगी।")); return; }
     if (r.error.issues) setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message])));
     const known: Record<string, string> = {
-      duplicate_booking: L("This mobile number already has an active request with this doctor on that date. Check its status or call us.", "इस मोबाइल नंबर से इसी डॉक्टर और तारीख का अनुरोध पहले से दर्ज है। स्थिति देखें या कॉल करें।"),
+      duplicate_booking: L("This mobile number already has an active request with this doctor on that date. Check its status or call us.", "इस मोबाइल नंबर से इसी डॉक्टर और तारीख की रिक्वेस्ट पहले से दर्ज है। स्थिति देखें या कॉल करें।"),
       slot_full: L("That time is now full. Please choose another.", "यह समय अब भर गया है। दूसरा समय चुनें।"),
       slot_unavailable: L("That time is not open on this date. Please choose another.", "इस तारीख पर यह समय उपलब्ध नहीं है। दूसरा चुनें।"),
-      too_many_requests_for_number: L("Too many requests for this mobile number today. Please call the hospital.", "इस नंबर से आज बहुत अधिक अनुरोध हो चुके हैं। कृपया अस्पताल को कॉल करें।"),
-      rate_limited: L("Too many requests. Please wait a few minutes or call the hospital.", "बहुत अधिक अनुरोध। कुछ मिनट बाद प्रयास करें या कॉल करें।"),
+      too_many_requests_for_number: L("Too many requests for this mobile number today. Please call the hospital.", "इस नंबर से आज बहुत ज़्यादा रिक्वेस्ट हो चुकी हैं। कृपया अस्पताल को कॉल करें।"),
+      rate_limited: L("Too many requests. Please wait a few minutes or call the hospital.", "बहुत ज़्यादा रिक्वेस्ट। कुछ मिनट बाद कोशिश करें या कॉल करें।"),
     };
-    setApiError(known[r.error.code] ?? r.error.message ?? L("We could not save your request. Please call the hospital.", "अनुरोध सहेजा नहीं जा सका। कृपया अस्पताल को कॉल करें।"));
+    setApiError(known[r.error.code] ?? r.error.message ?? L("We could not save your request. Please call the hospital.", "रिक्वेस्ट सेव नहीं हो सकी। कृपया अस्पताल को कॉल करें।"));
     if (r.error.code === "slot_full" || r.error.code === "slot_unavailable") setReload((n) => n + 1);
   }
 
@@ -141,18 +141,18 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
     const requested = timeText({ request_mode: saved.requestMode, session: saved.session, start_time: saved.startTime }, lang);
     const message = whatsappRequestText({ reference: saved.reference, name: form.name.trim(), doctor: doctorLabel, date: formatDate(saved.date, lang), time: requested }, lang);
     const rows: [string, string][] = [
-      [L("Speciality", "विभाग / सेवा"), specialityLabel],
+      [L("Speciality", "डिपार्टमेंट / सेवा"), specialityLabel],
       [L("Preferred doctor", "पसंदीदा डॉक्टर"), doctorLabel],
-      [L("Requested date", "अनुरोधित तारीख"), formatDate(saved.date, lang)],
-      [L("Requested time", "अनुरोधित समय"), requested],
-      [L("Current status", "वर्तमान स्थिति"), L("Pending: awaiting hospital confirmation", "लंबित: अस्पताल की पुष्टि बाकी")],
+      [L("Requested date", "चुनी हुई तारीख"), formatDate(saved.date, lang)],
+      [L("Requested time", "चुना हुआ समय"), requested],
+      [L("Current status", "मौजूदा स्थिति"), L("Pending: awaiting hospital confirmation", "बाकी: अस्पताल से कन्फ़र्म होना")],
     ];
     return (
       <div className="card min-w-0 p-5 md:p-8" data-testid="booking-confirmation">
         <div className="text-center" role="status">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-teal/15 text-teal-strong"><Check className="size-8" aria-hidden /></span>
-          <h2 ref={doneRef} tabIndex={-1} className="mt-4 text-[24px] font-semibold text-navy outline-none md:text-[26px]">{L("Appointment request received", "अपॉइंटमेंट अनुरोध प्राप्त हुआ")}</h2>
-          <p className="mx-auto mt-2 max-w-lg text-[15px]">{L("Your appointment is not confirmed yet. The hospital will contact you to confirm it.", "आपका अपॉइंटमेंट अभी पुष्ट नहीं है। पुष्टि के लिए अस्पताल आपसे संपर्क करेगा।")}</p>
+          <h2 ref={doneRef} tabIndex={-1} className="mt-4 text-[24px] font-semibold text-navy outline-none md:text-[26px]">{L("Appointment request received", "अपॉइंटमेंट रिक्वेस्ट मिल गई")}</h2>
+          <p className="mx-auto mt-2 max-w-lg text-[15px]">{L("Your appointment is not confirmed yet. The hospital will contact you to confirm it.", "आपका अपॉइंटमेंट अभी पक्का नहीं है। कन्फ़र्म करने के लिए अस्पताल आपसे संपर्क करेगा।")}</p>
         </div>
         <div className="mt-6 rounded-[12px] border-2 border-dashed border-teal bg-page p-4 text-center">
           <p className="text-[13px] font-medium uppercase tracking-wide text-teal-strong">{L("Reference number", "रेफरेंस नंबर")}</p>
@@ -163,15 +163,15 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         </dl>
         <section className="mt-6 rounded-[12px] bg-page p-4" aria-labelledby="wa-h">
           <h3 id="wa-h" className="text-[16px] font-semibold text-ink">{L("Send it on WhatsApp (optional)", "व्हाट्सऐप पर भेजें (वैकल्पिक)")}</h3>
-          <p className="mt-1 text-[14px] leading-6">{L("Your request is already saved. WhatsApp opens with this message; review it and press send yourself.", "आपका अनुरोध सहेजा जा चुका है। व्हाट्सऐप इस संदेश के साथ खुलेगा; जाँचकर स्वयं भेजें।")}</p>
-          <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-medium text-navy">{L("See the message", "संदेश देखें")}</summary>
+          <p className="mt-1 text-[14px] leading-6">{L("Your request is already saved. WhatsApp opens with this message; review it and press send yourself.", "आपकी रिक्वेस्ट सेव हो गई है। व्हाट्सऐप इस मैसेज के साथ खुलेगा; जाँचकर स्वयं भेजें।")}</p>
+          <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-medium text-navy">{L("See the message", "मैसेज देखें")}</summary>
             <pre className="whitespace-pre-wrap break-words rounded-[10px] border border-lavender-2 bg-white p-3 font-sans text-[13.5px] leading-6 text-ink" data-testid="wa-preview">{message}</pre>
           </details>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <a href={whatsappUrl(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={waButton} data-testid="wa-continue"><WhatsAppIcon className="size-5" />{L("Continue on WhatsApp", "व्हाट्सऐप पर जारी रखें")}</a>
-            <button type="button" className="btn-pill outline w-full justify-center" onClick={() => { navigator.clipboard?.writeText(message).then(() => setCopied(true), () => setCopied(false)); }}><Copy className="size-4" aria-hidden />{copied ? L("Copied", "कॉपी हो गया") : L("Copy message", "संदेश कॉपी करें")}</button>
+            <button type="button" className="btn-pill outline w-full justify-center" onClick={() => { navigator.clipboard?.writeText(message).then(() => setCopied(true), () => setCopied(false)); }}><Copy className="size-4" aria-hidden />{copied ? L("Copied", "कॉपी हो गया") : L("Copy message", "मैसेज कॉपी करें")}</button>
           </div>
-          <p className="mt-3 text-[13px] text-body">{L(`If WhatsApp does not open, send the copied message to ${phoneDisplay} or call us.`, `व्हाट्सऐप न खुले तो कॉपी किया संदेश ${phoneDisplay} पर भेजें या कॉल करें।`)}</p>
+          <p className="mt-3 text-[13px] text-body">{L(`If WhatsApp does not open, send the copied message to ${phoneDisplay} or call us.`, `व्हाट्सऐप न खुले तो कॉपी किया मैसेज ${phoneDisplay} पर भेजें या कॉल करें।`)}</p>
         </section>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <Link href={`${hi ? "/hi" : ""}/appointment-status/?ref=${saved.reference}`} className="btn-pill primary w-full justify-center">{L("Check status", "स्थिति देखें")}</Link>
@@ -197,8 +197,8 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         </div>
         <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
           <div>
-            <label htmlFor="bk-age" className="label">{L("Age", "आयु")} *</label>
-            <input id="bk-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "वर्ष")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
+            <label htmlFor="bk-age" className="label">{L("Age", "उम्र")} *</label>
+            <input id="bk-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "साल")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
             {err("age")}
           </div>
           <div className="min-w-0">
@@ -208,9 +208,9 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
           </div>
         </div>
           <div className="min-w-0">
-            <label htmlFor="bk-speciality" className="label">{L("Speciality", "विभाग / सेवा")}</label>
+            <label htmlFor="bk-speciality" className="label">{L("Speciality", "डिपार्टमेंट / सेवा")}</label>
             <select id="bk-speciality" className="field" value={speciality} onChange={(e) => setSpeciality(e.target.value)}>
-              <option value="general">{L("General ENT Consultation", "सामान्य ईएनटी परामर्श")}</option>
+              <option value="general">{L("General ENT Consultation", "सामान्य ईएनटी कंसल्टेशन")}</option>
               {options.departments.map((d) => (
                 <optgroup key={d.id} label={d.name}>
                   <option value={`dept:${d.id}`}>{d.name} {L("(any service)", "(कोई भी सेवा)")}</option>
@@ -232,7 +232,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
           <div aria-live="polite">
             {!date && <p className="text-[14px] text-body">{L("Choose a date first.", "पहले तारीख चुनें।")}</p>}
             {loadingTimes && <p className="flex items-center gap-2 text-[14.5px]"><Loader2 className="size-4 animate-spin" aria-hidden />{L("Loading times…", "समय लोड हो रहा है…")}</p>}
-            {timesError && <p role="alert" className="text-[14.5px] text-alert">{L("Could not load times.", "समय लोड नहीं हो सका।")} <button type="button" className="underline" onClick={() => setReload((n) => n + 1)}>{L("Retry", "फिर प्रयास करें")}</button></p>}
+            {timesError && <p role="alert" className="text-[14.5px] text-alert">{L("Could not load times.", "समय लोड नहीं हो सका।")} <button type="button" className="underline" onClick={() => setReload((n) => n + 1)}>{L("Retry", "दोबारा कोशिश करें")}</button></p>}
             {noneOpen && <p className="rounded-[8px] bg-page p-3 text-[14.5px]">{L("Nothing is open on this date. Please choose another date or call the hospital.", "इस तारीख पर समय उपलब्ध नहीं है। दूसरी तारीख चुनें या कॉल करें।")}</p>}
           </div>
           {choices.length > 0 && !noneOpen && (
@@ -245,11 +245,11 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
               ))}
             </div>
           )}
-          {availability?.mode === "preference" && !noneOpen && <p className="mt-2 text-[13px] text-body">{L("The hospital will confirm the exact time.", "सटीक समय अस्पताल बताएगा।")}</p>}
+          {availability?.mode === "preference" && !noneOpen && <p className="mt-2 text-[13px] text-body">{L("The hospital will confirm the exact time.", "सही समय अस्पताल बताएगा।")}</p>}
           {err("window")}
         </fieldset>
         <details className="rounded-[12px] border border-lavender px-4 py-1" open={preselect.doctorId !== "any"}>
-          <summary className="flex min-h-11 cursor-pointer items-center text-[14.5px] font-medium text-navy">{L("Doctor, visit type, message (optional)", "डॉक्टर, विज़िट का प्रकार, संदेश (वैकल्पिक)")}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14.5px] font-medium text-navy">{L("Doctor, visit type, message (optional)", "डॉक्टर, विज़िट का प्रकार, मैसेज (वैकल्पिक)")}</summary>
           <div className="space-y-4 pb-3 pt-2">
           <div className="min-w-0">
             <label htmlFor="bk-doctor" className="label">{L("Preferred doctor", "पसंदीदा डॉक्टर")}</label>
@@ -270,7 +270,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
           </div>
         </fieldset>
         <div>
-          <label htmlFor="bk-message" className="label">{L("Message (optional)", "संदेश (वैकल्पिक)")}</label>
+          <label htmlFor="bk-message" className="label">{L("Message (optional)", "मैसेज (वैकल्पिक)")}</label>
           <textarea id="bk-message" className="field !min-h-[90px]" maxLength={500} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} {...aria("message")} />
           <p className="mt-1 text-[13px] text-body">{L("Please do not include medical reports.", "मेडिकल रिपोर्ट न लिखें।")}</p>
           {err("message")}
@@ -281,13 +281,13 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
         <div>
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-6">
             <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#192273]" {...aria("consent")} />
-            <span>{L("The hospital may contact me by phone or WhatsApp about this request.", "इस अनुरोध के लिए अस्पताल मुझसे फ़ोन या व्हाट्सऐप पर संपर्क कर सकता है।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "गोपनीयता सूचना")}</Link></span>
+            <span>{L("The hospital may contact me by phone or WhatsApp about this request.", "इस रिक्वेस्ट के लिए अस्पताल मुझसे फ़ोन या व्हाट्सऐप पर संपर्क कर सकता है।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "प्राइवेसी सूचना")}</Link></span>
           </label>
           {err("consent")}
         </div>
         {captcha.widget}
         <button type="submit" disabled={submitting || !captcha.ready || !today} aria-busy={submitting} className="btn-pill primary !h-[52px] w-full justify-center !text-[16px]">
-          {submitting ? <><Loader2 className="size-5 animate-spin" aria-hidden />{L("Saving…", "सहेजा जा रहा है…")}</> : <><CalendarCheck className="size-5" aria-hidden />{L("Request Appointment", "अपॉइंटमेंट का अनुरोध भेजें")}</>}
+          {submitting ? <><Loader2 className="size-5 animate-spin" aria-hidden />{L("Saving…", "सहेजा जा रहा है…")}</> : <><CalendarCheck className="size-5" aria-hidden />{L("Request Appointment", "अपॉइंटमेंट की रिक्वेस्ट भेजें")}</>}
         </button>
       </form>
       <div className="mt-5 border-t border-lavender pt-5">

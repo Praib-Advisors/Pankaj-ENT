@@ -14,7 +14,7 @@ export default async function Appointments({ params, searchParams }: { params: P
   const { account, items, L, h } = await portalPage(lang, "/portal/appointments/");
   const list = await items();
   const shown = view === "all" ? list : list.filter((i) => i.group === view);
-  const tabs: [string, string][] = [["all", L("All", "सभी")], ["upcoming", L("Upcoming", "आने वाली")], ["completed", L("Completed", "पूर्ण")], ["cancelled", L("Cancelled", "रद्द")]];
+  const tabs: [string, string][] = [["all", L("All", "सभी")], ["upcoming", L("Upcoming", "आने वाली")], ["completed", L("Completed", "पूरा हो गया")], ["cancelled", L("Cancelled", "रद्द")]];
   return (
     <PortalShell lang={lang} active="appointments" name={account.full_name}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -27,7 +27,7 @@ export default async function Appointments({ params, searchParams }: { params: P
       <div className="mt-4 space-y-4">
         {shown.length === 0 ? <p className="card p-6 text-[15px]">{L("No appointments here.", "यहाँ कोई अपॉइंटमेंट नहीं है।")}</p> : shown.map((i) => <AppointmentCard key={i.a.id} item={i} lang={lang} />)}
       </div>
-      <p className="mt-4 text-[13.5px] text-body">{L("A booking made at the reception or by phone appears here after the hospital verifies your mobile number or links it to your account.", "रिसेप्शन या फ़ोन से की गई बुकिंग तब दिखेगी जब अस्पताल आपका मोबाइल नंबर सत्यापित करे या उसे आपके अकाउंट से जोड़े।")}</p>
+      <p className="mt-4 text-[13.5px] text-body">{L("A booking made at the reception or by phone appears here after the hospital verifies your mobile number or links it to your account.", "रिसेप्शन या फ़ोन से हुई बुकिंग तब दिखेगी जब अस्पताल आपका मोबाइल नंबर वेरिफ़ाई करे या उसे आपके अकाउंट से जोड़े।")}</p>
     </PortalShell>
   );
 }

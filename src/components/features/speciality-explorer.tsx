@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 export interface ExplorerSpeciality { id: string; name: string; summary: string; image: string | null; icon: string; href: string; services: { title: string; summary: string; href: string; icon: string; kind: string }[] }
 
 /** Department explorer: tabbed categories (left, with photo) + service rows (right) — adapted from IMCH's department and "advanced care" layouts. */
-export function SpecialityExplorer({ items, labels }: { items: ExplorerSpeciality[]; labels: { viewAll: string; kinds: Record<string, string>; services: string } }) {
+export function SpecialityExplorer({ items, labels }: { items: ExplorerSpeciality[]; labels: { viewAll: string; kinds: Record<string, string>; services: string; departments: string } }) {
   const [active, setActive] = useState(0);
   const cur = items[active]!;
   return (
     <div className="mt-12 grid gap-6 lg:grid-cols-[380px_1fr]">
-      <div className="scrollbar-none -mx-1 flex min-w-0 gap-3 overflow-x-auto px-1 py-2 max-lg:-my-2 max-lg:snap-x lg:sticky lg:top-[90px] lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0 lg:py-0" role="tablist" aria-label="Departments" aria-orientation="vertical"
+      <div className="scrollbar-none -mx-1 flex min-w-0 gap-3 overflow-x-auto px-1 py-2 max-lg:-my-2 max-lg:snap-x lg:sticky lg:top-[90px] lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0 lg:py-0" role="tablist" aria-label={labels.departments} aria-orientation="vertical"
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); setActive((active + 1) % items.length); }
           if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); setActive((active - 1 + items.length) % items.length); }

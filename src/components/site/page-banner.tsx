@@ -64,7 +64,7 @@ export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "", imag
         )}
         <div className={cn("relative grid items-center gap-8 px-5 md:px-9", compact ? "py-6 md:py-8" : "py-7 md:py-10", image && (compact ? "lg:min-h-[330px]" : "lg:min-h-[440px]"), hasSide && "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12")}>
           <div className={cn("min-w-0", image && "lg:max-w-[50%]")}>
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={/[\u0900-\u097F]/.test(crumbs?.[0]?.label ?? "") ? "पेज का रास्ता" : "Breadcrumb"}>
               <ol className="flex flex-wrap items-center gap-1 text-[13px] font-medium text-body">
                 {crumbs.map((c, i) => (
                   <li key={i} className="flex items-center gap-1">

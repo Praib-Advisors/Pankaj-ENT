@@ -33,7 +33,7 @@ export function SlotPicker({ lang, doctorId, date, value, onChange, onData, relo
   }, [doctorId, date, reloadKey, retry]);
 
   if (state === "loading") return <p className="flex items-center gap-2 py-3 text-[14.5px]"><Loader2 className="size-4 animate-spin" aria-hidden />{L("Loading available times…", "उपलब्ध समय लोड हो रहे हैं…")}</p>;
-  if (state === "error" || !data) return <p role="alert" className="py-3 text-[14.5px] text-alert">{L("Could not load times.", "समय लोड नहीं हो सके।")} <button type="button" className="underline" onClick={() => setRetry((n) => n + 1)}>{L("Retry", "फिर प्रयास करें")}</button></p>;
+  if (state === "error" || !data) return <p role="alert" className="py-3 text-[14.5px] text-alert">{L("Could not load times.", "समय लोड नहीं हो सके।")} <button type="button" className="underline" onClick={() => setRetry((n) => n + 1)}>{L("Retry", "दोबारा कोशिश करें")}</button></p>;
 
   if (data.mode === "preference") {
     const open = (data.windows ?? []).filter((w) => w.available);
@@ -48,7 +48,7 @@ export function SlotPicker({ lang, doctorId, date, value, onChange, onData, relo
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[13px] text-body">{L("Online slots are not set up for this doctor yet. Choose a preferred time; the hospital will confirm the exact time.", "इस डॉक्टर के ऑनलाइन स्लॉट अभी तय नहीं हैं। पसंदीदा समय चुनें; सटीक समय अस्पताल बताएगा।")}</p>
+        <p className="mt-2 text-[13px] text-body">{L("Online slots are not set up for this doctor yet. Choose a preferred time; the hospital will confirm the exact time.", "इस डॉक्टर के ऑनलाइन स्लॉट अभी तय नहीं हैं। पसंदीदा समय चुनें; सही समय अस्पताल बताएगा।")}</p>
       </div>
     );
   }

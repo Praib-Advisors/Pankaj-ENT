@@ -2,11 +2,12 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { TREATMENTS } from "../../src/content/treatments";
-import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES, EMERGENCY, OPEN_24X7, UNCONFIRMED_SERVICES } from "../../src/content/site";
+import { SETTINGS, FEATURE_FLAGS, DOCTORS, GENERAL_FAQS, BANNERS, ARTICLES, HOSPITAL, FACILITIES, EQUIPMENT, EMERGENCY, OPEN_24X7, UNCONFIRMED_SERVICES } from "../../src/content/site";
+import { hiMessage } from "../../src/i18n/errors-hi";
 import { LEGAL } from "../../src/content/legal";
 import { DENTAL_SERVICES, DENTAL_FACILITIES, DENTAL_SPECIALIST, DENTAL_FAQS } from "../../src/content/dental";
 import { createTestDb } from "../helpers/sqlite-db";
-import { siteKnowledge } from "../../src/lib/server/assistant";
+import { siteKnowledge, answer } from "../../src/lib/server/assistant";
 import { loadSettings } from "../../src/lib/server/settings";
 import { MANUAL_GOOGLE_REVIEWS, type ManualGoogleReview } from "../../src/content/google-reviews-manual";
 import { manualGoogleReviews, manualReviewSummary } from "../../src/content/google-reviews";
@@ -224,5 +225,33 @@ describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
     expect(JSON.stringify(TREATMENTS)).not.toMatch(/thyroidectomy/i);
     expect(JSON.stringify(n.sections)).not.toMatch(/radiotherap|chemotherap|radiation/i);
     expect(JSON.stringify(n.faqs)).toMatch(/not listed among this hospital's services/);
+  });
+});
+
+describe("Hindi site (migration 0022)", () => {
+  const db = createTestDb();
+  const all = (sql: string) => db.raw.prepare(sql).all().map((x) => ({ ...x })) as Array<Record<string, string>>;
+  const devanagari = /[ऀ-ॿ]/;
+  it("every service page has complete Hindi in src and in the database", () => {
+    for (const t of TREATMENTS) {
+      expect(t.sectionsHi?.length, t.slug).toBe(t.sections.length);
+      const r = all(`SELECT title_hi t, summary_hi s, body_json b FROM treatments WHERE slug = '${t.slug}'`)[0]!;
+      expect(JSON.parse(r.b!).sectionsHi, t.slug).toEqual(t.sectionsHi); expect([r.t, r.s], t.slug).toEqual([t.titleHi, t.summaryHi]);
+    }
+    for (const f of all("SELECT id, question_hi q, answer_hi a FROM faqs WHERE status = 'published'")) { expect(f.q, f.id).toMatch(devanagari); expect(f.a, f.id).toMatch(devanagari); }
+  });
+  it("equipment, guides and legal pages have Hindi", () => {
+    expect(all("SELECT name_hi n, description_hi d, used_for_hi u FROM equipment ORDER BY sort_order")).toEqual(EQUIPMENT.map((e) => ({ n: e.nameHi, d: e.descriptionHi, u: e.usedForHi })));
+    for (const a of all("SELECT slug, title_hi t, excerpt_hi e, body_md_hi b FROM articles WHERE status = 'published'")) for (const v of [a.t, a.e, a.b]) expect(v, a.slug).toMatch(devanagari);
+    for (const d of LEGAL) { expect(d.sectionsHi.length, d.titleHi).toBe(d.sections.length); expect(JSON.stringify(d.sectionsHi)).toMatch(devanagari); }
+  });
+  it("the assistant still recognises the Hindi suggestions and the word for department", async () => {
+    const settings = await loadSettings(db);
+    expect((await answer(db, settings, "सुनने की जाँच (ऑडियोमेट्री)", "hi", {})).answer).toMatch(/^ऑडियोमेट्री/);
+    expect((await answer(db, settings, "डिपार्टमेंट", "hi", {})).answer).toContain("कान, सुनना और बैलेंस");
+  });
+  it("API error messages are shown in Hindi", () => {
+    for (const m of ["Enter a valid 10-digit Indian mobile number", "That time is fully booked", "Something unexpected"]) expect(hiMessage(m), m).toMatch(devanagari);
+    expect(hiMessage("पहले से हिन्दी")).toBe("पहले से हिन्दी");
   });
 });

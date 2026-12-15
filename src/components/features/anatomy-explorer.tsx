@@ -18,9 +18,9 @@ export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; service
   const cur: Region = REGIONS.find((r) => r.id === active) ?? regions[0]!;
   const idx = Math.max(0, regions.findIndex((r) => r.id === cur.id));
   const organs: { id: Organ; label: string; sub: string; icon: string; first: string }[] = [
-    { id: "ear", label: hi ? "कान" : "Ear", sub: hi ? "सुनना एवं संतुलन" : "Hearing & balance", icon: "ear", first: "middle-ear" },
-    { id: "nose", label: hi ? "नाक" : "Nose", sub: hi ? "साँस एवं साइनस" : "Breathing & sinuses", icon: "wind", first: "septum" },
-    { id: "throat", label: hi ? "गला" : "Throat", sub: hi ? "आवाज़, निगलना एवं गर्दन" : "Voice, swallowing & neck", icon: "mic-vocal", first: "larynx" },
+    { id: "ear", label: hi ? "कान" : "Ear", sub: hi ? "सुनना और बैलेंस" : "Hearing & balance", icon: "ear", first: "middle-ear" },
+    { id: "nose", label: hi ? "नाक" : "Nose", sub: hi ? "साँस और साइनस" : "Breathing & sinuses", icon: "wind", first: "septum" },
+    { id: "throat", label: hi ? "गला" : "Throat", sub: hi ? "आवाज़, निगलना और गर्दन" : "Voice, swallowing & neck", icon: "mic-vocal", first: "larynx" },
   ];
   const go = (d: number) => setActive(regions[(idx + d + regions.length) % regions.length]!.id);
   const organLabel = organs.find((o) => o.id === organ)!.label;
@@ -72,7 +72,7 @@ export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; service
           <div className="p-6">
             <p className="text-[15.5px] leading-7">{hi ? cur.textHi : cur.text}</p>
             <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित स्थितियाँ" : "Related conditions"}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">{cur.conditions.map((c) => <li key={c} className="rounded-full bg-lavender px-3 py-1 text-[13.5px] font-medium text-navy">{c}</li>)}</ul>
+            <ul className="mt-2 flex flex-wrap gap-2">{(hi ? cur.conditionsHi : cur.conditions).map((c) => <li key={c} className="rounded-full bg-lavender px-3 py-1 text-[13.5px] font-medium text-navy">{c}</li>)}</ul>
             {cur.services.some((x) => services[x]) && <>
               <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "उपलब्ध सेवाएँ" : "Available services"}</p>
               <ul className="mt-2 space-y-2">
@@ -82,7 +82,7 @@ export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; service
               </ul>
             </>}
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={hi ? "/hi/book-appointment/" : "/book-appointment/"} className="btn-pill primary">{hi ? "अपॉइंटमेंट का अनुरोध" : "Request appointment"}</Link>
+              <Link href={hi ? "/hi/book-appointment/" : "/book-appointment/"} className="btn-pill primary">{hi ? "अपॉइंटमेंट की रिक्वेस्ट" : "Request appointment"}</Link>
               {phone && <a href={`tel:${phone}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{hi ? "कॉल करें" : "Call"}</a>}
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-lavender pt-4">

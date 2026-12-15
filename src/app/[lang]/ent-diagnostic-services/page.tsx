@@ -18,34 +18,34 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
 
 // Tests listed on the hospital's services board (DSC_4316) and, for speech and free-field audiometry, on pankajent.com. Charges are not published until confirmed by the hospital.
 const TESTS = (L: (en: string, hi: string) => string) => [
-  { icon: Ear, title: L("Hearing & ear", "श्रवण एवं कान"), items: [
-    [L("Pure tone audiometry (PTA)", "प्योर टोन ऑडियोमेट्री (PTA)"), L("Finds the softest sounds you can hear at different pitches.", "अलग-अलग आवृत्तियों पर सबसे धीमी सुनाई देने वाली ध्वनि पता करता है।")],
-    [L("Impedance audiometry (tympanometry)", "इम्पीडेंस ऑडियोमेट्री (टिम्पेनोमेट्री)"), L("Checks eardrum movement, middle-ear pressure and fluid behind the eardrum.", "कान के पर्दे की गति, मध्य कान का दबाव और पर्दे के पीछे का द्रव जाँचता है।")],
-    [L("OAE (otoacoustic emissions)", "OAE (ओटोअकूस्टिक एमिशन)"), L("Records the inner ear's response to sound; a quick screen for newborns and children.", "ध्वनि पर आंतरिक कान की प्रतिक्रिया रिकॉर्ड करता है; नवजात व बच्चों हेतु त्वरित जाँच।")],
-    [L("BERA / ABR (brainstem evoked response audiometry)", "BERA / ABR (ब्रेनस्टेम रिस्पॉन्स ऑडियोमेट्री)"), L("Tests the hearing nerve pathway without needing a response; useful in infants.", "मरीज़ की प्रतिक्रिया के बिना श्रवण तंत्रिका मार्ग की जाँच; शिशुओं में उपयोगी।")],
-    [L("Hearing assessment & tinnitus matching", "श्रवण मूल्यांकन एवं टिनिटस मैचिंग"), L("Detailed hearing evaluation and assessment of ringing in the ears.", "विस्तृत श्रवण मूल्यांकन और कान में आवाज़ की जाँच।")],
-    [L("Ear endoscopy (otoendoscopy)", "कान की एंडोस्कोपी (ओटोएंडोस्कोपी)"), L("Magnified camera view of the ear canal and eardrum.", "कान की नली व पर्दे का कैमरे से बड़ा दृश्य।")],
+  { icon: Ear, title: L("Hearing & ear", "कान और सुनना"), items: [
+    [L("Pure tone audiometry (PTA)", "प्योर टोन ऑडियोमेट्री (PTA)"), L("Finds the softest sounds you can hear at different pitches.", "अलग-अलग सुर की सबसे धीमी आवाज़, जो आप सुन पाते हैं, वह पता करता है।")],
+    [L("Impedance audiometry (tympanometry)", "इम्पीडेंस ऑडियोमेट्री (टिम्पेनोमेट्री)"), L("Checks eardrum movement, middle-ear pressure and fluid behind the eardrum.", "पर्दा कितना हिलता है, पर्दे के पीछे दबाव और पानी, यह जाँचता है।")],
+    [L("OAE (otoacoustic emissions)", "OAE (ओटोअकूस्टिक एमिशन)"), L("Records the inner ear's response to sound; a quick screen for newborns and children.", "आवाज़ पर अंदरूनी कान का जवाब रिकॉर्ड करता है; नवजात और बच्चों की जल्दी होने वाली जाँच।")],
+    [L("BERA / ABR (brainstem evoked response audiometry)", "BERA / ABR (ब्रेनस्टेम रिस्पॉन्स ऑडियोमेट्री)"), L("Tests the hearing nerve pathway without needing a response; useful in infants.", "मरीज़ को कुछ करना नहीं पड़ता, और सुनने की नस की जाँच हो जाती है; छोटे बच्चों में काम आती है।")],
+    [L("Hearing assessment & tinnitus matching", "सुनने की जाँच और टिनिटस मैचिंग"), L("Detailed hearing evaluation and assessment of ringing in the ears.", "सुनने की पूरी जाँच और कान में आने वाली आवाज़ों की जाँच।")],
+    [L("Ear endoscopy (otoendoscopy)", "कान की एंडोस्कोपी (ओटोएंडोस्कोपी)"), L("Magnified camera view of the ear canal and eardrum.", "कैमरे से कान की नली और पर्दा बड़ा करके देखना।")],
     [L("Otoscopy", "ओटोस्कोपी"), L("First look at the ear canal and eardrum with a lighted instrument.", "रोशनी वाले उपकरण से कान की नली और पर्दे की शुरुआती जाँच।")],
     [L("Speech audiometry", "स्पीच ऑडियोमेट्री"), L("Checks how clearly you hear and understand words.", "शब्द कितने साफ़ सुनाई देते और समझ आते हैं, यह जाँचता है।")],
-    [L("Free-field audiometry", "फ्री-फ़ील्ड ऑडियोमेट्री"), L("Sounds are played through speakers; useful for young children and hearing-aid users.", "स्पीकर से ध्वनि सुनाई जाती है; छोटे बच्चों और हियरिंग एड उपयोगकर्ताओं हेतु उपयोगी।")],
-    [L("Newborn hearing screening", "नवजात श्रवण स्क्रीनिंग"), L("OAE, with BERA when needed, to find hearing loss early.", "सुनने की कमी जल्दी पहचानने हेतु OAE और आवश्यकता होने पर BERA।")],
-    [L("Ear CT (temporal bone)", "कान का सीटी स्कैन (टेम्पोरल बोन)"), L("CT imaging of the ear when the ENT specialist advises it, for example before ear surgery.", "ईएनटी विशेषज्ञ की सलाह पर कान की सीटी इमेजिंग, जैसे कान की सर्जरी से पहले।")],
-    [L("Hearing aid trial", "हियरिंग एड ट्रायल"), L("Try a hearing aid after your hearing test, before you decide.", "श्रवण जाँच के बाद, निर्णय से पहले हियरिंग एड आज़माएँ।")],
+    [L("Free-field audiometry", "फ्री-फ़ील्ड ऑडियोमेट्री"), L("Sounds are played through speakers; useful for young children and hearing-aid users.", "स्पीकर से आवाज़ सुनाई जाती है; छोटे बच्चों और हियरिंग एड पहनने वालों के काम आती है।")],
+    [L("Newborn hearing screening", "नवजात के सुनने की जाँच"), L("OAE, with BERA when needed, to find hearing loss early.", "सुनने की कमी जल्दी पहचानने के लिए OAE और ज़रूरत होने पर BERA।")],
+    [L("Ear CT (temporal bone)", "कान का सीटी स्कैन (टेम्पोरल बोन)"), L("CT imaging of the ear when the ENT specialist advises it, for example before ear surgery.", "ईएनटी डॉक्टर की सलाह पर कान का सीटी स्कैन, जैसे कान की सर्जरी से पहले।")],
+    [L("Hearing aid trial", "हियरिंग एड ट्रायल"), L("Try a hearing aid after your hearing test, before you decide.", "सुनने की जाँच के बाद, निर्णय से पहले हियरिंग एड आज़माएँ।")],
   ] },
-  { icon: Activity, title: L("Balance", "संतुलन"), items: [
-    [L("Hearing & balance assessment", "श्रवण एवं संतुलन मूल्यांकन"), L("Ear examination, hearing tests and positional tests for dizziness and unsteadiness.", "चक्कर और असंतुलन हेतु कान की परीक्षा, श्रवण जाँच और स्थिति-आधारित परीक्षण।")],
-    [L("VNG / ENG (videonystagmography)", "VNG / ENG (वीडियोनिस्टैग्मोग्राफी)"), L("Records eye movements to assess the balance system in vertigo.", "वर्टिगो में संतुलन तंत्र जाँचने हेतु आँखों की गति रिकॉर्ड करता है।")],
+  { icon: Activity, title: L("Balance", "बैलेंस"), items: [
+    [L("Hearing & balance assessment", "सुनने और बैलेंस की जाँच"), L("Ear examination, hearing tests and positional tests for dizziness and unsteadiness.", "चक्कर और लड़खड़ाने में कान की जाँच, सुनने का टेस्ट और सिर की स्थिति वाले टेस्ट।")],
+    [L("VNG / ENG (videonystagmography)", "VNG / ENG (वीडियोनिस्टैग्मोग्राफी)"), L("Records eye movements to assess the balance system in vertigo.", "चक्कर में बैलेंस जाँचने के लिए आँखों की हरकत रिकॉर्ड करता है।")],
   ] },
-  { icon: Wind, title: L("Nose, sinus & sleep", "नाक, साइनस एवं नींद"), items: [
-    [L("Nasal endoscopy", "नाक की एंडोस्कोपी"), L("Camera examination of the nose and sinus openings.", "नाक और साइनस के मार्गों की कैमरे से जाँच।")],
-    [L("Allergy assessment & test", "एलर्जी मूल्यांकन एवं टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "नाक की एलर्जी के कारक पहचानता है।")],
-    [L("Sleep study (sleep lab)", "स्लीप स्टडी (स्लीप लैब)"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे व स्लीप एपनिया हेतु नींद में साँस व ऑक्सीजन रिकॉर्ड करता है।")],
+  { icon: Wind, title: L("Nose, sinus & sleep", "नाक, साइनस और नींद"), items: [
+    [L("Nasal endoscopy", "नाक की एंडोस्कोपी"), L("Camera examination of the nose and sinus openings.", "कैमरे से नाक और साइनस के रास्तों की जाँच।")],
+    [L("Allergy assessment & test", "एलर्जी चेकअप और टेस्ट"), L("Identifies allergens that may cause nasal allergy.", "पता करता है कि नाक की एलर्जी किस चीज़ से है।")],
+    [L("Sleep study (sleep lab)", "स्लीप स्टडी (स्लीप लैब)"), L("Records breathing and oxygen during sleep for snoring and sleep apnea.", "खर्राटे और स्लीप एपनिया के लिए सोते समय साँस और ऑक्सीजन रिकॉर्ड करता है।")],
   ] },
-  { icon: MicVocal, title: L("Throat & voice", "गला एवं आवाज़"), items: [
-    [L("Laryngoscopy", "लैरिंगोस्कोपी"), L("Examination of the voice box and vocal cords.", "स्वरयंत्र और स्वर तंतुओं की जाँच।")],
-    [L("Flexible endoscopy", "फ्लेक्सिबल एंडोस्कोपी"), L("Thin flexible camera through the nose to view the throat.", "गले को देखने हेतु नाक से पतला लचीला कैमरा।")],
-    [L("Videostroboscopy", "वीडियोस्ट्रोबोस्कोपी"), L("Shows vocal cord vibration in slow motion.", "स्वर तंतुओं के कंपन को धीमी गति में दिखाता है।")],
-    [L("Pan endoscopy", "पैन एंडोस्कोपी"), L("Combined endoscopic examination of the upper airway.", "ऊपरी श्वास मार्ग की संयुक्त एंडोस्कोपिक जाँच।")],
+  { icon: MicVocal, title: L("Throat & voice", "गला और आवाज़"), items: [
+    [L("Laryngoscopy", "लैरिंगोस्कोपी"), L("Examination of the voice box and vocal cords.", "वॉइस बॉक्स और वोकल कॉर्ड की जाँच।")],
+    [L("Flexible endoscopy", "फ्लेक्सिबल एंडोस्कोपी"), L("Thin flexible camera through the nose to view the throat.", "गले को देखने के लिए नाक से पतला लचीला कैमरा।")],
+    [L("Videostroboscopy", "वीडियोस्ट्रोबोस्कोपी"), L("Shows vocal cord vibration in slow motion.", "वोकल कॉर्ड का हिलना धीमी गति में दिखाता है।")],
+    [L("Pan endoscopy", "पैन एंडोस्कोपी"), L("Combined endoscopic examination of the upper airway.", "साँस के ऊपरी रास्ते की एक साथ दूरबीन से जाँच।")],
   ] },
 ];
 
@@ -58,8 +58,8 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
   const faqs = await getFaqDigest(db, services.map((x) => x.id));
   return (
     <>
-      {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
-      <PageBanner {...pageBanner("diagnostics", lang, s.hospital)} title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "श्रवण, संतुलन, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही स्थान पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
+      {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs, lang)} />}
+      <PageBanner {...pageBanner("diagnostics", lang, s.hospital)} title={L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ")} subtitle={L("Hearing, balance, endoscopy, allergy and sleep tests under one roof.", "सुनने, बैलेंस, एंडोस्कोपी, एलर्जी और नींद की जाँच — एक ही जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.diagnostics, href: h("/facilities-diagnostics/") }, { label: L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ") }]} />
 
       <section className="container-x mt-12" aria-labelledby="tests-h">
         <SectionHeading id="tests-h" eyebrow={L("Tests available", "उपलब्ध जाँचें")} title={L("ENT Tests at the Hospital", "अस्पताल में ईएनटी जाँचें")} body={L("Your doctor advises which tests you need after examining you.", "जाँच के बाद डॉक्टर बताते हैं कि आपको कौन-सी जाँच चाहिए।")} />
@@ -91,18 +91,18 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
 
       {services.length > 0 && (
         <section className="container-x mt-16" aria-labelledby="svc-h">
-          <SectionHeading id="svc-h" align="left" eyebrow={L("Learn more", "और जानें")} title={L("Diagnostic Clinics & Services", "जाँच क्लिनिक एवं सेवाएँ")} />
+          <SectionHeading id="svc-h" align="left" eyebrow={L("Learn more", "और जानें")} title={L("Diagnostic Clinics & Services", "जाँच क्लिनिक और सेवाएँ")} />
           <ul className="even-2-md mt-8 grid gap-3 md:grid-cols-2">
             {services.map((x) => <li key={x.slug}><Link href={h(`/${x.slug}/`)} className="group flex items-center justify-between gap-3 rounded-[12px] bg-white p-4 text-[16px] font-semibold text-ink shadow-sm hover:shadow-[var(--shadow-card)]"><span>{pick(x, "short_title", lang)}<span className="mt-0.5 block text-[14px] font-normal text-body">{pick(x, "summary", lang)}</span></span><ArrowRight className="size-5 shrink-0 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden /></Link></li>)}
           </ul>
         </section>
       )}
 
-      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "सामान्य प्रश्न")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी प्रश्न") }} /></div>
+      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "आम सवाल")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी सवाल") }} /></div>
 
       <section className="container-x mt-14">
         <div className="panel wave-bg flex flex-col items-start justify-between gap-5 bg-navy p-6 text-white md:flex-row md:items-center md:p-8">
-          <div><h2 className="text-[22px] font-semibold !text-white">{L("Need a test?", "जाँच करानी है?")}</h2><p className="mt-1 text-[15px] text-white/85">{L("Request an appointment; tests are done as advised after consultation.", "अपॉइंटमेंट का अनुरोध करें; परामर्श के बाद सलाह अनुसार जाँच होती है।")}</p></div>
+          <div><h2 className="text-[22px] font-semibold !text-white">{L("Need a test?", "जाँच करानी है?")}</h2><p className="mt-1 text-[15px] text-white/85">{L("Request an appointment; tests are done as advised after consultation.", "अपॉइंटमेंट की रिक्वेस्ट भेजें; कंसल्टेशन के बाद सलाह के हिसाब से जाँच होती है।")}</p></div>
           <div className="flex flex-wrap gap-3"><SplitButton href={h("/book-appointment/")} variant="light">{t.cta.book}</SplitButton><a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a></div>
         </div>
       </section>

@@ -27,32 +27,32 @@ export default async function DoctorProfile({ params }: P) {
   const { s, db, t, h, L } = await pageCtx(lang);
   const d = await getDoctorBySlug(db, slug);
   if (!d) notFound();
-  const p = d.profile;
+  const p = (lang === "hi" && d.profile.hi) || d.profile;
   const base = await siteUrl();
   const blocks: { icon: typeof GraduationCap; title: string; items: string[] }[] = [
     { icon: GraduationCap, title: L("Education", "शिक्षा"), items: (p.education ?? []).map((e) => `${e.degree} — ${e.institution ?? ""}${e.year ? ` (${e.year})` : ""}${e.note ? `. ${e.note}` : ""}`) },
     { icon: Globe2, title: L("International training", "अंतरराष्ट्रीय प्रशिक्षण"), items: p.training ?? [] },
     { icon: Users, title: L("Professional memberships", "पेशेवर सदस्यताएँ"), items: p.memberships ?? [] },
-    { icon: BookOpen, title: L("Academic work", "अकादमिक कार्य"), items: p.academic ?? [] },
-    { icon: HeartHandshake, title: L("Community work", "सामुदायिक कार्य"), items: p.community ?? [] },
-    { icon: Stethoscope, title: L("Areas of clinical work", "नैदानिक कार्य क्षेत्र"), items: p.areas ?? [] },
+    { icon: BookOpen, title: L("Academic work", "पढ़ाई-लिखाई से जुड़ा काम"), items: p.academic ?? [] },
+    { icon: HeartHandshake, title: L("Community work", "समाज सेवा"), items: p.community ?? [] },
+    { icon: Stethoscope, title: L("Areas of clinical work", "किन बीमारियों पर काम करते हैं"), items: p.areas ?? [] },
   ].filter((b) => b.items.length);
   return (
     <>
       <JsonLd data={[
         { "@context": "https://schema.org", "@type": "Physician", name: d.full_name, image: d.photo ? `${base}/media/w828/${d.photo.replace("/media/", "")}` : undefined, medicalSpecialty: "Otolaryngologic", worksFor: { "@id": `${base}/#hospital` }, knowsLanguage: d.languages.split(",").map((x) => x.trim()), alumniOf: { "@type": "CollegeOrUniversity", name: "King George's Medical College, Lucknow" } },
-        breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Doctors", path: h("/doctors/") }, { name: d.full_name, path: h(`/doctors/${d.slug}/`) }]),
+        breadcrumbJsonLd(base, [{ name: L("Home", "होम"), path: h("/") }, { name: L("Doctors", "डॉक्टर"), path: h("/doctors/") }, { name: pick(d, "full_name", lang), path: h(`/doctors/${d.slug}/`) }]),
       ]} />
       <PageBanner theme="teal" eyebrow={L("Doctor's Profile", "डॉक्टर प्रोफ़ाइल")} icon={<Stethoscope />} chips={d.specialities.map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/#${x.slug}`) }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, tone: "outline" }]} title={pick(d, "full_name", lang)} subtitle={`${d.qualifications} · ${pick(d, "designation", lang)}`} image="/media/ot-wide.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.doctors, href: h("/doctors/") }, { label: pick(d, "full_name", lang) }]} />
       <div className="container-x mt-14 grid gap-10 lg:grid-cols-[360px_1fr]">
         {/* Phones: the photo stays in place while the details slide up over it. */}
         <aside className="space-y-5 max-lg:contents lg:sticky lg:top-[110px] lg:self-start">
-          <div className="sticky top-3 aspect-[442/580] self-start overflow-hidden rounded-[18px] shadow-[var(--shadow-card)] lg:relative lg:top-auto"><Image src={d.photo ?? ""} alt={d.photo_alt ?? d.full_name} fill priority sizes="360px" className="object-cover object-top" /></div>
+          <div className="sticky top-3 aspect-[442/580] self-start overflow-hidden rounded-[18px] shadow-[var(--shadow-card)] lg:relative lg:top-auto"><Image src={d.photo ?? ""} alt={lang === "hi" ? pick(d, "full_name", lang) : (d.photo_alt ?? d.full_name)} fill priority sizes="360px" className="object-cover object-top" /></div>
           <div className="space-y-5 max-lg:relative max-lg:z-10 max-lg:-mt-20 max-lg:rounded-t-[22px] max-lg:bg-page max-lg:pt-5 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
           <div className="card p-5 text-[14.5px]">
-            {d.slug === "dr-pankaj-srivastava" && <p className="mb-2"><strong className="text-ink">{L("Experience", "अनुभव")}:</strong> {L(`${HOSPITAL_FACTS.experienceYears} years`, `${HOSPITAL_FACTS.experienceYears} वर्ष`)}</p>}
-            <p><strong className="text-ink">{L("Languages", "भाषाएँ")}:</strong> {d.languages}</p>
-            {d.registration_number && <p className="mt-2"><strong className="text-ink">{L("Registration", "पंजीकरण")}:</strong> {d.registration_number}</p>}
+            {d.slug === "dr-pankaj-srivastava" && <p className="mb-2"><strong className="text-ink">{L("Experience", "अनुभव")}:</strong> {L(`${HOSPITAL_FACTS.experienceYears} years`, `${HOSPITAL_FACTS.experienceYears} साल`)}</p>}
+            <p><strong className="text-ink">{L("Languages", "भाषाएँ")}:</strong> {L(d.languages, "हिन्दी, अंग्रेज़ी")}</p>
+            {d.registration_number && <p className="mt-2"><strong className="text-ink">{L("Registration", "रजिस्ट्रेशन")}:</strong> {d.registration_number}</p>}
             <div className="mt-3 flex flex-wrap gap-2">{d.specialities.map((x) => <Link key={x.id} href={h(`/specialities/#${x.slug}`)} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(x, "name", lang)}</Link>)}</div>
           </div>
           <SplitButton href={h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`)}>{t.cta.book}</SplitButton>

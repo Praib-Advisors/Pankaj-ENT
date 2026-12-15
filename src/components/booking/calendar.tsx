@@ -15,8 +15,8 @@ export interface MonthData {
 const MONTHS = { en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"] };
 const WEEK = { en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] };
 const STATE_TEXT: Record<DayState, { en: string; hi: string }> = {
-  available: { en: "available", hi: "उपलब्ध" }, open: { en: "open for requests", hi: "अनुरोध के लिए खुला" }, full: { en: "fully booked", hi: "पूरी तरह बुक" },
-  unavailable: { en: "doctor not available", hi: "डॉक्टर उपलब्ध नहीं" }, leave: { en: "doctor on leave", hi: "डॉक्टर अवकाश पर" }, holiday: { en: "hospital holiday", hi: "अस्पताल अवकाश" },
+  available: { en: "available", hi: "उपलब्ध" }, open: { en: "open for requests", hi: "रिक्वेस्ट के लिए खुला" }, full: { en: "fully booked", hi: "पूरी तरह बुक" },
+  unavailable: { en: "doctor not available", hi: "डॉक्टर उपलब्ध नहीं" }, leave: { en: "doctor on leave", hi: "डॉक्टर छुट्टी पर" }, holiday: { en: "hospital holiday", hi: "अस्पताल छुट्टी" },
   past: { en: "past date", hi: "बीती तारीख" }, beyond: { en: "not yet open for booking", hi: "अभी बुकिंग के लिए नहीं खुला" },
 };
 const shiftMonth = (m: string, by: number) => { const [y, mo] = m.split("-").map(Number); const d = new Date(Date.UTC(y!, mo! - 1 + by, 1)); return d.toISOString().slice(0, 7); };
@@ -81,22 +81,22 @@ export function AvailabilityCalendar({ lang, doctorId, value, onChange, onData, 
               )}>
               {day}
               {d.state === "full" && <span className="absolute bottom-0.5 text-[9px] font-medium leading-none">{L("Full", "भरा")}</span>}
-              {d.state === "holiday" && <span className="absolute bottom-0.5 text-[9px] font-medium leading-none">{L("Holiday", "अवकाश")}</span>}
+              {d.state === "holiday" && <span className="absolute bottom-0.5 text-[9px] font-medium leading-none">{L("Holiday", "छुट्टी")}</span>}
             </button>
           );
         })}
       </div>
-      {state === "error" && <p role="alert" className="mt-3 text-[14px] text-alert">{L("Could not load available dates.", "उपलब्ध तारीखें लोड नहीं हो सकीं।")} <button type="button" className="underline" onClick={() => setRetry((n) => n + 1)}>{L("Retry", "फिर प्रयास करें")}</button></p>}
+      {state === "error" && <p role="alert" className="mt-3 text-[14px] text-alert">{L("Could not load available dates.", "उपलब्ध तारीखें लोड नहीं हो सकीं।")} <button type="button" className="underline" onClick={() => setRetry((n) => n + 1)}>{L("Retry", "दोबारा कोशिश करें")}</button></p>}
       {state === "ready" && !anyBookable && (
         <p className="mt-3 rounded-[10px] bg-page p-3 text-[14px]">{month < maxMonth ? L("No appointments are available this month. Please check the next month.", "इस महीने कोई अपॉइंटमेंट उपलब्ध नहीं है। कृपया अगला महीना देखें।") : L("No appointments are available in this period. Please call the hospital.", "इस अवधि में कोई अपॉइंटमेंट उपलब्ध नहीं है। कृपया अस्पताल को कॉल करें।")}</p>
       )}
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-body" aria-label={L("Calendar key", "कैलेंडर संकेत")}>
         {data?.mode === "preference"
-          ? <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-lavender-2 bg-white" aria-hidden />{L("Open for requests", "अनुरोध के लिए खुला")}</li>
+          ? <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-lavender-2 bg-white" aria-hidden />{L("Open for requests", "रिक्वेस्ट के लिए खुला")}</li>
           : <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-[#9ad3ae] bg-[#ebf8f0]" aria-hidden />{L("Available", "उपलब्ध")}</li>}
         <li className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-navy" aria-hidden />{L("Selected", "चुनी गई")}</li>
         {data?.mode !== "preference" && <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-[#f0d9a8] bg-[#fff8e8]" aria-hidden />{L("Fully booked", "पूरी तरह बुक")}</li>}
-        <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-[#f3dada] bg-[#fdf3f3]" aria-hidden />{L("Unavailable / holiday", "उपलब्ध नहीं / अवकाश")}</li>
+        <li className="flex items-center gap-1.5"><span className="size-3.5 rounded border border-[#f3dada] bg-[#fdf3f3]" aria-hidden />{L("Unavailable / holiday", "उपलब्ध नहीं / छुट्टी")}</li>
       </ul>
     </div>
   );

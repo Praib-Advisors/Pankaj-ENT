@@ -19,14 +19,14 @@ export default async function Overview({ params }: { params: Promise<{ lang: Lan
   const stats: [string, string, string, string][] = [
     ["total", L("Total appointments", "कुल अपॉइंटमेंट"), String(list.length), h("/portal/appointments/?view=all")],
     ["upcoming", L("Upcoming", "आने वाली"), String(upcoming.length), h("/portal/appointments/?view=upcoming")],
-    ["completed", L("Completed", "पूर्ण"), String(list.filter((i) => i.group === "completed").length), h("/portal/appointments/?view=completed")],
-    ["outstanding", L("Outstanding payments", "बकाया भुगतान"), formatINR(owed) ?? "₹0", h("/portal/payments/")],
+    ["completed", L("Completed", "पूरा हो गया"), String(list.filter((i) => i.group === "completed").length), h("/portal/appointments/?view=completed")],
+    ["outstanding", L("Outstanding payments", "बकाया पेमेंट"), formatINR(owed) ?? "₹0", h("/portal/payments/")],
   ];
   const unverified = account.pending_email ?? (account.email && !account.email_verified_at ? account.email : null);
   return (
     <PortalShell lang={lang} active="overview" name={account.full_name}>
-      <h1 className="sr-only">{L("Overview", "सारांश")}</h1>
-      {unverified && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-[#fff4e0] p-3.5 text-[14px] text-[#7a4a00]"><span>{L("Please verify your email:", "कृपया अपना ईमेल सत्यापित करें:")} <strong className="break-all">{unverified}</strong></span><ResendVerification lang={lang} /></div>}
+      <h1 className="sr-only">{L("Overview", "समरी")}</h1>
+      {unverified && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-[#fff4e0] p-3.5 text-[14px] text-[#7a4a00]"><span>{L("Please verify your email:", "कृपया अपना ईमेल वेरिफ़ाई करें:")} <strong className="break-all">{unverified}</strong></span><ResendVerification lang={lang} /></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map(([k, label, value, href]) => <Link key={k} href={href} className="card p-4 hover:ring-1 hover:ring-navy" data-testid={`stat-${k}`}><p className="text-[12.5px] font-medium text-body">{label}</p><p className="mt-1 text-[26px] font-bold leading-tight text-navy">{value}</p></Link>)}
       </div>

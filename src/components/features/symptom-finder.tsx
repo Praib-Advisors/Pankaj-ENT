@@ -33,7 +33,7 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
           ))}
         </div>
         <div className="mt-5 rounded-[10px] border border-lavender-2 bg-page p-4 text-[14px] leading-6 text-ink" role="note">
-          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" aria-hidden />{hi ? "तुरंत 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग जाएँ यदि:" : "Call 112 or go to the nearest emergency department now if there is:"}</p>
+          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" aria-hidden />{hi ? "तुरंत 112 पर कॉल करें या नज़दीकी इमरजेंसी डिपार्टमेंट जाएँ अगर:" : "Call 112 or go to the nearest emergency department now if there is:"}</p>
           <ul className="mt-2 list-disc pl-5">{RED_FLAGS.map((r) => <li key={r.en}>{hi ? r.hi : r.en}</li>)}</ul>
         </div>
       </div>
@@ -42,11 +42,11 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
         {!c ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <span className="icon-disc bg-lavender text-navy"><Stethoscope className="size-7" aria-hidden /></span>
-            <p className="mt-4 max-w-sm text-[15px]">{hi ? "एक विकल्प चुनें और देखें कि कौन-सा विभाग सामान्यतः इसकी जाँच करता है।" : "Choose an option to see which department usually evaluates it."}</p>
+            <p className="mt-4 max-w-sm text-[15px]">{hi ? "एक विकल्प चुनें और देखें कि कौन-सा डिपार्टमेंट आमतौर पर इसकी जाँच करता है।" : "Choose an option to see which department usually evaluates it."}</p>
           </div>
         ) : (
           <div className="animate-fade-up">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "सुझाया गया विभाग" : "Suggested department"}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "सुझाया गया डिपार्टमेंट" : "Suggested department"}</p>
             <h3 className="mt-1 text-[24px] font-semibold text-navy">{specialities[c.speciality]?.name}</h3>
             <p className="mt-3 text-[15px] leading-7">{hi ? c.guidanceHi : c.guidance}</p>
             <ul className="mt-4 space-y-2">
@@ -56,12 +56,12 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
             </ul>
             {c.urgentIf.length > 0 && (
               <div className="mt-4 rounded-[8px] bg-[#fff8ea] p-3 text-[14px] text-[#6b4a00]">
-                <p className="font-semibold">{hi ? "शीघ्र चिकित्सकीय सलाह लें यदि:" : "Seek prompt medical advice if:"}</p>
-                <ul className="mt-1 list-disc pl-5">{c.urgentIf.map((u) => <li key={u}>{u}</li>)}</ul>
+                <p className="font-semibold">{hi ? "जल्दी डॉक्टर को दिखाएँ अगर:" : "Seek prompt medical advice if:"}</p>
+                <ul className="mt-1 list-disc pl-5">{((hi && c.urgentIfHi) || c.urgentIf).map((u) => <li key={u}>{u}</li>)}</ul>
               </div>
             )}
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href={bookHref} className="btn-pill primary">{hi ? "अपॉइंटमेंट का अनुरोध" : "Request appointment"}</Link>
+              <Link href={bookHref} className="btn-pill primary">{hi ? "अपॉइंटमेंट की रिक्वेस्ट" : "Request appointment"}</Link>
               <a href={`tel:${phone}`} className="btn-pill outline"><Phone className="size-4" aria-hidden />{phoneDisplay}</a>
             </div>
           </div>

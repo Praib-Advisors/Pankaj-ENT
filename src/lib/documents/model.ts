@@ -104,39 +104,39 @@ const LABELS = {
     refundedVia: "Refunded via", receiptFor: "Consultation fee receipt", payNote: "PAYMENT NOTES", refundNote: "This document records a refund against the original receipt shown above. It is not a tax invoice.",
   },
   hi: {
-    slipTitle: "अपॉइंटमेंट पुष्टि पर्ची", receiptTitle: "भुगतान रसीद", refundTitle: "रिफ़ंड रसीद", requestTitle: "अपॉइंटमेंट अनुरोध पर्ची",
-    bookingNo: "बुकिंग नंबर", bookedOn: "बुकिंग की तारीख", issuedOn: "दस्तावेज़ जारी", receiptNo: "रसीद नंबर", receiptDate: "भुगतान की तारीख व समय", refundDate: "रिफ़ंड की तारीख व समय",
-    patientInfo: "मरीज़ की जानकारी", apptDetails: "अपॉइंटमेंट विवरण", paymentDetails: "भुगतान विवरण", instructions: "महत्वपूर्ण निर्देश", receivedFrom: "प्राप्तकर्ता", forService: "भुगतान का विवरण",
-    name: "मरीज़ का नाम", age: "आयु", gender: "लिंग", mobile: "पंजीकृत मोबाइल", email: "ईमेल", visit: "परामर्श का प्रकार", years: "वर्ष",
-    doctor: "परामर्श डॉक्टर", designation: "पद", department: "विभाग", consultation: "विशेषता / सेवा", date: "अपॉइंटमेंट की तारीख", day: "दिन", time: "अपॉइंटमेंट का समय",
-    reporting: "पहुँचने का समय", location: "अस्पताल का पता", room: "परामर्श कक्ष", timezone: "समय क्षेत्र: एशिया/कोलकाता (IST)",
-    fee: "परामर्श शुल्क", total: "कुल राशि", paid: "भुगतान की गई राशि", refunded: "रिफ़ंड की गई राशि", outstanding: "बकाया राशि", method: "भुगतान का तरीका", payStatus: "भुगतान की स्थिति", txn: "लेनदेन संदर्भ",
-    amount: "राशि", received: "प्राप्त राशि", rzpId: "Razorpay भुगतान आईडी", verified: "सत्यापित स्थिति", recordedBy: "प्राप्तकर्ता कर्मचारी", originalReceipt: "मूल रसीद", refundAmount: "रिफ़ंड राशि",
-    scan: "अपॉइंटमेंट सत्यापित करने के लिए स्कैन करें", scanReceipt: "बुकिंग देखने के लिए स्कैन करें", feeTbc: "अस्पताल में बताया जाएगा",
-    thanks: "पंकज ईएनटी अस्पताल चुनने के लिए धन्यवाद।", computer: "यह कंप्यूटर द्वारा बनाया गया दस्तावेज़ है; इस पर हस्ताक्षर की आवश्यकता नहीं है।",
-    notTax: "यह रसीद भुगतान की पावती है। यह कर चालान (टैक्स इनवॉइस) नहीं है।", page: "पृष्ठ", of: "में से", demo: "प्रदर्शन — नमूना डेटा, वास्तविक बुकिंग नहीं",
-    new: "नया मरीज़", follow_up: "फॉलो-अप विज़िट", female: "महिला", male: "पुरुष", other: "अन्य", general: "सामान्य ईएनटी परामर्श",
-    preferred: "पसंदीदा", hospitalConfirms: "सटीक समय अस्पताल बताएगा।", consultationFor: "परामर्श",
+    slipTitle: "अपॉइंटमेंट कन्फ़र्मेशन पर्ची", receiptTitle: "पेमेंट रसीद", refundTitle: "रिफ़ंड रसीद", requestTitle: "अपॉइंटमेंट रिक्वेस्ट पर्ची",
+    bookingNo: "बुकिंग नंबर", bookedOn: "बुकिंग की तारीख", issuedOn: "दस्तावेज़ जारी", receiptNo: "रसीद नंबर", receiptDate: "पेमेंट की तारीख और समय", refundDate: "रिफ़ंड की तारीख और समय",
+    patientInfo: "मरीज़ की जानकारी", apptDetails: "अपॉइंटमेंट की जानकारी", paymentDetails: "पेमेंट की जानकारी", instructions: "ज़रूरी निर्देश", receivedFrom: "किससे मिला", forService: "पेमेंट किस लिए",
+    name: "मरीज़ का नाम", age: "उम्र", gender: "लिंग", mobile: "पंजीकृत मोबाइल", email: "ईमेल", visit: "कंसल्टेशन का प्रकार", years: "साल",
+    doctor: "कंसल्टेशन डॉक्टर", designation: "पद", department: "डिपार्टमेंट", consultation: "विशेषता / सेवा", date: "अपॉइंटमेंट की तारीख", day: "दिन", time: "अपॉइंटमेंट का समय",
+    reporting: "पहुँचने का समय", location: "अस्पताल का पता", room: "कंसल्टेशन रूम", timezone: "टाइम ज़ोन: एशिया/कोलकाता (IST)",
+    fee: "कंसल्टेशन फीस", total: "कुल रकम", paid: "पेमेंट की गई रकम", refunded: "रिफ़ंड की गई रकम", outstanding: "बकाया रकम", method: "पेमेंट का तरीका", payStatus: "पेमेंट की स्थिति", txn: "लेनदेन संदर्भ",
+    amount: "रकम", received: "मिली हुई रकम", rzpId: "Razorpay पेमेंट आईडी", verified: "कन्फ़र्म स्थिति", recordedBy: "पैसे लेने वाले कर्मचारी", originalReceipt: "मूल रसीद", refundAmount: "रिफ़ंड रकम",
+    scan: "अपॉइंटमेंट कन्फ़र्म करने के लिए स्कैन करें", scanReceipt: "बुकिंग देखने के लिए स्कैन करें", feeTbc: "अस्पताल में बताया जाएगा",
+    thanks: "पंकज ईएनटी अस्पताल चुनने के लिए धन्यवाद।", computer: "यह कंप्यूटर द्वारा बनाया गया दस्तावेज़ है; इस पर हस्ताक्षर की ज़रूरत नहीं है।",
+    notTax: "यह रसीद पेमेंट मिलने का सबूत है। यह टैक्स बिल (टैक्स इनवॉइस) नहीं है।", page: "पेज", of: "में से", demo: "प्रदर्शन — नमूना डेटा, वास्तविक बुकिंग नहीं",
+    new: "नया मरीज़", follow_up: "फॉलो-अप विज़िट", female: "महिला", male: "पुरुष", other: "अन्य", general: "सामान्य ईएनटी कंसल्टेशन",
+    preferred: "पसंदीदा", hospitalConfirms: "सही समय अस्पताल बताएगा।", consultationFor: "कंसल्टेशन",
     phone: "फ़ोन", whatsapp: "व्हाट्सऐप", helpline: "अपॉइंटमेंट हेल्पलाइन", web: "वेबसाइट",
     morning: "सुबह", afternoon: "दोपहर", evening: "शाम",
-    refundedTo: "रिफ़ंड प्राप्तकर्ता", refundedBy: "रिफ़ंड दर्ज करने वाले", amountReceived: "प्राप्त राशि", paidVia: "भुगतान का माध्यम", paidInFull: "पूरा भुगतान हो गया", balanceDue: "बकाया",
-    refundedVia: "रिफ़ंड का माध्यम", receiptFor: "परामर्श शुल्क की रसीद", payNote: "भुगतान संबंधी जानकारी", refundNote: "यह दस्तावेज़ ऊपर दी गई मूल रसीद के विरुद्ध रिफ़ंड का रिकॉर्ड है। यह कर चालान नहीं है।",
+    refundedTo: "रिफ़ंड किसे मिला", refundedBy: "रिफ़ंड दर्ज करने वाले", amountReceived: "मिली हुई रकम", paidVia: "पेमेंट किस तरीके से", paidInFull: "पूरा पेमेंट हो गया", balanceDue: "बकाया",
+    refundedVia: "रिफ़ंड किस तरीके से", receiptFor: "कंसल्टेशन फीस की रसीद", payNote: "पेमेंट संबंधी जानकारी", refundNote: "यह दस्तावेज़ ऊपर दी गई मूल रसीद के विरुद्ध रिफ़ंड का रिकॉर्ड है। यह टैक्स बिल नहीं है।",
   },
 } as const;
 export type LabelKey = keyof (typeof LABELS)["en"];
 export const label = (lang: DocLang, k: LabelKey): string => LABELS[lang][k];
 
 const STATUS: Record<string, { en: string; hi: string }> = {
-  confirmed: { en: "APPOINTMENT CONFIRMED", hi: "अपॉइंटमेंट पुष्ट" },
-  rescheduled: { en: "RESCHEDULED — CONFIRMED", hi: "पुनर्निर्धारित — पुष्ट" },
+  confirmed: { en: "APPOINTMENT CONFIRMED", hi: "अपॉइंटमेंट पक्का" },
+  rescheduled: { en: "RESCHEDULED — CONFIRMED", hi: "नया समय — पक्का" },
   checked_in: { en: "CHECKED IN", hi: "चेक-इन हो गया" },
-  in_consultation: { en: "IN CONSULTATION", hi: "परामर्श जारी" },
-  completed: { en: "COMPLETED", hi: "पूर्ण" },
+  in_consultation: { en: "IN CONSULTATION", hi: "कंसल्टेशन जारी" },
+  completed: { en: "COMPLETED", hi: "पूरा हो गया" },
   cancelled: { en: "CANCELLED", hi: "रद्द" },
   no_show: { en: "NO SHOW", hi: "अनुपस्थित" },
-  requested: { en: "REQUEST RECEIVED — AWAITING CONFIRMATION", hi: "अनुरोध प्राप्त — पुष्टि बाकी" },
-  pending_confirmation: { en: "PENDING CONFIRMATION", hi: "पुष्टि बाकी" },
-  awaiting_payment: { en: "AWAITING PAYMENT — SLOT RESERVED", hi: "भुगतान प्रतीक्षित — समय आरक्षित" },
+  requested: { en: "REQUEST RECEIVED — AWAITING CONFIRMATION", hi: "रिक्वेस्ट मिली — कन्फ़र्म होना बाकी" },
+  pending_confirmation: { en: "PENDING CONFIRMATION", hi: "कन्फ़र्म होना बाकी" },
+  awaiting_payment: { en: "AWAITING PAYMENT — SLOT RESERVED", hi: "पेमेंट बाकी — समय रोका गया है" },
 };
 export function statusText(status: string, awaitingPayment: boolean, lang: DocLang): string {
   return (STATUS[awaitingPayment ? "awaiting_payment" : status] ?? { en: status.toUpperCase(), hi: status })[lang];
@@ -150,11 +150,11 @@ export function statusTone(status: string, awaitingPayment: boolean): "ok" | "wa
 }
 
 const PAYMENT: Record<PaymentState, { en: string; hi: string }> = {
-  unpaid: { en: "Unpaid", hi: "भुगतान बाकी" },
-  pending: { en: "Payment pending", hi: "भुगतान लंबित" },
-  paid: { en: "Paid", hi: "भुगतान हो गया" },
-  failed: { en: "Payment failed", hi: "भुगतान विफल" },
-  refund_pending: { en: "Refund pending", hi: "रिफ़ंड लंबित" },
+  unpaid: { en: "Unpaid", hi: "पेमेंट बाकी" },
+  pending: { en: "Payment pending", hi: "पेमेंट बाकी" },
+  paid: { en: "Paid", hi: "पेमेंट हो गया" },
+  failed: { en: "Payment failed", hi: "पेमेंट नहीं हो सका" },
+  refund_pending: { en: "Refund pending", hi: "रिफ़ंड बाकी" },
   partially_refunded: { en: "Partially refunded", hi: "आंशिक रिफ़ंड" },
   refunded: { en: "Refunded", hi: "रिफ़ंड हो गया" },
 };
@@ -174,8 +174,8 @@ export function paymentState(storedStatus: string, refundPending = false): Payme
 }
 
 const METHOD: Record<string, { en: string; hi: string }> = {
-  online: { en: "Online payment (Razorpay)", hi: "ऑनलाइन भुगतान (Razorpay)" },
-  hospital: { en: "Pay at Hospital", hi: "अस्पताल में भुगतान" },
+  online: { en: "Online payment (Razorpay)", hi: "ऑनलाइन पेमेंट (Razorpay)" },
+  hospital: { en: "Pay at Hospital", hi: "अस्पताल में पेमेंट" },
   cash: { en: "Cash at hospital", hi: "अस्पताल में नकद" },
   upi: { en: "UPI at hospital", hi: "अस्पताल में UPI" },
   card: { en: "Card at hospital", hi: "अस्पताल में कार्ड" },
@@ -254,7 +254,7 @@ export function whatsappConfirmationText(d: SlipDoc): string {
   const L = (en: string, hi: string) => (d.lang === "hi" ? hi : en);
   return [
     `${d.hospital.name}`,
-    L("Appointment details", "अपॉइंटमेंट विवरण"),
+    L("Appointment details", "अपॉइंटमेंट की जानकारी"),
     `${label(d.lang, "bookingNo")}: ${d.reference}`,
     `${label(d.lang, "doctor")}: ${d.appointment.doctor}`,
     `${label(d.lang, "date")}: ${docDate(d.appointment.date, d.lang)} (${docWeekday(d.appointment.date, d.lang)})`,

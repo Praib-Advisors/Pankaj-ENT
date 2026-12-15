@@ -36,7 +36,7 @@ export function timeText(a: { request_mode?: string | null; session: string; sta
  */
 export function whatsappRequestText(v: { reference: string; name: string; doctor: string; date: string; time: string }, lang: "en" | "hi"): string {
   return lang === "hi"
-    ? [`नमस्ते पंकज ईएनटी अस्पताल,`, `मैंने वेबसाइट पर अपॉइंटमेंट का अनुरोध किया है। कृपया पुष्टि करें।`, `रेफरेंस: ${v.reference}`, `नाम: ${v.name}`, `डॉक्टर: ${v.doctor}`, `तारीख: ${v.date}`, `समय: ${v.time}`].join("\n")
+    ? [`नमस्ते पंकज ईएनटी अस्पताल,`, `मैंने वेबसाइट पर अपॉइंटमेंट की रिक्वेस्ट भेजी है। कृपया कन्फ़र्म करें।`, `रेफरेंस: ${v.reference}`, `नाम: ${v.name}`, `डॉक्टर: ${v.doctor}`, `तारीख: ${v.date}`, `समय: ${v.time}`].join("\n")
     : [`Hello Pankaj ENT Hospital,`, `I have requested an appointment on your website. Please confirm.`, `Reference: ${v.reference}`, `Name: ${v.name}`, `Doctor: ${v.doctor}`, `Date: ${v.date}`, `Time: ${v.time}`].join("\n");
 }
 

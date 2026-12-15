@@ -70,14 +70,14 @@ export default async function TreatmentPage({ params }: Params) {
   const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
   const shortTitle = pick(tr, "short_title", lang);
   const photoAlt = hi ? `पंकज ईएनटी अस्पताल में ${shortTitle}` : `${shortTitle} at Pankaj ENT Hospital`;
-  const kindLabel = { treatment: hi ? "उपचार" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
+  const kindLabel = { treatment: hi ? "इलाज" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 
   return (
     <>
       <JsonLd data={[
-        breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: tr.title, path: h(`/${tr.slug}/`) }]),
-        { "@context": "https://schema.org", "@type": "MedicalWebPage", name: tr.title, url: `${base}${h(`/${tr.slug}/`)}`, description: tr.summary, inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: tr.short_title }, publisher: { "@id": `${base}/#hospital` } },
-        ...(faqs.length ? [faqJsonLd(faqs)] : []),
+        breadcrumbJsonLd(base, [{ name: t.common.breadcrumbHome, path: h("/") }, { name: t.nav.specialities, path: h("/specialities/") }, { name: title, path: h(`/${tr.slug}/`) }]),
+        { "@context": "https://schema.org", "@type": "MedicalWebPage", name: title, url: `${base}${h(`/${tr.slug}/`)}`, description: pick(tr, "summary", lang), inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: pick(tr, "short_title", lang) }, publisher: { "@id": `${base}/#hospital` } },
+        ...(faqs.length ? [faqJsonLd(faqs, lang)] : []),
       ]} />
       <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative || isLicensed(heroImg) ? "" : photoAlt} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
 
@@ -98,7 +98,7 @@ export default async function TreatmentPage({ params }: Params) {
           {tr.video && (
             <section className="mt-12" aria-labelledby="video-h">
               <h2 id="video-h" className="mb-4 text-[24px] font-semibold text-ink">{hi ? "वीडियो" : "Video"}</h2>
-              <ClickVideo src={tr.video} poster={null} title={`${tr.short_title} — Pankaj ENT Hospital`} />
+              <ClickVideo src={tr.video} poster={null} title={hi ? `${shortTitle} — पंकज ईएनटी अस्पताल` : `${tr.short_title} — Pankaj ENT Hospital`} />
             </section>
           )}
 
@@ -121,7 +121,7 @@ export default async function TreatmentPage({ params }: Params) {
 
           {doctor && (
             <section className="mt-12 flex flex-col gap-5 rounded-[16px] bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center" aria-labelledby="spec-h">
-              <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={doctor.photo_alt ?? doctor.full_name} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
+              <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
               <div>
                 <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित विशेषज्ञ" : "Relevant specialist"}</p>
                 <h2 id="spec-h" className="mt-1 text-[22px] font-semibold text-ink">{pick(doctor, "full_name", lang)}</h2>
@@ -132,17 +132,17 @@ export default async function TreatmentPage({ params }: Params) {
             </section>
           )}
 
-          <FaqSection faqs={faqs} lang={lang} title={hi ? "सामान्य प्रश्न" : "Frequently asked questions"} />
+          <FaqSection faqs={faqs} lang={lang} title={hi ? "आम सवाल" : "Frequently asked questions"} />
         </article>
 
         <aside className="space-y-6 lg:sticky lg:top-[110px] lg:self-start">
           <div className="panel wave-bg bg-navy p-6 text-white">
             <CalendarCheck className="size-9 text-teal" aria-hidden />
-            <h2 className="mt-3 text-[22px] font-semibold !text-white">{hi ? "परामर्श का अनुरोध करें" : "Request a consultation"}</h2>
-            <p className="mt-2 text-[14.5px] leading-6 text-white/85">{hi ? "अपनी पसंदीदा तारीख व सत्र चुनें; रिसेप्शन पुष्टि के लिए कॉल करेगा।" : "Choose a preferred date and session; reception will call to confirm."}</p>
+            <h2 className="mt-3 text-[22px] font-semibold !text-white">{hi ? "अपॉइंटमेंट माँगें" : "Request a consultation"}</h2>
+            <p className="mt-2 text-[14.5px] leading-6 text-white/85">{hi ? "अपनी पसंद की तारीख और समय चुनें; रिसेप्शन कन्फ़र्म करने के लिए कॉल करेगा।" : "Choose a preferred date and session; reception will call to confirm."}</p>
             <Link href={`${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`} className="btn-pill mt-5 w-full justify-center bg-white text-navy hover:bg-teal hover:text-white">{t.cta.book}</Link>
             <a href={`tel:${s.hospital.phone}`} className="mt-3 flex items-center justify-center gap-2 rounded-[27px] border border-white/30 py-3 text-[15px] font-medium hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>
-            <a href={`https://wa.me/${s.hospital.whatsapp}?text=${encodeURIComponent(`Hello, I would like to enquire about ${tr.short_title} at Pankaj ENT Hospital.`)}`} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-[27px] bg-whatsapp py-3 text-[15px] font-medium text-white"><WhatsAppIcon className="size-5" />{hi ? "व्हाट्सऐप पूछताछ" : "WhatsApp enquiry"}</a>
+            <a href={`https://wa.me/${s.hospital.whatsapp}?text=${encodeURIComponent(hi ? `नमस्ते, मुझे पंकज ईएनटी अस्पताल में ${shortTitle} के बारे में जानकारी चाहिए।` : `Hello, I would like to enquire about ${tr.short_title} at Pankaj ENT Hospital.`)}`} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-[27px] bg-whatsapp py-3 text-[15px] font-medium text-white"><WhatsAppIcon className="size-5" />{hi ? "व्हाट्सऐप पूछताछ" : "WhatsApp enquiry"}</a>
           </div>
           {related.length > 0 && (
             <nav aria-labelledby="rel-h" className="card p-5">
@@ -153,8 +153,8 @@ export default async function TreatmentPage({ params }: Params) {
             </nav>
           )}
           <div className="card space-y-3 p-5 text-[14.5px]">
-            <p className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? "बीमा/कैशलेस: पात्रता की पुष्टि आपकी बीमा कंपनी करती है।" : "Insurance/cashless: eligibility is confirmed by your insurer/TPA."} <Link href={h("/insurance-tpa/")} className="font-medium text-blue-1 underline">{hi ? "जानें" : "Learn more"}</Link></p>
-            <p className="flex gap-2"><Building2 className="size-5 shrink-0 text-teal-strong" aria-hidden />{s.hospital.addressLine}, {s.hospital.city}</p>
+            <p className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? "बीमा/कैशलेस: पात्रता आपकी बीमा कंपनी तय करती है।" : "Insurance/cashless: eligibility is confirmed by your insurer/TPA."} <Link href={h("/insurance-tpa/")} className="font-medium text-blue-1 underline">{hi ? "जानें" : "Learn more"}</Link></p>
+            <p className="flex gap-2"><Building2 className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? `${s.hospital.addressLineHi}, लखनऊ` : `${s.hospital.addressLine}, ${s.hospital.city}`}</p>
           </div>
         </aside>
       </div>

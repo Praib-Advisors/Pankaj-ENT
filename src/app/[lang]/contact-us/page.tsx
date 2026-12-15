@@ -10,7 +10,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क एवं रास्ता" : "Contact Pankaj ENT Hospital, Alambagh, Lucknow", description: "Contact Pankaj ENT Hospital, 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, 0522-4071220. Open 24×7, all days." });
+  return pageMetadata({ lang, path: "/contact-us/", title: lang === "hi" ? "संपर्क और रास्ता" : "Contact Pankaj ENT Hospital, Alambagh, Lucknow", description: "Contact Pankaj ENT Hospital, 56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Lucknow 226005. Phone +91 86048 32357, 0522-4010637, 0522-4071220. Open 24×7, all days." });
 }
 
 type SP = { searchParams: Promise<{ topic?: string }> };
@@ -38,7 +38,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
       <section className="container-x mt-12 grid gap-8 lg:grid-cols-2">
         <div className="overflow-hidden rounded-[16px] bg-white shadow-[var(--shadow-card)]">
           <iframe title={L("Map showing Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का नक्शा")} src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`} className="h-[420px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-          <p className="p-4 text-[13px] text-muted">{L("Map pin from the hospital's published coordinates. Please confirm the exact entrance using the Google Maps link.", "नक्शा अस्पताल के प्रकाशित निर्देशांक पर आधारित है। सटीक प्रवेश द्वार हेतु गूगल मैप्स लिंक देखें।")}</p>
+          <p className="p-4 text-[13px] text-muted">{L("Map pin from the hospital's published coordinates. Please confirm the exact entrance using the Google Maps link.", "यह नक्शा अस्पताल की बताई हुई लोकेशन दिखाता है। सही प्रवेश द्वार के लिए गूगल मैप्स लिंक देखें।")}</p>
         </div>
         <EnquiryForm lang={lang} type={type} allowTypeChoice title={L("Send us an enquiry", "हमें पूछताछ भेजें")} />
       </section>

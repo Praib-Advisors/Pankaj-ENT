@@ -14,7 +14,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों की समीक्षाएँ एवं अनुभव" : "Patient Reviews & Testimonials", description: "Google reviews of Pankaj ENT Hospital, Lucknow, and experiences shared by patients with their written consent." });
+  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों के रिव्यू और अनुभव" : "Patient Reviews & Testimonials", description: "Google reviews of Pankaj ENT Hospital, Lucknow, and experiences shared by patients with their written consent." });
 }
 
 /**
@@ -32,7 +32,7 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
       <PageBanner {...pageBanner("testimonials", lang, s.hospital)} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
 
       <section className="container-x mt-12" aria-labelledby="google-reviews-h">
-        <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों की समीक्षाएँ एवं अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />
+        <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों के रिव्यू और अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />
         <div className="mt-6"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} /></div>
       </section>
 
@@ -53,10 +53,10 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
         <section className="container-x mt-12">
           <div className="card flex flex-col items-center gap-3 p-8 text-center md:p-12">
             <span className="grid size-16 place-items-center rounded-full bg-teal/15 text-teal-strong"><MessageSquareHeart className="size-8" aria-hidden /></span>
-            <h2 className="text-[24px] font-semibold text-ink">{L("Share Your Experience", "अपना अनुभव साझा करें")}</h2>
-            <p className="max-w-2xl text-[16px] leading-7">{L("Tell us about your visit to Pankaj ENT Hospital. Testimonials are published here only with the patient's written consent.", "पंकज ईएनटी अस्पताल में अपने अनुभव के बारे में बताएँ। अनुभव यहाँ केवल मरीज़ की लिखित सहमति से प्रकाशित होते हैं।")}</p>
+            <h2 className="text-[24px] font-semibold text-ink">{L("Share Your Experience", "अपना अनुभव शेयर करें")}</h2>
+            <p className="max-w-2xl text-[16px] leading-7">{L("Tell us about your visit to Pankaj ENT Hospital. Testimonials are published here only with the patient's written consent.", "पंकज ईएनटी अस्पताल में अपने अनुभव के बारे में बताएँ। अनुभव यहाँ सिर्फ़ मरीज़ की लिखित सहमति से प्रकाशित होते हैं।")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-3">
-              <SplitButton href={h("/contact-us/")}>{L("Share your experience", "अपना अनुभव साझा करें")}</SplitButton>
+              <SplitButton href={h("/contact-us/")}>{L("Share your experience", "अपना अनुभव शेयर करें")}</SplitButton>
             </div>
           </div>
         </section>
@@ -66,9 +66,9 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
         <SectionHeading id="policy-h" align="left" eyebrow={L("Our policy", "हमारी नीति")} title={L("How We Handle Testimonials", "हम अनुभवों को कैसे प्रकाशित करते हैं")} />
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            L("Published only with the patient's written consent, which can be withdrawn at any time.", "केवल मरीज़ की लिखित सहमति से प्रकाशित, जिसे कभी भी वापस लिया जा सकता है।"),
+            L("Published only with the patient's written consent, which can be withdrawn at any time.", "सिर्फ़ मरीज़ की लिखित सहमति से प्रकाशित, जिसे कभी भी वापस लिया जा सकता है।"),
             L("No medical records, reports or identifiable images of other patients are shown.", "किसी अन्य मरीज़ के मेडिकल रिकॉर्ड, रिपोर्ट या पहचान योग्य चित्र नहीं दिखाए जाते।"),
-            L("Experiences are individual; outcomes differ from patient to patient.", "अनुभव व्यक्तिगत होते हैं; परिणाम हर मरीज़ में अलग होते हैं।"),
+            L("Experiences are individual; outcomes differ from patient to patient.", "अनुभव व्यक्तिगत होते हैं; नतीजे हर मरीज़ में अलग होते हैं।"),
           ].map((x) => <li key={x} className="flex gap-3 rounded-[12px] bg-white p-5 text-[15px] leading-6 shadow-sm"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden />{x}</li>)}
         </ul>
       </section>

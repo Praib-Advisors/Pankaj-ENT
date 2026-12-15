@@ -276,7 +276,7 @@ describe("information assistant safety", () => {
     expect(await q("Are cochlear implant processors waterproof?")).toMatch(/depends on the model/);
     expect(await q("How much does cochlear implant treatment cost?")).toMatch(/written estimate/);
     expect(await q("Will a cochlear implant restore normal hearing?")).toMatch(/^No\./);
-    expect((await ask("कॉक्लियर इम्प्लांट के बाद मशीन कब चालू होती है?", "hi")).answer).toMatch(/एक्टिवेशन|सर्जरी के कुछ सप्ताह/);
+    expect((await ask("कॉक्लियर इम्प्लांट के बाद मशीन कब चालू होती है?", "hi")).answer).toMatch(/मशीन चालू|ऑपरेशन के कुछ हफ़्ते/);
   });
   it("gives the AI provider the cochlear implant FAQs that match the question", async () => {
     const sent: string[] = []; const real = globalThis.fetch;

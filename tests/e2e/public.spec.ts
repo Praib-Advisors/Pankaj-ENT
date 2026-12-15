@@ -27,7 +27,7 @@ test.describe("homepage", () => {
     });
   }
   test("hero slider: second slide shows the medical team with working buttons (EN/HI)", async ({ page }) => {
-    for (const [path, heading, team, book, url] of [["/", /Dedicated Team/, "Meet Our Team", "Book Appointment", /\/doctors\/$/], ["/hi/", /समर्पित चिकित्सा टीम/, "हमारी टीम से मिलें", "अपॉइंटमेंट बुक करें", /\/hi\/doctors\/$/]] as const) {
+    for (const [path, heading, team, book, url] of [["/", /Dedicated Team/, "Meet Our Team", "Book Appointment", /\/doctors\/$/], ["/hi/", /समर्पित मेडिकल टीम/, "हमारी टीम से मिलें", "अपॉइंटमेंट बुक करें", /\/hi\/doctors\/$/]] as const) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
       await page.getByRole("button", { name: path === "/" ? "Next slide" : "अगली स्लाइड" }).click();
@@ -283,12 +283,12 @@ test.describe("accessibility basics", () => {
 
 test.describe("Dec 2026 client confirmations", () => {
   test("Google reviews section never sticks on loading and keeps working Google buttons (EN/HI)", async ({ page }) => {
-    for (const [path, view, write] of [["/", "View All Google Reviews", "Write a Review"], ["/hi/", "सभी गूगल समीक्षाएँ देखें", "समीक्षा लिखें"], ["/patient-testimonials/", "View All Google Reviews", "Write a Review"]] as const) {
+    for (const [path, view, write] of [["/", "View All Google Reviews", "Write a Review"], ["/hi/", "सभी गूगल रिव्यू देखें", "रिव्यू लिखें"], ["/patient-testimonials/", "View All Google Reviews", "Write a Review"]] as const) {
       await page.goto(path);
       const viewAll = page.getByRole("link", { name: view }).first();
       await expect(viewAll).toHaveAttribute("href", /^https:\/\/(maps\.app\.goo\.gl|search\.google\.com)\//);
       await expect(page.getByRole("link", { name: write }).first()).toHaveAttribute("href", /^https:\/\/(share\.google|search\.google\.com)\//);
-      await expect(page.getByText(/Loading Google reviews|गूगल समीक्षाएँ लोड हो रही हैं/)).toHaveCount(0);
+      await expect(page.getByText(/Loading Google reviews|गूगल रिव्यू लोड हो रहे हैं/)).toHaveCount(0);
     }
   });
   test("reviews carousel: dated Google rating snapshot, patient testimonials (not labelled Google), 3 cards, arrows and read more", async ({ page }) => {
@@ -318,7 +318,7 @@ test.describe("Dec 2026 client confirmations", () => {
     await expect(page.getByRole("button", { name: "Request Dental Appointment" })).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/being confirmed|once confirmed|is confirming/i);
     await page.goto("/hi/dental-care/");
-    await expect(page.getByRole("heading", { name: "दंत उपचार" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "दाँतों के इलाज", exact: true })).toBeVisible();
   });
   test("24x7 emergency and ambulance wording and approved legal pages are indexable-ready", async ({ page, request }) => {
     await page.goto("/patient-information/");

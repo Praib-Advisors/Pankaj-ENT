@@ -20,7 +20,7 @@ const url = (f) => pathToFileURL(path.join(HERE, f)).href;
 
 const T = {
   en: { book: "Book Appointment", explore: "Explore Specialities", font: "'Poppins'" },
-  hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["बेहतर सुनना।", "आसान साँस।", "स्वस्थ जीवन।"], book: "अपॉइंटमेंट बुक करें", explore: "विभाग देखें", font: "'Noto Sans Devanagari','Poppins'" },
+  hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["बेहतर सुनना।", "आसान साँस।", "स्वस्थ जीवन।"], book: "अपॉइंटमेंट बुक करें", explore: "डिपार्टमेंट देखें", font: "'Noto Sans Devanagari','Poppins'" },
 };
 const EN_TITLE = "Pankaj Ear, Nose &amp; Throat Hospital";
 const EN_H1 = ["Better Hearing.", "Easier Breathing.", "Healthier Living."];

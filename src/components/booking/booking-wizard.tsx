@@ -91,7 +91,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
 
   const department = options.departments.find((d) => `dept:${d.id}` === speciality || d.services.some((s) => `trt:${s.id}` === speciality));
   const service = department?.services.find((s) => `trt:${s.id}` === speciality);
-  const specialityLabel = service?.name ?? department?.name ?? L("General ENT Consultation", "सामान्य ईएनटी परामर्श");
+  const specialityLabel = service?.name ?? department?.name ?? L("General ENT Consultation", "सामान्य ईएनटी कंसल्टेशन");
   const doctor = options.doctors.find((d) => d.id === doctorId);
   const doctorLabel = doctor?.name ?? L("Any available doctor", "कोई भी उपलब्ध डॉक्टर");
 
@@ -113,11 +113,11 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
     const e: Record<string, string> = {};
     const name = form.name.trim();
     if (name.length < 2) e.name = L("Enter the patient's full name", "मरीज़ का पूरा नाम लिखें");
-    else if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) e.name = L("Use letters only (no digits or symbols)", "नाम में केवल अक्षर लिखें");
-    if (!/^\d{1,3}$/.test(form.age.trim()) || Number(form.age) > 120) e.age = L("Enter age in years", "आयु वर्षों में लिखें");
-    if (!/^[6-9]\d{9}$/.test(digits(form.phone))) e.phone = L("Enter a valid 10-digit mobile number", "मान्य 10 अंकों का मोबाइल नंबर लिखें");
-    if (form.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) e.email = L("Enter a valid email or leave it empty", "मान्य ईमेल लिखें या खाली छोड़ें");
-    if (!form.consent) e.consent = L("Please give consent so we can contact you about this appointment", "इस अपॉइंटमेंट के बारे में संपर्क के लिए सहमति आवश्यक है");
+    else if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) e.name = L("Use letters only (no digits or symbols)", "नाम में सिर्फ़ अक्षर लिखें");
+    if (!/^\d{1,3}$/.test(form.age.trim()) || Number(form.age) > 120) e.age = L("Enter age in years", "उम्र सालों में लिखें");
+    if (!/^[6-9]\d{9}$/.test(digits(form.phone))) e.phone = L("Enter a valid 10-digit mobile number", "सही 10 अंकों का मोबाइल नंबर लिखें");
+    if (form.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) e.email = L("Enter a valid email or leave it empty", "सही ईमेल लिखें या खाली छोड़ें");
+    if (!form.consent) e.consent = L("Please give consent so we can contact you about this appointment", "इस अपॉइंटमेंट के बारे में संपर्क के लिए सहमति ज़रूरी है");
     setErrors(e);
     if (Object.keys(e).length) requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
     return Object.keys(e).length === 0;
@@ -125,7 +125,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
 
   async function submit() {
     if (busy.current) return;
-    if (slotMode && !chosenPayment) { setErrors({ payment: L("Choose how you will pay", "भुगतान का तरीका चुनें") }); return; }
+    if (slotMode && !chosenPayment) { setErrors({ payment: L("Choose how you will pay", "पेमेंट का तरीका चुनें") }); return; }
     busy.current = true; setSubmitting(true); setApiError(null);
     const r = await apiFetch<PatientView>("/api/public/appointments", {
       body: {
@@ -139,18 +139,18 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
     busy.current = false; setSubmitting(false);
     if (r.ok) { try { sessionStorage.removeItem(SAVED); } catch { /* ignore */ } setView(r.data); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); return; }
     captcha.reset();
-    if (r.error.code === "auth_required") { setAcct(null); go(3); setApiError(L("Your session ended. Please log in again; your choices are kept.", "आपका सत्र समाप्त हो गया। दोबारा लॉगिन करें; आपके चुनाव सुरक्षित हैं।")); return; }
-    if (r.status === 0) { setApiError(L("Network problem. Please try again; your booking will not be duplicated.", "नेटवर्क समस्या। दोबारा प्रयास करें; बुकिंग दो बार नहीं बनेगी।")); return; }
+    if (r.error.code === "auth_required") { setAcct(null); go(3); setApiError(L("Your session ended. Please log in again; your choices are kept.", "आपका लॉगिन का समय खत्म हो गया। दोबारा लॉगिन करें; आपके चुनाव सुरक्षित हैं।")); return; }
+    if (r.status === 0) { setApiError(L("Network problem. Please try again; your booking will not be duplicated.", "नेटवर्क समस्या। दोबारा कोशिश करें; बुकिंग दो बार नहीं बनेगी।")); return; }
     if (r.error.issues) { setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path, i.message]))); }
     const known: Record<string, string> = {
       duplicate_booking: L("This mobile number already has an appointment with this doctor on that date. Check its status or call us.", "इस मोबाइल नंबर से इसी डॉक्टर और तारीख का अपॉइंटमेंट पहले से है। स्थिति देखें या कॉल करें।"),
-      slot_full: L("Sorry, that time was just booked by someone else. Please choose another time.", "क्षमा करें, यह समय अभी किसी और ने बुक कर लिया। कृपया दूसरा समय चुनें।"),
+      slot_full: L("Sorry, that time was just booked by someone else. Please choose another time.", "माफ़ कीजिए, यह समय अभी किसी और ने बुक कर लिया। कृपया दूसरा समय चुनें।"),
       slot_unavailable: L("That time is no longer available. Please choose another.", "यह समय अब उपलब्ध नहीं है। दूसरा चुनें।"),
       doctor_unavailable: L("The doctor is not available on that date any more. Please choose another date.", "डॉक्टर उस तारीख पर अब उपलब्ध नहीं हैं। दूसरी तारीख चुनें।"),
-      too_many_requests_for_number: L("Too many bookings for this mobile number today. Please call the hospital.", "इस नंबर से आज बहुत अधिक बुकिंग हो चुकी हैं। कृपया अस्पताल को कॉल करें।"),
-      rate_limited: L("Too many attempts. Please wait a few minutes or call the hospital.", "बहुत अधिक प्रयास। कुछ मिनट बाद प्रयास करें या कॉल करें।"),
+      too_many_requests_for_number: L("Too many bookings for this mobile number today. Please call the hospital.", "इस नंबर से आज बहुत ज़्यादा बुकिंग हो चुकी हैं। कृपया अस्पताल को कॉल करें।"),
+      rate_limited: L("Too many attempts. Please wait a few minutes or call the hospital.", "बहुत ज़्यादा कोशिशें। कुछ मिनट बाद कोशिश करें या कॉल करें।"),
     };
-    setApiError(known[r.error.code] ?? r.error.message ?? L("We could not save your booking. Please call the hospital.", "बुकिंग सहेजी नहीं जा सकी। कृपया अस्पताल को कॉल करें।"));
+    setApiError(known[r.error.code] ?? r.error.message ?? L("We could not save your booking. Please call the hospital.", "बुकिंग सेव नहीं हो सकी। कृपया अस्पताल को कॉल करें।"));
     if (["slot_full", "slot_unavailable", "doctor_unavailable"].includes(r.error.code)) { setTime(""); setReload((n) => n + 1); idem.current = newKey(); go(2); }
   }
 
@@ -168,7 +168,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
 
   const err = (k: string) => (errors[k] ? <p id={`bw-${k}-e`} className="mt-1 text-[13.5px] text-alert">{errors[k]}</p> : null);
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `bw-${k}-e` : undefined });
-  const STEPS = [L("Consultation", "परामर्श"), L("Date & time", "तारीख व समय"), acct ? L("Your details", "आपका विवरण") : L("Login & details", "लॉगिन व विवरण"), L("Review & pay", "जाँचें व भुगतान")];
+  const STEPS = [L("Consultation", "कंसल्टेशन"), L("Date & time", "तारीख और समय"), acct ? L("Your details", "आपकी जानकारी") : L("Login & details", "लॉगिन और जानकारी"), L("Review & pay", "जाँचें और पेमेंट")];
   const feeText = (v: "new" | "follow_up") => { const f = slotMode ? month?.fees?.[v] : null; return f ? formatINR(f) : null; };
 
   return (
@@ -193,7 +193,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
 
         {step === 1 && (
           <section aria-labelledby="s1-h" className="space-y-5">
-            <h2 id="s1-h" className="text-[20px] font-semibold text-ink">{L("Choose your consultation", "अपना परामर्श चुनें")}</h2>
+            <h2 id="s1-h" className="text-[20px] font-semibold text-ink">{L("Choose your consultation", "अपना कंसल्टेशन चुनें")}</h2>
             {single ? null /* one doctor: no doctor choice is shown (hospital request) */ : (
               <fieldset>
                 <legend className="label">{L("Doctor", "डॉक्टर")}</legend>
@@ -211,7 +211,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
             <div>
               <label htmlFor="bw-speciality" className="label">{L("Speciality / service", "विशेषता / सेवा")}</label>
               <select id="bw-speciality" className="field" value={speciality} onChange={(e) => setSpeciality(e.target.value)}>
-                <option value="general">{L("General ENT Consultation", "सामान्य ईएनटी परामर्श")}</option>
+                <option value="general">{L("General ENT Consultation", "सामान्य ईएनटी कंसल्टेशन")}</option>
                 {options.departments.map((d) => (
                   <optgroup key={d.id} label={d.name}>
                     <option value={`dept:${d.id}`}>{d.name} {L("(any service)", "(कोई भी सेवा)")}</option>
@@ -226,11 +226,11 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
                 {(["new", "follow_up"] as const).map((v) => (
                   <button key={v} type="button" aria-pressed={visitType === v} onClick={() => setVisitType(v)} className={cn(pill, "flex-col !rounded-[14px] py-2", visitType === v ? "border-navy bg-navy text-white" : "border-lavender-2 bg-white text-ink hover:border-navy")}>
                     <span>{v === "new" ? L("New patient", "नया मरीज़") : L("Follow-up visit", "फॉलो-अप विज़िट")}</span>
-                    {feeText(v) && <span className={cn("text-[12.5px] font-normal", visitType === v ? "text-white/80" : "text-body")}>{L("Fee", "शुल्क")} {feeText(v)}</span>}
+                    {feeText(v) && <span className={cn("text-[12.5px] font-normal", visitType === v ? "text-white/80" : "text-body")}>{L("Fee", "फीस")} {feeText(v)}</span>}
                   </button>
                 ))}
               </div>
-              {month && slotMode && !fee && <p className="mt-2 text-[13px] text-body">{L("The consultation fee is payable at the hospital.", "परामर्श शुल्क अस्पताल में देय है।")}</p>}
+              {month && slotMode && !fee && <p className="mt-2 text-[13px] text-body">{L("The consultation fee is payable at the hospital.", "कंसल्टेशन फीस अस्पताल में देनी होती है।")}</p>}
             </fieldset>
             <div className="flex justify-end"><button type="button" onClick={() => go(2)} className="btn-pill primary !h-12 !px-7" data-testid="next-1">{L("Continue", "आगे बढ़ें")}<ArrowRight className="size-4" aria-hidden /></button></div>
           </section>
@@ -264,7 +264,7 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
 
         {step === 3 && acct && (
           <form onSubmit={(e) => { e.preventDefault(); if (validateDetails()) go(4); }} noValidate aria-labelledby="s3-h" className="space-y-4">
-            <h2 id="s3-h" className="text-[20px] font-semibold text-ink">{L("Patient details", "मरीज़ का विवरण")}</h2>
+            <h2 id="s3-h" className="text-[20px] font-semibold text-ink">{L("Patient details", "मरीज़ की जानकारी")}</h2>
             <p className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-page px-3 py-2 text-[13.5px]" data-testid="signed-in-as">
               <span>{L("Logged in as", "लॉगिन:")} <strong>{acct.fullName}</strong></span>
               <button type="button" className="min-h-10 text-blue-1 underline" onClick={async () => { await apiFetch("/api/portal/auth/logout", { body: {} }); setAcct(null); setForm(formFrom(null)); window.dispatchEvent(new Event("pent:auth")); }}>{L("Not you? Log out", "आप नहीं? लॉगआउट")}</button>
@@ -276,8 +276,8 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
             </div>
             <div className={cn("grid gap-3", collectGender ? "grid-cols-[6.5rem_minmax(0,1fr)]" : "grid-cols-[6.5rem_minmax(0,1fr)]")}>
               <div>
-                <label htmlFor="bw-age" className="label">{L("Age", "आयु")} *</label>
-                <input id="bw-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "वर्ष")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
+                <label htmlFor="bw-age" className="label">{L("Age", "उम्र")} *</label>
+                <input id="bw-age" className="field" inputMode="numeric" maxLength={3} placeholder={L("Years", "साल")} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/\D/g, "") })} {...aria("age")} />
                 {err("age")}
               </div>
               <div className="min-w-0">
@@ -303,11 +303,11 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
             <div>
               <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-6">
                 <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#192273]" {...aria("consent")} />
-                <span>{L("The hospital may contact me by phone, SMS or WhatsApp about this appointment.", "इस अपॉइंटमेंट के बारे में अस्पताल मुझसे फ़ोन, SMS या व्हाट्सऐप पर संपर्क कर सकता है।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "गोपनीयता सूचना")}</Link></span>
+                <span>{L("The hospital may contact me by phone, SMS or WhatsApp about this appointment.", "इस अपॉइंटमेंट के बारे में अस्पताल मुझसे फ़ोन, SMS या व्हाट्सऐप पर संपर्क कर सकता है।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("Privacy notice", "प्राइवेसी सूचना")}</Link></span>
               </label>
               {err("consent")}
             </div>
-            <p className="text-[13px] text-body">{L("No account is needed. Please do not enter medical reports here.", "कोई खाता आवश्यक नहीं। कृपया यहाँ मेडिकल रिपोर्ट न लिखें।")}</p>
+            <p className="text-[13px] text-body">{L("No account is needed. Please do not enter medical reports here.", "अकाउंट बनाना ज़रूरी नहीं। कृपया यहाँ मेडिकल रिपोर्ट न लिखें।")}</p>
             <div className="flex items-center justify-between gap-3">
               <button type="button" onClick={() => go(2)} className="btn-pill outline !h-12"><ArrowLeft className="size-4" aria-hidden />{L("Back", "वापस")}</button>
               <button type="submit" className="btn-pill primary !h-12 !px-7" data-testid="next-3">{L("Review booking", "बुकिंग जाँचें")}<ArrowRight className="size-4" aria-hidden /></button>
@@ -320,10 +320,10 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
             <h2 id="s4-h" className="text-[20px] font-semibold text-ink">{L("Review your booking", "अपनी बुकिंग जाँचें")}</h2>
             <dl className="divide-y divide-lavender rounded-[12px] border border-lavender text-[15px]" data-testid="booking-summary">
               {([
-                [L("Doctor", "डॉक्टर"), doctorLabel, 1], [L("Consultation", "परामर्श"), `${specialityLabel} · ${visitType === "new" ? L("New patient", "नया मरीज़") : L("Follow-up visit", "फॉलो-अप विज़िट")}`, 1],
+                [L("Doctor", "डॉक्टर"), doctorLabel, 1], [L("Consultation", "कंसल्टेशन"), `${specialityLabel} · ${visitType === "new" ? L("New patient", "नया मरीज़") : L("Follow-up visit", "फॉलो-अप विज़िट")}`, 1],
                 [L("Date", "तारीख"), `${docDate(date, lang)} (${docWeekday(date, lang)})`, 2], [L("Time", "समय"), slotMode ? `${timeLabel} IST` : `${timeLabel} (${L("preferred", "पसंदीदा")})`, 2],
-                [L("Patient", "मरीज़"), `${form.name.trim()}, ${form.age} ${L("years", "वर्ष")}`, 3], [L("Mobile", "मोबाइल"), form.phone, 3],
-                [L("Consultation fee", "परामर्श शुल्क"), fee ? formatINR(fee)! : L("Payable at the hospital", "अस्पताल में देय"), 1],
+                [L("Patient", "मरीज़"), `${form.name.trim()}, ${form.age} ${L("years", "साल")}`, 3], [L("Mobile", "मोबाइल"), form.phone, 3],
+                [L("Consultation fee", "कंसल्टेशन फीस"), fee ? formatINR(fee)! : L("Payable at the hospital", "अस्पताल में देय"), 1],
               ] as [string, string, Step][]).map(([k, v, s]) => (
                 <div key={k} className="flex items-start justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0"><dt className="text-[13px] text-body">{k}</dt><dd className="break-words font-semibold text-ink">{v}</dd></div>
@@ -333,32 +333,32 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
             </dl>
             {slotMode ? (
               <fieldset>
-                <legend className="label">{L("How would you like to pay?", "आप कैसे भुगतान करना चाहेंगे?")}</legend>
+                <legend className="label">{L("How would you like to pay?", "आप कैसे पेमेंट करना चाहेंगे?")}</legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {/* Pay Now is always shown; it can be chosen only when the hospital's payment gateway is switched on. */}
                   {(["online", "hospital"] as const).filter((m) => m === "online" || choices[m]).map((m) => (
                     <button key={m} type="button" disabled={!choices[m]} aria-pressed={chosenPayment === m} onClick={() => { setPayment(m); setErrors({}); }} data-testid={`pay-${m}`}
                       className={cn("flex items-start gap-3 rounded-[14px] border p-4 text-left", chosenPayment === m ? "border-navy bg-lavender/40 ring-1 ring-navy" : "border-lavender-2 bg-white hover:border-navy", !choices[m] && "cursor-not-allowed !border-dashed opacity-60 hover:!border-lavender-2")}>
                       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", m === "online" ? "bg-[#e8f0ff] text-blue-1" : "bg-[#e6f6ec] text-[#0f7a41]")}>{m === "online" ? <CreditCard className="size-5" aria-hidden /> : <Hospital className="size-5" aria-hidden />}</span>
-                      <span><span className="block font-semibold text-ink">{m === "online" ? L("Pay Now (Online)", "अभी भुगतान करें (ऑनलाइन)") : L("Pay at Hospital", "अस्पताल में भुगतान")}</span>
-                        <span className="block text-[13px] leading-snug text-body">{m === "online" ? (choices.online ? L("UPI, cards or net banking via Razorpay. Confirmed once payment is verified.", "Razorpay द्वारा UPI, कार्ड या नेट बैंकिंग। भुगतान सत्यापित होते ही पुष्ट।") : L("UPI, cards or net banking. Not available at present.", "UPI, कार्ड या नेट बैंकिंग। अभी उपलब्ध नहीं है।")) : L("Confirmed now. Pay the fee at the reception on your visit.", "अभी पुष्ट। विज़िट पर रिसेप्शन पर शुल्क भरें।")}</span></span>
+                      <span><span className="block font-semibold text-ink">{m === "online" ? L("Pay Now (Online)", "अभी पेमेंट करें (ऑनलाइन)") : L("Pay at Hospital", "अस्पताल में पेमेंट")}</span>
+                        <span className="block text-[13px] leading-snug text-body">{m === "online" ? (choices.online ? L("UPI, cards or net banking via Razorpay. Confirmed once payment is verified.", "Razorpay द्वारा UPI, कार्ड या नेट बैंकिंग। पेमेंट कन्फ़र्म होते ही पक्का।") : L("UPI, cards or net banking. Not available at present.", "UPI, कार्ड या नेट बैंकिंग। अभी उपलब्ध नहीं है।")) : L("Confirmed now. Pay the fee at the reception on your visit.", "अभी पक्का। विज़िट पर रिसेप्शन पर फीस भरें।")}</span></span>
                     </button>
                   ))}
                 </div>
-                {!choices.online && <p className="mt-2 text-[13px] text-body">{L("Online payment is not available at present; please pay at the hospital.", "ऑनलाइन भुगतान अभी उपलब्ध नहीं है; कृपया अस्पताल में भुगतान करें।")}</p>}
+                {!choices.online && <p className="mt-2 text-[13px] text-body">{L("Online payment is not available at present; please pay at the hospital.", "ऑनलाइन पेमेंट अभी उपलब्ध नहीं है; कृपया अस्पताल में पेमेंट करें।")}</p>}
                 {err("payment")}
               </fieldset>
             ) : (
-              <p className="rounded-[10px] bg-page p-3 text-[14.5px]">{L("This sends an appointment request. No payment now; the hospital will contact you to confirm the exact time.", "यह अपॉइंटमेंट अनुरोध भेजेगा। अभी कोई भुगतान नहीं; सटीक समय की पुष्टि के लिए अस्पताल आपसे संपर्क करेगा।")}</p>
+              <p className="rounded-[10px] bg-page p-3 text-[14.5px]">{L("This sends an appointment request. No payment now; the hospital will contact you to confirm the exact time.", "यह अपॉइंटमेंट रिक्वेस्ट भेजेगा। अभी कोई पेमेंट नहीं; सही समय पक्का करने के लिए अस्पताल आपसे संपर्क करेगा।")}</p>
             )}
             {captcha.widget}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" onClick={() => go(3)} className="btn-pill outline !h-12 justify-center"><ArrowLeft className="size-4" aria-hidden />{L("Back", "वापस")}</button>
               <button type="button" onClick={submit} disabled={submitting || !captcha.ready} aria-busy={submitting} className="btn-pill primary !h-[52px] justify-center !px-8 !text-[16px]" data-testid="confirm-booking">
                 {submitting ? <><Loader2 className="size-5 animate-spin" aria-hidden />{L("Booking…", "बुक हो रहा है…")}</>
-                  : !slotMode ? <><CalendarCheck className="size-5" aria-hidden />{L("Send appointment request", "अपॉइंटमेंट अनुरोध भेजें")}</>
-                  : chosenPayment === "online" ? <><CreditCard className="size-5" aria-hidden />{L(`Pay Now${fee ? ` (${formatINR(fee)})` : ""}`, `अभी भुगतान करें${fee ? ` (${formatINR(fee)})` : ""}`)}</>
-                  : <><CalendarCheck className="size-5" aria-hidden />{L("Confirm appointment", "अपॉइंटमेंट पुष्ट करें")}</>}
+                  : !slotMode ? <><CalendarCheck className="size-5" aria-hidden />{L("Send appointment request", "अपॉइंटमेंट रिक्वेस्ट भेजें")}</>
+                  : chosenPayment === "online" ? <><CreditCard className="size-5" aria-hidden />{L(`Pay Now${fee ? ` (${formatINR(fee)})` : ""}`, `अभी पेमेंट करें${fee ? ` (${formatINR(fee)})` : ""}`)}</>
+                  : <><CalendarCheck className="size-5" aria-hidden />{L("Confirm appointment", "अपॉइंटमेंट पक्का करें")}</>}
               </button>
             </div>
           </section>

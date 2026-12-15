@@ -162,12 +162,12 @@ export function SlipView({ doc }: { doc: SlipDoc }) {
 export function ReceiptView({ doc }: { doc: ReceiptDoc }) {
   const lang = doc.lang; const L = (k: Parameters<typeof label>[1]) => label(lang, k);
   const refund = doc.kind === "refund";
-  const badge = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : doc.method === "online" ? (lang === "hi" ? "भुगतान सत्यापित" : "PAYMENT VERIFIED") : (lang === "hi" ? "भुगतान प्राप्त" : "PAYMENT RECEIVED");
+  const badge = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : doc.method === "online" ? (lang === "hi" ? "पेमेंट कन्फ़र्म" : "PAYMENT VERIFIED") : (lang === "hi" ? "पेमेंट मिल गया" : "PAYMENT RECEIVED");
   const method = receiptMethodText(doc.method, doc.providerMethod, lang);
   const blocks = refund
     ? [{ k: L("refundAmount"), big: rupees(doc.amountPaise), sub: doc.originalReceiptNumber ? `${L("originalReceipt")}: ${doc.originalReceiptNumber}` : "", ok: false }, { k: L("refundedVia"), big: receiptMethodShort(doc.method, doc.providerMethod, lang), sub: `${doc.method === "online" ? "Razorpay · " : ""}${docStamp(doc.issuedAt, lang)}`, ok: false }]
     : [{ k: L("amountReceived"), big: rupees(doc.receivedPaise), sub: doc.outstandingPaise > 0 ? `${L("balanceDue")}: ${rupees(doc.outstandingPaise)}` : L("paidInFull"), ok: true }, { k: L("paidVia"), big: receiptMethodShort(doc.method, doc.providerMethod, lang), sub: `${doc.method === "online" ? "Razorpay · " : ""}${docStamp(doc.issuedAt, lang)}`, ok: false }];
-  const auth = doc.recordedBy ? `${refund ? L("refundedBy") : L("recordedBy")}: ${doc.recordedBy}` : doc.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, अस्पताल के सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
+  const auth = doc.recordedBy ? `${refund ? L("refundedBy") : L("recordedBy")}: ${doc.recordedBy}` : doc.method === "online" ? (lang === "hi" ? "Razorpay के ज़रिए ऑनलाइन पेमेंट, अस्पताल के सर्वर पर कन्फ़र्म।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
   const notes = [auth, refund ? L("refundNote") : L("notTax"), lang === "hi" ? "कृपया यह रसीद संभालकर रखें और पूछे जाने पर रिसेप्शन पर दिखाएँ।" : "Please keep this receipt and show it at the reception if asked."].filter(Boolean) as string[];
   return (
     <article lang={lang} className="slip-doc mx-auto w-full max-w-[210mm] bg-white p-5 text-ink sm:p-8 print:max-w-none print:p-0" aria-label={refund ? L("refundTitle") : L("receiptTitle")}>
@@ -263,9 +263,9 @@ export function SlipActions({ doc, whatsappNumber, className, compact = false }:
       <div className={cn("grid gap-2.5", compact ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3")}>
         <button type="button" onClick={download} disabled={busy} className="btn-pill primary !h-11 justify-center !px-4 !text-[14px]" data-testid="download-slip">{busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Download className="size-4" aria-hidden />}{L("Download slip (PDF)", "पर्ची डाउनलोड करें (PDF)")}</button>
         <button type="button" onClick={() => print(<SlipView doc={{ ...doc, issuedAt: new Date().toISOString() }} />)} className={btn} data-testid="print-slip"><Printer className="size-4" aria-hidden />{L("Print slip", "पर्ची प्रिंट करें")}</button>
-        <a href={share} target="_blank" rel="noopener noreferrer" className={cn(btn, "!border-[#0f7a41] !text-[#0f7a41]")}><Share2 className="size-4" aria-hidden />{L("Share on WhatsApp", "व्हाट्सऐप पर साझा करें")}</a>
+        <a href={share} target="_blank" rel="noopener noreferrer" className={cn(btn, "!border-[#0f7a41] !text-[#0f7a41]")}><Share2 className="size-4" aria-hidden />{L("Share on WhatsApp", "व्हाट्सऐप पर शेयर करें")}</a>
       </div>
-      {err && <p role="alert" className="mt-2 text-[13.5px] text-alert">{L("The PDF could not be created. Please use Print instead, or try again.", "PDF नहीं बन सका। कृपया प्रिंट का उपयोग करें या दोबारा प्रयास करें।")}</p>}
+      {err && <p role="alert" className="mt-2 text-[13.5px] text-alert">{L("The PDF could not be created. Please use Print instead, or try again.", "PDF नहीं बन सका। कृपया प्रिंट का इस्तेमाल करें या दोबारा कोशिश करें।")}</p>}
       {portal}
     </div>
   );
@@ -275,7 +275,7 @@ export function ReceiptActions({ doc, className }: { doc: ReceiptDoc; className?
   const hi = doc.lang === "hi"; const L = (en: string, h: string) => (hi ? h : en);
   const [busy, setBusy] = useState(false);
   const { print, portal } = usePrint();
-  const name = doc.kind === "refund" ? L("refund receipt", "रिफ़ंड रसीद") : L("payment receipt", "भुगतान रसीद");
+  const name = doc.kind === "refund" ? L("refund receipt", "रिफ़ंड रसीद") : L("payment receipt", "पेमेंट रसीद");
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       <button type="button" disabled={busy} onClick={async () => { setBusy(true); try { const { downloadReceiptPdf } = await import("@/lib/documents/client"); await downloadReceiptPdf(doc); } finally { setBusy(false); } }} className={btn} data-testid="download-receipt">

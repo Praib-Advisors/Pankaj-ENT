@@ -434,7 +434,7 @@ export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promis
   const { t } = doc;
 
   t.draw(doc.page, title, M, doc.Y(doc.y + 14), { size: 16.5, weight: "bold", color: C.navy });
-  const verified = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : r.method === "online" ? (lang === "hi" ? "भुगतान सत्यापित" : "PAYMENT VERIFIED") : (lang === "hi" ? "भुगतान प्राप्त" : "PAYMENT RECEIVED");
+  const verified = refund ? (lang === "hi" ? "रिफ़ंड पूर्ण" : "REFUND PROCESSED") : r.method === "online" ? (lang === "hi" ? "पेमेंट कन्फ़र्म" : "PAYMENT VERIFIED") : (lang === "hi" ? "पेमेंट मिल गया" : "PAYMENT RECEIVED");
   doc.badge(verified, refund ? "neutral" : "ok", W - M, doc.y);
   doc.y += 26;
   doc.strip([{ k: L("receiptNo"), v: r.receiptNumber, big: true }, { k: refund ? L("refundDate") : L("receiptDate"), v: docStamp(r.issuedAt, lang) }, { k: L("bookingNo"), v: r.reference }]);
@@ -485,7 +485,7 @@ export async function renderReceiptPdf(r: ReceiptDoc, assets: PdfAssets): Promis
 
   const auth = r.recordedBy
     ? `${refund ? L("refundedBy") : L("recordedBy")}: ${r.recordedBy}`
-    : r.method === "online" ? (lang === "hi" ? "Razorpay के माध्यम से ऑनलाइन भुगतान, अस्पताल के सर्वर पर सत्यापित।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
+    : r.method === "online" ? (lang === "hi" ? "Razorpay के ज़रिए ऑनलाइन पेमेंट, अस्पताल के सर्वर पर कन्फ़र्म।" : "Online payment through Razorpay, verified on the hospital's server.") : null;
   const notes = [auth, r.note && r.note !== "Verified online payment (Razorpay)" && r.note !== "Received at the hospital" ? r.note : null, refund ? L("refundNote") : L("notTax"),
     lang === "hi" ? "कृपया यह रसीद संभालकर रखें और पूछे जाने पर रिसेप्शन पर दिखाएँ।" : "Please keep this receipt and show it at the reception if asked."].filter(Boolean) as string[];
   doc.heading(L("payNote"));

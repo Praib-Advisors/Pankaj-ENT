@@ -35,7 +35,7 @@ export function OtpLogin({ lang, onDone }: { lang: "en" | "hi"; onDone: () => vo
       ) : (
         <form onSubmit={verify} className="space-y-3" noValidate>
           <div><label className="label" htmlFor="otp-c">{L("6-digit code", "6 अंकों का कोड")}</label><input id="otp-c" className="field text-center font-mono text-[22px] tracking-[0.4em]" inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></div>
-          <button className="btn-pill primary w-full justify-center" disabled={busy || code.length !== 6}>{L("Verify and log in", "सत्यापित करके लॉगिन करें")}</button>
+          <button className="btn-pill primary w-full justify-center" disabled={busy || code.length !== 6}>{L("Verify and log in", "कन्फ़र्म करके लॉगिन करें")}</button>
         </form>
       )}
     </div>

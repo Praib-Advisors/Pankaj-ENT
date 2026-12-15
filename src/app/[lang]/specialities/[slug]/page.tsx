@@ -38,15 +38,15 @@ export default async function SpecialityPage({ params }: Params) {
   const items = trs.filter((x) => x.speciality_id === sp.id);
   const faqs = await getFaqDigest(db, items.map((x) => x.id));
   const concerns = CONCERNS.filter((c) => c.speciality === slug);
-  const kinds = { treatment: L("Treatment", "उपचार"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
+  const kinds = { treatment: L("Treatment", "इलाज"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   const doctor = doctors[0];
   const title = hi ? page.titleHi : page.title;
   const base = await siteUrl();
 
   return (
     <>
-      <JsonLd data={[breadcrumbJsonLd(base, [{ name: "Home", path: h("/") }, { name: "Specialities", path: h("/specialities/") }, { name: page.title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs)] : [])]} />
-      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "विभाग")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?speciality=${sp.id}&from=department`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <JsonLd data={[breadcrumbJsonLd(base, [{ name: t.common.breadcrumbHome, path: h("/") }, { name: t.nav.specialities, path: h("/specialities/") }, { name: title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs, lang)] : [])]} />
+      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "डिपार्टमेंट")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?speciality=${sp.id}&from=department`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
 
       <section className="container-x mt-12" aria-labelledby="svc-h">
         <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />
@@ -84,14 +84,14 @@ export default async function SpecialityPage({ params }: Params) {
         </section>
       )}
 
-      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "सामान्य प्रश्न")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी प्रश्न") }} /></div>
+      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "आम सवाल")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी सवाल") }} /></div>
 
       <section className="container-x mt-16 grid gap-6 lg:grid-cols-[1fr_1fr]">
         {doctor && (
           <div className="flex flex-col gap-5 rounded-[16px] bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
-            <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={doctor.photo_alt ?? doctor.full_name} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
+            <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
             <div>
-              <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{L("Consultant", "परामर्शदाता")}</p>
+              <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{L("Consultant", "कंसल्टेंट")}</p>
               <h2 className="mt-1 text-[22px] font-semibold text-ink">{pick(doctor, "full_name", lang)}</h2>
               <p className="text-[15px] text-navy">{doctor.qualifications}</p>
               <Link href={h(`/doctors/${doctor.slug}/`)} className="mt-3 inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{t.cta.viewProfile}<ArrowRight className="size-4" aria-hidden /></Link>
@@ -99,8 +99,8 @@ export default async function SpecialityPage({ params }: Params) {
           </div>
         )}
         <div className="panel wave-bg flex flex-col justify-center bg-navy p-6 text-white md:p-8">
-          <h2 className="text-[22px] font-semibold !text-white">{L("Request a consultation", "परामर्श का अनुरोध करें")}</h2>
-          <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose a date and session; reception will call to confirm.", "तारीख व सत्र चुनें; रिसेप्शन पुष्टि हेतु कॉल करेगा।")}</p>
+          <h2 className="text-[22px] font-semibold !text-white">{L("Request a consultation", "अपॉइंटमेंट माँगें")}</h2>
+          <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose a date and session; reception will call to confirm.", "तारीख और समय चुनें; रिसेप्शन कन्फ़र्म करने के लिए कॉल करेगा।")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <SplitButton href={h(`/book-appointment/?speciality=${sp.id}&from=department`)} variant="light">{t.cta.book}</SplitButton>
             <a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>

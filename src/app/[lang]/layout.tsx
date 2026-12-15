@@ -29,9 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const base = await siteUrl();
   return {
     metadataBase: new URL(base),
-    title: { default: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ | नाक, कान एवं गला अस्पताल" : "Pankaj ENT Hospital, Lucknow | Ear, Nose & Throat Hospital in Alambagh", template: "%s | Pankaj ENT Hospital" },
+    title: { default: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ | नाक, कान एवं गला अस्पताल" : "Pankaj ENT Hospital, Lucknow | Ear, Nose & Throat Hospital in Alambagh", template: lang === "hi" ? "%s | पंकज ईएनटी अस्पताल" : "%s | Pankaj ENT Hospital" },
     description: lang === "hi"
-      ? "पंकज ईएनटी अस्पताल, सिंगार नगर, आलमबाग, लखनऊ: कान, नाक, गला व सिर-गर्दन की देखभाल, ऑडियोलॉजी, स्पीच थेरेपी और एंडोस्कोपी।"
+      ? "पंकज ईएनटी अस्पताल, सिंगार नगर, आलमबाग, लखनऊ: कान, नाक, गला और सिर-गर्दन की देखभाल, ऑडियोलॉजी, स्पीच थेरेपी और एंडोस्कोपी।"
       : "Pankaj ENT Hospital, Singar Nagar, Alambagh, Lucknow: ear, nose, throat and head & neck care with audiology, speech therapy, endoscopy and operation theatre facilities.",
     applicationName: "Pankaj ENT Hospital",
     manifest: "/manifest.webmanifest",
@@ -80,7 +80,7 @@ export default async function LangLayout({ children, params }: { children: React
         />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
-        <MobileBar labels={settings.emergency.show_24x7 ? { ...t.mobileBar, call: `${t.mobileBar.call} 24×7` } : t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
+        <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={settings.emergency.show_24x7 ? { ...t.mobileBar, call: `${t.mobileBar.call} 24×7` } : t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
         <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
         <ClientEffects />
       </body>

@@ -44,7 +44,7 @@ export function StatusLookup({ lang, initialRef = "", initialToken = "", contact
         <label htmlFor="st-phone" className="label mt-4">{L("Mobile number used for booking", "बुकिंग में दिया मोबाइल नंबर")}</label>
         <input id="st-phone" className="field" type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} required />
         <button type="submit" disabled={busy} className="btn-pill primary mt-6 w-full justify-center">{busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Search className="size-4" aria-hidden />}{L("Check status", "स्थिति देखें")}</button>
-        <p className="mt-4 text-[13px] text-muted">{L("For your privacy, both the booking number and the mobile number are needed. Scanning the QR code on your slip opens it directly.", "आपकी गोपनीयता के लिए बुकिंग नंबर और मोबाइल नंबर दोनों आवश्यक हैं। पर्ची का QR कोड स्कैन करने पर यह सीधे खुलता है।")}</p>
+        <p className="mt-4 text-[13px] text-muted">{L("For your privacy, both the booking number and the mobile number are needed. Scanning the QR code on your slip opens it directly.", "आपकी प्राइवेसी के लिए बुकिंग नंबर और मोबाइल नंबर दोनों ज़रूरी हैं। पर्ची का QR कोड स्कैन करने पर यह सीधे खुलता है।")}</p>
       </form>
       <div aria-live="polite">
         {busy && initialToken && <p className="card flex items-center gap-2 p-6 text-[15px]"><Loader2 className="size-5 animate-spin" aria-hidden />{L("Opening your booking…", "आपकी बुकिंग खुल रही है…")}</p>}
@@ -54,14 +54,14 @@ export function StatusLookup({ lang, initialRef = "", initialToken = "", contact
             <div className="bg-gradient-to-br from-[#e8f4ff] via-white to-[#e2faf6] p-6 md:p-8">
               <span className="grid size-12 place-items-center rounded-full bg-navy text-white"><Receipt className="size-6" aria-hidden /></span>
               <h2 className="mt-4 text-[22px] font-semibold text-ink">{L("Where is my booking number?", "मेरा बुकिंग नंबर कहाँ है?")}</h2>
-              <p className="mt-2 text-[15px] leading-7">{L("It is on your confirmation screen and at the top of your appointment slip, in this format:", "यह पुष्टि स्क्रीन पर और अपॉइंटमेंट पर्ची में सबसे ऊपर, इस प्रारूप में होता है:")}</p>
+              <p className="mt-2 text-[15px] leading-7">{L("It is on your confirmation screen and at the top of your appointment slip, in this format:", "यह कन्फ़र्मेशन स्क्रीन पर और अपॉइंटमेंट पर्ची में सबसे ऊपर, इस तरह लिखा होता है:")}</p>
               <p className="mt-4 inline-block rounded-[10px] border-2 border-dashed border-teal bg-white px-4 py-2 font-mono text-[18px] font-bold tracking-wider text-navy">PENT-20261205-AB3CD</p>
             </div>
             <div className="p-6 md:p-8">
               <ul className="space-y-2 text-[14.5px] leading-6">
-                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Download or print your appointment slip and payment receipt.", "अपॉइंटमेंट पर्ची और भुगतान रसीद डाउनलोड या प्रिंट करें।")}</li>
-                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Pay online, or switch an unpaid online booking to Pay at Hospital.", "ऑनलाइन भुगतान करें, या बिना भुगतान वाली ऑनलाइन बुकिंग को अस्पताल में भुगतान पर बदलें।")}</li>
-                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Reschedule or cancel, within the hospital's cancellation time.", "अस्पताल की रद्दीकरण समय-सीमा के भीतर समय बदलें या रद्द करें।")}</li>
+                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Download or print your appointment slip and payment receipt.", "अपॉइंटमेंट पर्ची और पेमेंट रसीद डाउनलोड या प्रिंट करें।")}</li>
+                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Pay online, or switch an unpaid online booking to Pay at Hospital.", "ऑनलाइन पेमेंट करें, या बिना पेमेंट वाली ऑनलाइन बुकिंग को अस्पताल में पेमेंट पर बदलें।")}</li>
+                <li className="flex gap-2"><ShieldCheck className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Reschedule or cancel, within the hospital's cancellation time.", "अस्पताल की कैंसिल करने की समय-सीमा के अंदर समय बदलें या कैंसिल करें।")}</li>
               </ul>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={bookHref} className="btn-pill primary"><CalendarPlus className="size-4" aria-hidden />{L("Book a new appointment", "नया अपॉइंटमेंट बुक करें")}</Link>

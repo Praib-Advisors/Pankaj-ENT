@@ -33,12 +33,12 @@ export function AuthPanel({ lang, initialMode = "login", onAuthed, otpEnabled = 
   function validate() {
     const e: Record<string, string> = {};
     if (register && f.fullName.trim().length < 2) e.fullName = L("Enter your full name", "अपना पूरा नाम लिखें");
-    if (method === "mobile" && !/^[6-9]\d{9}$/.test(digits(f.mobile))) e.identifier = L("Enter a valid 10-digit mobile number", "मान्य 10 अंकों का मोबाइल नंबर लिखें");
-    if (method === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.identifier = L("Enter a valid email address", "मान्य ईमेल पता लिखें");
+    if (method === "mobile" && !/^[6-9]\d{9}$/.test(digits(f.mobile))) e.identifier = L("Enter a valid 10-digit mobile number", "सही 10 अंकों का मोबाइल नंबर लिखें");
+    if (method === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.identifier = L("Enter a valid email address", "सही ईमेल पता लिखें");
     if (!f.password) e.password = L("Enter your password", "पासवर्ड लिखें");
     else if (register && (f.password.length < 8 || !/\p{L}/u.test(f.password) || !/\d/.test(f.password))) e.password = L("At least 8 characters with a letter and a number", "कम से कम 8 अक्षर, जिनमें एक अक्षर और एक अंक हो");
     if (register && f.password !== f.confirm) e.confirm = L("The passwords do not match", "पासवर्ड मेल नहीं खाते");
-    if (register && !f.consent) e.consent = L("Please give consent to create the account", "अकाउंट बनाने के लिए सहमति आवश्यक है");
+    if (register && !f.consent) e.consent = L("Please give consent to create the account", "अकाउंट बनाने के लिए सहमति ज़रूरी है");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -65,7 +65,7 @@ export function AuthPanel({ lang, initialMode = "login", onAuthed, otpEnabled = 
     <div className={cn(embedded ? "rounded-[14px] border border-lavender p-4 sm:p-6" : "card mx-auto w-full max-w-[480px] p-6 md:p-8")} data-testid="auth-panel" data-mode={mode}>
       {!embedded && <Image src={hi ? "/media/brand/pankaj-ent-logo-hindi.webp" : "/media/brand/pankaj-ent-logo.webp"} alt={L("Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल")} width={hi ? 600 : 889} height={240} unoptimized className={cn("mx-auto mb-4 w-auto", hi ? "h-16" : "h-14")} />}
       <h2 className="text-center text-[22px] font-semibold text-ink">{register ? L("Create your patient account", "अपना पेशेंट अकाउंट बनाएँ") : L("Patient Login", "पेशेंट लॉगिन")}</h2>
-      <p className="mt-1 text-center text-[14px] text-body">{register ? L("Use your mobile number or email. No SMS code is needed.", "मोबाइल नंबर या ईमेल से बनाएँ। किसी SMS कोड की आवश्यकता नहीं।") : L("Log in with your mobile number or email and password.", "मोबाइल नंबर या ईमेल और पासवर्ड से लॉगिन करें।")}</p>
+      <p className="mt-1 text-center text-[14px] text-body">{register ? L("Use your mobile number or email. No SMS code is needed.", "मोबाइल नंबर या ईमेल से बनाएँ। किसी SMS कोड की ज़रूरत नहीं।") : L("Log in with your mobile number or email and password.", "मोबाइल नंबर या ईमेल और पासवर्ड से लॉगिन करें।")}</p>
 
       <div role="tablist" aria-label={L("Login method", "लॉगिन तरीका")} className={cn("mt-4 grid gap-1 rounded-full bg-page p-1", tabs.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {tabs.map(([m, text, Icon]) => (
@@ -98,7 +98,7 @@ export function AuthPanel({ lang, initialMode = "login", onAuthed, otpEnabled = 
             <div>
               <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-6">
                 <input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#192273]" {...aria("consent")} />
-                <span>{L("I agree that the hospital may keep this account and my appointment details.", "मैं सहमत हूँ कि अस्पताल यह अकाउंट और मेरे अपॉइंटमेंट का विवरण रखे।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} target="_blank" className="text-blue-1 underline">{L("Privacy notice", "गोपनीयता सूचना")}</Link></span>
+                <span>{L("I agree that the hospital may keep this account and my appointment details.", "मैं सहमत हूँ कि अस्पताल यह अकाउंट और मेरे अपॉइंटमेंट की जानकारी रखे।")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} target="_blank" className="text-blue-1 underline">{L("Privacy notice", "प्राइवेसी सूचना")}</Link></span>
               </label>
               {err("consent")}
             </div>

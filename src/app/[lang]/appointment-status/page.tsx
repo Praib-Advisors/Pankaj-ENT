@@ -24,7 +24,7 @@ export default async function Status({ params, searchParams }: { params: Promise
   const hosp = st.hospital;
   return (
     <>
-      <PageBanner {...pageBanner("status", lang, hosp)} title={t.nav.appointmentStatus} subtitle={L("Your appointment slip, payment and changes — all in one place.", "आपकी अपॉइंटमेंट पर्ची, भुगतान और बदलाव — एक ही जगह।")} image="/media/hospital-entrance-close.webp" imageAlt={L("Main entrance of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का मुख्य द्वार")} imagePosition="50% 45%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.appointmentStatus }]} />
+      <PageBanner {...pageBanner("status", lang, hosp)} title={t.nav.appointmentStatus} subtitle={L("Your appointment slip, payment and changes — all in one place.", "आपकी अपॉइंटमेंट पर्ची, पेमेंट और बदलाव — एक ही जगह।")} image="/media/hospital-entrance-close.webp" imageAlt={L("Main entrance of Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का मुख्य द्वार")} imagePosition="50% 45%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.appointmentStatus }]} />
       <div className="container-x mt-12">
         <StatusLookup lang={lang} initialRef={initialRef} initialToken={initialToken} bookHref={h("/book-appointment/")} payAtHospital={st.appointment.pay_at_hospital}
           contact={{ name: lang === "hi" ? hosp.nameHi || hosp.name : hosp.name, phone: hosp.phone, phoneDisplay: hosp.phoneDisplay, whatsapp: hosp.whatsapp, mapUrl: hosp.mapUrl }} />

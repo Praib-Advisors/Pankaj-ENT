@@ -30,19 +30,19 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   const waLink = { label: "WhatsApp", href: `https://wa.me/${h.whatsapp}` };
 
   if (EMERGENCY.test(message)) {
-    return { kind: "emergency", answer: hi ? "यह आपात स्थिति हो सकती है। तुरंत 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग जाएँ।" : "This may be an emergency. Please call 112 or go to the nearest emergency department immediately.", links: [{ label: "Call 112", href: "tel:112" }, callLink] };
+    return { kind: "emergency", answer: hi ? "यह इमरजेंसी हो सकती है। तुरंत 112 पर कॉल करें या नज़दीकी इमरजेंसी डिपार्टमेंट जाएँ।" : "This may be an emergency. Please call 112 or go to the nearest emergency department immediately.", links: [{ label: "Call 112", href: "tel:112" }, callLink] };
   }
   if (MEDICAL_ADVICE.test(message)) {
-    return { kind: "safety", answer: hi ? "मैं निदान, रिपोर्ट की व्याख्या या दवा की सलाह नहीं दे सकता। कृपया डॉक्टर से परामर्श लें — आप अपॉइंटमेंट का अनुरोध कर सकते हैं या अस्पताल को कॉल कर सकते हैं।" : "I can't diagnose, interpret reports or suggest medicines. Please consult a doctor — you can request an appointment or call the hospital.", links: [{ label: hi ? "अपॉइंटमेंट का अनुरोध" : "Request appointment", href: `${pre}/book-appointment/` }, callLink] };
+    return { kind: "safety", answer: hi ? "मैं बीमारी की पहचान, रिपोर्ट समझाना या दवा बताना नहीं कर सकता। कृपया डॉक्टर को दिखाएँ — आप अपॉइंटमेंट की रिक्वेस्ट भेज सकते हैं या अस्पताल को कॉल कर सकते हैं।" : "I can't diagnose, interpret reports or suggest medicines. Please consult a doctor — you can request an appointment or call the hospital.", links: [{ label: hi ? "अपॉइंटमेंट की रिक्वेस्ट" : "Request appointment", href: `${pre}/book-appointment/` }, callLink] };
   }
 
   const q = message.toLowerCase();
   const intents: Array<{ re: RegExp; reply: () => AssistantReply }> = [
-    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: (s.emergency.show_24x7 ? (hi ? "अस्पताल आपातकालीन ईएनटी देखभाल के लिए सभी दिन 24×7 खुला है। डॉक्टरों का ओपीडी समय अलग है। " : "The hospital is open 24×7, all days, for emergency ENT care. Doctors' OPD timings are separate. ") : "") + (s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `वर्तमान ओपीडी समय के लिए आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `Please call ${h.phoneDisplay} for current OPD timings before visiting.`)), links: [callLink, { label: hi ? "डॉक्टर व ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
+    { re: /(timing|time|hours|open|opd|समय|कब खुल)/i, reply: () => ({ kind: "intent", answer: (s.emergency.show_24x7 ? (hi ? "अस्पताल इमरजेंसी ईएनटी देखभाल के लिए सभी दिन 24×7 खुला है। डॉक्टरों का ओपीडी समय अलग है। " : "The hospital is open 24×7, all days, for emergency ENT care. Doctors' OPD timings are separate. ") : "") + (s.opdHours.verified ? (hi ? s.opdHours.hi : s.opdHours.en) : (hi ? `अभी का ओपीडी समय जानने के लिए आने से पहले ${h.phoneDisplay} पर कॉल करें।` : `Please call ${h.phoneDisplay} for current OPD timings before visiting.`)), links: [callLink, { label: hi ? "डॉक्टर और ओपीडी" : "Doctors & OPD", href: `${pre}/doctors/` }] }) },
     { re: /(where|address|location|direction|map|reach|पता|कहाँ|रास्ता)/i, reply: () => ({ kind: "intent", answer: hi ? `${h.addressLineHi}, ${h.landmarkHi}, लखनऊ ${h.pincode}।` : `${h.addressLine}, ${h.landmark}, ${h.city}, ${h.state} ${h.pincode}.`, links: [{ label: hi ? "रास्ता देखें" : "Get directions", href: h.mapUrl }, { label: hi ? "संपर्क" : "Contact page", href: `${pre}/contact-us/` }] }) },
-    { re: /(book|appointment|consult|बुक|अपॉइंटमेंट)/i, reply: () => ({ kind: "intent", answer: hi ? "आप ऑनलाइन अपॉइंटमेंट का अनुरोध कर सकते हैं। आपको रेफरेंस नंबर मिलेगा और रिसेप्शन पुष्टि के लिए कॉल करेगा।" : "You can request an appointment online. You'll get a reference number immediately and reception will call to confirm.", links: [{ label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` }, { label: hi ? "स्थिति देखें" : "Check status", href: `${pre}/appointment-status/` }] }) },
+    { re: /(book|appointment|consult|बुक|अपॉइंटमेंट)/i, reply: () => ({ kind: "intent", answer: hi ? "आप ऑनलाइन अपॉइंटमेंट की रिक्वेस्ट भेज सकते हैं। आपको रेफरेंस नंबर मिलेगा और रिसेप्शन कन्फ़र्म करने के लिए कॉल करेगा।" : "You can request an appointment online. You'll get a reference number immediately and reception will call to confirm.", links: [{ label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` }, { label: hi ? "स्थिति देखें" : "Check status", href: `${pre}/appointment-status/` }] }) },
     { re: /(contact|phone|call|number|email|whatsapp|संपर्क|फ़ोन|नंबर)/i, reply: () => ({ kind: "intent", answer: hi ? `फ़ोन: ${phones(h).join(", ")} · ईमेल: ${h.email}` : `Phone: ${phones(h).join(", ")} · Email: ${h.email}`, links: [callLink, waLink] }) },
-    { re: /(doctor|surgeon|dr\.?|specialist|डॉक्टर)/i, reply: () => ({ kind: "intent", answer: hi ? "डॉ. पंकज श्रीवास्तव (एमबीबीएस, एमएस ईएनटी) अस्पताल के निदेशक एवं वरिष्ठ परामर्शदाता ईएनटी व सिर-गर्दन सर्जन हैं।" : "Dr. Pankaj Srivastava (M.B.B.S., M.S. ENT) is the Director and Senior Consultant ENT & Head and Neck Surgeon.", links: [{ label: hi ? "डॉक्टर्स" : "Doctors", href: `${pre}/doctors/` }] }) },
+    { re: /(doctor|surgeon|dr\.?|specialist|डॉक्टर)/i, reply: () => ({ kind: "intent", answer: hi ? "डॉ. पंकज श्रीवास्तव (एमबीबीएस, एमएस ईएनटी) अस्पताल के डायरेक्टर और सीनियर कंसल्टेंट ईएनटी व सिर-गर्दन सर्जन हैं।" : "Dr. Pankaj Srivastava (M.B.B.S., M.S. ENT) is the Director and Senior Consultant ENT & Head and Neck Surgeon.", links: [{ label: hi ? "डॉक्टर्स" : "Doctors", href: `${pre}/doctors/` }] }) },
   ];
 
   // FAQ retrieval
@@ -78,10 +78,10 @@ export async function answer(db: Db, s: SiteSettings, message: string, lang: "en
   const intent = intents.find((i) => i.re.test(q));
   if (best && best.score >= 0.75) {
     const f = best.f;
-    return { kind: "faq", answer: hi && f.answer_hi ? f.answer_hi : f.answer, links: [f.slug ? { label: hi ? "और पढ़ें" : "Read more", href: `${pre}/${f.slug}/` } : { label: hi ? "सभी प्रश्न" : "All FAQs", href: `${pre}/faqs/` }, callLink] };
+    return { kind: "faq", answer: hi && f.answer_hi ? f.answer_hi : f.answer, links: [f.slug ? { label: hi ? "और पढ़ें" : "Read more", href: `${pre}/${f.slug}/` } : { label: hi ? "सभी सवाल" : "All FAQs", href: `${pre}/faqs/` }, callLink] };
   }
   if (intent) return intent.reply();
-  return { kind: "fallback", answer: hi ? "मुझे इसका उत्तर नहीं मिला। कृपया अस्पताल टीम से संपर्क करें।" : "I don't have that information. Please contact the hospital team, who will be glad to help.", links: [callLink, waLink, { label: hi ? "सामान्य प्रश्न" : "FAQs", href: `${pre}/faqs/` }] };
+  return { kind: "fallback", answer: hi ? "मुझे इसका जवाब नहीं मिला। कृपया अस्पताल टीम से संपर्क करें।" : "I don't have that information. Please contact the hospital team, who will be glad to help.", links: [callLink, waLink, { label: hi ? "आम सवाल" : "FAQs", href: `${pre}/faqs/` }] };
 }
 
 async function callLLM(env: Partial<CloudflareEnv>, question: string, context: string, h: SiteSettings["hospital"], lang: string): Promise<string | null> {
@@ -165,14 +165,14 @@ function rankByDetail(faqs: FaqHit[], words: Set<string>) {
 async function catalogueReply(db: Db, q: string, hi: boolean, pre: string, callLink: { label: string; href: string }, faqs: FaqHit[]): Promise<AssistantReply | null> {
   const [specialities, treatments] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
   const book = { label: hi ? "अपॉइंटमेंट बुक करें" : "Book appointment", href: `${pre}/book-appointment/` };
-  if (/(department|speciali|services|विभाग|सेवाएँ|सेवाएं)/i.test(q)) {
+  if (/(department|speciali|services|विभाग|डिपार्टमेंट|सेवाएँ|सेवाएं)/i.test(q)) {
     const list = specialities.map((s) => `• ${hi && s.name_hi ? s.name_hi : s.name}`).join("\n");
-    return { kind: "intent", answer: `${hi ? "अस्पताल के विभाग:" : "Our departments:"}\n${list}`, links: [{ label: hi ? "सभी विभाग देखें" : "View all specialities", href: `${pre}/specialities/` }, book, callLink] };
+    return { kind: "intent", answer: `${hi ? "अस्पताल के डिपार्टमेंट:" : "Our departments:"}\n${list}`, links: [{ label: hi ? "सभी डिपार्टमेंट देखें" : "View all specialities", href: `${pre}/specialities/` }, book, callLink] };
   }
   // A service is matched when a distinctive word of its name appears in the question as a whole word (singular or
   // plural), so "ear" does not match inside "cochlear" or "hearing". The service with most matching words wins.
   const generic = new Set(["surgery", "treatment", "clinic", "the", "and", "सर्जरी", "उपचार", "क्लिनिक", "एवं"]);
-  const words = (t: string | null) => (t ?? "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !generic.has(w));
+  const words = (t: string | null) => (t ?? "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1 && !generic.has(w) && !STOP.has(w));
   const asked = new Set(q.split(/[^\p{L}\p{M}\p{N}]+/u));
   const named = (w: string) => asked.has(w) || asked.has(`${w}s`) || (w.endsWith("s") && asked.has(w.slice(0, -1)));
   const score = (t: (typeof treatments)[number]) => new Set([...words(t.short_title), ...words(t.short_title_hi)].filter(named)).size;

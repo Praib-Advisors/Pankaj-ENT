@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   return pageMetadata({
     lang, path: "/ayushman-bharat/",
     title: lang === "hi" ? "आयुष्मान कार्ड स्वीकार — पंकज ईएनटी अस्पताल" : "Ayushman Card Accepted | Ayushman Bharat (PM-JAY) ENT Treatment",
-    description: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है — पात्र लाभार्थियों हेतु कैशलेस ईएनटी उपचार।" : "Pankaj ENT Hospital, Lucknow accepts Ayushman Bharat (PM-JAY) cards: cashless ENT treatment for eligible beneficiaries.",
+    description: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है — पात्र लाभार्थियों के लिए कैशलेस ईएनटी इलाज।" : "Pankaj ENT Hospital, Lucknow accepts Ayushman Bharat (PM-JAY) cards: cashless ENT treatment for eligible beneficiaries.",
   });
 }
 
@@ -27,9 +27,9 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
   const hp = s.hospital;
 
   const offers = [
-    { icon: Wallet, title: L("Cashless treatment", "कैशलेस उपचार"), text: L("For ENT procedures covered under the scheme, for eligible Ayushman card holders.", "पात्र आयुष्मान कार्ड धारकों हेतु योजना में शामिल ईएनटी प्रक्रियाओं का।") },
-    { icon: Hospital, title: L("Admission & surgery", "भर्ती एवं सर्जरी"), text: L("Operation theatre and ward care at the hospital for Ayushman Bharat patients.", "आयुष्मान भारत मरीज़ों हेतु अस्पताल में ऑपरेशन थिएटर और वार्ड की सुविधा।") },
-    { icon: BadgeCheck, title: L("Card verification at the hospital", "अस्पताल में कार्ड सत्यापन"), text: L("Your Ayushman card is verified at the hospital before treatment.", "उपचार से पहले अस्पताल में आपके आयुष्मान कार्ड का सत्यापन होता है।") },
+    { icon: Wallet, title: L("Cashless treatment", "कैशलेस इलाज"), text: L("For ENT procedures covered under the scheme, for eligible Ayushman card holders.", "योजना में आने वाले ईएनटी इलाज, पात्र आयुष्मान कार्ड वालों के लिए।") },
+    { icon: Hospital, title: L("Admission & surgery", "भर्ती और सर्जरी"), text: L("Operation theatre and ward care at the hospital for Ayushman Bharat patients.", "आयुष्मान भारत मरीज़ों के लिए अस्पताल में ऑपरेशन थिएटर और वार्ड की सुविधा।") },
+    { icon: BadgeCheck, title: L("Card verification at the hospital", "अस्पताल में कार्ड वेरिफिकेशन"), text: L("Your Ayushman card is verified at the hospital before treatment.", "इलाज से पहले अस्पताल में आपके आयुष्मान कार्ड का वेरिफिकेशन होता है।") },
   ];
   const docs = [
     L("Ayushman Bharat card (PM-JAY card / e-card)", "आयुष्मान भारत कार्ड (PM-JAY कार्ड / ई-कार्ड)"),
@@ -45,7 +45,7 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
 
   return (
     <>
-      <PageBanner art={logo} {...pageBanner("ayushman", lang, s.hospital)} title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस उपचार मिलता है।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.ayushman }]} />
+      <PageBanner art={logo} {...pageBanner("ayushman", lang, s.hospital)} title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस इलाज मिलता है।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.ayushman }]} />
 
       {/* What patients get */}
       <section className="container-x mt-14" aria-labelledby="offer-h">
@@ -65,7 +65,7 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
       <section id="ayushman-enquiry" className="container-x mt-14 scroll-mt-28 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="card self-start p-6 md:p-8">
           <IdCard className="size-9 text-[#2e9e4f]" aria-hidden />
-          <h2 className="mt-3 text-[22px] font-semibold text-ink">{L("Documents required", "आवश्यक दस्तावेज़")}</h2>
+          <h2 className="mt-3 text-[22px] font-semibold text-ink">{L("Documents required", "ज़रूरी दस्तावेज़")}</h2>
           <ul className="tick-list mt-4 space-y-2.5 text-[15.5px]">{docs.map((d) => <li key={d}>{d}</li>)}</ul>
           <a href={`tel:${hp.phone}`} className="btn-pill primary mt-6"><Phone className="size-4" aria-hidden />{hp.phoneDisplay}</a>
         </div>

@@ -6,11 +6,11 @@ import { House, Phone, CalendarCheck, MapPin } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 
 /** Sticky mobile quick actions (IMCH-style bottom bar with a raised centre action). */
-export function MobileBar({ labels, homeHref, bookHref, phone, whatsapp, mapUrl }: { labels: { home: string; call: string; whatsapp: string; book: string; directions: string }; homeHref: string; bookHref: string; phone: string; whatsapp: string; mapUrl: string }) {
+export function MobileBar({ ariaLabel, labels, homeHref, bookHref, phone, whatsapp, mapUrl }: { ariaLabel: string; labels: { home: string; call: string; whatsapp: string; book: string; directions: string }; homeHref: string; bookHref: string; phone: string; whatsapp: string; mapUrl: string }) {
   const href = useBookHref(bookHref, "mobile-bar");
   const item = "flex flex-1 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[11px] font-medium text-navy";
   return (
-    <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 z-40 border-t border-lavender bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(25_34_115/0.4)] backdrop-blur md:hidden">
+    <nav aria-label={ariaLabel} className="fixed inset-x-0 bottom-0 z-40 border-t border-lavender bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(25_34_115/0.4)] backdrop-blur md:hidden">
       <ul className="flex h-[62px] items-stretch">
         <li className="flex flex-1"><Link href={homeHref} className={item}><House className="size-5 text-teal-strong" aria-hidden />{labels.home}</Link></li>
         <li className="flex flex-1"><a href={`tel:${phone}`} className={item}><Phone className="size-5 text-teal-strong" aria-hidden />{labels.call}</a></li>

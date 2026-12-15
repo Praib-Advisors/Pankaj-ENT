@@ -10,9 +10,9 @@ export function PortalShell({ lang, active, name, children }: { lang: "en" | "hi
   const L = (en: string, h: string) => (lang === "hi" ? h : en);
   const base = `${lang === "hi" ? "/hi" : ""}/portal`;
   const tabs = [
-    { key: "overview", href: `${base}/`, label: L("Overview", "सारांश"), icon: LayoutDashboard },
+    { key: "overview", href: `${base}/`, label: L("Overview", "समरी"), icon: LayoutDashboard },
     { key: "appointments", href: `${base}/appointments/`, label: L("My Appointments", "मेरी अपॉइंटमेंट"), icon: CalendarCheck },
-    { key: "payments", href: `${base}/payments/`, label: L("Payments & Receipts", "भुगतान व रसीदें"), icon: Receipt },
+    { key: "payments", href: `${base}/payments/`, label: L("Payments & Receipts", "पेमेंट और रसीदें"), icon: Receipt },
     { key: "profile", href: `${base}/profile/`, label: L("My Profile", "मेरी प्रोफ़ाइल"), icon: UserRound },
   ] as const;
   return (

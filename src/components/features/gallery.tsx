@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export interface GalleryItem { id: string; url: string; alt: string; category: string; video: string | null; title: string | null; representative: boolean }
 
-export function Gallery({ items, categories, limit, labels }: { items: GalleryItem[]; categories: { id: string; label: string }[]; limit?: number; labels: { all: string; close: string; prev: string; next: string; loadMore: string; representative: string } }) {
+export function Gallery({ items, categories, limit, labels }: { items: GalleryItem[]; categories: { id: string; label: string }[]; limit?: number; labels: { all: string; close: string; prev: string; next: string; loadMore: string; categories?: string; representative: string } }) {
   const [cat, setCat] = useState("all");
   const [shown, setShown] = useState(limit ?? items.length);
   const [open, setOpen] = useState<number | null>(null);
@@ -34,7 +34,7 @@ export function Gallery({ items, categories, limit, labels }: { items: GalleryIt
 
   return (
     <div>
-      <div role="tablist" aria-label="Gallery categories" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:justify-center md:px-0">
+      <div role="tablist" aria-label={labels.categories ?? "Gallery categories"} className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:justify-center md:px-0">
         {[{ id: "all", label: labels.all }, ...categories].filter((c) => c.id === "all" || items.some((i) => i.category === c.id)).map((c) => (
           <button key={c.id} role="tab" type="button" aria-selected={cat === c.id} onClick={() => { setCat(c.id); setShown(limit ?? items.length); }}
             className={cn("shrink-0 rounded-[8px] border px-4 py-2 text-[14.5px] font-medium", cat === c.id ? "border-navy bg-navy text-white" : "border-lavender-2 bg-white text-navy hover:border-navy")}>{c.label}</button>

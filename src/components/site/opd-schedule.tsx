@@ -25,7 +25,7 @@ export function OpdSchedule({ lang, schedules }: { lang: Lang; schedules: { week
               return (
                 <tr key={sess}>
                   <th scope="row" className="border-b border-page py-1 pr-1 text-left font-medium text-ink sm:whitespace-nowrap sm:px-1.5"><span className="whitespace-nowrap">{fmt(st)} –</span> <span className="whitespace-nowrap">{fmt(en)}</span></th>
-                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label="Available" /> : <span role="img" className="text-muted" aria-label="Not available">–</span>}</td>)}
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध" : "Available"} /> : <span role="img" className="text-muted" aria-label={lang === "hi" ? "उपलब्ध नहीं" : "Not available"}>–</span>}</td>)}
                 </tr>
               );
             })}

@@ -18,22 +18,22 @@ export default async function HealthEducation({ params }: { params: Promise<{ la
   const { lang } = await params;
   const { s, db, t, h, L } = await pageCtx(lang);
   const [articles, trs, specs] = await Promise.all([getArticles(db), getPublishedTreatments(db), getSpecialities(db)]);
-  const cat: Record<string, string> = { patient_guide: L("Patient guide", "मरीज़ गाइड"), hearing: L("Hearing", "श्रवण"), ear: L("Ear", "कान"), nose_sinus: L("Nose & sinus", "नाक व साइनस"), throat_voice: L("Throat & voice", "गला व आवाज़"), vertigo: L("Vertigo", "वर्टिगो") };
+  const cat: Record<string, string> = { patient_guide: L("Patient guide", "मरीज़ गाइड"), hearing: L("Hearing", "सुनने की"), ear: L("Ear", "कान"), nose_sinus: L("Nose & sinus", "नाक और साइनस"), throat_voice: L("Throat & voice", "गला और आवाज़"), vertigo: L("Vertigo", "वर्टिगो") };
   return (
     <>
-      <PageBanner {...pageBanner("education", lang, s.hospital)} title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "चिकित्सक-समीक्षित मरीज़ जानकारी और व्यावहारिक गाइड।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
+      <PageBanner {...pageBanner("education", lang, s.hospital)} title={t.nav.healthEducation} subtitle={L("Clinician-reviewed patient information and practical guides.", "डॉक्टर की जाँची हुई मरीज़ों के लिए जानकारी और काम की गाइड।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.healthEducation }]} />
       <section className="container-x mt-12">
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <Link key={a.slug} href={h(`/health-education/${a.slug}/`)} className="reveal group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
               <div className="relative aspect-[16/9]">{a.cover_image ? <Image src={a.cover_image} alt="" fill sizes="400px" className="object-cover" /> : <div className="grid size-full place-items-center bg-lavender"><BookOpen className="size-10 text-navy" aria-hidden /></div>}</div>
-              <div className="p-5"><span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{cat[a.category]}</span><h2 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(a, "title", lang)}</h2><p className="mt-2 text-[14.5px] leading-6">{a.excerpt}</p><span className="mt-3 inline-flex items-center gap-2 text-[14.5px] font-medium text-blue-1">{t.cta.readMore}<ArrowRight className="size-4" aria-hidden /></span></div>
+              <div className="p-5"><span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{cat[a.category]}</span><h2 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(a, "title", lang)}</h2><p className="mt-2 text-[14.5px] leading-6">{pick(a, "excerpt", lang)}</p><span className="mt-3 inline-flex items-center gap-2 text-[14.5px] font-medium text-blue-1">{t.cta.readMore}<ArrowRight className="size-4" aria-hidden /></span></div>
             </Link>
           ))}
         </div>
       </section>
       <section className="container-x mt-16">
-        <SectionHeading eyebrow={L("Condition & treatment explainers", "स्थिति व उपचार जानकारी")} title={L("Learn about ENT conditions by department", "विभागवार ईएनटी जानकारी")} />
+        <SectionHeading eyebrow={L("Condition & treatment explainers", "स्थिति और इलाज जानकारी")} title={L("Learn about ENT conditions by department", "डिपार्टमेंट के हिसाब से ईएनटी जानकारी")} />
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {specs.map((sp) => (
             <div key={sp.id} className="card p-5">

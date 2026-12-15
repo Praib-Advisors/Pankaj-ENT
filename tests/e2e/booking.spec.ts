@@ -154,7 +154,7 @@ for (const lang of ["en", "hi"] as const) {
 
       const done = page.getByTestId("booking-confirmation");
       await expect(done).toHaveAttribute("data-status", "confirmed");
-      await expect(page.getByTestId("confirmation-title")).toHaveText(hi ? "अपॉइंटमेंट पुष्ट" : "Appointment Confirmed");
+      await expect(page.getByTestId("confirmation-title")).toHaveText(hi ? "अपॉइंटमेंट पक्का" : "Appointment Confirmed");
       const ref = (await page.getByTestId("reference").textContent())!.trim();
       expect(ref).toMatch(/^PENT-\d{8}-[A-Z2-9]{5}$/);
       await noOverflow(page);

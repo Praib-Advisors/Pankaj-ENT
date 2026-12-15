@@ -13,18 +13,18 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/specialities/", title: lang === "hi" ? "विभाग एवं सेवाएँ" : "ENT Departments & Services", description: "All ENT departments and services at Pankaj ENT Hospital, Lucknow: ear, hearing and balance; nose and sinus; throat, voice and speech; head and neck." });
+  return pageMetadata({ lang, path: "/specialities/", title: lang === "hi" ? "डिपार्टमेंट और सेवाएँ" : "ENT Departments & Services", description: "All ENT departments and services at Pankaj ENT Hospital, Lucknow: ear, hearing and balance; nose and sinus; throat, voice and speech; head and neck." });
 }
 
 export default async function Specialities({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
   const { db, s, t, h, L } = await pageCtx(lang);
   const [specs, trs] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
-  const kinds = { treatment: L("Treatment", "उपचार"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
+  const kinds = { treatment: L("Treatment", "इलाज"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   return (
     <>
-      <PageBanner {...pageBanner("specialities", lang, s.hospital)} title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी क्रम में जैसे मरीज़ देखभाल खोजते हैं।")} image="/media/surgical-team-crop.webp" imageAlt={L("The surgical team of Pankaj ENT Hospital in the operation theatre", "ऑपरेशन थिएटर में पंकज ईएनटी अस्पताल की सर्जिकल टीम")} imagePosition="60% 40%" imageFade="short" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
-      <nav aria-label={L("Departments", "विभाग")} className="container-x mt-10 flex flex-wrap justify-center gap-2">
+      <PageBanner {...pageBanner("specialities", lang, s.hospital)} title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी तरह दी गई हैं जैसे मरीज़ ढूँढते हैं।")} image="/media/surgical-team-crop.webp" imageAlt={L("The surgical team of Pankaj ENT Hospital in the operation theatre", "ऑपरेशन थिएटर में पंकज ईएनटी अस्पताल की सर्जिकल टीम")} imagePosition="60% 40%" imageFade="short" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
+      <nav aria-label={L("Departments", "डिपार्टमेंट")} className="container-x mt-10 flex flex-wrap justify-center gap-2">
         {specs.map((sp) => <a key={sp.slug} href={`#${sp.slug}`} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium text-navy hover:border-navy">{pick(sp, "name", lang)}</a>)}
       </nav>
       {specs.map((sp, i) => {
@@ -38,7 +38,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><CardPic src={sp.image} icon={sp.icon} sizes="(min-width:1024px) 360px, 100vw" /></div>
                 <div className="mt-5 flex items-center gap-4"><span className="icon-disc" style={{ background: tone.bg, color: tone.fg }}><Icon name={sp.icon} className="size-7" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
                 <p className="mt-3 text-[15.5px] leading-7">{pick(sp, "summary", lang)}</p>
-                <Link href={h(`/specialities/${sp.slug}/`)} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-1 hover:text-navy">{L("View department page", "विभाग पृष्ठ देखें")}<ArrowRight className="size-4" aria-hidden /></Link>
+                <Link href={h(`/specialities/${sp.slug}/`)} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-1 hover:text-navy">{L("View department page", "डिपार्टमेंट पेज देखें")}<ArrowRight className="size-4" aria-hidden /></Link>
               </div>
               <ul className="grid gap-4 md:grid-cols-2">
                 {items.map((x) => (

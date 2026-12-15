@@ -7,7 +7,7 @@ import { docDate, docStamp, methodText, paymentStateText } from "@/lib/documents
 import { cn, formatINR } from "@/lib/utils";
 import { portalMetadata, portalPage } from "../_lib";
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }) { return portalMetadata((await params).lang, "Payments & Receipts", "भुगतान व रसीदें"); }
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }) { return portalMetadata((await params).lang, "Payments & Receipts", "पेमेंट और रसीदें"); }
 
 export default async function Payments({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
@@ -17,20 +17,20 @@ export default async function Payments({ params }: { params: Promise<{ lang: Lan
   return (
     <PortalShell lang={lang} active="payments" name={account.full_name}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[20px] font-semibold text-ink">{L("Payments & Receipts", "भुगतान व रसीदें")}</h1>
+        <h1 className="text-[20px] font-semibold text-ink">{L("Payments & Receipts", "पेमेंट और रसीदें")}</h1>
         <p className="text-[15px]">{L("Outstanding:", "बकाया:")} <strong className="text-navy">{formatINR(owed) ?? "₹0"}</strong></p>
       </div>
       <div className="mt-4 space-y-4">
-        {list.length === 0 && <p className="card p-6 text-[15px]">{L("No payments yet.", "अभी कोई भुगतान नहीं।")}</p>}
+        {list.length === 0 && <p className="card p-6 text-[15px]">{L("No payments yet.", "अभी कोई पेमेंट नहीं।")}</p>}
         {list.map((i) => {
           const { a, view } = i;
           const paid = view.slip.payment.paidPaise; const payment = view.receipts.find((r) => r.kind === "payment");
           const facts: [string, string][] = [
-            [L("Consultation fee", "परामर्श शुल्क"), formatINR(a.fee_paise) ?? L("To be confirmed", "बताया जाएगा")],
-            [L("Amount paid", "भुगतान की गई राशि"), formatINR(paid) ?? "₹0"],
+            [L("Consultation fee", "कंसल्टेशन फीस"), formatINR(a.fee_paise) ?? L("To be confirmed", "बताया जाएगा")],
+            [L("Amount paid", "पेमेंट की गई रकम"), formatINR(paid) ?? "₹0"],
             [L("Outstanding", "बकाया"), formatINR(i.outstandingPaise) ?? "₹0"],
-            [L("Payment method", "भुगतान का तरीका"), methodText(payment?.method ?? a.payment_method, lang)],
-            [L("Payment date", "भुगतान की तारीख"), payment ? docStamp(payment.issuedAt, lang) : "—"],
+            [L("Payment method", "पेमेंट का तरीका"), methodText(payment?.method ?? a.payment_method, lang)],
+            [L("Payment date", "पेमेंट की तारीख"), payment ? docStamp(payment.issuedAt, lang) : "—"],
             [L("Transaction reference", "लेनदेन संदर्भ"), payment?.providerPaymentId ?? payment?.transactionRef ?? "—"],
             [L("Receipt number", "रसीद नंबर"), payment?.receiptNumber ?? "—"],
           ];
@@ -41,14 +41,14 @@ export default async function Payments({ params }: { params: Promise<{ lang: Lan
                 <span className={cn("rounded-full px-3 py-1 text-[12.5px] font-semibold", view.paymentState === "paid" ? "bg-[#e6f6ec] text-[#0f6b38]" : view.paymentState === "failed" ? "bg-[#fdeeee] text-[#a3261c]" : view.paymentState.includes("refund") ? "bg-lavender text-navy" : "bg-[#fff4e0] text-[#8a5300]")}>{paymentStateText(view.paymentState, lang)}</span>
               </div>
               <dl className="mt-3 grid gap-x-5 gap-y-2 text-[14px] sm:grid-cols-2 lg:grid-cols-4">{facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[12px] text-muted">{k}</dt><dd className="break-all font-semibold text-ink">{v}</dd></div>)}</dl>
-              {i.refunds.length > 0 && <ul className="mt-3 space-y-1 rounded-[10px] bg-page p-3 text-[13.5px]">{i.refunds.map((f) => <li key={f.id}>{L("Refund", "रिफ़ंड")} {formatINR(f.amount_paise)} — <strong>{f.status === "processed" ? L("completed", "पूर्ण") : f.status === "pending" ? L("pending", "लंबित") : L("failed", "विफल")}</strong></li>)}</ul>}
+              {i.refunds.length > 0 && <ul className="mt-3 space-y-1 rounded-[10px] bg-page p-3 text-[13.5px]">{i.refunds.map((f) => <li key={f.id}>{L("Refund", "रिफ़ंड")} {formatINR(f.amount_paise)} — <strong>{f.status === "processed" ? L("completed", "पूरा हो गया") : f.status === "pending" ? L("pending", "बाकी") : L("failed", "नहीं हुआ")}</strong></li>)}</ul>}
               {view.receipts.length > 0 && <ul className="mt-3 space-y-2">{view.receipts.map((r) => <li key={r.receiptNumber} className="flex flex-wrap items-center gap-3 border-t border-lavender pt-3"><span className="font-mono text-[13.5px] font-semibold text-navy">{r.receiptNumber}</span><ReceiptActions doc={r} /></li>)}</ul>}
               <div className="mt-3"><PayButtons view={view} lang={lang} payAtHospitalAllowed={s.appointment.pay_at_hospital} /></div>
             </article>
           );
         })}
       </div>
-      <p className="mt-4 text-[13.5px] text-body">{L("A receipt appears only after an online payment is verified, or when the hospital records a payment made at the counter.", "रसीद तभी बनती है जब ऑनलाइन भुगतान सत्यापित हो, या अस्पताल काउंटर पर मिले भुगतान को दर्ज करे।")}</p>
+      <p className="mt-4 text-[13.5px] text-body">{L("A receipt appears only after an online payment is verified, or when the hospital records a payment made at the counter.", "रसीद तभी बनती है जब ऑनलाइन पेमेंट कन्फ़र्म हो, या अस्पताल काउंटर पर मिले पैसे दर्ज करे।")}</p>
     </PortalShell>
   );
 }

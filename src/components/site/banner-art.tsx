@@ -9,9 +9,9 @@ export function EducationArt({ lang }: { lang: Lang }) {
   const L = (en: string, hi: string) => (lang === "hi" ? hi : en);
   const topics = [
     { label: L("Ear", "कान"), path: "/specialities/ear-hearing-balance/", icon: Ear, tint: "from-[#17b3a6] to-[#0b756c]", place: "left-0 top-0", delay: "0s" },
-    { label: L("Nose & Sinus", "नाक व साइनस"), path: "/specialities/nose-sinus/", icon: Wind, tint: "from-[#4aa8ec] to-[#13609f]", place: "right-0 top-[6%]", delay: "0.8s" },
-    { label: L("Throat & Voice", "गला व आवाज़"), path: "/specialities/throat-voice-speech/", icon: MicVocal, tint: "from-[#8b80e8] to-[#4c43ad]", place: "bottom-[6%] left-0", delay: "1.6s" },
-    { label: L("Hearing Check", "श्रवण जाँच"), path: "/hearing-check/", icon: AudioLines, tint: "from-[#f7ad4a] to-[#d97706]", place: "bottom-0 right-0", delay: "2.4s" },
+    { label: L("Nose & Sinus", "नाक और साइनस"), path: "/specialities/nose-sinus/", icon: Wind, tint: "from-[#4aa8ec] to-[#13609f]", place: "right-0 top-[6%]", delay: "0.8s" },
+    { label: L("Throat & Voice", "गला और आवाज़"), path: "/specialities/throat-voice-speech/", icon: MicVocal, tint: "from-[#8b80e8] to-[#4c43ad]", place: "bottom-[6%] left-0", delay: "1.6s" },
+    { label: L("Hearing Check", "सुनने की जाँच"), path: "/hearing-check/", icon: AudioLines, tint: "from-[#f7ad4a] to-[#d97706]", place: "bottom-0 right-0", delay: "2.4s" },
   ];
   return (
     <div className="relative mx-auto aspect-[10/9] w-full max-w-[400px]">
@@ -44,11 +44,11 @@ export function TreatmentArt({ lang, icon, facilities }: { lang: Lang; icon: str
   const L = (en: string, hi: string) => (lang === "hi" ? hi : en);
   const facs = facilities.slice(0, 2);
   const cards = [
-    { label: L("Consultation", "परामर्श"), icon: Stethoscope, tint: "from-[#4aa8ec] to-[#13609f]", path: null as string | null },
+    { label: L("Consultation", "कंसल्टेशन"), icon: Stethoscope, tint: "from-[#4aa8ec] to-[#13609f]", path: null as string | null },
     ...facs.map((f, i) => ({ label: f.name, icon: Building2, tint: i ? "from-[#8b80e8] to-[#4c43ad]" : "from-[#17b3a6] to-[#0b756c]", path: `/facilities-diagnostics/#${f.slug}` })),
-    ...(facs.length < 2 ? [{ label: L("Clear treatment plan", "स्पष्ट उपचार योजना"), icon: CalendarCheck, tint: "from-[#8b80e8] to-[#4c43ad]", path: null as string | null }] : []),
+    ...(facs.length < 2 ? [{ label: L("Clear treatment plan", "साफ़ इलाज योजना"), icon: CalendarCheck, tint: "from-[#8b80e8] to-[#4c43ad]", path: null as string | null }] : []),
     ...(facs.length < 1 ? [{ label: L("Procedure at the hospital", "अस्पताल में प्रक्रिया"), icon: Building2, tint: "from-[#17b3a6] to-[#0b756c]", path: null as string | null }] : []),
-    { label: L("Recovery & follow-up", "रिकवरी एवं फॉलो-अप"), icon: HeartPulse, tint: "from-[#f7ad4a] to-[#d97706]", path: null as string | null },
+    { label: L("Recovery & follow-up", "रिकवरी और फॉलो-अप"), icon: HeartPulse, tint: "from-[#f7ad4a] to-[#d97706]", path: null as string | null },
   ];
   const places = ["left-0 top-0", "right-0 top-[6%]", "bottom-[6%] left-0", "bottom-0 right-0"];
   return (
@@ -62,7 +62,7 @@ export function TreatmentArt({ lang, icon, facilities }: { lang: Lang; icon: str
         <span className="absolute inset-[14%] rounded-full bg-gradient-to-br from-[#e8f4ff] to-[#d9fbf6]" />
         <Icon name={icon} className="relative size-[44%] text-[#13609f]" strokeWidth={1.5} />
       </div>
-      <ol aria-label={L("Your treatment path", "आपके उपचार के चरण")}>
+      <ol aria-label={L("Your treatment path", "आपके इलाज के चरण")}>
         {cards.slice(0, 4).map((x, i) => {
           const body = (
             <>
@@ -87,9 +87,9 @@ export function TreatmentArt({ lang, icon, facilities }: { lang: Lang; icon: str
 export function DentalArt({ lang }: { lang: Lang }) {
   const L = (en: string, hi: string) => (lang === "hi" ? hi : en);
   const cards = [
-    { label: L("Dental consultation", "दंत परामर्श"), icon: Stethoscope, tint: "from-[#17b3a6] to-[#0b756c]", path: null as string | null },
+    { label: L("Dental consultation", "दाँतों की जाँच"), icon: Stethoscope, tint: "from-[#17b3a6] to-[#0b756c]", path: null as string | null },
     { label: L("Ask what is available", "उपलब्ध सेवाएँ पूछें"), icon: PhoneCall, tint: "from-[#4aa8ec] to-[#13609f]", path: "/contact-us/?topic=callback" },
-    { label: L("Request an appointment", "अपॉइंटमेंट का अनुरोध"), icon: CalendarCheck, tint: "from-[#8b80e8] to-[#4c43ad]", path: "/contact-us/?topic=callback" },
+    { label: L("Request an appointment", "अपॉइंटमेंट की रिक्वेस्ट"), icon: CalendarCheck, tint: "from-[#8b80e8] to-[#4c43ad]", path: "/contact-us/?topic=callback" },
     { label: L("Singar Nagar, Alambagh", "सिंगार नगर, आलमबाग"), icon: MapPin, tint: "from-[#f7ad4a] to-[#d97706]", path: "/contact-us/" },
   ];
   const places = ["left-0 top-0", "right-0 top-[6%]", "bottom-[6%] left-0", "bottom-0 right-0"];

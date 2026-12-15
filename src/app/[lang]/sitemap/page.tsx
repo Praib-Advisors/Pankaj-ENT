@@ -22,7 +22,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
   const groups: { title: string; links: [string, string][] }[] = [
     { title: L("Hospital", "अस्पताल"), links: [
       [t.nav.home, "/"], [t.nav.about, "/about-us/"], [t.nav.doctors, "/doctors/"], ...docs.map((d) => [pick(d, "full_name", lang), `/doctors/${d.slug}/`] as [string, string]),
-      [t.nav.facilities, "/facilities-diagnostics/"], [L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ"), "/ent-diagnostic-services/"], [L("Dental Care", "दंत चिकित्सा"), "/dental-care/"], [t.nav.gallery, "/gallery/"], [t.nav.contact, "/contact-us/"],
+      [t.nav.facilities, "/facilities-diagnostics/"], [L("ENT Diagnostic Services", "ईएनटी जाँच सेवाएँ"), "/ent-diagnostic-services/"], [L("Dental Care", "दाँतों का इलाज"), "/dental-care/"], [t.nav.gallery, "/gallery/"], [t.nav.contact, "/contact-us/"],
     ] },
     { title: t.nav.specialities, links: [[t.nav.allSpecialities, "/specialities/"], ...specs.filter((sp) => SPECIALITY_PAGES[sp.slug]).map((sp) => [hi ? SPECIALITY_PAGES[sp.slug]!.titleHi : SPECIALITY_PAGES[sp.slug]!.title, `/specialities/${sp.slug}/`] as [string, string])] },
     ...specs.map((sp) => ({ title: pick(sp, "name", lang), links: trs.filter((x) => x.speciality_id === sp.id).map((x) => [pick(x, "short_title", lang), `/${x.slug}/`] as [string, string]) })),
@@ -35,7 +35,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
   ];
   return (
     <>
-      <PageBanner {...pageBanner("sitemap", lang, s.hospital)} title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पृष्ठ एक स्थान पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
+      <PageBanner {...pageBanner("sitemap", lang, s.hospital)} title={L("Sitemap", "साइटमैप")} subtitle={L("Every page of the website in one place.", "वेबसाइट के सभी पेज एक जगह पर।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Sitemap", "साइटमैप") }]} />
       <div className="container-x mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {groups.filter((g) => g.links.length).map((g) => (
           <section key={g.title} className="card p-6" aria-label={g.title}>
