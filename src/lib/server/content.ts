@@ -24,7 +24,10 @@ export const getBanners = (db: Db) => {
   return all<BannerRow>(db, "SELECT * FROM homepage_banners WHERE status = 'published' AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY sort_order", now, now);
 };
 export const getSpecialities = (db: Db) => all<SpecialityRow>(db, "SELECT * FROM specialities WHERE status = 'published' ORDER BY sort_order");
-export const getPublishedTreatments = (db: Db) => all<TreatmentRow>(db, "SELECT * FROM treatments WHERE status = 'published' ORDER BY sort_order");
+/** Lists never need the page body (it is large and is read for every page via the layout), so it is left out. */
+export type TreatmentListRow = Omit<TreatmentRow, "body_json">;
+const TREATMENT_LIST_COLUMNS = "id, slug, kind, speciality_id, title, title_hi, short_title, short_title_hi, summary, summary_hi, icon, hero_image, card_image, image_is_representative, video, seo_title, seo_description, clinical_reviewer, clinical_reviewed_at, updated_at";
+export const getPublishedTreatments = (db: Db) => all<TreatmentListRow>(db, `SELECT ${TREATMENT_LIST_COLUMNS} FROM treatments WHERE status = 'published' ORDER BY sort_order`);
 export async function getTreatmentBySlug(db: Db, slug: string) {
   const t = await db.prepare("SELECT * FROM treatments WHERE slug = ? AND status = 'published'").bind(slug).first<TreatmentRow>();
   return t ? { ...t, body: safeJsonParse<TreatmentBody>(t.body_json, { sections: [], facilities: [], related: [] }) } : null;
