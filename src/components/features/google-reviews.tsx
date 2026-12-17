@@ -18,22 +18,14 @@ const T = {
   en: {
     rating: "Google rating", reviews: "reviews", viewAll: "View All Google Reviews", write: "Write a Review",
     loading: "Loading Google reviews…", fallback: "Read what patients say about Pankaj ENT Hospital, or share your own experience, on Google.",
-    live: "A selection of reviews provided by Google. Reviews are the personal views of reviewers, shown unedited; individual experiences and outcomes differ.",
-    manual: "Selected Google reviews, copied unedited from the hospital's Google Maps listing and shown with the hospital's approval. This is not a live feed; read every review on Google.",
     prev: "Previous reviews", next: "Next reviews", outOf: "out of 5 stars", viewOnGoogle: "View on Google", postedOn: "Posted on Google",
     more: "Read more", less: "Read less", checked: "Checked on", updated: "Updated", slide: "Review", region: "Google reviews", source: "Reviews from Google Maps",
-    websiteCaption: "These reviews are the personal views of patients, shown unedited. Individual experiences and outcomes differ.",
-    snapshot: "The Google rating and review count were read from the hospital's Google listing on the date shown; see the current figures on Google.",
   },
   hi: {
     rating: "गूगल रेटिंग", reviews: "रिव्यू", viewAll: "सभी गूगल रिव्यू देखें", write: "रिव्यू लिखें",
     loading: "गूगल रिव्यू लोड हो रहे हैं…", fallback: "गूगल पर पढ़ें कि मरीज़ पंकज ईएनटी अस्पताल के बारे में क्या कहते हैं, या अपना अनुभव शेयर करें।",
-    live: "गूगल से लिए गए कुछ चुनिंदा रिव्यू। ये लिखने वालों के अपने विचार हैं और बिना बदलाव के दिखाए गए हैं; हर मरीज़ का अनुभव और नतीजा अलग होता है।",
-    manual: "अस्पताल के गूगल मैप्स पेज से बिना बदलाव के लिए गए चुनिंदा गूगल रिव्यू, अस्पताल की मंज़ूरी से। यह लाइव फ़ीड नहीं है; सारे रिव्यू गूगल पर पढ़ें।",
     prev: "पिछले रिव्यू", next: "अगले रिव्यू", outOf: "5 में से स्टार", viewOnGoogle: "गूगल पर देखें", postedOn: "गूगल पर पोस्ट किया गया",
     more: "और पढ़ें", less: "कम पढ़ें", checked: "जाँचा गया", updated: "अपडेट", slide: "रिव्यू", region: "गूगल रिव्यू", source: "रिव्यू: गूगल मैप्स",
-    websiteCaption: "मरीज़ों के अनुभव उनके अपने विचार हैं और बिना बदलाव के दिखाए गए हैं। हर मरीज़ का अनुभव और नतीजा अलग होता है।",
-    snapshot: "गूगल रेटिंग और रिव्यू की गिनती दिखाई गई तारीख़ को अस्पताल के गूगल पेज से ली गई है; मौजूदा आँकड़े गूगल पर देखें।",
   },
 };
 
@@ -256,11 +248,6 @@ export function GoogleReviews({ lang, fallbackLinks, active = true, manual = [],
         </div>
       )}
 
-      <div className="mt-3 space-y-1 text-center text-[12.5px] leading-5 text-muted">
-        {reviews.length > 0 && <p>{liveOk ? t.live : t.manual}</p>}
-        {testimonials.length > 0 && <p>{t.websiteCaption}</p>}
-        {summary && !liveOk && <p>{t.snapshot}</p>}
-      </div>
     </div>
   );
 }
