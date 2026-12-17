@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { CardPic, FACILITY_ICON, isWeakImage } from "@/components/site/card-pic";
+import { photoAlt } from "@/lib/photo-alt";
+import Link from "next/link";
+import { CardPic, FACILITY_ICON, isWeakImage, facilityServicePath } from "@/components/site/card-pic";
 import type { Metadata } from "next";
 import { Check, Stethoscope } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
@@ -45,12 +47,14 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
           {/* The medical store has no photograph, so it is not shown as a picture card here (the hospital asked for this). */}
           {cards.map(({ f, g }) => (
             <article key={f.slug} id={f.slug} className={`reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] ${wide}`}>
-              <div className="relative aspect-[4/3]"><CardPic src={f.image} alt={pick(f, "name", lang)} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>
+              <FacilityCardLink href={facilityServicePath(f.slug) && h(facilityServicePath(f.slug)!)}>
+              <div className="relative aspect-[4/3]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>
               <div className="flex-1 p-5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
-                <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink">{pick(f, "name", lang)}</h3>
+                <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3>
                 <p className="mt-2 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p>
               </div>
+              </FacilityCardLink>
             </article>
           ))}
         </div>
@@ -79,4 +83,9 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
       </section>
     </>
   );
+}
+
+/** A facility card's content, linked to its service page when it has one. */
+function FacilityCardLink({ href, children }: { href: string | null; children: React.ReactNode }) {
+  return href ? <Link href={href} className="group flex flex-1 flex-col">{children}</Link> : <>{children}</>;
 }

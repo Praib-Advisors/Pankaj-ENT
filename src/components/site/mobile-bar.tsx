@@ -16,7 +16,7 @@ export function MobileBar({ ariaLabel, labels, homeHref, bookHref, phone, whatsa
         <li className="flex flex-1"><a href={`tel:${phone}`} className={item}><Phone className="size-5 text-teal-strong" aria-hidden />{labels.call}</a></li>
         <li className="relative flex flex-1">
           <Link href={href} className={`${item} relative`}>
-            <span className="absolute -top-4 grid size-[52px] place-items-center rounded-full bg-gradient-to-br from-blue-1 to-blue-2 text-white shadow-lg ring-4 ring-white"><CalendarCheck className="size-6" aria-hidden /></span>
+            <span className="absolute -top-1 grid size-11 place-items-center rounded-full bg-gradient-to-br from-blue-1 to-blue-2 text-white shadow-lg ring-2 ring-white"><CalendarCheck className="size-6" aria-hidden /></span>
             <span className="mt-auto">{labels.book}</span>
           </Link>
         </li>

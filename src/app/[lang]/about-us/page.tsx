@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
+import { photoAlt } from "@/lib/photo-alt";
+import { CardPic, FACILITY_ICON, facilityPath } from "@/components/site/card-pic";
 import type { Metadata } from "next";
 import { HOSPITAL_FACTS } from "@/content/site";
 import { Check, ShieldCheck, Target, Compass, HeartHandshake } from "lucide-react";
@@ -135,7 +136,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
           ].map((x) => <li key={x} className="reveal flex gap-3 rounded-[12px] bg-white p-5 text-[15.5px] font-medium text-ink shadow-sm"><Check className="mt-0.5 size-5 shrink-0 text-teal-strong" aria-hidden />{x}</li>)}
         </ul>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {facilities.slice(0, 5).map((f) => <a key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group relative aspect-[4/3] overflow-hidden rounded-[14px]"><CardPic src={f.image} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="260px" className="transition-transform duration-500 group-hover:scale-105" /><span className="absolute inset-0 bg-gradient-to-t from-navy/85 to-transparent" /><span className="absolute bottom-4 left-4 right-4 text-[16px] font-semibold text-white">{pick(f, "name", lang)}</span></a>)}
+          {facilities.slice(0, 5).map((f) => <a key={f.slug} href={h(facilityPath(f.slug))} className="group relative aspect-[4/3] overflow-hidden rounded-[14px]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="260px" className="transition-transform duration-500 group-hover:scale-105" /><span className="absolute inset-0 bg-gradient-to-t from-navy/85 to-transparent" /><span className="absolute bottom-4 left-4 right-4 text-[16px] font-semibold text-white">{pick(f, "name", lang)}</span></a>)}
         </div>
       </section>
     </>

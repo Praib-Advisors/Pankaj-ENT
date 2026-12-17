@@ -39,13 +39,13 @@ test.describe("homepage", () => {
     }
   });
   test("hero: desktop and mobile banners in English and Hindi with working buttons", async ({ page }) => {
-    // One H1: the visible "Better Hearing…" heading below the banner (the artwork title is a hidden label, not a heading).
+    // One H1: the visible "Welcome to Pankaj ENT Hospital, Lucknow" heading (the banner title is a hidden label, not a heading).
     const heading = page.getByRole("heading", { level: 1 });
     for (const [w, h, sel] of [[1440, 900, '[data-slide="banner"] > div >> nth=0'], [390, 844, '[data-slide="banner"] > div >> nth=1']] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/");
       await expect(heading).toHaveCount(1);
-      await expect(heading).toHaveText(/Better Hearing\. Easier Breathing\. Healthier Living\./);
+      await expect(heading).toHaveText("Welcome to Pankaj ENT Hospital, Lucknow");
       const art = page.locator(sel);
       await expect(art).toBeVisible();
       await expect(art.locator("img")).toHaveAttribute("fetchpriority", "high");
@@ -59,7 +59,7 @@ test.describe("homepage", () => {
     for (const [w, h, sel] of [[1440, 900, '[data-slide="banner"] > div >> nth=0'], [390, 844, '[data-slide="banner"] > div >> nth=1']] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/hi/");
-      await expect(heading).toHaveText(/बेहतर सुनना। आसान साँस। स्वस्थ जीवन।/);
+      await expect(heading).toHaveText("पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है");
       const art = page.locator(sel);
       await expect(art.locator("img")).toHaveAttribute("src", /banner-hero-(desktop|mobile)-hi/);
       await art.getByRole("link", { name: "अपॉइंटमेंट बुक करें" }).click();

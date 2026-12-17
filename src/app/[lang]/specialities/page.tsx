@@ -1,4 +1,5 @@
 import { CardPic } from "@/components/site/card-pic";
+import { photoAlt } from "@/lib/photo-alt";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -35,7 +36,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
             <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
               {/* On desktop the department panel stays pinned while its own service cards scroll past; it releases at the section's end. */}
               <div className="reveal lg:sticky lg:top-[110px] lg:self-start">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><CardPic src={sp.image} icon={sp.icon} sizes="(min-width:1024px) 360px, 100vw" /></div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><CardPic src={sp.image} alt={photoAlt(sp.image, lang, pick(sp, "name", lang))} icon={sp.icon} sizes="(min-width:1024px) 360px, 100vw" /></div>
                 <div className="mt-5 flex items-center gap-4"><span className="icon-disc" style={{ background: tone.bg, color: tone.fg }}><Icon name={sp.icon} className="size-7" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
                 <p className="mt-3 text-[15.5px] leading-7">{pick(sp, "summary", lang)}</p>
                 <Link href={h(`/specialities/${sp.slug}/`)} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-1 hover:text-navy">{L("View department page", "डिपार्टमेंट पेज देखें")}<ArrowRight className="size-4" aria-hidden /></Link>
@@ -44,7 +45,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
                 {items.map((x) => (
                   <li key={x.slug} className="reveal">
                     <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                      <div className="relative aspect-[16/8] overflow-hidden"><CardPic src={x.card_image} icon={x.icon} sizes="(min-width:1024px) 420px, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
+                      <div className="relative aspect-[16/8] overflow-hidden"><CardPic src={x.card_image} alt={photoAlt(x.card_image, lang, pick(x, "short_title", lang))} icon={x.icon} sizes="(min-width:1024px) 420px, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
                       <div className="flex flex-1 flex-col p-5">
                         <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{kinds[x.kind]}</span>
                         <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>

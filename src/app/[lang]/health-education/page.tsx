@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { photoAlt } from "@/lib/photo-alt";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -26,7 +27,7 @@ export default async function HealthEducation({ params }: { params: Promise<{ la
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <Link key={a.slug} href={h(`/health-education/${a.slug}/`)} className="reveal group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
-              <div className="relative aspect-[16/9]">{a.cover_image ? <Image src={a.cover_image} alt="" fill sizes="400px" className="object-cover" /> : <div className="grid size-full place-items-center bg-lavender"><BookOpen className="size-10 text-navy" aria-hidden /></div>}</div>
+              <div className="relative aspect-[16/9]">{a.cover_image ? <Image src={a.cover_image} alt={photoAlt(a.cover_image, lang, pick(a, "title", lang))} fill sizes="400px" className="object-cover" /> : <div className="grid size-full place-items-center bg-lavender"><BookOpen className="size-10 text-navy" aria-hidden /></div>}</div>
               <div className="p-5"><span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{cat[a.category]}</span><h2 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(a, "title", lang)}</h2><p className="mt-2 text-[14.5px] leading-6">{pick(a, "excerpt", lang)}</p><span className="mt-3 inline-flex items-center gap-2 text-[14.5px] font-medium text-blue-1">{t.cta.readMore}<ArrowRight className="size-4" aria-hidden /></span></div>
             </Link>
           ))}

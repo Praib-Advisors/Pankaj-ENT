@@ -71,8 +71,9 @@ export async function pageMetadata(o: { lang: Lang; path: string; title: string;
   };
 }
 
-/** Hospital / MedicalClinic structured data from confirmed facts only (no ratings, no opening hours until OPD timings are supplied, no keywords). */
-export function hospitalJsonLd(h: HospitalInfo, base: string) {
+/** Hospital / MedicalClinic structured data from confirmed facts only (no ratings, no keywords). Opening hours are the
+ *  hospital's confirmed 24×7 hours; doctors' OPD timings are separate and not published here until confirmed. */
+export function hospitalJsonLd(h: HospitalInfo, base: string, open24x7 = false) {
   return {
     "@context": "https://schema.org",
     "@type": ["Hospital", "MedicalOrganization", "MedicalClinic"],
@@ -96,6 +97,7 @@ export function hospitalJsonLd(h: HospitalInfo, base: string) {
     areaServed: { "@type": "City", name: "Lucknow" },
     geo: { "@type": "GeoCoordinates", latitude: h.geo.lat, longitude: h.geo.lng },
     hasMap: h.mapUrl,
+    ...(open24x7 ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }] } : {}),
     sameAs: [h.social.facebook, h.social.instagram].filter(Boolean),
   };
 }

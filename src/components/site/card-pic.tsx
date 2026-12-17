@@ -34,6 +34,22 @@ export const FACILITY_ICON: Record<string, string> = {
   "hearing-aid-trial": "headphones", "hearing-aid-programming": "sliders-horizontal", "sleep-lab": "moon", "ear-ct-diagnostics": "scan-line", "ear-nose-piercing": "gem",
 };
 
+/** The existing service page for a facility. Facilities without their own page keep their card on Facilities & Diagnostics. */
+const FACILITY_PAGE: Record<string, string> = {
+  audiology: "/audiometry-in-lucknow/", "vertigo-clinic": "/vertigo-clinic/", endoscopy: "/endoscopy/", "speech-therapy": "/speech-therapy/",
+  "voice-clinic": "/voice-clinic/", "allergy-clinic": "/allergy-clinic/", "hearing-aid-trial": "/hearing-aids/", "hearing-aid-programming": "/hearing-aids/",
+  "sleep-lab": "/snoring-sleep-apnea-treatment-in-lucknow/", "insurance-desk": "/insurance-tpa/",
+};
+/** Service page for a facility card, if it has one (and it is not the page the card is on). */
+export function facilityServicePath(slug: string, currentPath?: string): string | null {
+  const page = FACILITY_PAGE[slug];
+  return page && page !== currentPath ? page : null;
+}
+/** Link target for a facility card: its service page, or its card on Facilities & Diagnostics. */
+export function facilityPath(slug: string, currentPath?: string): string {
+  return facilityServicePath(slug, currentPath) ?? `/facilities-diagnostics/#${slug}`;
+}
+
 /** Fills its (positioned, sized) parent with the photo, or with a soft gradient and the given icon when the photo is weak. */
 export function CardPic({ src, alt = "", sizes, icon, className }: { src: string | null | undefined; alt?: string; sizes: string; icon: string; className?: string }) {
   if (src && !isWeakImage(src)) return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} />;

@@ -24,7 +24,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
   const mapQuery = encodeURIComponent(`${hp.geo.lat},${hp.geo.lng}`);
   return (
     <>
-      <JsonLd data={hospitalJsonLd(hp, await siteUrl())} />
+      <JsonLd data={hospitalJsonLd(hp, await siteUrl(), s.emergency.show_24x7)} />
       <PageBanner {...pageBanner("contact", lang, s.hospital)} title={L("Visit Pankaj ENT Hospital, Lucknow", "पंकज ईएनटी अस्पताल, लखनऊ आएँ")} subtitle={L("We're here to help with appointments, directions and enquiries.", "अपॉइंटमेंट, रास्ता और पूछताछ में हम मदद के लिए हैं।")} image="/media/hospital-exterior-dusk.webp" imageAlt={L("Pankaj ENT Hospital building with the ambulance outside", "अस्पताल भवन और बाहर खड़ी एम्बुलेंस")} imagePosition="50% 70%" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.contact }]} />
       <section className="container-x mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { photoAlt as altFor } from "@/lib/photo-alt";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -14,7 +15,7 @@ import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
 import { Icon } from "@/components/ui/icon";
 import { TreatmentArt } from "@/components/site/banner-art";
-import { isWeakImage, isLicensed } from "@/components/site/card-pic";
+import { isWeakImage, isLicensed, facilityPath } from "@/components/site/card-pic";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { LegalPage, legalDoc } from "./legal";
 
@@ -107,10 +108,10 @@ export default async function TreatmentPage({ params }: Params) {
               <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Confirmed hospital facilities"}</h2>
               <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm lg:[&>*]:!col-auto" : "sm:grid-cols-2 even-2-sm"}`}>
                 {facs.map((f) => (
-                  <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
+                  <Link key={f.slug} href={h(facilityPath(f.slug, `/${tr.slug}/`))} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
                     {/* Every tile has the same picture area: the facility photo, or (when it is already on this page or is an old stock picture) the treatment icon. */}
                     {f.image && !onPage.has(f.image) && !isStock(f.image)
-                      ? <div className="relative aspect-[16/10]"><Image src={f.image} alt="" fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
+                      ? <div className="relative aspect-[16/10]"><Image src={f.image} alt={altFor(f.image, lang, pick(f, "name", lang))} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>
                       : <div className="relative grid aspect-[16/10] place-items-center overflow-hidden bg-gradient-to-br from-[#e8f4ff] via-[#f3f3ff] to-[#dcfaf5]" aria-hidden><span className="absolute -right-8 -top-8 size-32 rounded-full bg-white/60" /><span className="relative grid size-20 place-items-center rounded-full bg-white text-[#13609f] shadow-[0_18px_40px_-18px_rgb(19_96_159/0.6)]"><Icon name={tr.icon} className="size-10" strokeWidth={1.6} /></span></div>}
                     <p className="p-4 text-[15.5px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</p>
                   </Link>

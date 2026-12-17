@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
+import { photoAlt } from "@/lib/photo-alt";
+import { CardPic, FACILITY_ICON, facilityPath } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Check, Phone, MapPin, Hospital, AudioLines, CreditCard, Ambulance, ShieldCheck, Microscope, ScanEye, MessagesSquare, BadgeCheck, ClipboardList, Users, CalendarCheck, Ear, Wind, Flower2, MicVocal, Activity, Baby, ShieldPlus, Stethoscope, HeartHandshake } from "lucide-react";
@@ -96,7 +97,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
   // "Why Choose Us?" points approved in the Dec 2026 brief; each line states only what the hospital documents.
   const why = [
-    { icon: Hospital, title: hi ? "समर्पित ईएनटी विशेषज्ञ देखभाल" : "Dedicated ENT specialty care", text: hi ? "कान, नाक, गला और सिर-गर्दन की समस्याओं पर केंद्रित अस्पताल।" : "A hospital focused on ear, nose, throat and head & neck conditions." },
+    { icon: Hospital, title: hi ? "समर्पित ईएनटी विशेषज्ञ देखभाल" : "Dedicated ENT speciality care", text: hi ? "कान, नाक, गला और सिर-गर्दन की समस्याओं पर केंद्रित अस्पताल।" : "A hospital focused on ear, nose, throat and head & neck conditions." },
     { icon: Stethoscope, title: hi ? "मरीज़-केंद्रित कंसल्टेशन" : "Patient-focused consultations", text: hi ? "आपकी पूरी बात सुनना और ध्यान से जाँच करना।" : "Time to listen to your concerns and examine you carefully." },
     { icon: ScanEye, title: hi ? "सही जाँच सुविधाएँ" : "Appropriate diagnostic facilities", text: hi ? "अस्पताल में ही ऑडियोमेट्री, OAE, इम्पीडेंस जाँच और HD एंडोस्कोपी।" : "In-house audiometry, OAE, impedance testing and HD endoscopy." },
     { icon: Microscope, title: hi ? "व्यापक इलाज विकल्प" : "Comprehensive treatment options", text: hi ? "दवा और सर्जरी द्वारा इलाज — ऑपरेटिंग माइक्रोस्कोप, एंडोस्कोपिक सिस्टम और लेज़र के साथ।" : "Medical and surgical care, with operating microscopes, endoscopic systems and laser." },
@@ -104,7 +105,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     { icon: CalendarCheck, title: hi ? "आसान अपॉइंटमेंट मदद" : "Convenient appointment assistance", text: hi ? "ऑनलाइन रिक्वेस्ट, फ़ोन या व्हाट्सऐप से।" : "Request online, call us or message us on WhatsApp." },
   ];
 
-  // "Our Specialties" (Dec 2026 brief), each linked to the existing page that covers it.
+  // "Our Specialities" (Dec 2026 brief), each linked to the existing page that covers it.
   const svc = (slug: string, fallback: string) => (svcMap[slug] ? svcMap[slug]!.href : h(fallback));
   const specialtiesList = [
     { icon: Ear, label: hi ? "कान की बीमारियाँ और सुनने की दिक्कतें" : "Ear diseases and hearing disorders", href: h("/specialities/ear-hearing-balance/") },
@@ -151,11 +152,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
   return (
     <>
-      <JsonLd data={hospitalJsonLd(hosp, base)} />
+      <JsonLd data={hospitalJsonLd(hosp, base, s.emergency.show_24x7)} />
 
       {/* 04 — Hero: copy and appointment button left, hospital photograph right (stacked on phones) */}
       {hero && (
-        <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
+        <HomeHero titleIsH1={false} eyebrow={pick(hero, "eyebrow", lang) || null} title={hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "डायरेक्टर" : "Director"}` } : null}
           banner={heroBanner(lang, h)}
@@ -187,7 +188,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-teal-strong">{hi ? "उन्नत ईएनटी देखभाल। भरोसेमंद विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
-              <h2 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h2>
+              <h1 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h1>
               <p className="mt-3 text-[15.5px] leading-7">{hi ? "अनुभवी डॉक्टर, सही जाँच की सुविधा और मरीज़ को ध्यान में रखकर इलाज — हम कान, नाक और गले की पूरी देखभाल करते हैं।" : "We are committed to providing comprehensive ear, nose and throat care through experienced medical professionals, appropriate diagnostic facilities and patient-focused treatment."}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <SplitButton href={h("/book-appointment/?from=home")}>{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</SplitButton>
@@ -226,7 +227,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <span className="eyebrow">{t.home.aboutEyebrow}</span>
             <h2 id="about-title" className="h-section">{hi ? "लखनऊ में ईएनटी देखभाल के लिए आपका भरोसेमंद अस्पताल" : "Your Trusted Destination for ENT Care in Lucknow"}</h2>
             <p className="lead mt-5">{hi ? "पंकज ईएनटी अस्पताल कान, नाक और गले की दिक्कतों की जाँच और इलाज के लिए समर्पित है।" : "Pankaj ENT Hospital is dedicated to the diagnosis and treatment of ear, nose and throat conditions."}</p>
-            <p className="mt-4 text-[15.5px] leading-7">{hi ? "हमारा ध्यान अच्छे इलाज, साफ़ बातचीत और हर उम्र के मरीज़ के लिए उसके हिसाब से इलाज पर है। सिंगार नगर, आलमबाग स्थित अस्पताल के प्रमुख डायरेक्टर डॉ. पंकज श्रीवास्तव हैं।" : "Our focus is on delivering quality medical care, clear communication and individualized treatment plans for patients of all age groups. The hospital in Singar Nagar, Alambagh is led by Director Dr. Pankaj Srivastava."}</p>
+            <p className="mt-4 text-[15.5px] leading-7">{hi ? "हमारा ध्यान अच्छे इलाज, साफ़ बातचीत और हर उम्र के मरीज़ के लिए उसके हिसाब से इलाज पर है। सिंगार नगर, आलमबाग स्थित अस्पताल के प्रमुख डायरेक्टर डॉ. पंकज श्रीवास्तव हैं।" : "Our focus is on delivering quality medical care, clear communication and individualised treatment plans for patients of all age groups. The hospital in Singar Nagar, Alambagh is led by Director Dr. Pankaj Srivastava."}</p>
             <ul className="tick-list mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13.5px] font-medium text-ink md:mt-7 md:gap-x-6 md:gap-y-3 md:text-[15.5px]">
               {(hi ? ["ऑडियोलॉजी डिपार्टमेंट", "स्पीच थेरेपी", "एंडोस्कोपी यूनिट", "वर्टिगो क्लिनिक", "एलर्जी क्लिनिक", "मेडिकल स्टोर"] : ["Audiology department", "Speech therapy", "Endoscopy unit", "Vertigo clinic", "Allergy clinic", "Medical store"]).map((x) => <li key={x}>{x}</li>)}
             </ul>
@@ -240,7 +241,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 07 — ENT specialities */}
       <section className="container-x mt-10 md:mt-28" aria-labelledby="spec-title">
-        <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={hi ? "हमारी विशेषज्ञताएँ" : "Our Specialties"} body={t.home.specialitiesBody} />
+        <SectionHeading id="spec-title" eyebrow={t.home.specialitiesEyebrow} title={hi ? "हमारी विशेषज्ञताएँ" : "Our Specialities"} body={t.home.specialitiesBody} />
         <ul className="mx-auto mt-7 grid max-w-[1130px] grid-cols-2 gap-2.5 md:mt-10 md:grid-cols-3 md:gap-3 lg:grid-cols-5">
           {specialtiesList.map((x, i) => {
             const tone = DISC_TONES[i % DISC_TONES.length]!;
@@ -291,8 +292,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           </div>
           <div className="m-slide mt-6 grid gap-5 max-md:gap-3 md:mt-10 md:grid-cols-2 lg:grid-cols-4">
             {facilities.filter((f) => ["audiology", "endoscopy", "operation-theatre", "vertigo-clinic"].includes(f.slug)).map((f) => (
-              <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="reveal group overflow-hidden rounded-[12px] border border-lavender bg-page/40">
-                <div className="relative aspect-[4/3] overflow-hidden"><CardPic src={f.image} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 25vw, 85vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
+              <Link key={f.slug} href={h(facilityPath(f.slug))} className="reveal group overflow-hidden rounded-[12px] border border-lavender bg-page/40">
+                <div className="relative aspect-[4/3] overflow-hidden"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 25vw, 85vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
                 <div className="p-5"><h3 className="text-[18px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3><p className="mt-2 line-clamp-3 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p></div>
               </Link>
             ))}
@@ -445,7 +446,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
               {articles.slice(0, 3).map((a) => (
                 <li key={a.slug} className="reveal">
                   <Link href={h(`/health-education/${a.slug}/`)} className="group flex h-full flex-col gap-3 rounded-[12px] bg-white p-3 shadow-sm hover:shadow-[var(--shadow-card)] md:flex-row md:gap-4">
-                    {a.cover_image && <span className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-[10px] md:aspect-square md:size-24"><Image src={a.cover_image} alt="" fill sizes="(min-width:768px) 96px, 85vw" className="object-cover" /></span>}
+                    {a.cover_image && <span className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-[10px] md:aspect-square md:size-24"><Image src={a.cover_image} alt={photoAlt(a.cover_image, lang, pick(a, "title", lang))} fill sizes="(min-width:768px) 96px, 85vw" className="object-cover" /></span>}
                     <span><span className="block text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "मरीज़ गाइड" : "Patient guide"}</span><span className="mt-1 block text-[16.5px] font-semibold text-ink group-hover:text-navy">{pick(a, "title", lang)}</span><span className="mt-1 line-clamp-2 block text-[14px]">{pick(a, "excerpt", lang)}</span></span>
                   </Link>
                 </li>
