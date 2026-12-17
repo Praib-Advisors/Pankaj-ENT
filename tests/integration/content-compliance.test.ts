@@ -137,8 +137,8 @@ describe("Dec 2026 website update", () => {
     const opd = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'opd_hours'").get() as { v: string }).v);
     expect(opd.verified).toBe(false);
     const acc = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'accreditation'").get() as { v: string }).v);
-    // 0030/0034: NABH is highlighted with the years of the certificate on record (no unsupported "current" claim).
-    expect(acc.display).toBe(true); expect(acc.show_as_current).toBe(false); expect(acc.valid_to).toBe("2026-05-31");
+    // 0030/0035 (client instruction, 17 Dec 2026): NABH is shown as current; the recorded certificate dates stay unchanged.
+    expect(acc.display).toBe(true); expect(acc.show_as_current).toBe(true); expect(acc.valid_to).toBe("2026-05-31");
     const body = (slug: string) => JSON.parse((db.raw.prepare("SELECT body_json b FROM treatments WHERE slug = ?").get(slug) as { b: string }).b);
     expect(body("hearing-aids").facilities).toEqual(["audiology", "hearing-aid-trial", "hearing-aid-programming"]);
     expect(body("snoring-sleep-apnea-treatment-in-lucknow").facilities[0]).toBe("sleep-lab");
