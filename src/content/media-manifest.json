@@ -561,5 +561,68 @@
     "alt": "Illustration: a child wearing a behind-the-ear hearing aid",
     "altHi": "चित्रण: कान के पीछे लगने वाली हियरिंग एड पहने एक बच्चा",
     "focus": "60% 36%"
+  },
+  "illus-sleep-study": {
+    "src": "/media/illus-sleep-study.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: patient prepared with sensors for an overnight sleep study",
+    "altHi": "चित्रण: रात भर की स्लीप स्टडी के लिए सेंसर लगाए हुए मरीज़"
+  },
+  "illus-child-ear-exam": {
+    "src": "/media/illus-child-ear-exam.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: ear examination with an otoscope",
+    "altHi": "चित्रण: ओटोस्कोप से कान की जाँच"
+  },
+  "illus-cochlear-implant-child": {
+    "src": "/media/illus-cochlear-implant-child.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: child wearing a cochlear implant sound processor",
+    "altHi": "चित्रण: कॉक्लियर इम्प्लांट का साउंड प्रोसेसर पहने एक बच्चा"
+  },
+  "illus-sinus-ct": {
+    "src": "/media/illus-sinus-ct.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: doctor pointing to the sinuses on a CT scan",
+    "altHi": "चित्रण: सीटी स्कैन पर साइनस दिखाते डॉक्टर"
+  },
+  "illus-nasal-endoscopy": {
+    "src": "/media/illus-nasal-endoscopy.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: nasal endoscopy with the view shown on a monitor",
+    "altHi": "चित्रण: नाक की एंडोस्कोपी, मॉनिटर पर अंदर का दृश्य"
+  },
+  "illus-ear-piercing": {
+    "src": "/media/illus-ear-piercing.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: ear lobe marked before a sterile piercing",
+    "altHi": "चित्रण: साफ़-सुथरे तरीके से कान छिदवाने से पहले कान की लौ पर निशान"
+  },
+  "illus-ear-ct-testing": {
+    "src": "/media/illus-ear-ct-testing.webp",
+    "width": 1520,
+    "height": 1140,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: doctor reviewing CT scans of the head on a monitor",
+    "altHi": "चित्रण: मॉनिटर पर सिर के सीटी स्कैन देखते डॉक्टर"
   }
 }
