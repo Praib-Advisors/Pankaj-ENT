@@ -8,7 +8,12 @@ export class SiteRenderer extends DurableObject<CloudflareEnv> {
   override async fetch(request: Request): Promise<Response> {
     // @ts-expect-error OpenNext generates this JavaScript entry point at build time.
     const { default: next } = await import("./.open-next/worker.js");
-    return next.fetch(request, this.env, this.ctx);
+    const response: Response = await next.fetch(request, this.env, this.ctx);
+    // Tell the front worker which code version rendered this page. Right after a deploy the renderer can still be
+    // on the previous version; its HTML points to script files that the new deploy no longer serves.
+    const tagged = new Response(response.body, response);
+    tagged.headers.set("X-Render-Version", this.env.WORKER_VERSION?.id ?? "");
+    return tagged;
   }
 }
 
@@ -39,7 +44,8 @@ export default {
       headers: { Accept: "text/html", "User-Agent": "Twitterbot/1.0" },
     }));
     const type = response.headers.get("content-type") ?? "";
-    if (response.status === 200 && !response.headers.has("set-cookie") && /^(text\/html|text\/plain|application\/xml)\b/i.test(type)) {
+    const sameVersion = response.headers.get("X-Render-Version") === env.WORKER_VERSION?.id;
+    if (sameVersion && response.status === 200 && !response.headers.has("set-cookie") && /^(text\/html|text\/plain|application\/xml)\b/i.test(type)) {
       const copy = new Response(response.clone().body, response);
       copy.headers.set("Cache-Control", "public, max-age=3600");
       ctx.waitUntil(cache.put(key, copy).catch((error) => console.warn("Public cache write failed", error)));
