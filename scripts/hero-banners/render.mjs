@@ -61,12 +61,12 @@ function desktopHtml(t, hi) {
   const title = hi ? `<div class="pill" style="height:112px;padding:0 40px;font-size:47px;font-weight:700">${t.pill}</div>`
     : `<img src="${url("title-en.png")}" alt="${EN_TITLE}" style="width:736px;filter:drop-shadow(0 10px 10px rgba(16,64,58,.32))">`;
   const lines = hi ? t.h1 : EN_H1;
-  const headline = `<div style="text-align:center"><div class="h" style="font-size:${hi ? 56 : 54}px;line-height:1.18">${lines.join("<br>")}</div><div class="rule" style="width:180px;margin:16px auto 0"></div></div>`;
+  const headline = `<div style="text-align:center"><div class="h" style="font-size:66px;line-height:1.17">${lines.join("<br>")}</div><div class="rule" style="width:180px;margin:16px auto 0"></div></div>`;
   const at = (top) => `position:absolute;left:${MID}px;top:${top}px;transform:translateX(-50%);white-space:nowrap`;
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
 body{width:1920px;height:800px;font-family:${t.font},sans-serif}
-.lbl{height:68px;padding:${hi ? "6px 34px 0" : "0 34px"};min-width:${hi ? 400 : 430}px;font-size:33px}
-.btns{gap:18px}.arr{width:98px;height:68px}
+.lbl{height:58px;padding:${hi ? "5px 28px 0" : "0 28px"};min-width:${hi ? 330 : 350}px;font-size:28px}
+.btns{gap:16px}.arr{width:84px;height:58px}.arr svg{width:42px;height:22px}
 </style></head><body>
 <img src="${url("building.webp")}" style="position:absolute;right:0;top:0;width:${PHOTO_W}px;height:800px">
 <svg width="1920" height="800" style="position:absolute;inset:0">
@@ -86,7 +86,7 @@ body{width:1920px;height:800px;font-family:${t.font},sans-serif}
 </svg>
 <div style="${at(118)}">${title}</div>
 <div style="${at(262)}">${headline}</div>
-<div style="${at(530)}">${buttons(t)}</div></body></html>`;
+<div style="${at(548)}">${buttons(t)}</div></body></html>`;
 }
 
 function mobileHtml(t, hi, team = null) {
@@ -102,16 +102,16 @@ body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#
 .wave{position:absolute;left:0;top:${MH - PH - 40}px;width:${MW}px;height:${WAVE}px}
 .col{position:absolute;left:0;right:0;top:44px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pill{position:relative}
-.h{position:relative;margin-top:24px;font-size:52px;line-height:1.14}
+.h{position:relative;margin-top:24px;font-size:62px;line-height:1.14}
 .rule{position:relative;margin-top:16px;width:200px}
-.btns{position:relative;margin-top:26px;gap:16px;align-items:center}
+.btns{position:relative;margin-top:22px;gap:16px;align-items:center}
 /* Mobile: each button is one wide pill with the arrow circle inside (bigger tap target, cleaner on phones). */
-.btn{width:780px;height:92px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
+.btn{width:700px;height:82px;border-radius:999px;justify-content:space-between;padding:0 12px 0 40px;gap:0}
 .solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #1d2c8f;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}
 .outline{background:#fff;border:2px solid #1d2c8f;box-shadow:0 12px 24px -12px rgba(14,23,106,.6)}
-.btn .lbl{background:none;border:0 !important;box-shadow:none;flex:1;font-size:${hi ? 40 : 42}px;padding-top:${hi ? 6 : 0}px}
+.btn .lbl{background:none;border:0 !important;box-shadow:none;flex:1;font-size:${hi ? 34 : 36}px;padding-top:${hi ? 5 : 0}px}
 .solid .lbl{color:#fff}.outline .lbl{color:#1a2890}
-.arr{width:70px;height:70px;flex:none}
+.arr{width:62px;height:62px;flex:none}.arr svg{width:40px;height:21px}
 .d{position:relative;margin-top:18px;max-width:900px;text-wrap:balance;color:#3b4763;font-size:${hi ? 31 : 30}px;font-weight:500;line-height:1.45}
 </style></head><body>
 <div class="c" style="left:-120px;top:-150px;width:420px;height:300px"></div>
@@ -123,7 +123,7 @@ body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#
   <path d="M0 0H1086V14C1000 24 900 54 780 80C640 108 470 114 320 90C200 70 100 54 0 50Z" fill="url(#w)"/>
   <path d="M1086 14C1000 24 900 54 780 80C640 108 470 114 320 90C200 70 100 54 0 50" fill="none" stroke="#4f9cf0" stroke-width="11"/>
 </svg>
-${team ? `<div class="col" style="top:0;height:${MH - PH - 40}px;justify-content:center"><div class="h" style="margin-top:0">${team.h.join("<br>")}</div><div class="rule"></div><p class="d">${team.d}</p>${buttons(t)}</div>`
+${team ? `<div class="col" style="top:0;height:${MH - PH - 40}px;justify-content:center"><div class="h" style="margin-top:0;font-size:58px">${team.h.join("<br>")}</div><div class="rule"></div><p class="d">${team.d}</p>${buttons(t)}</div>`
   : `<div class="col">${title}<div class="h">${h1}</div><div class="rule"></div>${buttons(t)}</div>`}</body></html>`;
 }
 

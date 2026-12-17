@@ -10,7 +10,7 @@ import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getFacilities } from "@/lib/server/content";
 import { PageBanner, SectionHeading, SplitButton } from "@/components/site/blocks";
 import { pageMetadata } from "@/lib/seo";
-import { accreditationIsDisplayable } from "@/lib/server/settings";
+import { accreditationIsShown, accreditationLabel } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
 import { BOARD_STATEMENTS } from "@/content/hospital-boards";
 import { pageBanner } from "@/components/site/banner-presets";
@@ -26,7 +26,8 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
   const [doctors, facilities] = await Promise.all([getDoctors(db), getFacilities(db)]);
   const d = doctors[0];
   const acc = s.accreditation;
-  const showAcc = accreditationIsDisplayable(s, todayIST());
+  const showAcc = accreditationIsShown(s);
+  const fmt = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
     <>
@@ -105,11 +106,24 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
       <section id="accreditation" className="container-x mt-20 scroll-mt-28" aria-labelledby="acc-h">
         <SectionHeading id="acc-h" eyebrow={t.nav.accreditation} title={L("Accreditation & Affiliations", "मान्यता और संबद्धता")} />
         <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-2">
-          <div className="card p-6">
-            <ShieldCheck className="size-9 text-teal-strong" aria-hidden />
-            <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Accreditation", "मान्यता")}</h3>
-            {showAcc && (
-              <p className="mt-2 text-[15.5px] leading-7">{acc.body} {acc.programme} — {acc.entity}. {L("Certificate", "प्रमाणपत्र")} {acc.certificate}, {L("valid", "सही")} {acc.valid_from} – {acc.valid_to}. {L("Scope", "दायरा")}: {acc.scope.join(", ")}.</p>
+          <div className={showAcc ? "card relative overflow-hidden bg-gradient-to-br from-navy to-blue-2 p-6 text-white ring-2 ring-teal/60" : "card p-6"}>
+            {showAcc ? (
+              <>
+                <div className="flex items-center gap-4">
+                  <span className="grid size-[72px] shrink-0 place-items-center rounded-full bg-white text-[19px] font-extrabold tracking-[0.06em] text-navy ring-4 ring-teal/50">{acc.body}</span>
+                  <div>
+                    <ShieldCheck className="size-6 text-teal" aria-hidden />
+                    <h3 className="mt-1 text-[21px] font-semibold text-white">{accreditationLabel(s, todayIST(), lang === "hi" ? "hi" : "en")}</h3>
+                  </div>
+                </div>
+                <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {L("Valid", "वैधता")} {fmt(acc.valid_from)} – {fmt(acc.valid_to)}</p>
+                <p className="mt-2 text-[15px] leading-7 text-white/90">{L("Scope", "दायरा")}: {acc.scope.join(", ")}</p>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="size-9 text-teal-strong" aria-hidden />
+                <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Accreditation", "मान्यता")}</h3>
+              </>
             )}
           </div>
           <div className="card p-6">

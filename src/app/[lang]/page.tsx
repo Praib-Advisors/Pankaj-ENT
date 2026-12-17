@@ -22,7 +22,7 @@ import { ScrollVideo } from "@/components/features/scroll-video";
 import { Highlight247, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
 import { DISC_TONES } from "@/components/ui/icon";
 import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
-import { accreditationIsDisplayable } from "@/lib/server/settings";
+import { accreditationIsShown, accreditationLabel } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
 import { OpdSchedule } from "@/components/site/opd-schedule";
 import { AyushmanBanner, InsurancePanel } from "@/components/site/insurance";
@@ -91,13 +91,14 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const hosp = s.hospital;
   const director = doctors[0];
   const svcMap = Object.fromEntries(treatments.map((tr) => [tr.slug, { title: pick(tr, "short_title", lang), href: h(`/${tr.slug}/`) }]));
-  const showAccreditation = accreditationIsDisplayable(s, todayIST());
+  const showAccreditation = accreditationIsShown(s);
   const base = await siteUrl();
   const hero = banners[0];
   // Photographs placed in this page's own sections (each used once on the page; the full collection is on /gallery/).
   const HOME_PHOTOS = { about: "/media/photo-reception.webp", hearing: "/media/photo-hearing-aid-counselling.webp", hearingDetail: "/media/photo-hearing-aid-fitting.webp", mission: "/media/surgical-team-crop.webp", values: "/media/photo-waiting-hall.webp", contact: "/media/photo-entrance.webp" };
 
-  const highlights = [
+  const highlights: { icon: typeof Hospital; title: string; href: string; featured?: boolean }[] = [
+    ...(showAccreditation ? [{ icon: ShieldCheck, title: accreditationLabel(s, todayIST(), hi ? "hi" : "en"), href: h("/about-us/#accreditation"), featured: true }] : []),
     { icon: Hospital, title: hi ? "समर्पित ईएनटी अस्पताल" : "Dedicated ENT hospital", href: h("/about-us/") },
     { icon: AudioLines, title: hi ? "ऑडियोलॉजी और स्पीच थेरेपी" : "Audiology & speech therapy", href: h("/audiometry-in-lucknow/") },
     { icon: CreditCard, title: hi ? "कैशलेस और बीमा मदद" : "Cashless & insurance help desk", href: h("/insurance-tpa/") },
@@ -105,9 +106,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
     s.emergency.show_24x7
       ? { icon: Ambulance, title: hi ? "24×7 खुला – सभी दिन: इमरजेंसी देखभाल और एम्बुलेंस" : "Open 24×7 – All Days: emergency care & ambulance", href: h("/patient-information/#emergency") }
       : { icon: Ambulance, title: hi ? "एम्बुलेंस (उपलब्धता के लिए कॉल करें)" : "Ambulance (call for availability)", href: h("/patient-information/#ambulance") },
-    showAccreditation
-      ? { icon: ShieldCheck, title: `${s.accreditation.body} ${s.accreditation.programme} accredited`, href: h("/about-us/#accreditation") }
-      : { icon: Stethoscope, title: hi ? `${HOSPITAL_FACTS.experienceYears} साल का ईएनटी अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of ENT experience`, href: h("/about-us/#dir-h") },
+    ...(showAccreditation ? [] : [{ icon: Stethoscope, title: hi ? `${HOSPITAL_FACTS.experienceYears} साल का ईएनटी अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of ENT experience`, href: h("/about-us/#dir-h") }]),
   ];
 
   // "Why Choose Us?" points approved in the Dec 2026 brief; each line states only what the hospital documents.
@@ -205,10 +204,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
               {highlights.map((x, i) => (
                 <li key={x.title} className="reveal" style={{ transitionDelay: `${i * 60}ms` }}>
-                  <Link href={x.href} className="group flex h-full items-center gap-3 rounded-[10px] bg-white px-4 text-[15px] font-medium text-ink transition-shadow hover:shadow-[var(--shadow-card)] max-sm:min-h-[92px] max-sm:flex-col max-sm:justify-center max-sm:gap-1.5 max-sm:px-2 max-sm:py-3 max-sm:text-center max-sm:text-[12.5px] max-sm:leading-snug sm:min-h-[58px]">
-                    <x.icon className="size-5 shrink-0 text-teal-strong" aria-hidden />
+                  <Link href={x.href} className={`group flex h-full items-center gap-3 rounded-[10px] px-4 text-[15px] ${x.featured ? "bg-gradient-to-br from-navy to-blue-2 font-semibold text-white ring-2 ring-teal/60 shadow-[var(--shadow-card)]" : "bg-white font-medium text-ink"} transition-shadow hover:shadow-[var(--shadow-card)] max-sm:min-h-[92px] max-sm:flex-col max-sm:justify-center max-sm:gap-1.5 max-sm:px-2 max-sm:py-3 max-sm:text-center max-sm:text-[12.5px] max-sm:leading-snug sm:min-h-[58px]`}>
+                    <x.icon className={`size-5 shrink-0 ${x.featured ? "text-teal" : "text-teal-strong"}`} aria-hidden />
                     <span className="flex-1">{x.title}</span>
-                    <ArrowRight className="max-sm:hidden size-4 text-body transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight className={`max-sm:hidden size-4 ${x.featured ? "text-white" : "text-body"} transition-transform group-hover:translate-x-1`} aria-hidden />
                   </Link>
                 </li>
               ))}

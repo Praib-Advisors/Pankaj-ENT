@@ -59,6 +59,16 @@ export async function loadSettings(db: Db): Promise<SiteSettings> {
 }
 
 /** Accreditation may be displayed only when enabled AND the recorded certificate is still valid. */
+/** NABH is highlighted whenever staff switch it on; after the listed validity the label states the certificate years. */
+export function accreditationIsShown(s: SiteSettings): boolean {
+  return Boolean(s.accreditation?.display);
+}
+export function accreditationLabel(s: SiteSettings, today: string, lang: "en" | "hi"): string {
+  const a = s.accreditation;
+  const years = a.valid_to >= today ? "" : ` · ${a.valid_from.slice(0, 4)}–${a.valid_to.slice(0, 4)}`;
+  return lang === "hi" ? `${a.body} (${a.programme}) मान्यता प्राप्त${years}` : `${a.body} (${a.programme}) accredited${years}`;
+}
+
 export function accreditationIsDisplayable(s: SiteSettings, today: string): boolean {
   return Boolean(s.accreditation?.display && s.accreditation.valid_to >= today);
 }
