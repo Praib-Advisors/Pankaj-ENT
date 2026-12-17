@@ -67,7 +67,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
                   {e.image ? <Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="(min-width:1280px) 200px, (min-width:768px) 220px, 100vw" className={isWeakImage(e.image) ? "object-contain" : "object-cover"} /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{pick(e, "name", lang)}{e.manufacturer && <span className="block text-[15px] font-medium text-teal-strong sm:inline"><span className="hidden sm:inline"> · </span>{e.manufacturer}</span>}</h3>
+                  <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{pick(e, "name", lang)}{e.manufacturer && <span className="block whitespace-nowrap text-[15px] font-medium text-teal-strong sm:inline"><span className="hidden sm:inline"> · </span>{e.manufacturer}</span>}</h3>
                   <p className="mt-2 text-[14.5px] leading-6 sm:text-[15.5px] sm:leading-7">{pick(e, "description", lang)}</p>
                   {e.used_for && <p className="mt-2 flex items-start gap-2 text-[14px] text-ink"><Check className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Used for", "इस्तेमाल")}: {pick(e, "used_for", lang)}</p>}
                 </div>
