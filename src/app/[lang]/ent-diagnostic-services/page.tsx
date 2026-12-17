@@ -63,9 +63,9 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
 
       <section className="container-x mt-12" aria-labelledby="tests-h">
         <SectionHeading id="tests-h" eyebrow={L("Tests available", "उपलब्ध जाँचें")} title={L("ENT Tests at the Hospital", "अस्पताल में ईएनटी जाँचें")} body={L("Your doctor advises which tests you need after examining you.", "जाँच के बाद डॉक्टर बताते हैं कि आपको कौन-सी जाँच चाहिए।")} />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 gap-5 md:columns-2">
           {TESTS(L).map((g) => (
-            <div key={g.title} className="reveal card p-6">
+            <div key={g.title} className="reveal card mb-5 break-inside-avoid p-6">
               <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-teal/15 text-teal-strong"><g.icon className="size-5" aria-hidden /></span><h3 className="text-[20px] font-semibold text-ink">{g.title}</h3></div>
               <dl className="mt-4 divide-y divide-lavender">
                 {g.items.map(([a, b]) => <div key={a} className="py-3"><dt className="text-[15.5px] font-semibold text-navy">{a}</dt><dd className="mt-0.5 text-[14.5px] leading-6">{b}</dd></div>)}

@@ -85,7 +85,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
       <section id="mission" className="container-x mt-20 scroll-mt-28">
         <div className="panel wave-bg bg-navy px-5 py-14 md:px-12">
           <SectionHeading light eyebrow={t.nav.mission} title={L("Mission, Approach & Values", "मिशन, विज़न और मूल्य")} />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
             {[
               [Target, L("Mission", "मिशन"), L("To provide accessible, ethical, and high-quality ENT care under one roof, improving patient health through expertise, innovation, and commitment to excellence.", "एक ही जगह पर आसान, ईमानदार और अच्छी ईएनटी देखभाल देना।")],
               [Compass, L("Approach", "दृष्टिकोण"), L("Accurate diagnosis and effective treatment plans tailored to individual needs, under the leadership of Dr. Pankaj Srivastava.", "डॉ. पंकज श्रीवास्तव की देखरेख में हर मरीज़ की ज़रूरत के हिसाब से सही जाँच और असरदार इलाज।")],
@@ -95,7 +95,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
               return <div key={title as string} className="reveal rounded-[14px] bg-white/10 p-6 text-white"><Ic className="size-9 text-teal" aria-hidden /><h3 className="mt-4 text-[22px] font-semibold !text-white">{title as string}</h3><p className="mt-3 text-[15.5px] leading-7 text-white/90">{text as string}</p></div>;
             })}
           </div>
-          <dl className="mt-6 grid gap-4 rounded-[14px] border border-white/20 p-5 text-white md:grid-cols-3">
+          <dl className="mt-6 grid gap-4 rounded-[14px] border border-white/20 p-5 text-white lg:grid-cols-3">
             {([[L("Vision", "विज़न"), BOARD_STATEMENTS.vision], [L("Mission (hospital board)", "मिशन (अस्पताल बोर्ड)"), BOARD_STATEMENTS.mission], [L("Values (hospital board)", "मूल्य (अस्पताल बोर्ड)"), BOARD_STATEMENTS.values]] as const).map(([k, v]) => (
               <div key={k}><dt className="text-[13px] font-semibold uppercase tracking-wide text-teal">{k}</dt><dd className="mt-1 text-[16px] leading-7">“{lang === "hi" ? v.hi : v.en}”</dd></div>
             ))}

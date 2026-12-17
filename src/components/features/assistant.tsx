@@ -25,6 +25,14 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
   const options = quick.filter((q) => !asked.has(q)).slice(0, msgs.length === 0 ? 6 : 4);
 
   const greeting = hi ? "नमस्ते! मैं अस्पताल की जानकारी में मदद कर सकता हूँ — समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा।" : "Hello! I can help with hospital information — timings, location, departments, appointments and insurance.";
+  // On phones the launcher steps aside while the page is scrolling, so it never sits on top of the text being read.
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const onScroll = () => { if (window.innerWidth >= 768) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => setScrolling(false), 900); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); clearTimeout(t); };
+  }, []);
   useEffect(() => { if (open) { const t = setTimeout(() => inputRef.current?.focus(), 50); return () => clearTimeout(t); } }, [open]);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
@@ -40,14 +48,14 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
 
   return (
     <>
-      <div className="fixed bottom-[76px] right-3 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-4">
+      <div className={cn("fixed bottom-[78px] right-3 z-40 flex flex-col items-end gap-3 transition-[opacity,transform] duration-300 md:bottom-6 md:right-4", scrolling && !open && "pointer-events-none translate-y-3 opacity-0 md:translate-y-0 md:opacity-100")}>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to enquire about an appointment.")}`} target="_blank" rel="noopener noreferrer"
           className="hidden size-[54px] place-items-center rounded-full bg-whatsapp text-white shadow-lg ring-4 ring-whatsapp/25 md:grid" aria-label="WhatsApp">
           <WhatsAppIcon className="size-7" />
         </a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="assistant-panel"
-          className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
-            open ? "w-11 md:w-[54px]" : "animate-ai-float gap-1.5 px-3 md:gap-2 md:px-4")}
+          className={cn("group relative isolate flex h-10 items-center justify-center md:h-11 self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
+            open ? "w-10 md:w-[54px]" : "animate-ai-float w-10 gap-1.5 md:w-auto md:gap-2 md:px-4")}
           aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ENT AI सहायक खोलें" : "ENT AI Assistant (open)")}>
           {open ? <X className="size-6" /> : (
             <>
@@ -55,8 +63,8 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
               <span className="absolute inset-0 -z-10 rounded-[inherit] bg-teal/60 animate-ai-ping" aria-hidden />
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden><span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ai-shine" /></span>
               {/* Visible text "ENT AI" (with a real space) starts the accessible name, as WCAG 2.5.3 asks. */}
-              <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>{" "}
-              <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[10px] font-extrabold leading-none text-navy md:text-[11px]" aria-hidden>AI</span>
+              <span className="hidden text-[15px] font-extrabold leading-none tracking-[0.06em] md:inline md:text-[17px]" aria-hidden>ENT</span>{" "}
+              <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[11px] font-extrabold leading-none text-navy" aria-hidden>AI</span>
             </>
           )}
         </button>

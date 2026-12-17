@@ -298,7 +298,7 @@ test.describe("Dec 2026 client confirmations", () => {
     await expect(carousel).toBeVisible();
     await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(4);
     await expect(carousel.locator('[aria-roledescription="slide"]:not([aria-hidden="true"])')).toHaveCount(3);
-    await expect(carousel.getByText("Patient testimonial", { exact: true }).first()).toBeVisible();
+    await expect(carousel.getByText("Patient testimonial")).toHaveCount(0);
     await expect(carousel.getByText("Posted on Google")).toHaveCount(0);
     await carousel.getByRole("button", { name: "Read more" }).first().click();
     await expect(carousel.getByRole("button", { name: "Read less" }).first()).toBeVisible();

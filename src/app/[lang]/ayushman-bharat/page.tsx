@@ -50,7 +50,7 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
       {/* What patients get */}
       <section className="container-x mt-14" aria-labelledby="offer-h">
         <SectionHeading id="offer-h" eyebrow={L("For Ayushman card holders", "आयुष्मान कार्ड धारकों के लिए")} title={L("What You Get at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में आपको क्या मिलता है")} />
-        <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        <ul className="mt-10 grid gap-5 lg:grid-cols-3">
           {offers.map((x) => (
             <li key={x.title} className="reveal rounded-[16px] border border-lavender bg-white p-6 shadow-sm">
               <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#f7941d] to-[#2e9e4f] text-white"><x.icon className="size-6" aria-hidden /></span>

@@ -33,7 +33,7 @@ export function Footer({ lang, t, hospital, open24x7, specialities }: { lang: La
 
   return (
     // Bottom padding on phones keeps the last row clear of the fixed mobile action bar.
-    <footer className="wave-bg mt-24 bg-navy pb-28 text-white md:pb-0" aria-labelledby="footer-heading">
+    <footer className="wave-bg mt-14 bg-navy pb-28 text-white md:mt-24 md:pb-0" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">{hi ? "वेबसाइट का निचला हिस्सा" : "Footer"}</h2>
 
       {/* Appointment call-to-action band */}

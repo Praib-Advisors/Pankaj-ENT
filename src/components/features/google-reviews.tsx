@@ -3,7 +3,7 @@
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, MessageSquareHeart, PenLine, Quote, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, PenLine, Quote, Star } from "lucide-react";
 import type { ReviewsResult, PublicReview } from "@/lib/server/google-reviews";
 import { cn } from "@/lib/utils";
 
@@ -22,8 +22,7 @@ const T = {
     manual: "Selected Google reviews, copied unedited from the hospital's Google Maps listing and shown with the hospital's approval. This is not a live feed; read every review on Google.",
     prev: "Previous reviews", next: "Next reviews", outOf: "out of 5 stars", viewOnGoogle: "View on Google", postedOn: "Posted on Google",
     more: "Read more", less: "Read less", checked: "Checked on", updated: "Updated", slide: "Review", region: "Google reviews", source: "Reviews from Google Maps",
-    website: "Patient testimonial",
-    websiteCaption: "Patient testimonials are the personal views of patients, shown unedited. Individual experiences and outcomes differ.",
+    websiteCaption: "These reviews are the personal views of patients, shown unedited. Individual experiences and outcomes differ.",
     snapshot: "The Google rating and review count were read from the hospital's Google listing on the date shown; see the current figures on Google.",
   },
   hi: {
@@ -33,7 +32,6 @@ const T = {
     manual: "अस्पताल के गूगल मैप्स पेज से बिना बदलाव के लिए गए चुनिंदा गूगल रिव्यू, अस्पताल की मंज़ूरी से। यह लाइव फ़ीड नहीं है; सारे रिव्यू गूगल पर पढ़ें।",
     prev: "पिछले रिव्यू", next: "अगले रिव्यू", outOf: "5 में से स्टार", viewOnGoogle: "गूगल पर देखें", postedOn: "गूगल पर पोस्ट किया गया",
     more: "और पढ़ें", less: "कम पढ़ें", checked: "जाँचा गया", updated: "अपडेट", slide: "रिव्यू", region: "गूगल रिव्यू", source: "रिव्यू: गूगल मैप्स",
-    website: "मरीज़ का अनुभव",
     websiteCaption: "मरीज़ों के अनुभव उनके अपने विचार हैं और बिना बदलाव के दिखाए गए हैं। हर मरीज़ का अनुभव और नतीजा अलग होता है।",
     snapshot: "गूगल रेटिंग और रिव्यू की गिनती दिखाई गई तारीख़ को अस्पताल के गूगल पेज से ली गई है; मौजूदा आँकड़े गूगल पर देखें।",
   },
@@ -113,14 +111,12 @@ function ReviewCard({ item, t, locale }: { item: Item; t: (typeof T)["en"]; loca
         <p lang={g?.lang ?? "en"} className={cn("whitespace-pre-line text-[14.5px] leading-6 text-body", long && !open && "line-clamp-5")}>{text}</p>
         {long && <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-1.5 text-[13.5px] font-semibold text-blue-1 hover:text-navy">{open ? t.less : t.more}</button>}
       </div>
-      <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-lavender/80 pt-3 text-[13px]">
-        {g ? (
-          <>
-            <span className="inline-flex items-center gap-1.5 text-muted"><GoogleG className="size-4" />{t.postedOn}</span>
-            {g.reviewUrl && <a href={g.reviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-blue-1 hover:text-navy">{t.viewOnGoogle}<ExternalLink className="size-3.5" aria-hidden /></a>}
-          </>
-        ) : <span className="inline-flex items-center gap-1.5 text-muted"><MessageSquareHeart className="size-4 text-teal-strong" aria-hidden />{t.website}</span>}
-      </footer>
+      {g && (
+        <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-lavender/80 pt-3 text-[13px]">
+          <span className="inline-flex items-center gap-1.5 text-muted"><GoogleG className="size-4" />{t.postedOn}</span>
+          {g.reviewUrl && <a href={g.reviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-blue-1 hover:text-navy">{t.viewOnGoogle}<ExternalLink className="size-3.5" aria-hidden /></a>}
+        </footer>
+      )}
     </article>
   );
 }

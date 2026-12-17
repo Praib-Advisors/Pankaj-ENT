@@ -211,7 +211,7 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
       </section>
 
       {/* FAQs + contact */}
-      <div className="container-x mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <div className="container-x mt-12 grid gap-8 lg:mt-14 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
         <FaqSection faqs={faqs} lang={lang} className="" title={L("Dental Care FAQs", "दाँतों का इलाज: आम सवाल")} />
         <aside className="space-y-4 lg:pt-12" aria-labelledby="dental-contact">
           <h2 id="dental-contact" className="text-[20px] font-semibold text-ink">{L("Contact Information", "संपर्क जानकारी")}</h2>
@@ -220,10 +220,10 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
             <li className="flex gap-3"><Phone className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><span><a href={`tel:${hp.phone}`} className="block font-medium text-ink">{hp.phoneDisplay}</a><a href={`tel:${hp.landline}`} className="block font-medium text-ink">{hp.landlineDisplay}</a>{hp.landline2Display && <a href={`tel:${hp.landline2}`} className="block font-medium text-ink">{hp.landline2Display}</a>}</span></li>
             <li className="flex gap-3"><Mail className="mt-1 size-5 shrink-0 text-teal-strong" aria-hidden /><a href={`mailto:${hp.email}`} className="break-all font-medium text-ink">{hp.email}</a></li>
           </ul>
-          <p className="flex gap-3 rounded-[12px] border border-lavender-2 bg-white p-4 text-[13.5px] leading-6 text-body">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-navy" aria-hidden />
-            <span>{L("Medical disclaimer: information on this page is general and is not a substitute for a consultation and examination by a qualified dental professional.", "मेडिकल डिस्क्लेमर: इस पेज की जानकारी सामान्य है और डेंटिस्ट को दिखाने और जाँच कराने की जगह नहीं ले सकती।")} <Link href={h("/medical-disclaimer/")} className="font-medium text-blue-1 underline">{L("Read the full disclaimer", "पूरा डिस्क्लेमर पढ़ें")}</Link></span>
-          </p>
+          <div className="rounded-[12px] border border-lavender-2 bg-lavender/50 p-4 text-[14px] leading-6 text-body">
+            <p className="flex items-center gap-2 text-[14.5px] font-semibold text-navy"><ShieldCheck className="size-5 shrink-0" aria-hidden />{L("Medical disclaimer", "मेडिकल डिस्क्लेमर")}</p>
+            <p className="mt-1.5">{L("Information on this page is general and is not a substitute for a consultation and examination by a qualified dental professional.", "इस पेज की जानकारी सामान्य है और डेंटिस्ट को दिखाने और जाँच कराने की जगह नहीं ले सकती।")} <Link href={h("/medical-disclaimer/")} className="whitespace-nowrap font-medium text-blue-1 underline">{L("Read the full disclaimer", "पूरा डिस्क्लेमर पढ़ें")}</Link></p>
+          </div>
         </aside>
       </div>
     </>

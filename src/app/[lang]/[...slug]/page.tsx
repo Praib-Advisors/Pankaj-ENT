@@ -105,7 +105,7 @@ export default async function TreatmentPage({ params }: Params) {
           {facs.length > 0 && (
             <section className="mt-12" aria-labelledby="fac-h">
               <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Confirmed hospital facilities"}</h2>
-              <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm" : "sm:grid-cols-2 even-2-sm"}`}>
+              <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm lg:[&>*]:!col-auto" : "sm:grid-cols-2 even-2-sm"}`}>
                 {facs.map((f) => (
                   <Link key={f.slug} href={h(`/facilities-diagnostics/#${f.slug}`)} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
                     {/* Every tile has the same picture area: the facility photo, or (when it is already on this page or is an old stock picture) the treatment icon. */}

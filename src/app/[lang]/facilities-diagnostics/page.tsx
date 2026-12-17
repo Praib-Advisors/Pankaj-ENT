@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CardPic, FACILITY_ICON } from "@/components/site/card-pic";
+import { CardPic, FACILITY_ICON, isWeakImage } from "@/components/site/card-pic";
 import type { Metadata } from "next";
 import { Check, Stethoscope } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
@@ -59,15 +59,15 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
       <section id="equipment" className="container-x mt-20 scroll-mt-28">
         <div className="panel bg-white px-5 py-12 md:px-12">
           <SectionHeading eyebrow={t.nav.equipment} title={L("Operation Theatre & Endoscopy Equipment", "ऑपरेशन थिएटर और एंडोस्कोपी उपकरण")} />
-          {/* Same layout for every item: picture (or icon) on the left, details on the right. */}
+          {/* Picture on top and details below on phones and in the two-column grid; side by side only where a card is wide enough. */}
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {equipment.map((e) => (
-              <article key={e.slug} id={e.slug} className="reveal grid scroll-mt-28 grid-cols-[110px_1fr] items-start gap-4 rounded-[14px] border border-lavender p-4 sm:grid-cols-[180px_1fr] sm:gap-5">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-lavender">
-                  {e.image ? <Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="180px" className="object-cover" /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
+              <article key={e.slug} id={e.slug} className="reveal grid scroll-mt-28 content-start gap-4 rounded-[14px] border border-lavender p-4 sm:p-5 md:grid-cols-[220px_1fr] md:items-start md:gap-5 lg:grid-cols-1 xl:grid-cols-[200px_1fr]">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[10px] bg-lavender md:aspect-[4/3]">
+                  {e.image ? <Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="(min-width:1280px) 200px, (min-width:768px) 220px, 100vw" className={isWeakImage(e.image) ? "object-contain" : "object-cover"} /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{pick(e, "name", lang)}{e.manufacturer && <span className="text-[15px] font-medium text-teal-strong"> · {e.manufacturer}</span>}</h3>
+                  <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{pick(e, "name", lang)}{e.manufacturer && <span className="block text-[15px] font-medium text-teal-strong sm:inline"><span className="hidden sm:inline"> · </span>{e.manufacturer}</span>}</h3>
                   <p className="mt-2 text-[14.5px] leading-6 sm:text-[15.5px] sm:leading-7">{pick(e, "description", lang)}</p>
                   {e.used_for && <p className="mt-2 flex items-start gap-2 text-[14px] text-ink"><Check className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden />{L("Used for", "इस्तेमाल")}: {pick(e, "used_for", lang)}</p>}
                 </div>

@@ -38,7 +38,7 @@ export default async function Anatomy({ params }: { params: Promise<{ lang: Lang
       <section className="container-x mt-16" aria-labelledby="txt-alt">
         <h2 id="txt-alt" className="text-[24px] font-semibold text-ink">{L("All parts at a glance", "सभी भाग एक नज़र में")}</h2>
         <p className="mt-2 text-[15px]">{L("Text version of the explorer, for reading or printing.", "पढ़ने या प्रिंट करने के लिए पूरी जानकारी लिखे हुए रूप में।")}</p>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-3">
           {(["ear", "nose", "throat"] as const).map((o) => (
             <details key={o} open className="group card overflow-hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between bg-lavender px-5 py-4 text-[19px] font-semibold text-navy">{hi ? { ear: "कान", nose: "नाक", throat: "गला" }[o] : { ear: "Ear", nose: "Nose", throat: "Throat" }[o]}<span className="grid size-7 place-items-center rounded-full bg-white text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
