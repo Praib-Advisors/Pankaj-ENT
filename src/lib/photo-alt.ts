@@ -1,6 +1,7 @@
 import { GALLERY, SHOOT_GALLERY } from "@/content/site";
 import manifest from "@/content/media-manifest.json";
 import type { Lang } from "@/i18n/dictionaries";
+import { placeAlt } from "@/lib/place-alt";
 
 // Descriptions of the hospital's own photographs, from the gallery content (one source of truth for both languages).
 const BY_SRC = new Map<string, { en: string; hi: string }>();
@@ -16,7 +17,6 @@ export function isIllustration(src: string | null | undefined): boolean {
   const name = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+/.exec(src ?? "")?.[1] ?? "";
   return KIND[name]?.kind === "illustrative" && Boolean(KIND[name]?.alt);
 }
-const HOSPITAL = { en: "Pankaj ENT Hospital, Lucknow", hi: "पंकज ईएनटी अस्पताल, लखनऊ" };
 
 /**
  * Alt text for a photograph: its gallery description, or `fallback` (usually the card title). Photographs taken at the
@@ -28,6 +28,6 @@ export function photoAlt(src: string | null | undefined, lang: Lang, fallback: s
   const text = known ? known[lang] : fallback;
   if (!text) return "";
   const kind = KIND[/\/media\/([a-z0-9-]+)\.\w+$/.exec(key)?.[1] ?? ""]?.kind;
-  if (kind === "licensed" || kind === "illustrative" || /pankaj|पंकज/i.test(text)) return text;
-  return `${text} — ${HOSPITAL[lang]}`;
+  if (kind !== "photo") return text;
+  return placeAlt(key, text);
 }

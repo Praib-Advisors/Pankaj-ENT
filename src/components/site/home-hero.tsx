@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { SplitButton } from "@/components/site/blocks";

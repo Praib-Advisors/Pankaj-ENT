@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt as altFor, isIllustration } from "@/lib/photo-alt";
 import MEDIA_MANIFEST from "@/content/media-manifest.json";
 import Link from "next/link";

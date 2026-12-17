@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
 import Link from "next/link";
 import { CardPic, FACILITY_ICON, isWeakImage, facilityServicePath , hasPicture } from "@/components/site/card-pic";
@@ -67,7 +67,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
             {equipment.map((e) => (
               <article key={e.slug} id={e.slug} className="reveal grid scroll-mt-28 content-start gap-4 rounded-[14px] border border-lavender p-4 sm:p-5 md:grid-cols-[220px_1fr] md:items-start md:gap-5 lg:grid-cols-1 xl:grid-cols-[200px_1fr]">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-[10px] bg-lavender md:aspect-[4/3]">
-                  {e.image ? <Image src={e.image} alt={L("Photograph from the hospital's operation theatre", "अस्पताल के ऑपरेशन थिएटर का चित्र")} fill sizes="(min-width:1280px) 200px, (min-width:768px) 220px, 100vw" className={isWeakImage(e.image) ? "object-contain" : "object-cover"} /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
+                  {e.image ? <Image src={e.image} alt={L(`${pick(e, "name", "en")} in the operation theatre`, `ऑपरेशन थिएटर में ${pick(e, "name", "hi")}`)} fill sizes="(min-width:1280px) 200px, (min-width:768px) 220px, 100vw" className={isWeakImage(e.image) ? "object-contain" : "object-cover"} /> : <span className="grid size-full place-items-center text-navy"><Stethoscope className="size-10" aria-hidden /></span>}
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{pick(e, "name", lang)}{e.manufacturer && <span className="block whitespace-nowrap text-[15px] font-medium text-teal-strong sm:inline"><span className="hidden sm:inline"> · </span>{e.manufacturer}</span>}</h3>

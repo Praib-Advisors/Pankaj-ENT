@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
 import { CardPic, FACILITY_ICON, facilityPath } from "@/components/site/card-pic";
 import Link from "next/link";
@@ -195,7 +195,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-teal-strong">{hi ? "उन्नत ईएनटी देखभाल। भरोसेमंद विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
-              <h2 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h2>
+              <h2 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "आलमबाग, लखनऊ का ईएनटी अस्पताल" : "ENT Hospital in Alambagh, Lucknow"}</h2>
               <p className="mt-3 text-[15.5px] leading-7">{hi ? "अनुभवी डॉक्टर, सही जाँच की सुविधा और मरीज़ को ध्यान में रखकर इलाज — हम कान, नाक और गले की पूरी देखभाल करते हैं।" : "We are committed to providing comprehensive ear, nose and throat care through experienced medical professionals, appropriate diagnostic facilities and patient-focused treatment."}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <SplitButton href={h("/book-appointment/?from=home")}>{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</SplitButton>

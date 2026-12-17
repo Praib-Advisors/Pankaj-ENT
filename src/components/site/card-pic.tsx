@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import manifest from "@/content/media-manifest.json";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";

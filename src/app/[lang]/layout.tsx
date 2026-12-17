@@ -1,7 +1,7 @@
 import { whatsappUrl } from "@/lib/appointments";
 import type { Metadata, Viewport } from "next";
 import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getDict, href, isLang, type Lang } from "@/i18n/dictionaries";
@@ -80,7 +80,7 @@ export default async function LangLayout({ children, params }: { children: React
         />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
-        <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={settings.emergency.show_24x7 ? { ...t.mobileBar, call: `${t.mobileBar.call} 24×7` } : t.mobileBar} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
+        <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={{ ...t.mobileBar, ...(settings.emergency.show_24x7 ? { call: `${t.mobileBar.call} 24×7` } : {}), ai: lang === "hi" ? "ENT AI सहायक खोलें" : "Open ENT AI Assistant" }} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
         <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
         <ClientEffects />
       </body>

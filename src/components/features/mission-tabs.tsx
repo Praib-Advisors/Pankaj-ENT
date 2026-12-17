@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { useState } from "react";
 import { Target, Compass, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";

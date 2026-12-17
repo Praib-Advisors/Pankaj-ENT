@@ -28,6 +28,9 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
   useEffect(() => { if (open) { const t = setTimeout(() => inputRef.current?.focus(), 50); return () => clearTimeout(t); } }, [open]);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
+  // Phones open the assistant from the "ENT AI" item in the bottom bar (so no floating button sits over the page).
+  useEffect(() => { const t = () => setOpen((o) => !o); window.addEventListener("ent-ai:toggle", t); return () => window.removeEventListener("ent-ai:toggle", t); }, []);
+  useEffect(() => { window.dispatchEvent(new CustomEvent("ent-ai:state", { detail: open })); }, [open]);
 
   async function ask(text: string) {
     if (!text.trim() || busy) return;
@@ -40,7 +43,8 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
 
   return (
     <>
-      <div className="fixed bottom-[76px] right-3 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-4">
+      {/* Phones: the launcher lives in the bottom bar; this floating button only appears there to close an open chat. */}
+      <div className={cn("fixed bottom-[76px] right-3 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-4", !open && "max-md:hidden")}>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to enquire about an appointment.")}`} target="_blank" rel="noopener noreferrer"
           className="hidden size-[54px] place-items-center rounded-full bg-whatsapp text-white shadow-lg ring-4 ring-whatsapp/25 md:grid" aria-label="WhatsApp">
           <WhatsAppIcon className="size-7" />

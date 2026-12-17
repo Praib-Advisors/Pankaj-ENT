@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import type { Metadata } from "next";
 import { Phone, BadgeCheck, Wallet, Hospital, IdCard } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";

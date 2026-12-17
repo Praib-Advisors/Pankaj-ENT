@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

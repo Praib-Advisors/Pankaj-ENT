@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CircleCheck, IdCard, Phone, Wallet } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";

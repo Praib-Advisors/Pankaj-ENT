@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
 import { CardPic, FACILITY_ICON, facilityPath , hasPicture } from "@/components/site/card-pic";
 import type { Metadata } from "next";

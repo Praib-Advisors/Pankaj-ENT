@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
 import { CardPic, isWeakImage , hasPicture } from "@/components/site/card-pic";
 import { cn, cardGrid } from "@/lib/utils";

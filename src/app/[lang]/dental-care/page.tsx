@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { CalendarCheck, Mail, MapPin, Phone, ShieldCheck, ClipboardList, Info } from "lucide-react";
 import { ToothIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";

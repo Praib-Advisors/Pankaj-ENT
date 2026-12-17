@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import { MapPin, Phone, Mail, ArrowRight, ArrowUpRight, ChevronRight, CalendarCheck, Sparkles } from "lucide-react";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Dict, Lang } from "@/i18n/dictionaries";

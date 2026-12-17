@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/photo";
 import type { Metadata } from "next";
 import { HOSPITAL_FACTS } from "@/content/site";
 import { pick, type Lang } from "@/i18n/dictionaries";
