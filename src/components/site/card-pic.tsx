@@ -14,7 +14,7 @@ export function isLicensed(src: string | null | undefined): boolean {
 }
 
 /** Stock pictures the hospital asked not to show (they look artificial). */
-const REJECTED = new Set(["illus-nose-exam"]);
+const REJECTED = new Set(["illus-nose-exam", "lic-tonsillectomy-surgery" /* black and white: never shown */]);
 
 /** True for pictures that look poor in a card: anything narrower than 600px, which a phone (2x screen) has to stretch
     until it is blurry, and the rejected stock pictures. */
