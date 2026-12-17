@@ -54,7 +54,7 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
       const r = box.getBoundingClientRect();
       const right = document.documentElement.clientWidth - 12; // right-3, measured before any tuck
       const base = { top: r.top + liftRef.current, bottom: r.bottom + liftRef.current, left: right - r.width, right };
-      const MAX = 220, STEP = 8, GAP = 4;
+      const MAX = 220, STEP = 8, GAP = 8;
       const rects = textRects({ top: base.top - MAX - GAP, bottom: base.bottom + GAP, left: base.left - GAP, right: base.right + GAP });
       for (let up = 0; up <= MAX; up += STEP) {
         const top = base.top - up - GAP, bottom = base.bottom - up + GAP;
@@ -62,7 +62,7 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
       }
       apply(0, true);
     };
-    const onScroll = () => { if (window.innerWidth >= 768) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => { place(); setScrolling(false); }, 900); };
+    const onScroll = () => { if (window.innerWidth >= 768) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => { place(); setScrolling(false); t = setTimeout(place, 800); }, 900); };
     const first = setTimeout(place, 1200);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", place);
