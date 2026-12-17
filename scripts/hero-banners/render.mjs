@@ -1,4 +1,4 @@
-// Renders the home-hero banner artwork (slide 1) in four variants:
+// Renders the home-hero banner artwork: slide 1 (hospital building) in four variants, and slide 2 (team) on phones:
 //   desktop-en / desktop-hi (1920×800)  — light-blue panel with the hospital name, headline and buttons on the left,
 //                                         the hospital building on the right behind a curved edge
 //   mobile-en / mobile-hi  (1086×1448)  — text panel on top, wave, the building below
@@ -21,6 +21,11 @@ const url = (f) => pathToFileURL(path.join(HERE, f)).href;
 const T = {
   en: { book: "Book Appointment", explore: "Explore Specialities", font: "'Poppins'" },
   hi: { pill: "पंकज नाक, कान एवं गला अस्पताल", h1: ["पंकज ईएनटी अस्पताल,", "लखनऊ में", "आपका स्वागत है"], book: "अपॉइंटमेंट बुक करें", explore: "डिपार्टमेंट देखें", font: "'Noto Sans Devanagari','Poppins'" },
+};
+// Slide 2 (team), phone artwork: drawn with the same template, fonts, heading style and buttons as slide 1.
+const TEAM = {
+  en: { h: ["Experienced Doctors &amp;", "Dedicated Team"], d: "Committed to compassionate ENT care with expertise, trust and personalised treatment.", book: "Book Appointment", explore: "Explore Specialities", font: T.en.font },
+  hi: { h: ["अनुभवी डॉक्टर और", "समर्पित मेडिकल टीम"], d: "अनुभव, भरोसे और हर मरीज़ पर ध्यान के साथ कान, नाक और गले की देखभाल।", book: "अपॉइंटमेंट बुक करें", explore: "हमारी टीम से मिलें", font: T.hi.font },
 };
 const EN_TITLE = "Pankaj Ear, Nose &amp; Throat Hospital";
 const EN_H1 = ["Welcome to", "Pankaj ENT Hospital,", "Lucknow"];
@@ -84,10 +89,10 @@ body{width:1920px;height:800px;font-family:${t.font},sans-serif}
 <div style="${at(530)}">${buttons(t)}</div></body></html>`;
 }
 
-function mobileHtml(t, hi) {
+function mobileHtml(t, hi, team = null) {
   const title = hi ? `<div class="pill" style="height:80px;padding:0 32px;font-size:40px;font-weight:700">${t.pill}</div>`
     : `<div class="pill" style="height:80px;padding:0 32px;font-size:38px;font-weight:600">${EN_TITLE}</div>`;
-  const h1 = (hi ? t.h1 : EN_H1).join("<br>");
+  const h1 = ((hi ? t.h1 : EN_H1) ?? []).join("<br>");
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
 body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#e8f0fd 30%,#dfeafb 100%);font-family:${t.font},sans-serif}
 .c{position:absolute;border-radius:50%;background:#cfe3fb}
@@ -107,19 +112,23 @@ body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#
 .btn .lbl{background:none;border:0 !important;box-shadow:none;flex:1;font-size:${hi ? 40 : 42}px;padding-top:${hi ? 6 : 0}px}
 .solid .lbl{color:#fff}.outline .lbl{color:#1a2890}
 .arr{width:70px;height:70px;flex:none}
+.d{position:relative;margin-top:18px;max-width:900px;text-wrap:balance;color:#3b4763;font-size:${hi ? 31 : 30}px;font-weight:500;line-height:1.45}
 </style></head><body>
 <div class="c" style="left:-120px;top:-150px;width:420px;height:300px"></div>
 <div class="c" style="left:-140px;top:360px;width:300px;height:200px;opacity:.8"></div>
 <div class="plus"></div>
-<img src="${url("building.webp")}" style="position:absolute;left:0;bottom:0;width:${MW}px;height:${PH}px">
+<img src="${url(team ? "team.webp" : "building.webp")}" style="position:absolute;left:0;bottom:0;width:${MW}px;height:${PH}px;object-fit:cover;object-position:50% 30%">
 <svg class="wave" viewBox="0 0 1086 130" preserveAspectRatio="none">
   <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7effd"/><stop offset="1" stop-color="#e0eafb"/></linearGradient></defs>
   <path d="M0 0H1086V14C1000 24 900 54 780 80C640 108 470 114 320 90C200 70 100 54 0 50Z" fill="url(#w)"/>
   <path d="M1086 14C1000 24 900 54 780 80C640 108 470 114 320 90C200 70 100 54 0 50" fill="none" stroke="#4f9cf0" stroke-width="11"/>
 </svg>
-<div class="col">${title}<div class="h">${h1}</div><div class="rule"></div>${buttons(t)}</div></body></html>`;
+${team ? `<div class="col" style="top:0;height:${MH - PH - 40}px;justify-content:center"><div class="h" style="margin-top:0">${team.h.join("<br>")}</div><div class="rule"></div><p class="d">${team.d}</p>${buttons(t)}</div>`
+  : `<div class="col">${title}<div class="h">${h1}</div><div class="rule"></div>${buttons(t)}</div>`}</body></html>`;
 }
 
+// Slide 1 files are banner-hero-<variant>; the team slide keeps its existing names banner-team-mobile-<lang>.
+const fileName = (name) => (name.startsWith("team-") ? `banner-${name}` : `banner-hero-${name}`);
 const browser = await chromium.launch();
 const results = {};
 async function render(name, html, w, h) {
@@ -134,7 +143,7 @@ async function render(name, html, w, h) {
   const png = path.join(TMP, `${name}.png`);
   await page.screenshot({ path: png });
   await page.close();
-  results[name] = { width: w, height: h, src: `/media/banner-hero-${name}.webp`, boxes, arrows };
+  results[name] = { width: w, height: h, src: `/media/${fileName(name)}.webp`, boxes, arrows };
   return png;
 }
 const outputs = {
@@ -142,15 +151,17 @@ const outputs = {
   "desktop-hi": await render("desktop-hi", desktopHtml(T.hi, true), 1920, 800),
   "mobile-en": await render("mobile-en", mobileHtml(T.en, false), MW, MH),
   "mobile-hi": await render("mobile-hi", mobileHtml(T.hi, true), MW, MH),
+  "team-mobile-en": await render("team-mobile-en", mobileHtml(TEAM.en, false, TEAM.en), MW, MH),
+  "team-mobile-hi": await render("team-mobile-hi", mobileHtml(TEAM.hi, true, TEAM.hi), MW, MH),
 };
 await browser.close();
 
 for (const [name, png] of Object.entries(outputs)) {
   const meta = await sharp(png).metadata();
   for (const w of [480, 828, 1200, 1920]) {
-    await sharp(png).resize({ width: Math.min(w, meta.width), kernel: "lanczos3" }).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(path.resolve(`public/media/w${w}/banner-hero-${name}.webp`));
+    await sharp(png).resize({ width: Math.min(w, meta.width), kernel: "lanczos3" }).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(path.resolve(`public/media/w${w}/${fileName(name)}.webp`));
   }
-  if (process.env.HERO_PREVIEW_DIR) fs.copyFileSync(png, path.join(process.env.HERO_PREVIEW_DIR, `banner-hero-${name}.png`));
+  if (process.env.HERO_PREVIEW_DIR) fs.copyFileSync(png, path.join(process.env.HERO_PREVIEW_DIR, `${fileName(name)}.png`));
   console.log(name, `${meta.width}×${meta.height}`, JSON.stringify(results[name].boxes));
 }
 fs.writeFileSync(path.resolve("src/content/hero-banners.json"), JSON.stringify(results, null, 2) + "\n");

@@ -58,6 +58,21 @@ function heroBanner(lang: Lang, h: (p: string) => string) {
   };
 }
 
+// Slide 2 (team) phone artwork and its two painted buttons, laid out exactly like slide 1.
+function teamArt(lang: Lang, h: (p: string) => string) {
+  const hi = lang === "hi";
+  const a = (hi ? HERO_BANNERS["team-mobile-hi"] : HERO_BANNERS["team-mobile-en"]) as Art;
+  const at = (i: number) => ({ box: a.boxes[i] as [number, number, number, number], arrow: a.arrows?.[i] as [number, number, number, number] | undefined });
+  return {
+    src: a.src, width: a.width, height: a.height,
+    links: [
+      { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/?from=hero"), ...at(0), animate: "always" as const },
+      hi ? { label: "हमारी टीम से मिलें", href: h("/doctors/"), ...at(1), animate: "hover" as const }
+        : { label: "Explore Specialities", href: h("/specialities/"), ...at(1), animate: "hover" as const },
+    ],
+  };
+}
+
 const KIND_LABEL = { en: { treatment: "Treatment", clinic: "Clinic", diagnostic: "Diagnostic" }, hi: { treatment: "इलाज", clinic: "क्लिनिक", diagnostic: "जाँच" } };
 
 export default async function Home({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -168,16 +183,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             image: { src: "/media/banner-hero-team.webp", width: 1920, height: 800 },
             imageMobile: { src: "/media/banner-hero-team-mobile.webp", width: 1248, height: 800 },
             alt: hi ? "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल की मेडिकल टीम के साथ" : "Dr. Pankaj Srivastava with the medical team of Pankaj ENT Hospital",
-            // Supplied phone artwork (1086×1448) with painted buttons; boxes are fractions of the artwork. The English
-            // artwork's second button reads "Explore Specialities", the Hindi one "हमारी टीम से मिलें", so each links to what it says.
-            mobileArt: {
-              src: `/media/banner-team-mobile-${lang}.webp`, width: 1086, height: 1448,
-              links: [
-                { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", href: h("/book-appointment/?from=hero"), box: [0.251, 0.276, 0.495, 0.073], radius: "8% / 30%" },
-                hi ? { label: "हमारी टीम से मिलें", href: h("/doctors/"), box: [0.251, 0.359, 0.495, 0.073], radius: "8% / 30%" }
-                  : { label: "Explore Specialities", href: h("/specialities/"), box: [0.251, 0.359, 0.495, 0.073], radius: "8% / 30%" },
-              ],
-            },
+            // Phone artwork drawn with slide 1's template (scripts/hero-banners/render.mjs); boxes are measured there.
+            mobileArt: teamArt(lang, h),
           }}
           carouselLabels={{ prev: hi ? "पिछली स्लाइड" : "Previous slide", next: hi ? "अगली स्लाइड" : "Next slide", pause: hi ? "स्लाइड रोकें" : "Pause slideshow", play: hi ? "स्लाइड चलाएँ" : "Play slideshow", slide: hi ? "स्लाइड" : "Slide", region: hi ? "मुख्य झलकियाँ" : "Highlights" }} />
       )}
