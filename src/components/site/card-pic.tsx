@@ -51,6 +51,11 @@ export function facilityPath(slug: string, currentPath?: string): string {
 }
 
 /** Fills its (positioned, sized) parent with the photo, or with a soft gradient and the given icon when the photo is weak. */
+/** True when the card has a real picture to show. Cards without one show no picture area at all (never an empty icon box). */
+export function hasPicture(src: string | null | undefined): boolean {
+  return Boolean(src) && !isWeakImage(src);
+}
+
 export function CardPic({ src, alt = "", sizes, icon, className }: { src: string | null | undefined; alt?: string; sizes: string; icon: string; className?: string }) {
   // Portrait pictures in wide cards are framed on their subject (manifest "focus"), not cut through the middle.
   if (src && !isWeakImage(src)) return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} style={MEDIA[mediaName(src) ?? ""]?.focus ? { objectPosition: MEDIA[mediaName(src) ?? ""]?.focus } : undefined} />;

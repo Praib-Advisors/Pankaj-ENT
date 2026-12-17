@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { photoAlt } from "@/lib/photo-alt";
 import Link from "next/link";
-import { CardPic, FACILITY_ICON, isWeakImage, facilityServicePath } from "@/components/site/card-pic";
+import { CardPic, FACILITY_ICON, isWeakImage, facilityServicePath , hasPicture } from "@/components/site/card-pic";
 import type { Metadata } from "next";
 import { Check, Stethoscope } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
@@ -24,7 +24,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
   const groups = [
     { id: "diagnostic", title: L("Diagnostics", "जाँच") }, { id: "clinic", title: L("Clinics", "क्लिनिक") }, { id: "surgical", title: L("Surgical", "सर्जिकल") }, { id: "support", title: L("Patient support", "मरीज़ मदद") },
   ];
-  const cards = groups.flatMap((g) => facilities.filter((f) => f.category === g.id && f.slug !== "medical-store").map((f) => ({ f, g })));
+  const cards = groups.flatMap((g) => facilities.filter((f) => f.category === g.id && f.slug !== "medical-store").sort((a, b) => Number(hasPicture(b.image)) - Number(hasPicture(a.image))).map((f) => ({ f, g })));
   // Wide screens: five or three per row, whichever divides the count, so the last row is full.
   const wide = cards.length % 5 === 0 ? "xl:basis-[calc((100%-5rem)/5)]" : cards.length % 4 === 0 ? "xl:basis-[calc((100%-3.75rem)/4)]" : "lg:basis-[calc((100%-2.5rem)/3)]";
   return (
@@ -47,7 +47,7 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
           {cards.map(({ f, g }) => (
             <article key={f.slug} id={f.slug} className={`reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] ${wide}`}>
               <FacilityCardLink href={facilityServicePath(f.slug) && h(facilityServicePath(f.slug)!)}>
-              <div className="relative aspect-[4/3]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>
+              {hasPicture(f.image) && (<div className="relative aspect-[4/3]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>)}
               <div className="flex-1 p-5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
                 <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3>

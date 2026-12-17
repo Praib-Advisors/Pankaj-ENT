@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { photoAlt } from "@/lib/photo-alt";
-import { CardPic, isWeakImage } from "@/components/site/card-pic";
+import { CardPic, isWeakImage , hasPicture } from "@/components/site/card-pic";
 import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -55,7 +55,7 @@ export default async function SpecialityPage({ params }: Params) {
           {items.map((x) => (
             <li key={x.slug} className="reveal">
               <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                <div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} alt={photoAlt(x.card_image, lang, pick(x, "short_title", lang))} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>
+                {hasPicture(x.card_image) && (<div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} alt={photoAlt(x.card_image, lang, pick(x, "short_title", lang))} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>)}
                 <div className="flex flex-1 flex-col p-5">
                   <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-teal-strong"><Icon name={x.icon} className="size-4" />{kinds[x.kind]}</span>
                   <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>

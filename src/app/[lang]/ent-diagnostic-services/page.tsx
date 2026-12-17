@@ -1,4 +1,4 @@
-import { CardPic, FACILITY_ICON, facilityPath } from "@/components/site/card-pic";
+import { CardPic, FACILITY_ICON, facilityPath , hasPicture } from "@/components/site/card-pic";
 import { photoAlt } from "@/lib/photo-alt";
 import { cn, cardGrid } from "@/lib/utils";
 import Link from "next/link";
@@ -80,9 +80,9 @@ export default async function Diagnostics({ params }: { params: Promise<{ lang: 
         <section className="container-x mt-16" aria-labelledby="fac-h">
           <SectionHeading id="fac-h" align="left" eyebrow={t.nav.facilities} title={L("Diagnostic Facilities", "जाँच सुविधाएँ")} />
           <div className={cn("mt-8 grid gap-5", cardGrid(facs.length))}>
-            {facs.map((f) => (
+            {[...facs].sort((a, b) => Number(hasPicture(b.image)) - Number(hasPicture(a.image))).map((f) => (
               <Link key={f.slug} href={h(facilityPath(f.slug))} className="group overflow-hidden rounded-[14px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
-                <div className="relative aspect-[3/2]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 400px, 100vw" /></div>
+                {hasPicture(f.image) && (<div className="relative aspect-[3/2]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1024px) 400px, 100vw" /></div>)}
                 <div className="p-5"><h3 className="text-[18px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3><p className="mt-2 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p></div>
               </Link>
             ))}
