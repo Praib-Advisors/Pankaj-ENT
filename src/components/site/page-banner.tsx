@@ -74,7 +74,7 @@ export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "", imag
                 ))}
               </ol>
             </nav>
-            {eyebrow && (
+            {false && eyebrow && (
               <p className={cn("inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-[13px] font-semibold shadow-sm", tone.ink, compact ? "mt-4" : "mt-6")}>
                 {icon && <span className={cn("grid size-7 place-items-center rounded-full text-white [&_svg]:size-4", tone.solid)} aria-hidden>{icon}</span>}
                 <span className={cn(!icon && "pl-2.5")}>{eyebrow}</span>

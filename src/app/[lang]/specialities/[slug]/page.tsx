@@ -101,7 +101,7 @@ export default async function SpecialityPage({ params }: Params) {
         )}
         <div className="panel wave-bg flex flex-col justify-center bg-navy p-6 text-white md:p-8">
           <h2 className="text-[22px] font-semibold !text-white">{L("Request a consultation", "अपॉइंटमेंट माँगें")}</h2>
-          <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose a date and session; reception will call to confirm.", "तारीख और समय चुनें; रिसेप्शन कन्फ़र्म करने के लिए कॉल करेगा।")}</p>
+          <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose an available date and time; your appointment is confirmed at once.", "खाली तारीख और समय चुनें; अपॉइंटमेंट तुरंत पक्का हो जाता है।")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <SplitButton href={h(`/book-appointment/?speciality=${sp.id}&from=department`)} variant="light">{t.cta.book}</SplitButton>
             <a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>
