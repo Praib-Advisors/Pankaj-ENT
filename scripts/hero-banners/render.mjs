@@ -39,9 +39,9 @@ const BASE_CSS = `*{box-sizing:border-box;margin:0}body{overflow:hidden;-webkit-
 .rule{height:3px;background:#2f8f8a;border-radius:2px}
 .btns{display:flex;flex-direction:column}
 .btn{display:flex;align-items:center;gap:10px}
-.lbl{display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;font-weight:600;letter-spacing:.005em}
-.solid .lbl{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);color:#fff;border:2px solid #0e176a;box-shadow:0 12px 22px -8px rgba(14,23,106,.7),inset 0 2px 0 rgba(255,255,255,.22)}
-.outline .lbl{border:3px solid #1d2c8f;color:#1a2890;background:#fff;box-shadow:0 10px 20px -10px rgba(14,23,106,.55)}
+.lbl{display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;font-weight:600;letter-spacing:.01em;border:2px solid #1d2c8f}
+.solid .lbl{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);color:#fff;border-color:#1d2c8f;box-shadow:0 12px 22px -8px rgba(14,23,106,.7),inset 0 2px 0 rgba(255,255,255,.22)}
+.outline .lbl{color:#1a2890;background:#fff;box-shadow:0 10px 20px -10px rgba(14,23,106,.55)}
 .arr{display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#45e0c4,#22c3a6);border:2px solid #17a88f;box-shadow:0 10px 18px -8px rgba(10,110,95,.65)}`;
 
 const buttons = (t) => `<div class="btns"><a class="btn solid" id="b1"><span class="lbl">${t.book}</span><span class="arr">${ARROW}</span></a>
@@ -60,8 +60,8 @@ function desktopHtml(t, hi) {
   const at = (top) => `position:absolute;left:${MID}px;top:${top}px;transform:translateX(-50%);white-space:nowrap`;
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${BASE_CSS}
 body{width:1920px;height:800px;font-family:${t.font},sans-serif}
-.lbl{height:68px;padding:0 34px;min-width:${hi ? 400 : 430}px;font-size:33px}
-.btns{gap:18px}.arr{width:98px;height:62px}
+.lbl{height:68px;padding:${hi ? "6px 34px 0" : "0 34px"};min-width:${hi ? 400 : 430}px;font-size:33px}
+.btns{gap:18px}.arr{width:98px;height:68px}
 </style></head><body>
 <img src="${url("building.webp")}" style="position:absolute;right:0;top:0;width:${PHOTO_W}px;height:800px">
 <svg width="1920" height="800" style="position:absolute;inset:0">
@@ -102,9 +102,9 @@ body{width:${MW}px;height:${MH}px;background:linear-gradient(180deg,#f2f7ff 0%,#
 .btns{position:relative;margin-top:26px;gap:16px;align-items:center}
 /* Mobile: each button is one wide pill with the arrow circle inside (bigger tap target, cleaner on phones). */
 .btn{width:780px;height:92px;border-radius:999px;justify-content:space-between;padding:0 14px 0 48px;gap:0}
-.solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #0e176a;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}
-.outline{background:#fff;border:4px solid #1d2c8f;box-shadow:0 12px 24px -12px rgba(14,23,106,.6)}
-.btn .lbl{background:none;border:0;box-shadow:none;flex:1;font-size:${hi ? 40 : 42}px}
+.solid{background:linear-gradient(180deg,#2a3cb8 0%,#1a2690 55%,#121c74 100%);border:2px solid #1d2c8f;box-shadow:0 14px 26px -10px rgba(14,23,106,.75),inset 0 2px 0 rgba(255,255,255,.22)}
+.outline{background:#fff;border:2px solid #1d2c8f;box-shadow:0 12px 24px -12px rgba(14,23,106,.6)}
+.btn .lbl{background:none;border:0 !important;box-shadow:none;flex:1;font-size:${hi ? 40 : 42}px;padding-top:${hi ? 6 : 0}px}
 .solid .lbl{color:#fff}.outline .lbl{color:#1a2890}
 .arr{width:70px;height:70px;flex:none}
 </style></head><body>
