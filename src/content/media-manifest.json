@@ -624,5 +624,23 @@
     "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
     "alt": "Illustration: doctor reviewing CT scans of the head on a monitor",
     "altHi": "चित्रण: मॉनिटर पर सिर के सीटी स्कैन देखते डॉक्टर"
+  },
+  "illus-speech-therapy-session": {
+    "src": "/media/illus-speech-therapy-session.webp",
+    "width": 1600,
+    "height": 1200,
+    "kind": "illustrative",
+    "source": "AI-generated illustration (Figma AI, Dec 2026) made for the website; not a hospital patient or photograph",
+    "alt": "Illustration: speech therapy table with picture articulation cards, a mirror and a tongue depressor",
+    "altHi": "चित्रण: स्पीच थेरेपी की मेज़ पर तस्वीरों वाले कार्ड, शीशा और जीभ दबाने वाली पट्टी"
+  },
+  "illus-allergy-skin-test": {
+    "src": "/media/illus-allergy-skin-test.webp",
+    "width": 1600,
+    "height": 1200,
+    "kind": "illustrative",
+    "source": "AI-generated illustration (Figma AI, Dec 2026) made for the website; not a hospital patient or photograph",
+    "alt": "Illustration: skin prick allergy test on the forearm with gloved hands",
+    "altHi": "चित्रण: दस्ताने पहने हाथों से बाँह पर स्किन प्रिक एलर्जी टेस्ट"
   }
 }
