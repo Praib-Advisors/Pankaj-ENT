@@ -152,7 +152,7 @@ export const DOCTORS = [
     designationHi: "",
     qualifications: "M.S. (Otorhinolaryngology)",
     languages: "Hindi, English",
-    photo: "/media/dr-ayush-agrawal.webp",
+    photo: null,
     photoAlt: "Dr. Ayush Agrawal",
     status: "draft" as const,
     specialities: [] as string[],

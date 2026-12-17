@@ -167,13 +167,6 @@
     "kind": "photo",
     "source": "assets/originals/treatments/3854-Common-Causes-of-Eardrum-Perforation.webp"
   },
-  "dr-ayush-agrawal": {
-    "src": "/media/dr-ayush-agrawal.webp",
-    "width": 442,
-    "height": 580,
-    "kind": "photo",
-    "source": "assets/originals/doctors/479-dr-ayush.webp"
-  },
   "illus-cochlear-adult": {
     "src": "/media/illus-cochlear-adult.webp",
     "width": 830,
@@ -630,9 +623,9 @@
     "width": 1600,
     "height": 1200,
     "kind": "illustrative",
-    "source": "AI-generated illustration (Figma AI, Dec 2026) made for the website; not a hospital patient or photograph",
-    "alt": "Illustration: speech therapy table with picture articulation cards, a mirror and a tongue depressor",
-    "altHi": "चित्रण: स्पीच थेरेपी की मेज़ पर तस्वीरों वाले कार्ड, शीशा और जीभ दबाने वाली पट्टी"
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient or staff member",
+    "alt": "Illustration: speech therapist using a mirror and mouth-position picture cards to teach a child a speech sound",
+    "altHi": "चित्रण: शीशे और होठों की स्थिति वाले चित्र-कार्ड से बच्चे को आवाज़ निकालना सिखाती स्पीच थेरेपिस्ट"
   },
   "illus-allergy-skin-test": {
     "src": "/media/illus-allergy-skin-test.webp",
