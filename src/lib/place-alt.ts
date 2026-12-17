@@ -11,6 +11,8 @@ const PLACE = { en: "Pankaj ENT Hospital, Alambagh, Lucknow", hi: "पंकज 
 export function placeAlt(src: string, alt: string): string {
   if (!alt) return alt;
   const name = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+/.exec(src)?.[1] ?? "";
+  // Illustrations are always named as such, so they are never taken for photographs of the hospital.
+  if (KIND[name]?.kind === "illustrative") return /^(Illustration|चित्रण)/.test(alt) ? alt : (/[\u0900-\u097F]/.test(alt) ? `चित्रण: ${alt}` : `Illustration: ${alt}`);
   if (KIND[name]?.kind !== "photo") return alt;
   if (/[ऀ-ॿ]/.test(alt)) {
     if (/लखनऊ/.test(alt)) return alt;
