@@ -18,7 +18,7 @@ Work is on `main` (no feature branches). A local backup tag, `backup/pre-dec-202
 ## 2. Completed changes
 **Homepage**
 - SEO title: "Pankaj ENT Hospital Lucknow | ENT Specialist & Hospital". Meta description as approved. Hindi equivalents added.
-- Hero banner artwork (all four versions: desktop/mobile, English/Hindi) now shows the approved heading "Better Hearing. Easier Breathing. Healthier Living." / "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।", and this heading is the page's single H1. The panel below has the tagline, "Welcome to Pankaj ENT Hospital, Lucknow", the approved intro, and the **Book an Appointment** and **Call Now** buttons.
+- Hero banner artwork (all four versions: desktop/mobile, English/Hindi) now shows the heading "Welcome to Pankaj ENT Hospital, Lucknow" / "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है", and this heading is the page's single H1. The panel below has the tagline, "Welcome to Pankaj ENT Hospital, Lucknow", the approved intro, and the **Book an Appointment** and **Call Now** buttons.
 - About section: "Your Trusted Destination for ENT Care in Lucknow" with the approved text.
 - **Our Specialties:** the 9 approved areas plus Dental Care. Each one links to the existing page that covers it.
 - **Medical Facilities:** 12 items that the hospital's own pages already document, each linked to its page. The items still awaiting confirmation are listed in §3.

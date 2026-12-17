@@ -15,7 +15,7 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    for (const heading of [/Better Hearing\. Easier Breathing/, /Your Trusted Destination for ENT Care/, /Our Specialties/, /Why Choose Us\?/, /Diagnostics & Operation Theatre/, /Experienced ENT Specialist/, /What Our Patients Say/, /Your Health\. Our Priority\./, /From Hearing Tests/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Visit Pankaj ENT Hospital, Lucknow/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
+    for (const heading of [/Welcome to Pankaj ENT Hospital, Lucknow/, /Your Trusted Destination for ENT Care/, /Our Specialities/, /Why Choose Us\?/, /Diagnostics & Operation Theatre/, /Experienced ENT Specialist/, /What Our Patients Say/, /Your Health\. Our Priority\./, /From Hearing Tests/, /Insurance & TPA Panel/, /Ayushman Bharat Yojana/, /Answers to Common/, /Visit Pankaj ENT Hospital, Lucknow/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
   });
@@ -39,7 +39,7 @@ test.describe("homepage", () => {
     }
   });
   test("hero: desktop and mobile banners in English and Hindi with working buttons", async ({ page }) => {
-    // One H1: the visible "Welcome to Pankaj ENT Hospital, Lucknow" heading (the banner title is a hidden label, not a heading).
+    // One H1: the banner heading "Welcome to Pankaj ENT Hospital, Lucknow" (painted in the artwork, read out as the H1).
     const heading = page.getByRole("heading", { level: 1 });
     for (const [w, h, sel] of [[1440, 900, '[data-slide="banner"] > div >> nth=0'], [390, 844, '[data-slide="banner"] > div >> nth=1']] as const) {
       await page.setViewportSize({ width: w, height: h });

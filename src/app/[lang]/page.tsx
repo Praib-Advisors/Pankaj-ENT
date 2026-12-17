@@ -52,8 +52,8 @@ function heroBanner(lang: Lang, h: (p: string) => string) {
   ];
   return {
     src: d.src, width: d.width, height: d.height, links: links(d),
-    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल, आलमबाग, लखनऊ का भवन — बेहतर सुनना। आसान साँस। स्वस्थ जीवन।"
-      : "Pankaj Ear, Nose & Throat Hospital building in Alambagh, Lucknow — Better Hearing. Easier Breathing. Healthier Living.",
+    alt: hi ? "पंकज नाक, कान एवं गला अस्पताल, आलमबाग, लखनऊ का भवन — पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है"
+      : "Pankaj Ear, Nose & Throat Hospital building in Alambagh, Lucknow — Welcome to Pankaj ENT Hospital, Lucknow",
     mobile: { src: m.src, width: m.width, height: m.height, links: links(m) },
   };
 }
@@ -156,7 +156,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 04 — Hero: copy and appointment button left, hospital photograph right (stacked on phones) */}
       {hero && (
-        <HomeHero titleIsH1={false} eyebrow={pick(hero, "eyebrow", lang) || null} title={hi ? "बेहतर सुनना। आसान साँस। स्वस्थ जीवन।" : "Better Hearing. Easier Breathing. Healthier Living."} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
+        <HomeHero eyebrow={pick(hero, "eyebrow", lang) || null} title={hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"} subtitle={null} image={hero.image_desktop} alt={hi ? "पंकज ईएनटी अस्पताल भवन, सिंगार नगर, आलमबाग, लखनऊ" : hero.image_alt}
           cta={hero.cta_href ? { label: pick(hero, "cta_label", lang), href: h(hero.cta_href) } : null} cta2={hero.cta2_href ? { label: pick(hero, "cta2_label", lang), href: h(hero.cta2_href) } : null}
           doctorLine={director ? { name: pick(director, "full_name", lang), quals: `${director.qualifications} · ${hi ? "डायरेक्टर" : "Director"}` } : null}
           banner={heroBanner(lang, h)}
@@ -188,7 +188,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:gap-10">
             <div className="reveal">
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-teal-strong">{hi ? "उन्नत ईएनटी देखभाल। भरोसेमंद विशेषज्ञता।" : "Advanced ENT Care. Trusted Expertise."}</p>
-              <h1 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h1>
+              <h2 id="hl-title" className="mt-2 text-balance text-[clamp(1.6rem,1.2rem+1.5vw,2.3rem)] font-semibold leading-tight text-ink">{hi ? "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है" : "Welcome to Pankaj ENT Hospital, Lucknow"}</h2>
               <p className="mt-3 text-[15.5px] leading-7">{hi ? "अनुभवी डॉक्टर, सही जाँच की सुविधा और मरीज़ को ध्यान में रखकर इलाज — हम कान, नाक और गले की पूरी देखभाल करते हैं।" : "We are committed to providing comprehensive ear, nose and throat care through experienced medical professionals, appropriate diagnostic facilities and patient-focused treatment."}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <SplitButton href={h("/book-appointment/?from=home")}>{hi ? "अपॉइंटमेंट बुक करें" : "Book an Appointment"}</SplitButton>
