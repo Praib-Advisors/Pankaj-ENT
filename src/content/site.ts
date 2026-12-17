@@ -79,7 +79,7 @@ export const FEATURE_FLAGS: Array<{ key: string; enabled: boolean; description: 
   { key: "online_payment", enabled: false, description: "Razorpay consultation payments. Keep OFF until payment and refund workflow is approved.", requires: "RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET + RAZORPAY_WEBHOOK_SECRET" },
   { key: "testimonials_public", enabled: false, description: "Show consented testimonials publicly. NMC guideline review required before enabling." },
   { key: "hindi_site", enabled: true, description: "Hindi (/hi) pages and language switch." },
-  { key: "google_reviews", enabled: false, description: "Show the hospital's Google rating and the reviews Google returns (Places API, max 5) on the home and Patient Testimonials pages. OFF = links to Google only.", requires: "GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID, Google Cloud billing approval, and the hospital's sign-off on showing reviews (NMC advertising rules)" },
+  { key: "google_reviews", enabled: false, description: "Show the hospital's Google rating and the reviews Google returns (Places API, max 5) on the home and Patient Reviews pages. OFF = links to Google only.", requires: "GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID, Google Cloud billing approval, and the hospital's sign-off on showing reviews (NMC advertising rules)" },
 ];
 
 export const SPECIALITIES = [

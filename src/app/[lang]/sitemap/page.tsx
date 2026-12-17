@@ -28,7 +28,7 @@ export default async function Sitemap({ params }: { params: Promise<{ lang: Lang
     ...specs.map((sp) => ({ title: pick(sp, "name", lang), links: trs.filter((x) => x.speciality_id === sp.id).map((x) => [pick(x, "short_title", lang), `/${x.slug}/`] as [string, string]) })),
     { title: t.nav.patientCare, links: [
       [t.nav.book, "/book-appointment/"], [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.opdQueue, "/opd-queue/"], [t.nav.insurance, "/insurance-tpa/"], [t.nav.ayushman, "/ayushman-bharat/"],
-      [t.nav.patientInfo, "/patient-information/"], [L("Patient Testimonials", "मरीज़ों के अनुभव"), "/patient-testimonials/"],
+      [t.nav.patientInfo, "/patient-information/"], [L("Patient Reviews", "मरीज़ों के रिव्यू"), "/patient-testimonials/"],
     ] },
     { title: t.nav.resources, links: [[t.nav.healthEducation, "/health-education/"], ...arts.map((a) => [pick(a, "title", lang), `/health-education/${a.slug}/`] as [string, string]), [t.nav.faqs, "/faqs/"], [t.nav.symptomGuide, "/symptom-guide/"], [t.nav.anatomy, "/ent-anatomy/"], [t.nav.hearingCheck, "/hearing-check/"]] },
     { title: L("Policies", "नीतियाँ"), links: LEGAL.map((d) => [hi ? d.titleHi : d.title, `/${d.slug}/`] as [string, string]) },

@@ -230,7 +230,7 @@ export function GoogleReviews({ lang, fallbackLinks, active = true, manual = [],
             {summary ? (
               <div>
                 <p className="flex items-center gap-2"><span className="text-[32px] font-semibold leading-none text-ink">{summary.rating.toFixed(1)}</span><Stars value={summary.rating} label={t.outOf} size="size-5" /></p>
-                <p className="mt-1 text-[13.5px] text-body">{t.rating}{summary.count !== null ? ` · ${summary.count.toLocaleString(locale)} ${t.reviews}` : ""} · {summary.dateLabel} {fmtDate(summary.date, locale)}</p>
+                <p className="mt-1 text-[13.5px] text-body">{t.rating}{summary.count !== null ? ` · ${summary.count.toLocaleString(locale)} ${t.reviews}` : ""} {summary.dateLabel !== t.checked && <> · {summary.dateLabel} {fmtDate(summary.date, locale)}</>}</p>
               </div>
             ) : <p className="text-[15px] font-semibold text-ink">{t.source}</p>}
           </div>

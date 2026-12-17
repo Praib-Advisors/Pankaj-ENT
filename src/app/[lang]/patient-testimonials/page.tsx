@@ -14,7 +14,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों के रिव्यू और अनुभव" : "Patient Reviews & Testimonials", description: "Google reviews of Pankaj ENT Hospital, Lucknow, and experiences shared by patients with their written consent." });
+  return pageMetadata({ lang, path: "/patient-testimonials/", title: lang === "hi" ? "मरीज़ों के रिव्यू" : "Patient Reviews", description: "Patient reviews of Pankaj ENT Hospital, Lucknow, from Google and shared by patients with their written consent." });
 }
 
 /**
@@ -29,7 +29,7 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
   const reviewLinks = googleReviewLinks(env.GOOGLE_PLACE_ID);
   return (
     <>
-      <PageBanner {...pageBanner("testimonials", lang, s.hospital)} image="/media/photo-waiting-hall.webp" imageAlt={L("Patients sitting in the hospital waiting hall", "अस्पताल के वेटिंग हॉल में बैठे मरीज़")} title={L("Patient Testimonials", "मरीज़ों के अनुभव")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Testimonials", "मरीज़ों के अनुभव") }]} />
+      <PageBanner {...pageBanner("testimonials", lang, s.hospital)} image="/media/photo-waiting-hall.webp" imageAlt={L("Patients sitting in the hospital waiting hall", "अस्पताल के वेटिंग हॉल में बैठे मरीज़")} title={L("Patient Reviews", "मरीज़ों के रिव्यू")} subtitle={L("Experiences shared by our patients, with their consent.", "हमारे मरीज़ों द्वारा सहमति के साथ साझा किए गए अनुभव।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: L("Patient Reviews", "मरीज़ों के रिव्यू") }]} />
 
       <section className="container-x mt-12" aria-labelledby="google-reviews-h">
         <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों के रिव्यू और अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />

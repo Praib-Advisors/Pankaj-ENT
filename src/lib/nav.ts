@@ -52,7 +52,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
         { label: t.nav.insurance, href: h("/insurance-tpa/") },
         { label: t.nav.ayushman, href: h("/ayushman-bharat/"), badge: "PM-JAY" },
         { label: t.nav.patientInfo, href: h("/patient-information/") },
-        { label: lang === "hi" ? "मरीज़ों के अनुभव" : "Patient Testimonials", href: h("/patient-testimonials/") },
+        { label: lang === "hi" ? "मरीज़ों के रिव्यू" : "Patient Reviews", href: h("/patient-testimonials/") },
         { label: t.nav.portal, href: h("/portal/") },
       ],
     },

@@ -293,7 +293,8 @@ test.describe("Dec 2026 client confirmations", () => {
   });
   test("reviews carousel: dated Google rating snapshot, patient testimonials (not labelled Google), 3 cards, arrows and read more", async ({ page }) => {
     await page.goto("/patient-testimonials/");
-    await expect(page.getByText(/Google rating · 545 reviews · Checked on 11 Dec 2026/)).toBeVisible();
+    await expect(page.getByText(/Google rating · 545 reviews/)).toBeVisible();
+    await expect(page.getByText(/Checked on/)).toHaveCount(0);
     const carousel = page.locator('[aria-roledescription="carousel"][aria-label="Google reviews"]');
     await expect(carousel).toBeVisible();
     await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(4);

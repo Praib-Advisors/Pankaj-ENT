@@ -84,7 +84,7 @@ export function Footer({ lang, t, hospital, open24x7, specialities }: { lang: La
               {[
                 [t.nav.about, "/about-us/"], [hi ? "दाँतों का इलाज" : "Dental Care", "/dental-care/"], [t.nav.doctors, "/doctors/"], [t.nav.facilities, "/facilities-diagnostics/"], [t.nav.insurance, "/insurance-tpa/"],
                 [t.nav.appointmentStatus, "/appointment-status/"], [t.nav.healthEducation, "/health-education/"], [t.nav.faqs, "/faqs/"], [t.nav.contact, "/contact-us/"],
-                [hi ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [hi ? "मरीज़ों के अनुभव" : "Patient Testimonials", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
+                [hi ? "ईएनटी जाँच सेवाएँ" : "ENT Diagnostic Services", "/ent-diagnostic-services/"], [hi ? "मरीज़ों के रिव्यू" : "Patient Reviews", "/patient-testimonials/"], [t.nav.ayushman, "/ayushman-bharat/"],
               ].map(([label, p]) => <li key={p}><FooterLink href={h(p!)}>{label}</FooterLink></li>)}
             </ul>
           </div>
