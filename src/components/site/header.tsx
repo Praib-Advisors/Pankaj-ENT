@@ -181,7 +181,7 @@ export function Header(p: Props) {
 
       {/* Top row: logo with the booking actions (Book Appointment opens the booking page). Desktop adds the navy menu bar below;
           on phones the row holds logo, Book and menu (Call and WhatsApp stay in the bottom bar). */}
-      <header className="relative z-40">
+      <header className="relative z-40 max-lg:sticky max-lg:top-0">
         <div className="inset-x-panel mt-0 border-b border-lavender bg-white lg:mt-3 lg:rounded-[var(--radius-panel)] lg:border lg:shadow-[0_8px_24px_-18px_rgb(25_34_115/0.35)]">
           <div className="container-x flex h-[70px] items-center justify-between gap-2 lg:hidden">
             {renderLogo()}

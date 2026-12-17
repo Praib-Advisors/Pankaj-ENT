@@ -25,49 +25,6 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
   const options = quick.filter((q) => !asked.has(q)).slice(0, msgs.length === 0 ? 6 : 4);
 
   const greeting = hi ? "नमस्ते! मैं अस्पताल की जानकारी में मदद कर सकता हूँ — समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा।" : "Hello! I can help with hospital information — timings, location, departments, appointments and insurance.";
-  // On phones the launcher steps aside while the page is scrolling. When scrolling stops it comes back where no text
-  // sits under it: moved up into the nearest free space, or tucked into the screen edge if there is none nearby.
-  const [scrolling, setScrolling] = useState(false);
-  const [lift, setLift] = useState(0);
-  const [tucked, setTucked] = useState(false);
-  const launcherRef = useRef<HTMLDivElement>(null);
-  const liftRef = useRef(0);
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    const textRects = (band: { top: number; bottom: number; left: number; right: number }) => {
-      const rects: DOMRect[] = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        const el = n.parentElement;
-        if (!el || !n.textContent?.trim() || el.closest("#assistant-panel,nav[class*='fixed'],[aria-hidden='true'],.sr-only") || launcherRef.current?.contains(el)) continue;
-        const pr = el.getBoundingClientRect();
-        if (pr.bottom < band.top || pr.top > band.bottom || pr.right < band.left || pr.left > band.right) continue;
-        const range = document.createRange(); range.selectNodeContents(n);
-        for (const r of range.getClientRects()) if (r.width && r.right > band.left && r.left < band.right && r.bottom > band.top && r.top < band.bottom) rects.push(r);
-      }
-      return rects;
-    };
-    const place = () => {
-      const box = launcherRef.current;
-      const apply = (up: number, tuck: boolean) => { liftRef.current = up; setLift(up); setTucked(tuck); };
-      if (!box || window.innerWidth >= 768) { apply(0, false); return; }
-      const r = box.getBoundingClientRect();
-      const right = document.documentElement.clientWidth - 12; // right-3, measured before any tuck
-      const base = { top: r.top + liftRef.current, bottom: r.bottom + liftRef.current, left: right - r.width, right };
-      const MAX = 220, STEP = 8, GAP = 8;
-      const rects = textRects({ top: base.top - MAX - GAP, bottom: base.bottom + GAP, left: base.left - GAP, right: base.right + GAP });
-      for (let up = 0; up <= MAX; up += STEP) {
-        const top = base.top - up - GAP, bottom = base.bottom - up + GAP;
-        if (!rects.some((q) => q.bottom > top && q.top < bottom)) { apply(up, false); return; }
-      }
-      apply(0, true);
-    };
-    const onScroll = () => { if (window.innerWidth >= 768) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => { place(); setScrolling(false); t = setTimeout(place, 800); }, 900); };
-    const first = setTimeout(place, 1200);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", place);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", place); clearTimeout(t); clearTimeout(first); };
-  }, []);
   useEffect(() => { if (open) { const t = setTimeout(() => inputRef.current?.focus(), 50); return () => clearTimeout(t); } }, [open]);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
@@ -83,14 +40,14 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
 
   return (
     <>
-      <div ref={launcherRef} style={!open && (lift || tucked) ? { transform: tucked ? "translateX(calc(100% - 4px))" : `translateY(-${lift}px)` } : undefined} className={cn("fixed bottom-[78px] right-3 z-40 flex flex-col items-end gap-3 transition-[opacity,transform,translate] duration-300 md:bottom-6 md:right-4 md:!transform-none", scrolling && !open && "pointer-events-none translate-y-3 opacity-0 md:translate-y-0 md:opacity-100")}>
+      <div className="fixed bottom-[76px] right-3 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-4">
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to enquire about an appointment.")}`} target="_blank" rel="noopener noreferrer"
           className="hidden size-[54px] place-items-center rounded-full bg-whatsapp text-white shadow-lg ring-4 ring-whatsapp/25 md:grid" aria-label="WhatsApp">
           <WhatsAppIcon className="size-7" />
         </a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="assistant-panel"
-          className={cn("group relative isolate flex h-10 items-center justify-center md:h-11 self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
-            open ? "w-10 md:w-[54px]" : "animate-ai-float w-10 gap-1.5 md:w-auto md:gap-2 md:px-4")}
+          className={cn("group relative isolate flex h-11 items-center justify-center self-end rounded-[14px] bg-gradient-to-br from-teal via-teal-strong to-navy text-white shadow-[0_12px_28px_-10px_rgb(15_110_99/0.85)] ring-1 ring-white/40 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgb(15_110_99/0.95)] md:h-[54px] md:rounded-[16px]",
+            open ? "w-11 md:w-[54px]" : "animate-ai-float gap-1.5 px-3 md:gap-2 md:px-4")}
           aria-label={open ? (hi ? "सहायक बंद करें" : "Close ENT AI Assistant") : (hi ? "ENT AI सहायक खोलें" : "ENT AI Assistant (open)")}>
           {open ? <X className="size-6" /> : (
             <>
@@ -98,8 +55,8 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp }: { lang: Lang;
               <span className="absolute inset-0 -z-10 rounded-[inherit] bg-teal/60 animate-ai-ping" aria-hidden />
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden><span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-ai-shine" /></span>
               {/* Visible text "ENT AI" (with a real space) starts the accessible name, as WCAG 2.5.3 asks. */}
-              <span className="hidden text-[15px] font-extrabold leading-none tracking-[0.06em] md:inline md:text-[17px]" aria-hidden>ENT</span>{" "}
-              <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[11px] font-extrabold leading-none text-navy" aria-hidden>AI</span>
+              <span className="text-[15px] font-extrabold leading-none tracking-[0.06em] md:text-[17px]" aria-hidden>ENT</span>{" "}
+              <span className="rounded-[6px] bg-white px-1.5 py-[3px] text-[10px] font-extrabold leading-none text-navy md:text-[11px]" aria-hidden>AI</span>
             </>
           )}
         </button>
