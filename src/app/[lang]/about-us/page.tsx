@@ -116,7 +116,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
                     <h3 className="mt-1 text-[21px] font-semibold text-white">{accreditationLabel(s, todayIST(), lang === "hi" ? "hi" : "en")}</h3>
                   </div>
                 </div>
-                <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {L("Valid", "वैधता")} {fmt(acc.valid_from)} – {fmt(acc.valid_to)}</p>
+                <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {acc.show_as_current ? <>{L("Accredited since", "मान्यता")} {fmt(acc.valid_from)}{L("", " से")}</> : <>{L("Valid", "वैधता")} {fmt(acc.valid_from)} – {fmt(acc.valid_to)}</>}</p>
                 <p className="mt-2 text-[15px] leading-7 text-white/90">{L("Scope", "दायरा")}: {acc.scope.join(", ")}</p>
               </>
             ) : (

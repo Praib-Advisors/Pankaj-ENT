@@ -12,7 +12,7 @@ export interface SiteSettings {
   emergency: { show_24x7: boolean; en: string; hi: string };
   consultationFeePaise: number | null;
   booking: { mode: "session" | "timed"; advance_days: number; min_notice_minutes: number; cancel_cutoff_minutes: number; max_requests_per_phone_per_day: number };
-  accreditation: { display: boolean; body: string; programme: string; entity: string; certificate: string; valid_from: string; valid_to: string; scope: string[]; note: string };
+  accreditation: { display: boolean; body: string; programme: string; entity: string; certificate: string; valid_from: string; valid_to: string; scope: string[]; note: string; show_as_current?: boolean };
   retention: { appointment_days: number; enquiry_days: number; notification_log_days: number; audit_log_days: number };
   privacyNoticeVersion: string;
   directorMessage: { verified: boolean; en: string; hi: string };
@@ -65,7 +65,8 @@ export function accreditationIsShown(s: SiteSettings): boolean {
 }
 export function accreditationLabel(s: SiteSettings, today: string, lang: "en" | "hi"): string {
   const a = s.accreditation;
-  const years = a.valid_to >= today ? "" : ` · ${a.valid_from.slice(0, 4)}–${a.valid_to.slice(0, 4)}`;
+  // show_as_current: set on the client's instruction (Dec 2026) — the hospital states its accreditation is current.
+  const years = a.show_as_current ? ` · ${a.valid_from.slice(0, 4)}–${lang === "hi" ? "अब तक" : "present"}` : a.valid_to >= today ? "" : ` · ${a.valid_from.slice(0, 4)}–${a.valid_to.slice(0, 4)}`;
   return lang === "hi" ? `${a.body} (${a.programme}) मान्यता प्राप्त${years}` : `${a.body} (${a.programme}) accredited${years}`;
 }
 
