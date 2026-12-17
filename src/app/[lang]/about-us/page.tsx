@@ -34,7 +34,6 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
 
       <section className="container-x mt-16 grid items-center gap-10 lg:grid-cols-2">
         <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
-          <span className="eyebrow">{t.nav.aboutHospital}</span>
           <h2 className="h-section">{L("Pankaj E.N.T. Hospital", "पंकज ई.एन.टी. अस्पताल")}</h2>
           <div className="lead mt-5 space-y-4">
             <p>{L("Pankaj ENT Hospital is a complete Ear, Nose and Throat hospital in Lucknow for the diagnosis and treatment of diseases of the ear, nose and throat. It has its own Audiology department, Speech Therapy, Medical Store, Endoscopy unit, Allergy clinic, Vertigo clinic and hearing-aid services.", "पंकज ईएनटी अस्पताल लखनऊ का कान, नाक और गले का पूरा अस्पताल है, जहाँ जाँच से लेकर इलाज तक होता है, जिसमें ऑडियोलॉजी डिपार्टमेंट, स्पीच थेरेपी, मेडिकल स्टोर, एंडोस्कोपी यूनिट, एलर्जी क्लिनिक, वर्टिगो क्लिनिक और हियरिंग-एड सेवाएँ हैं।")}</p>
@@ -72,7 +71,6 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
         <section className="container-x mt-20 grid items-center gap-10 lg:grid-cols-[360px_1fr]" aria-labelledby="dir-h">
           <div className="reveal mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)] sticky top-3 self-start lg:top-[90px]"><Image src={d.photo ?? ""} alt={lang === "hi" ? pick(d, "full_name", lang) : (d.photo_alt ?? d.full_name)} fill sizes="360px" className="object-cover object-top" /></div>
           <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
-            <span className="eyebrow">{t.nav.director}</span>
             <h2 id="dir-h" className="h-section">{pick(d, "full_name", lang)}</h2>
             <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications} · {lang === "hi" ? `${HOSPITAL_FACTS.experienceYears} साल का अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of experience`}</p>
             <p className="mt-1 text-[16px] text-ink">{pick(d, "designation", lang)}</p>

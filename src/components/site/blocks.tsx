@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function SectionHeading({ eyebrow, title, body, align = "center", light, id }: { eyebrow?: string; title: React.ReactNode; body?: React.ReactNode; align?: "center" | "left"; light?: boolean; id?: string }) {
   return (
     <div className={cn("reveal", align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-2xl")}>
-      {eyebrow && <span className={cn("eyebrow", light && "eyebrow-light")}>{eyebrow}</span>}
+      {/* Section eyebrows are no longer shown (client: remove eyebrow text above headings); the prop is kept for callers. */}
       <h2 id={id} className={cn("h-section text-balance", light && "!text-white")}>{title}</h2>
       {body && <p className={cn("lead mt-4", light && "!text-white/85")}>{body}</p>}
     </div>

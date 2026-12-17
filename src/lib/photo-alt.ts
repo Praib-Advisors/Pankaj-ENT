@@ -7,7 +7,15 @@ const BY_SRC = new Map<string, { en: string; hi: string }>();
 for (const g of SHOOT_GALLERY) BY_SRC.set(`/media/${g.name}.webp`, { en: g.alt, hi: g.altHi });
 for (const g of GALLERY) if (!g.video && !BY_SRC.has(g.url)) BY_SRC.set(g.url, { en: g.alt, hi: g.altHi ?? g.alt });
 
-const KIND = manifest as Record<string, { kind?: string }>;
+const KIND = manifest as Record<string, { kind?: string; alt?: string; altHi?: string }>;
+// Media described in the manifest in both languages (photos from the old website, supplied illustrations).
+for (const [name, m] of Object.entries(KIND)) if (m.alt && m.altHi && !BY_SRC.has(`/media/${name}.webp`)) BY_SRC.set(`/media/${name}.webp`, { en: m.alt, hi: m.altHi });
+
+/** True for a supplied illustration (not a photograph of the hospital): its alt text says "Illustration". */
+export function isIllustration(src: string | null | undefined): boolean {
+  const name = /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+/.exec(src ?? "")?.[1] ?? "";
+  return KIND[name]?.kind === "illustrative" && Boolean(KIND[name]?.alt);
+}
 const HOSPITAL = { en: "Pankaj ENT Hospital, Lucknow", hi: "पंकज ईएनटी अस्पताल, लखनऊ" };
 
 /**

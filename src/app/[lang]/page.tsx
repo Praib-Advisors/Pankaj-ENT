@@ -231,7 +231,6 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             </div>
           </div>
           <div className="reveal relative z-10 bg-white p-5 max-lg:mt-4 max-lg:rounded-t-[20px] max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)] md:p-12">
-            <span className="eyebrow">{t.home.aboutEyebrow}</span>
             <h2 id="about-title" className="h-section">{hi ? "लखनऊ में ईएनटी देखभाल के लिए आपका भरोसेमंद अस्पताल" : "Your Trusted Destination for ENT Care in Lucknow"}</h2>
             <p className="lead mt-5">{hi ? "पंकज ईएनटी अस्पताल कान, नाक और गले की दिक्कतों की जाँच और इलाज के लिए समर्पित है।" : "Pankaj ENT Hospital is dedicated to the diagnosis and treatment of ear, nose and throat conditions."}</p>
             <p className="mt-4 text-[15.5px] leading-7">{hi ? "हमारा ध्यान अच्छे इलाज, साफ़ बातचीत और हर उम्र के मरीज़ के लिए उसके हिसाब से इलाज पर है। सिंगार नगर, आलमबाग स्थित अस्पताल के प्रमुख डायरेक्टर डॉ. पंकज श्रीवास्तव हैं।" : "Our focus is on delivering quality medical care, clear communication and individualised treatment plans for patients of all age groups. The hospital in Singar Nagar, Alambagh is led by Director Dr. Pankaj Srivastava."}</p>
@@ -357,7 +356,6 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <div className="panel overflow-clip bg-gradient-to-br from-[#e9fbf8] via-white to-lavender px-4 py-8 md:px-12 md:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div className="reveal">
-              <span className="eyebrow">{t.home.hearingEyebrow}</span>
               <h2 id="hear-title" className="h-section">{t.home.hearingTitle}</h2>
               <p className="lead mt-4">{hi ? "नवजात से बड़े तक — सुनने की जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट की जाँच और ऑपरेशन, और स्पीच थेरेपी से सुनने-बोलने की ट्रेनिंग।" : "From newborns to adults — hearing assessment, hearing aids, cochlear implant evaluation and surgery, and rehabilitation with speech and auditory-verbal therapy."}</p>
               <ul className="mt-5 grid grid-cols-2 gap-2.5 md:mt-7 md:gap-3">
@@ -431,7 +429,6 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <div className="flex gap-5">
             <span className="hidden size-16 shrink-0 place-items-center rounded-full bg-white text-teal-strong shadow-sm sm:grid"><HeartHandshake className="size-8" aria-hidden /></span>
             <div className="max-w-2xl">
-              <span className="eyebrow">{t.nav.patientInfo}</span>
               <h2 id="pi-title" className="h-section">{hi ? "आपका स्वास्थ्य। हमारी प्राथमिकता।" : "Your Health. Our Priority."}</h2>
               <p className="lead mt-4">{hi ? "हम मानते हैं कि हर मरीज़ को ध्यान, इज़्ज़त और साफ़ सलाह मिलनी चाहिए।" : "We believe every patient deserves attention, respect and clear medical guidance."}</p>
               <p className="mt-3 text-[15.5px] leading-7">{hi ? "हमारी टीम की कोशिश रहती है कि अस्पताल आना आपके लिए आरामदायक और आसान हो, और आपको पूरी जानकारी मिले।" : "Our team aims to make your hospital visit comfortable, informative and convenient."}</p>

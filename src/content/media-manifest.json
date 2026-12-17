@@ -511,5 +511,55 @@
     "kind": "website",
     "source": "assets/originals/treatments/3431-What-Does-Laser-Surgery-Treat_.webp",
     "alt": "Surgical laser unit in the operation theatre of Pankaj ENT Hospital"
+  },
+  "illus-vocal-cord-polyp": {
+    "src": "/media/illus-vocal-cord-polyp.webp",
+    "width": 1152,
+    "height": 1536,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: endoscopic view of the vocal cords with a polyp on one cord",
+    "altHi": "चित्रण: एंडोस्कोपी में दिखती वोकल कॉर्ड, जिनमें से एक पर पॉलिप है",
+    "focus": "50% 33%"
+  },
+  "illus-parotid-surgery": {
+    "src": "/media/illus-parotid-surgery.webp",
+    "width": 1152,
+    "height": 1536,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: surgeons operating in front of the ear during parotid (salivary gland) surgery",
+    "altHi": "चित्रण: पैरोटिड (लार ग्रंथि) सर्जरी में कान के सामने ऑपरेशन करते सर्जन",
+    "focus": "50% 44%"
+  },
+  "illus-nose-procedure": {
+    "src": "/media/illus-nose-procedure.webp",
+    "width": 1152,
+    "height": 1536,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: the nose before a cosmetic nose procedure, and a surgeon working on the nose",
+    "altHi": "चित्रण: नाक के कॉस्मेटिक प्रोसीजर से पहले की नाक, और नाक पर काम करते सर्जन",
+    "focus": "50% 40%"
+  },
+  "illus-ear-surgery-prep": {
+    "src": "/media/illus-ear-surgery-prep.webp",
+    "width": 1152,
+    "height": 1536,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: a patient's ear prepared and draped for ear surgery",
+    "altHi": "चित्रण: कान की सर्जरी के लिए तैयार और ढका हुआ मरीज़ का कान",
+    "focus": "45% 48%"
+  },
+  "illus-child-hearing-aid": {
+    "src": "/media/illus-child-hearing-aid.webp",
+    "width": 1152,
+    "height": 1536,
+    "kind": "illustrative",
+    "source": "AI-generated illustration supplied by the client (Dec 2026); not a hospital patient",
+    "alt": "Illustration: a child wearing a behind-the-ear hearing aid",
+    "altHi": "चित्रण: कान के पीछे लगने वाली हियरिंग एड पहने एक बच्चा",
+    "focus": "60% 36%"
   }
 }

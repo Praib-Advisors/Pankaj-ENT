@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { photoAlt as altFor } from "@/lib/photo-alt";
+import { photoAlt as altFor, isIllustration } from "@/lib/photo-alt";
+import MEDIA_MANIFEST from "@/content/media-manifest.json";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -68,6 +69,9 @@ export default async function TreatmentPage({ params }: Params) {
   const isStock = (src: string | null | undefined) => Boolean(src) && isWeakImage(src);
   const heroImg = isStock(tr.hero_image) ? null : (tr.hero_image ?? null);
   const showCard = Boolean(tr.card_image && tr.card_image !== tr.hero_image && !isStock(tr.card_image));
+  // Portrait pictures (the supplied illustrations) keep their shape instead of being cut to a wide strip.
+  const cardMeta = (MEDIA_MANIFEST as Record<string, { width?: number; height?: number }>)[/\/media\/([a-z0-9-]+)\./.exec(tr.card_image ?? "")?.[1] ?? ""];
+  const cardPortrait = Boolean(cardMeta?.width && cardMeta?.height && cardMeta.height > cardMeta.width);
   const onPage = new Set([heroImg, showCard ? tr.card_image : null].filter(Boolean) as string[]);
   const shortTitle = pick(tr, "short_title", lang);
   const photoAlt = hi ? `पंकज ईएनटी अस्पताल में ${shortTitle}` : `${shortTitle} at Pankaj ENT Hospital`;
@@ -80,7 +84,7 @@ export default async function TreatmentPage({ params }: Params) {
         { "@context": "https://schema.org", "@type": "MedicalWebPage", name: title, url: `${base}${h(`/${tr.slug}/`)}`, description: pick(tr, "summary", lang), inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: pick(tr, "short_title", lang) }, publisher: { "@id": `${base}/#hospital` } },
         ...(faqs.length ? [faqJsonLd(faqs, lang)] : []),
       ]} />
-      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative || isLicensed(heroImg) ? "" : photoAlt} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
+      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={tr.image_is_representative || isLicensed(heroImg) ? "" : altFor(heroImg, lang, photoAlt)} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
 
       <div className="container-x mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
         <article className="min-w-0">
@@ -89,8 +93,8 @@ export default async function TreatmentPage({ params }: Params) {
             {spec && <Link href={h("/specialities/")} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(spec, "name", lang)}</Link>}
           </div>
           {showCard && tr.card_image && (
-            <figure className="reveal relative mb-10 aspect-[16/8] overflow-hidden rounded-[16px]">
-              <Image src={tr.card_image} alt={tr.image_is_representative || isLicensed(tr.card_image) ? shortTitle : photoAlt} fill sizes="(min-width:1024px) 860px, 100vw" className="object-cover" />
+            <figure className={`reveal relative mb-10 overflow-hidden rounded-[16px] ${cardPortrait ? "mx-auto aspect-[3/4] max-w-[420px]" : "aspect-[16/8]"}`}>
+              <Image src={tr.card_image} alt={isIllustration(tr.card_image) ? altFor(tr.card_image, lang, shortTitle) : tr.image_is_representative || isLicensed(tr.card_image) ? shortTitle : altFor(tr.card_image, lang, photoAlt)} fill sizes={cardPortrait ? "420px" : "(min-width:1024px) 860px, 100vw"} className="object-cover" />
               
             </figure>
           )}
@@ -105,7 +109,7 @@ export default async function TreatmentPage({ params }: Params) {
 
           {facs.length > 0 && (
             <section className="mt-12" aria-labelledby="fac-h">
-              <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Confirmed hospital facilities"}</h2>
+              <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Related hospital facilities"}</h2>
               <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm lg:[&>*]:!col-auto" : "sm:grid-cols-2 even-2-sm"}`}>
                 {facs.map((f) => (
                   <Link key={f.slug} href={h(facilityPath(f.slug, `/${tr.slug}/`))} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">

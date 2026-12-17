@@ -3,7 +3,7 @@ import manifest from "@/content/media-manifest.json";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
-const MEDIA = manifest as Record<string, { width?: number; kind?: string }>;
+const MEDIA = manifest as Record<string, { width?: number; kind?: string; focus?: string }>;
 
 const mediaName = (src: string | null | undefined) => (src ? /\/media\/(?:w\d+\/)?([a-z0-9-]+)\.\w+$/.exec(src)?.[1] : undefined);
 
@@ -52,7 +52,8 @@ export function facilityPath(slug: string, currentPath?: string): string {
 
 /** Fills its (positioned, sized) parent with the photo, or with a soft gradient and the given icon when the photo is weak. */
 export function CardPic({ src, alt = "", sizes, icon, className }: { src: string | null | undefined; alt?: string; sizes: string; icon: string; className?: string }) {
-  if (src && !isWeakImage(src)) return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} />;
+  // Portrait pictures in wide cards are framed on their subject (manifest "focus"), not cut through the middle.
+  if (src && !isWeakImage(src)) return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} style={MEDIA[mediaName(src) ?? ""]?.focus ? { objectPosition: MEDIA[mediaName(src) ?? ""]?.focus } : undefined} />;
   return (
     <span className="absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[#e8f4ff] via-[#f3f3ff] to-[#dcfaf5]" role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
       <span className="absolute -right-10 -top-10 size-36 rounded-full bg-white/60" />

@@ -33,7 +33,6 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
 
       <section className="container-x mt-14 grid items-center gap-10 lg:grid-cols-2">
         <div className="reveal">
-          <span className="eyebrow">{L("Audiology & vertigo", "ऑडियोलॉजी और वर्टिगो")}</span>
           <h2 className="h-section">{L("Evaluation for hearing-impaired and vertigo patients", "कम सुनने वाले और चक्कर के मरीज़ों की जाँच")}</h2>
           <p className="lead mt-5">{L("The hospital offers Pure Tone Audiometry (PTA), impedance and free-field audiometry, Otoacoustic Emissions (OAE) and BERA to evaluate hearing problems, including hearing assessment of newborn infants, and a complete work-up for patients with vertigo. A Speech Therapist and an Auditory Verbal Trainer (AVT) are part of the team.", "अस्पताल में प्योर टोन ऑडियोमेट्री, इम्पीडेंस और फ्री-फ़ील्ड ऑडियोमेट्री, OAE और BERA जाँच उपलब्ध है, नवजात बच्चों के सुनने की जाँच भी, और वर्टिगो की पूरी जाँच। टीम में स्पीच थेरेपिस्ट और ऑडिटरी वर्बल ट्रेनर हैं।")}</p>
         </div>

@@ -80,7 +80,6 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
       {/* Department introduction */}
       <section className="container-x mt-12 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center" aria-labelledby="dental-intro">
         <div className="reveal">
-          <span className="eyebrow">{L("Dental Department", "डेंटल डिपार्टमेंट")}</span>
           <h2 id="dental-intro" className="h-section">{L("Dental Care at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में दाँतों का इलाज")}</h2>
           <p className="lead mt-4">{L("Pankaj ENT Hospital offers dental consultation and treatment for adults and children at its hospital in Singar Nagar, Alambagh, Lucknow.", "पंकज ईएनटी अस्पताल सिंगार नगर, आलमबाग, लखनऊ स्थित अपने अस्पताल में बड़ों और बच्चों के लिए दाँतों की जाँच और इलाज देता है।")}</p>
           <p className="mt-4 text-[15.5px] leading-7">{L("The teeth, gums and mouth are closely linked with the nose, sinuses and throat. Our team will guide you to the right consultation and explain the options available to you clearly.", "दाँत, मसूड़े और मुँह का नाक, साइनस और गले से भी रिश्ता होता है। हमारी टीम आपको सही डॉक्टर तक पहुँचाएगी और आपके विकल्प आसान भाषा में समझाएगी।")}</p>
