@@ -38,6 +38,10 @@ export const UNCONFIRMED_SERVICES = [
   "oral (mouth) cancer treatment", "allergy immunotherapy", "facial cosmetic procedures",
 ];
 
+/** Pages that exist (and keep their indexed URLs) but describe services still on UNCONFIRMED_SERVICES. They stay reachable by
+    URL and from the department pages, but the redesigned menus, footer, home page and assistant do not feature them as available services. */
+export const UNCONFIRMED_PAGE_SLUGS = new Set(["neck-cancer-surgery-in-lucknow", "rhinoplasty-in-lucknow"]);
+
 /** 24x7 emergency and ambulance wording, confirmed by the hospital on 11 Dec 2026 (migration 0019; updated in 0020). */
 export const EMERGENCY = {
   show_24x7: true,

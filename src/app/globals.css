@@ -1,41 +1,46 @@
 @import "tailwindcss";
 
-/* Design tokens — measured from imchpatna.com computed styles (docs/design-tokens.md). */
+/* Pankaj ENT design tokens (redesign/apollo-inspired). Original palette: deep teal for brand and navigation, dark navy for
+   headings and footer, restrained amber for the one important action on a screen, soft blue-grey for alternate sections.
+   Token NAMES are unchanged so every page and component picks up the new values. */
 @theme {
-  --font-sans: var(--font-poppins), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-hindi: var(--font-devanagari), var(--font-poppins), sans-serif;
+  --font-sans: var(--font-brand, var(--font-poppins)), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-hindi: var(--font-devanagari), var(--font-brand, var(--font-poppins)), sans-serif;
 
-  --color-navy: #192273;          /* header, top bar, footer, primary text accents  rgb(25,34,115) */
-  --color-navy-deep: #141b5e;
-  --color-hero: #1f2f8c;          /* hero H1                                         rgb(31,47,140) */
-  --color-blue-1: #3441b8;        /* button gradient start                           rgb(52,65,184) */
-  --color-blue-2: #475ecd;        /* button gradient end                             rgb(71,94,205) */
-  --color-blue-soft: #618afb;     /* icon discs (why-choose orbit)                   rgb(97,138,251) */
-  --color-teal: #1accbf;          /* accent: arrows, checks, active nav              rgb(26,204,191) */
-  --color-teal-strong: #097068;   /* AA-contrast teal for text: ≥4.8:1 on white, page and lavender backgrounds */
-  --color-teal-deep: #0f6e63;     /* "Load more" button                              rgb(15,110,99) */
-  --color-page: #f3f3ff;          /* body background                                 rgb(243,243,255) */
-  --color-lavender: #e4e7f9;      /* tinted section panels                           rgb(228,231,249) */
-  --color-lavender-2: #d3ddff;    /*                                                 rgb(211,221,255) */
-  --color-ink: #1a1a1a;           /* headings */
-  --color-body: #5f5f66;          /* body copy (reference #6e6e6e darkened slightly for AA on #f3f3ff) */
-  --color-muted: #5b6878;
-  --color-star: #fec42d;
-  --color-alert: #d71215;         /* emergency red                                   rgb(215,18,21) */
+  --color-navy: #0b2545;          /* headings on dark, footer, selected backgrounds */
+  --color-navy-deep: #071a33;
+  --color-hero: #0b2545;
+  --color-blue-1: #0a5c66;        /* primary fill (deep teal) */
+  --color-blue-2: #0e7482;
+  --color-blue-soft: #3f8fa3;
+  --color-teal: #19a7a8;          /* accent on dark backgrounds, icons */
+  --color-teal-strong: #0a6470;   /* teal for text on white / soft backgrounds */
+  --color-teal-deep: #0a5c66;     /* navigation and brand bars */
+  --color-amber: #f2b01e;         /* the important action; text on it is navy */
+  --color-amber-deep: #d99a0b;
+  --color-amber-light: #ffd166;   /* amber TEXT on deep teal (>= 4.5:1); plain amber is for fills */
+  --color-page: #ffffff;          /* main content */
+  --color-lavender: #eaf1f5;      /* alternate section background (soft blue-grey) */
+  --color-lavender-2: #d3e2ea;    /* borders, dividers */
+  --color-ink: #0f1f2e;
+  --color-body: #43566a;          /* body copy */
+  --color-muted: #566a7e;
+  --color-star: #f2b01e;
+  --color-alert: #c62828;
   --color-whatsapp: #14803c;
 
-  --radius-pill: 27px;            /* buttons: 27–27.5px */
-  --radius-card: 10px;
-  --radius-panel: 16px;           /* header card, hero, tinted panels */
+  --radius-pill: 8px;             /* buttons */
+  --radius-card: 8px;
+  --radius-panel: 12px;
 
-  --shadow-card: 0 10px 30px -12px rgb(25 34 115 / 0.18);
-  --shadow-header: 0 14px 34px -18px rgb(25 34 115 / 0.45);
+  --shadow-card: 0 1px 2px rgb(11 37 69 / 0.06), 0 8px 24px -12px rgb(11 37 69 / 0.16);
+  --shadow-header: 0 10px 30px -16px rgb(11 37 69 / 0.4);
 
-  --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-bounce-dot: bounce-dot 1.2s infinite ease-in-out both;
   --animate-orbit: orbit 40s linear infinite;
   --animate-arrow-nudge: arrow-nudge 1.4s ease-in-out infinite;
-  /* ENT AI assistant launcher and panel */
+  /* ENT Assistant launcher and panel */
   --animate-ai-float: ai-float 3.2s ease-in-out infinite;
   --animate-ai-ping: ai-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-ai-shine: ai-shine 4s ease-in-out infinite;
@@ -56,12 +61,12 @@
 @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 128px; }
   body { background: var(--color-page); color: var(--color-body); font-family: var(--font-sans); font-size: 16px; line-height: 1.66; }
   :lang(hi) body, :lang(hi) { font-family: var(--font-hindi); }
-  h1, h2, h3, h4, h5, h6 { color: var(--color-ink); line-height: 1.16; }
-  :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: var(--color-teal); color: white; }
+  h1, h2, h3, h4, h5, h6 { color: var(--color-navy); line-height: 1.18; }
+  :focus-visible { outline: 3px solid var(--color-amber-deep); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-teal-deep); color: white; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -69,69 +74,72 @@
 }
 
 @layer components {
-  .container-x { margin-inline: auto; width: 100%; max-width: 1290px; padding-inline: 16px; }
-  @media (min-width: 768px) { .container-x { padding-inline: 24px; } }
-  .inset-x-panel { margin-inline: 8px; }
-  @media (min-width: 768px) { .inset-x-panel { margin-inline: 15px; } }
+  .container-x { margin-inline: auto; width: 100%; max-width: 1240px; padding-inline: 16px; }
+  @media (min-width: 768px) { .container-x { padding-inline: 28px; } }
+  .inset-x-panel { margin-inline: 0; }
 
-  /* Section headings (IMCH: eyebrow navy 20px/400, H2 45px/400 capitalize) */
-  .eyebrow { color: var(--color-navy); font-size: 1.05rem; font-weight: 500; letter-spacing: 0.01em; display: inline-block; margin-bottom: 0.6rem; }
-  .eyebrow-light { color: #fff; }
-  .h-section { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.8rem); font-weight: 400; line-height: 1.16; color: var(--color-ink); }
-  .h-section strong, .h-section em { font-weight: 600; font-style: normal; color: var(--color-navy); }
-  .lead { font-size: 1.02rem; line-height: 1.7; color: var(--color-body); }
+  /* Section headings: small teal label, strong navy title, optional lead */
+  .eyebrow { color: var(--color-teal-strong); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; display: inline-block; margin-bottom: 0.55rem; }
+  .eyebrow-light { color: var(--color-amber); }
+  .h-section { font-size: clamp(1.6rem, 1.15rem + 1.9vw, 2.4rem); font-weight: 700; line-height: 1.18; color: var(--color-navy); letter-spacing: -0.01em; }
+  .h-section strong, .h-section em { font-weight: 700; font-style: normal; color: var(--color-teal-strong); }
+  .lead { font-size: 1.04rem; line-height: 1.7; color: var(--color-body); }
 
-  /* Buttons (IMCH: gradient pill + separate teal arrow tile) */
-  .btn-split { display: inline-flex; width: fit-content; max-width: 100%; align-items: stretch; height: 50px; border-radius: var(--radius-pill); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: transform 0.25s ease, box-shadow 0.25s ease; }
-  .btn-split > .lbl { display: inline-flex; align-items: center; padding-inline: 1.6rem; border-radius: var(--radius-pill) 4px 4px var(--radius-pill); }
-  .btn-split > .arr { display: inline-grid; place-items: center; width: 50px; margin-left: 5px; border-radius: 4px var(--radius-pill) var(--radius-pill) 4px; background: var(--color-teal); color: #fff; transition: transform 0.3s ease; }
-  .btn-split:hover { transform: translateY(-2px); }
-  .btn-split:hover > .arr { transform: translateX(3px); }
-  .btn-split.primary > .lbl { background: linear-gradient(90deg, var(--color-blue-1), var(--color-blue-2)); color: #fff; }
-  .btn-split.outline > .lbl { border: 1px solid var(--color-navy); color: var(--color-navy); background: rgb(255 255 255 / 0.7); }
-  .btn-split.light > .lbl { background: #fff; color: var(--color-navy); }
-  .btn-pill { display: inline-flex; align-items: center; gap: 0.6rem; height: 48px; padding: 0 1.4rem; border-radius: var(--radius-pill); font-weight: 500; font-size: 0.95rem; transition: all 0.25s ease; }
-  .btn-pill.primary { background: linear-gradient(90deg, var(--color-blue-1), var(--color-blue-2)); color: #fff; }
-  .btn-pill.primary:hover { box-shadow: 0 10px 24px -10px var(--color-blue-1); transform: translateY(-1px); }
-  .btn-pill.outline { border: 1px solid var(--color-navy); color: var(--color-navy); background: #fff; }
-  .btn-pill.outline:hover { background: var(--color-navy); color: #fff; }
+  /* Buttons. .btn-split keeps its label/arrow markup, drawn here as one flat button with a trailing arrow cell. */
+  .btn-split { display: inline-flex; width: fit-content; max-width: 100%; align-items: stretch; height: 48px; border-radius: var(--radius-pill); text-decoration: none; font-weight: 600; font-size: 0.95rem; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s; }
+  .btn-split > .lbl { display: inline-flex; align-items: center; padding-inline: 1.25rem; }
+  .btn-split > .arr { display: inline-grid; place-items: center; width: 44px; border-left: 1px solid rgb(255 255 255 / 0.28); background: rgb(0 0 0 / 0.1); color: inherit; }
+  .btn-split:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgb(11 37 69 / 0.6); }
+  .btn-split.primary { background: var(--color-amber); color: var(--color-navy); }
+  .btn-split.primary:hover { background: var(--color-amber-deep); }
+  .btn-split.primary > .arr { border-left-color: rgb(11 37 69 / 0.22); background: rgb(11 37 69 / 0.08); }
+  .btn-split.outline { border: 1.5px solid var(--color-teal-deep); color: var(--color-teal-deep); background: #fff; }
+  .btn-split.outline > .arr { border-left-color: var(--color-lavender-2); background: transparent; }
+  .btn-split.light { background: #fff; color: var(--color-navy); }
+  .btn-split.light > .arr { border-left-color: var(--color-lavender-2); background: transparent; }
+  .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; height: 46px; padding: 0 1.25rem; border-radius: var(--radius-pill); font-weight: 600; font-size: 0.95rem; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .btn-pill.primary { background: var(--color-teal-deep); color: #fff; }
+  .btn-pill.primary:hover { background: var(--color-navy); box-shadow: 0 10px 20px -12px rgb(11 37 69 / 0.7); }
+  .btn-pill.outline { border: 1.5px solid var(--color-teal-deep); color: var(--color-teal-deep); background: #fff; }
+  .btn-pill.outline:hover { background: var(--color-teal-deep); color: #fff; }
   .btn-pill.teal { background: var(--color-teal-deep); color: #fff; }
-  .btn-pill.teal:hover { background: var(--color-teal-strong); }
+  .btn-pill.teal:hover { background: var(--color-navy); }
+  .btn-pill.amber { background: var(--color-amber); color: var(--color-navy); }
+  .btn-pill.amber:hover { background: var(--color-amber-deep); }
   .btn-pill:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-  .card { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .card { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); border: 1px solid var(--color-lavender-2); }
   .panel { border-radius: var(--radius-panel); }
-  .chip-tag { display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(90deg, #2fb8a5, #5ed6c6); color: #fff; font-weight: 500; font-size: 0.85rem; padding: 0.55rem 1.1rem; border-radius: 4px; }
+  .chip-tag { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--color-lavender); color: var(--color-teal-strong); font-weight: 600; font-size: 0.82rem; padding: 0.4rem 0.8rem; border-radius: 6px; }
 
-  .icon-disc { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 9999px; flex: none; }
+  .icon-disc { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; flex: none; }
   .tick-list li { position: relative; padding-left: 1.75rem; }
   .tick-list li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 1rem; height: 0.55rem; border-left: 2.5px solid var(--color-teal); border-bottom: 2.5px solid var(--color-teal); transform: rotate(-45deg); }
 
-  .prose-ent h2 { font-size: 1.4rem; font-weight: 600; margin: 1.8rem 0 0.7rem; color: var(--color-ink); }
+  .prose-ent h2 { font-size: 1.4rem; font-weight: 700; margin: 1.8rem 0 0.7rem; color: var(--color-navy); }
   .prose-ent h3 { font-size: 1.15rem; font-weight: 600; margin: 1.4rem 0 0.5rem; }
   .prose-ent p { margin: 0 0 1rem; }
   .prose-ent ul { margin: 0 0 1rem; padding-left: 1.2rem; list-style: disc; }
   .prose-ent li { margin: 0.25rem 0; }
-  .prose-ent a { color: var(--color-blue-1); text-decoration: underline; }
+  .prose-ent a { color: var(--color-teal-strong); text-decoration: underline; }
 
-  .field { display: block; width: 100%; height: 50px; border: 1px solid #d9dcef; border-radius: 8px; background: #fff; padding: 0 1rem; color: var(--color-ink); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s; }
+  .field { display: block; width: 100%; height: 50px; border: 1px solid #c3d3dd; border-radius: 8px; background: #fff; padding: 0 1rem; color: var(--color-ink); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s; }
   textarea.field { height: auto; min-height: 110px; padding: 0.8rem 1rem; }
-  .field:focus { outline: none; border-color: var(--color-blue-2); box-shadow: 0 0 0 3px rgb(71 94 205 / 0.18); }
+  .field:focus { outline: none; border-color: var(--color-teal-deep); box-shadow: 0 0 0 3px rgb(10 92 102 / 0.18); }
   .field[aria-invalid="true"] { border-color: var(--color-alert); }
-  .label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--color-ink); margin-bottom: 0.35rem; }
+  .label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--color-ink); margin-bottom: 0.35rem; }
 
-  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .reveal.in { opacity: 1; transform: none; }
   .no-js .reveal { opacity: 1; transform: none; }
 
-  .wave-bg { background-image: radial-gradient(1200px 400px at -10% 120%, rgb(255 255 255 / 0.06), transparent 60%), repeating-radial-gradient(circle at 0% 100%, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 22px); }
-  .lavender-lines { background-image: repeating-radial-gradient(circle at 105% 50%, rgb(97 138 251 / 0.09) 0 1px, transparent 1px 16px); }
+  .wave-bg { background-image: none; }
+  .lavender-lines { background-image: none; }
 
   .site-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #fff; animation: loader-out 1.4s ease forwards; pointer-events: none; }
   .site-loader.done { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s; }
 }
 
-/* IMCH hero paragraph: translucent white band behind each text line */
 @utility hero-text-bg { background: rgb(255 255 255 / 0.72); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0.12em 0.4em; }
 
 @layer utilities {
@@ -175,4 +183,4 @@
 /* "outline" is the name of our bordered button variant, but Tailwind has a utility of the same name that draws a second
    ring around the whole control. Switch that ring off; the keyboard focus ring stays. */
 .btn-split.outline, .btn-pill.outline { outline-style: none; }
-.btn-split.outline:focus-visible, .btn-pill.outline:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+.btn-split.outline:focus-visible, .btn-pill.outline:focus-visible { outline: 3px solid var(--color-amber-deep); outline-offset: 2px; }

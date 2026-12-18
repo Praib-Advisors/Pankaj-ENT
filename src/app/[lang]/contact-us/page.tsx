@@ -40,7 +40,7 @@ export default async function Contact({ params, searchParams }: { params: Promis
           <iframe title={L("Map showing Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का नक्शा")} src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`} className="h-[360px] min-h-[360px] w-full flex-1 border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           <p className="p-4 text-[13px] text-muted">{L("Map pin from the hospital's published coordinates. Please confirm the exact entrance using the Google Maps link.", "यह नक्शा अस्पताल की बताई हुई लोकेशन दिखाता है। सही प्रवेश द्वार के लिए गूगल मैप्स लिंक देखें।")}</p>
         </div>
-        <EnquiryForm lang={lang} type={type} allowTypeChoice title={L("Send us an enquiry", "हमें पूछताछ भेजें")} />
+        <div id="enquiry" className="scroll-mt-32"><EnquiryForm lang={lang} type={type} allowTypeChoice title={L("Send us an enquiry", "हमें पूछताछ भेजें")} /></div>
       </section>
     </>
   );

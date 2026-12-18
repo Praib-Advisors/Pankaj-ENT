@@ -157,7 +157,7 @@ export default async function TreatmentPage({ params }: Params) {
             </nav>
           )}
           <div className="card space-y-3 p-5 text-[14.5px]">
-            <p className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? "बीमा/कैशलेस: पात्रता आपकी बीमा कंपनी तय करती है।" : "Insurance/cashless: eligibility is confirmed by your insurer/TPA."} <Link href={h("/insurance-tpa/")} className="font-medium text-blue-1 underline">{hi ? "जानें" : "Learn more"}</Link></p>
+            <p className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? "बीमा/कैशलेस: पात्रता आपकी बीमा कंपनी तय करती है।" : "Insurance/cashless: eligibility is confirmed by your insurer/TPA."} <Link href={h("/insurance-tpa/")} className="font-medium text-blue-1 underline">{hi ? "बीमा और टीपीए के बारे में जानें" : "Learn more about insurance & TPA"}</Link></p>
             <p className="flex gap-2"><Building2 className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? `${s.hospital.addressLineHi}, लखनऊ` : `${s.hospital.addressLine}, ${s.hospital.city}`}</p>
           </div>
         </aside>

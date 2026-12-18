@@ -1,13 +1,13 @@
 import { whatsappUrl } from "@/lib/appointments";
 import type { Metadata, Viewport } from "next";
-import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
+import { Figtree, Noto_Sans_Devanagari } from "next/font/google";
 import Image from "@/components/ui/photo";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getDict, href, isLang, type Lang } from "@/i18n/dictionaries";
 import { getDb, getEnv } from "@/lib/server/db";
 import { getSettings } from "@/lib/server/context";
-import { getAnnouncements, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
+import { getAnnouncements, getDoctors, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
 import { buildNav } from "@/lib/nav";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
@@ -15,14 +15,14 @@ import { MobileBar } from "@/components/site/mobile-bar";
 import { ClientEffects } from "@/components/site/client-effects";
 import { Assistant } from "@/components/features/assistant";
 import { siteUrl, robotsForEnv } from "@/lib/seo";
-import { OPEN_24X7 } from "@/content/site";
+import { OPEN_24X7, UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-poppins", display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-brand", display: "swap" });
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-devanagari", display: "swap" });
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = { themeColor: "#192273", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a5c66", width: "device-width", initialScale: 1 };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -51,13 +51,14 @@ export default async function LangLayout({ children, params }: { children: React
   const env = await getEnv();
   // Published only when both keys exist, matching the server-side check in lib/server/api.ts.
   const turnstileSiteKey = env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY ? env.TURNSTILE_SITE_KEY : null;
-  const [settings, specialities, treatments, announcements] = await Promise.all([getSettings(), getSpecialities(db), getPublishedTreatments(db), getAnnouncements(db)]);
+  const [settings, specialities, allTreatments, announcements, doctors] = await Promise.all([getSettings(), getSpecialities(db), getPublishedTreatments(db), getAnnouncements(db), getDoctors(db)]);
+  const treatments = allTreatments.filter((tr) => !UNCONFIRMED_PAGE_SLUGS.has(tr.slug));
   const hosp = settings.hospital;
   const nav = buildNav(lang, t, specialities, treatments);
   const ann = announcements[0];
 
   return (
-    <html lang={lang} className={`no-js ${poppins.variable} ${devanagari.variable}`}>
+    <html lang={lang} className={`no-js ${figtree.variable} ${devanagari.variable}`}>
       <body className="min-h-screen antialiased">
         {turnstileSiteKey && <meta name="turnstile-site-key" content={turnstileSiteKey} />}
         <div id="site-loader" className="site-loader" aria-hidden="true">
@@ -74,14 +75,20 @@ export default async function LangLayout({ children, params }: { children: React
           phone={hosp.phone}
           phoneDisplay={hosp.phoneDisplay}
           homeHref={href(lang, "/")}
+          contactHref={href(lang, "/contact-us/")}
+          opdHref={href(lang, "/opd-queue/")}
+          searchHref={href(lang, "/search/")}
+          location={lang === "hi" ? "सिंगार नगर, आलमबाग, लखनऊ" : "Singar Nagar, Alambagh, Lucknow"}
           bookHref={href(lang, "/book-appointment/")}
           whatsappHref={whatsappUrl(hosp.whatsapp, lang === "hi" ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट बुक करना है।" : "Hello Pankaj ENT Hospital, I would like to book an appointment.")}
           announcement={ann ? { message: lang === "hi" && ann.message_hi ? ann.message_hi : ann.message, link: ann.link } : null}
         />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
-        <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
-        <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={{ ...t.mobileBar, ...(settings.emergency.show_24x7 ? { call: `${t.mobileBar.call} 24×7` } : {}), ai: lang === "hi" ? "ENT AI सहायक खोलें" : "Open ENT AI Assistant" }} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} phone={hosp.phone} whatsapp={hosp.whatsapp} mapUrl={hosp.mapUrl} />
-        <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp} />
+        <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} departments={specialities.map((sp) => ({ label: lang === "hi" && sp.name_hi ? sp.name_hi : sp.name, href: href(lang, `/specialities/${sp.slug}/`) }))} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
+        <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={{ home: t.mobileBar.home, call: settings.emergency.show_24x7 ? `${t.mobileBar.call} 24×7` : t.mobileBar.call, book: t.mobileBar.book, search: lang === "hi" ? "खोजें" : "Search", assistant: lang === "hi" ? "असिस्टेंट" : "Assistant", assistantLong: lang === "hi" ? "ENT असिस्टेंट खोलें" : "Open ENT Assistant" }} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} searchHref={href(lang, "/search/")} phone={hosp.phone} />
+        <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp}
+          catalog={{ specialities: specialities.map((sp) => ({ slug: sp.slug, name: lang === "hi" && sp.name_hi ? sp.name_hi : sp.name })), treatments: treatments.map((tr) => ({ slug: tr.slug, title: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, kind: tr.kind, speciality: specialities.find((sp) => sp.id === tr.speciality_id)?.slug ?? null })), doctors: doctors.map((d) => ({ slug: d.slug, name: lang === "hi" && d.full_name_hi ? d.full_name_hi : d.full_name })) }}
+          hrefs={{ book: href(lang, "/book-appointment/"), contact: href(lang, "/contact-us/"), doctors: href(lang, "/doctors/"), specialities: href(lang, "/specialities/"), callback: href(lang, "/contact-us/?topic=callback#enquiry"), prefix: lang === "hi" ? "/hi" : "" }} />
         <ClientEffects />
       </body>
     </html>
