@@ -10,7 +10,8 @@ import { Pause, Play } from "lucide-react";
  * the headline and actions live in the section below it.
  */
 export function HeroVideo({ poster, src, alt, labels }: {
-  poster: { small: string; large: string };
+  /** Poster widths available at /media/hero-loop-poster-<w>.webp */
+  poster: { base: string; widths: number[] };
   src: { small: string; large: string };
   alt: string;
   labels: { pause: string; play: string };
@@ -44,7 +45,7 @@ export function HeroVideo({ poster, src, alt, labels }: {
   return (
     <div className="relative h-[56.25vw] max-h-[660px] min-h-[210px] w-full overflow-hidden bg-navy-deep" data-testid="hero-video">
       {/* eslint-disable-next-line @next/next/no-img-element -- the LCP poster is a plain image so it needs no JavaScript to paint */}
-      <img src={poster.large} srcSet={`${poster.small} 720w, ${poster.large} 1280w`} sizes="100vw" alt={alt} width={1280} height={720} fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
+      <img src={`${poster.base}-${poster.widths[poster.widths.length - 1]}.webp`} srcSet={poster.widths.map((w) => `${poster.base}-${w}.webp ${w}w`).join(", ")} sizes="100vw" alt={alt} width={1280} height={720} fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover" />
       {allowed && source && (
         <video ref={ref} src={source} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} onPlaying={() => setPlaying(true)} className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`} />
       )}

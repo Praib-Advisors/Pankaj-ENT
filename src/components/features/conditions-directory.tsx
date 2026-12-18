@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 
 export interface ConditionItem {
   id: string; label: string; guidance: string;
+  /** Full condition page, when one exists. */
+  page?: { href: string; label: string };
   speciality: { label: string; href: string };
   services: { label: string; href: string }[];
 }
@@ -43,10 +45,11 @@ export function ConditionsDirectory({ items, lang, labels }: { items: ConditionI
         <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {(all || term || letter ? shown : shown.slice(0, 9)).map((x) => (
             <li key={x.id} className="flex flex-col rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5">
-              <h3 className="text-[17px] font-bold text-navy">{x.label}</h3>
+              <h3 className="text-[17px] font-bold text-navy">{x.page ? <Link href={x.page.href} className="hover:text-teal-strong hover:underline">{x.label}</Link> : x.label}</h3>
               <p className="mt-2 flex-1 text-[14.5px] leading-6">{x.guidance}</p>
               <p className="mt-3 text-[12px] font-bold uppercase tracking-wide text-teal-strong">{labels.department}</p>
               <Link href={x.speciality.href} className="mt-1 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-navy hover:text-teal-strong">{x.speciality.label}<ArrowRight className="size-3.5" aria-hidden /></Link>
+              {x.page && <Link href={x.page.href} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-teal-strong hover:underline">{x.page.label}<ArrowRight className="size-3.5" aria-hidden /></Link>}
               {x.services.length > 0 && (
                 <>
                   <p className="mt-3 text-[12px] font-bold uppercase tracking-wide text-teal-strong">{labels.services}</p>

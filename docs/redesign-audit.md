@@ -70,8 +70,8 @@ Status: **Built** = implemented and exercised in a real browser on this branch; 
 | Hero media | Baked-text banner images | Full-width muted video loop from approved footage; headline and actions below the video, none on it | Built |
 | Quick patient services | Partial | 7 cards: book, find doctor, treatments, callback, ENT Assistant, search, contact | Built |
 | Specialty centres | Carousel/explorer | Tabbed centres (7) with image, intro, conditions, services, specialist, explore, book | Built |
-| Disease/condition directory | Symptom finder | Searchable, A–Z filterable directory over the 19 published concerns | Partial: entries link to department + services, but there are **no individual disease pages** yet (needs reviewed medical content) |
-| Doctor cards/profiles | Existing | Home cards restyled; profile pages restyled via shared tokens | Partial |
+| Disease/condition directory | Symptom finder | Searchable A–Z directory on home + `/conditions/` index + 15 structured condition pages (EN/HI) | Built — content **pending clinical approval** (noindex until approved) |
+| Doctor cards/profiles | Existing | Profile rebuilt: photo header, facts, OPD schedule, sectioned credentials, action rail | Built |
 | Technology / hearing / patient services / FAQ / contact | Existing sections | Rebuilt sections | Built |
 | Patient experiences | Google reviews component | Same component, new section | Built (restyle of the reviews widget itself not done) |
 | Hospital updates | Announcement bar | Section shown only when an announcement is published | Built |
@@ -80,9 +80,9 @@ Status: **Built** = implemented and exercised in a real browser on this branch; 
 | Mobile action bar | Home/Call/Book/WhatsApp/Map/AI | Home / Call / Book / Search / Assistant | Built |
 | Footer | Navy card footer | 5-column footer, appointment band, legal, verified social | Built |
 | Inner-page banner | Tinted gradient + artwork | Soft band, breadcrumb, H1, one primary action, approved photo only | Built (all 25 banner pages inherit it) |
-| Health articles / disease / procedure templates | Existing | Inherit tokens; section-by-section template redesign | **Pending** |
+| Treatment / article / department / patient-service templates | Old layouts | Rebuilt on a shared page kit: facts strip, contents list, reading column, action rail, review note, closing CTA | Built (treatments, conditions, doctor profile, articles + library, departments, patient info, insurance, Ayushman) |
 | SEO / schema / sitemap | Existing | Unchanged so far; `/search/` is `noindex` | Pending review |
-| Performance targets | — | Hero poster is a plain LCP image; video deferred and skipped for reduced-motion/data-saver | Measured, **not met** (§2) |
+| Performance targets | — | Poster srcset, no Hindi-font preload, lazy reviews/assistant/search, click-to-load map | Partly met (§7) |
 
 ## 5. Decisions, content verification and limits
 
@@ -109,3 +109,35 @@ Status: **Built** = implemented and exercised in a real browser on this branch; 
   `booking`, `portal` and `admin` e2e specs were not re-run (those pages share only the restyled header, footer and tokens).
 - Old hero banners removed from the code and assets (`home-hero`, `hero-carousel`, `hero-banners.json`, `scripts/hero-banners`,
   `public/media/w*/banner-*`).
+
+## 7. Second pass (2026-12-18, afternoon)
+
+- **24×7 test** rewritten: JSON-LD must contain the hospital's confirmed 24×7 hours (all 7 days, 00:00–23:59) and no
+  session-shaped OPD hours.
+- **Condition pages** (`src/content/conditions.ts`): sinusitis, allergic rhinitis, deviated septum, nasal polyps, nosebleeds,
+  tonsillitis, hoarseness, snoring & sleep apnoea, ear infections, glue ear, earwax, hearing loss, tinnitus, vertigo, salivary
+  gland stones. Each has what/symptoms/causes/diagnosis/treatment/when to see a doctor/urgent signs/FAQ/sources, in English and
+  Hindi. Sources are NHS, MedlinePlus (NIH), NIDCD and Cleveland Clinic; every URL was checked (two guessed URLs were wrong and were
+  replaced). No medicine names, doses or outcome figures. **Status: draft pending clinical approval** — pages say so, are noindex
+  and are not in the sitemap until `approved: true` is set with a reviewer and date.
+- **Assistant** name confirmed as "ENT Assistant" (client re-confirmed). Suggestions verified per route by e2e test
+  (home, ear department, sinus surgery, doctor profile, contact); condition pages added.
+- **Hindi**: 51 Hindi pages measured; 49 under 15% Latin text. The rest is patient reviews in their original language (now
+  labelled), insurer/TPA names and source titles. NABH scope now in Hindi. New Hindi medical text needs the Hindi reviewer.
+- **Performance changes**: hero poster 640/828/1280/1920 srcset (phones no longer download the 1280 px file); Devanagari font
+  not preloaded; reviews carousel, assistant panel and search load on demand; contact-page Google Map loads on click (it pulled
+  ~260 KB of Google scripts). Experimental `inlineCss` was tried and reverted (no LCP gain).
+
+| Page (mobile Lighthouse, localhost) | Perf | A11y | BP | LCP |
+|---|---|---|---|---|
+| Home (EN) | 89 | 100 | 100 | 3.6 s |
+| Home (HI) | 79 | 100 | 100 | 4.2 s |
+| Condition (sinusitis) | 92 | 100 | 100 | 3.3 s |
+| Treatment (sinus surgery) | 91 | 100 | 100 | 3.5 s |
+| Doctor profile | 90 | 100 | 100 | 3.5 s |
+| Contact | 86 | 100 | 100 | 3.8 s |
+
+LCP ≤ 2.5 s is **not met** under Lighthouse's simulated slow-4G phone. Observed LCP on this machine is ~0.3 s; the simulated
+figure is now dominated by framework JavaScript: the two largest chunks (71 KB and 36 KB compressed, of ~172 KB in total)
+contain React DOM and the Next.js router; none of the site's own components are in them. Hindi pages also need the
+119 KB Devanagari font.

@@ -1,7 +1,6 @@
 import Image from "@/components/ui/photo";
 import { photoAlt } from "@/lib/photo-alt";
-import { CardPic, isWeakImage , hasPicture } from "@/components/site/card-pic";
-import { cn, cardGrid } from "@/lib/utils";
+import { isWeakImage, hasPicture } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,7 +9,11 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getSpecialities, getPublishedTreatments, getDoctors, getFaqDigest } from "@/lib/server/content";
 import { FaqSection } from "@/components/site/faq-section";
-import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
+import { PageBanner, JsonLd } from "@/components/site/blocks";
+import { ContentShell, Section, Prose, ActionCard, LinkList, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { CONDITIONS } from "@/content/conditions";
+import { DEPT_PHOTO } from "@/content/centres";
+import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 import { Icon } from "@/components/ui/icon";
 import { CONCERNS } from "@/content/symptoms";
 import { SPECIALITY_PAGES } from "@/content/pages";
@@ -39,75 +42,80 @@ export default async function SpecialityPage({ params }: Params) {
   const items = trs.filter((x) => x.speciality_id === sp.id);
   const faqs = await getFaqDigest(db, items.map((x) => x.id));
   const concerns = CONCERNS.filter((c) => c.speciality === slug);
-  const kinds = { treatment: L("Treatment", "इलाज"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   const doctor = doctors[0];
   const title = hi ? page.titleHi : page.title;
   const base = await siteUrl();
 
+  // Approved hospital photographs only (the seed images for two departments are old-website pictures).
+  const photo = DEPT_PHOTO[slug] ?? null;
+  const listed = items.filter((x) => !UNCONFIRMED_PAGE_SLUGS.has(x.slug));
+  const byKind = (["treatment", "clinic", "diagnostic"] as const).map((k) => ({ k, list: listed.filter((x) => x.kind === k) })).filter((g) => g.list.length);
+  const conditions = CONDITIONS.filter((c) => c.speciality === slug);
+  const bookHref = h(`/book-appointment/?speciality=${sp.id}&from=department`);
+  const groupTitle = { treatment: L("Treatments & procedures", "इलाज और प्रक्रियाएँ"), clinic: L("Specialised clinics", "विशेष क्लिनिक"), diagnostic: L("Tests & diagnostics", "जाँच") };
+  const toc = [
+    { id: "overview", label: L("Overview", "परिचय") },
+    ...(conditions.length || concerns.length ? [{ id: "conditions", label: L("Conditions we evaluate", "जिन समस्याओं की जाँच होती है") }] : []),
+    ...byKind.map((g) => ({ id: `svc-${g.k}`, label: groupTitle[g.k] })),
+    ...(doctor ? [{ id: "specialist", label: L("Specialist", "विशेषज्ञ") }] : []),
+    ...(faqs.length ? [{ id: "faq", label: L("FAQs", "आम सवाल") }] : []),
+  ];
+
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd(base, [{ name: t.common.breadcrumbHome, path: h("/") }, { name: t.nav.specialities, path: h("/specialities/") }, { name: title, path: h(`/specialities/${slug}/`) }]), ...(faqs.length ? [faqJsonLd(faqs, lang)] : [])]} />
-      <PageBanner theme={slug === "ear-hearing-balance" ? "teal" : slug === "nose-sinus" ? "blue" : slug === "throat-voice-speech" ? "indigo" : "navy"} eyebrow={L("Department", "डिपार्टमेंट")} icon={<Icon name={sp.icon} />} chips={items.slice(0, 5).map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`), icon: <Icon name={x.icon} /> }))} actions={[{ label: t.cta.book, href: h(`/book-appointment/?speciality=${sp.id}&from=department`) }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={hi ? page.introHi : page.intro} image={isWeakImage(sp.image) ? null : sp.image} imageAlt="" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <PageBanner title={title} subtitle={hi ? page.introHi : page.intro} image={photo} imageAlt={photo ? photoAlt(photo, lang, title) : ""}
+        actions={[{ label: t.cta.book, href: bookHref }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]}
+        crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: title }]} />
+      <FactStrip items={byKind.map((g) => ({ label: groupTitle[g.k], value: String(g.list.length) })).concat(conditions.length ? [{ label: L("Condition guides", "बीमारी गाइड"), value: String(conditions.length) }] : [])} />
 
-      <section className="container-x mt-12" aria-labelledby="svc-h">
-        <SectionHeading id="svc-h" align="left" eyebrow={pick(sp, "name", lang)} title={L(`Services in ${page.title.replace(/ & Treatment$/, "")}`, `${title} की सेवाएँ`)} body={pick(sp, "summary", lang)} />
-        <ul className={cn("mt-8 grid gap-5", cardGrid(items.length))}>
-          {items.map((x) => (
-            <li key={x.slug} className="reveal">
-              <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
-                {hasPicture(x.card_image) && (<div className="relative aspect-[16/9] overflow-hidden"><CardPic src={x.card_image} alt={photoAlt(x.card_image, lang, pick(x, "short_title", lang))} icon={x.icon} sizes="(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>)}
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-teal-strong"><Icon name={x.icon} className="size-4" />{kinds[x.kind]}</span>
-                  <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>
-                  <p className="mt-2 flex-1 text-[14.5px] leading-6">{pick(x, "summary", lang)}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-[14.5px] font-medium text-blue-1">{t.cta.learnMore}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ContentShell toc={toc} tocLabel={L("On this page", "इस पेज पर")} rail={<>
+        <ActionCard lang={lang} title={L("Request a consultation", "परामर्श का अनुरोध")} body={L("Request an appointment online; reception will contact you to confirm the time.", "ऑनलाइन अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।")} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
+        <LinkList title={L("Other departments", "दूसरे विभाग")} links={specs.filter((x) => x.slug !== slug).map((x) => ({ label: pick(x, "name", lang), href: h(`/specialities/${x.slug}/`) }))} />
+      </>}>
+        <Section id="overview" title={L("Overview", "परिचय")}><Prose paragraphs={[pick(sp, "summary", lang)]} /></Section>
 
-      {concerns.length > 0 && (
-        <section className="container-x mt-16" aria-labelledby="sym-h">
-          <div className="panel lavender-lines bg-lavender px-5 py-10 md:px-10">
-            <SectionHeading id="sym-h" align="left" eyebrow={L("When to see us", "कब दिखाएँ")} title={L("Common Symptoms We Evaluate", "सामान्य लक्षण जिनकी हम जाँच करते हैं")} />
-            <ul className="even-2-sm even-3 mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {concerns.map((c) => (
-                <li key={c.id} className="flex items-start gap-3 rounded-[12px] bg-white p-4">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal/15 text-teal-strong"><Icon name={c.icon} className="size-5" /></span>
-                  <span><span className="block text-[15.5px] font-semibold text-ink">{hi ? c.labelHi : c.label}</span><span className="mt-0.5 block text-[14px] leading-6">{hi ? c.guidanceHi : c.guidance}</span></span>
+        {(conditions.length > 0 || concerns.length > 0) && (
+          <Section id="conditions" title={L("Conditions we evaluate", "जिन समस्याओं की जाँच होती है")}>
+            {conditions.length > 0 && <ul className="grid gap-3 sm:grid-cols-2">{conditions.map((c) => <li key={c.slug}><Link href={h(`/conditions/${c.slug}/`)} className="group flex h-full items-start justify-between gap-3 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-4 hover:shadow-[var(--shadow-card)]"><span><span className="block font-bold text-navy group-hover:text-teal-strong">{hi ? c.nameHi : c.name}</span><span className="mt-1 line-clamp-2 block text-[14px] leading-6">{hi ? c.summaryHi : c.summary}</span></span><ArrowRight className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden /></Link></li>)}</ul>}
+            {concerns.length > 0 && (
+              <div className="mt-5 rounded-[var(--radius-card)] bg-lavender p-4">
+                <p className="text-[13px] font-bold uppercase tracking-wide text-teal-strong">{L("Common symptoms", "आम लक्षण")}</p>
+                <ul className="mt-2 flex flex-wrap gap-2">{concerns.map((c) => <li key={c.id} className="rounded-md bg-white px-3 py-1.5 text-[14px] font-medium text-navy">{hi ? c.labelHi : c.label}</li>)}</ul>
+                <Link href={h("/symptom-guide/")} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-teal-strong hover:underline">{t.nav.symptomGuide}<ArrowRight className="size-4" aria-hidden /></Link>
+              </div>
+            )}
+          </Section>
+        )}
+
+        {byKind.map((g) => (
+          <Section key={g.k} id={`svc-${g.k}`} title={groupTitle[g.k]}>
+            <ul className="divide-y divide-lavender-2 overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-white">
+              {g.list.map((x) => (
+                <li key={x.slug}>
+                  <Link href={h(`/${x.slug}/`)} className="group flex items-center gap-4 p-4 hover:bg-lavender/50">
+                    {hasPicture(x.card_image) && !isWeakImage(x.card_image) ? <span className="relative hidden size-20 shrink-0 overflow-hidden rounded-md bg-lavender sm:block"><Image src={x.card_image!} alt="" fill sizes="80px" className="object-cover" /></span> : <span className="hidden size-12 shrink-0 place-items-center rounded-md bg-lavender text-teal-strong sm:grid"><Icon name={x.icon} className="size-6" /></span>}
+                    <span className="min-w-0 flex-1"><span className="block text-[16.5px] font-bold text-navy group-hover:text-teal-strong">{pick(x, "short_title", lang)}</span><span className="mt-1 line-clamp-2 block text-[14.5px] leading-6">{pick(x, "summary", lang)}</span></span>
+                    <ArrowRight className="size-4 shrink-0 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden />
+                  </Link>
                 </li>
               ))}
             </ul>
-            <p className="mt-6"><Link href={h("/symptom-guide/")} className="inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{t.nav.symptomGuide}<ArrowRight className="size-4" aria-hidden /></Link></p>
-          </div>
-        </section>
-      )}
+          </Section>
+        ))}
 
-      <div className="container-x"><FaqSection faqs={faqs} lang={lang} className="mt-16" title={L("Frequently Asked Questions", "आम सवाल")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी सवाल") }} /></div>
-
-      <section className="container-x mt-16 grid gap-6 lg:grid-cols-[1fr_1fr]">
         {doctor && (
-          <div className="flex flex-col gap-5 rounded-[16px] bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
-            <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
-            <div>
-              <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{L("Consultant", "कंसल्टेंट")}</p>
-              <h2 className="mt-1 text-[22px] font-semibold text-ink">{pick(doctor, "full_name", lang)}</h2>
-              <p className="text-[15px] text-navy">{doctor.qualifications}</p>
-              <Link href={h(`/doctors/${doctor.slug}/`)} className="mt-3 inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{t.cta.viewProfile}<ArrowRight className="size-4" aria-hidden /></Link>
+          <Section id="specialist" title={L("Your specialist", "आपके विशेषज्ञ")}>
+            <div className="flex flex-col gap-5 rounded-[var(--radius-panel)] border border-lavender-2 bg-white p-5 sm:flex-row sm:items-center">
+              <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={112} height={140} className="h-[140px] w-[112px] rounded-md object-cover object-top" />
+              <div><p className="text-[19px] font-bold text-navy">{pick(doctor, "full_name", lang)}</p><p className="text-[14.5px] font-semibold text-teal-strong">{doctor.qualifications}</p><p className="mt-1 text-[14.5px]">{pick(doctor, "designation", lang)}</p>
+                <div className="mt-3 flex flex-wrap gap-2.5"><Link href={h(`/doctors/${doctor.slug}/`)} className="btn-pill outline !h-10">{t.cta.viewProfile}</Link><Link href={bookHref} className="btn-pill amber !h-10">{t.cta.book}</Link></div></div>
             </div>
-          </div>
+          </Section>
         )}
-        <div className="panel wave-bg flex flex-col justify-center bg-navy p-6 text-white md:p-8">
-          <h2 className="text-[22px] font-semibold !text-white">{L("Request a consultation", "अपॉइंटमेंट माँगें")}</h2>
-          <p className="mt-2 text-[15px] leading-6 text-white/85">{L("Choose an available date and time; your appointment is confirmed at once.", "खाली तारीख और समय चुनें; अपॉइंटमेंट तुरंत पक्का हो जाता है।")}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <SplitButton href={h(`/book-appointment/?speciality=${sp.id}&from=department`)} variant="light">{t.cta.book}</SplitButton>
-            <a href={`tel:${s.hospital.phone}`} className="btn-pill border border-white/40 text-white hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>
-          </div>
-        </div>
-      </section>
+        <FaqSection faqs={faqs} lang={lang} title={L("Frequently asked questions", "आम सवाल")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी सवाल") }} />
+      </ContentShell>
+      <CtaBand lang={lang} title={L(`Consult the ${pick(sp, "name", "en")} team`, `${pick(sp, "name", "hi")} टीम से परामर्श लें`)} body={L("Request an appointment; reception will contact you to confirm the time.", "अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।")} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>
   );
 }

@@ -15,6 +15,7 @@ export interface AssistantCatalog {
   specialities: { slug: string; name: string }[];
   treatments: { slug: string; title: string; kind: string; speciality: string | null }[];
   doctors: { slug: string; name: string }[];
+  conditions: { slug: string; name: string; speciality: string }[];
 }
 
 const STORE = "ent-assistant-v1";
@@ -113,6 +114,23 @@ export function suggestionsFor(pathname: string, lang: Lang, cat: AssistantCatal
       { label: L("OPD timings", "ओपीडी समय"), ask: L("OPD timings", "ओपीडी समय") },
     ];
   }
+  if (first === "conditions" && seg[1]) {
+    const c = cat.conditions.find((x) => x.slug === seg[1]);
+    const page = `/conditions/${seg[1]}/`;
+    if (c?.speciality === "ear-hearing-balance") return hearingSet(page);
+    if (c?.speciality === "nose-sinus") return sinusSet(page);
+    return [
+      { label: L("Which department treats this?", "इसका इलाज किस विभाग में होता है?"), ask: L("Which departments are available", "कौन-से डिपार्टमेंट हैं") },
+      { label: L("Find a relevant specialist", "संबंधित विशेषज्ञ खोजें"), href: urls.doctors },
+      { label: c ? L(`Book a consultation for ${c.name}`, `${c.name} के लिए परामर्श बुक करें`) : L("Request a consultation", "परामर्श का अनुरोध"), href: urls.book(page) },
+      { label: L("OPD timings", "ओपीडी समय"), ask: L("OPD timings", "ओपीडी समय") },
+    ];
+  }
+  if (first === "conditions") return [
+    { label: L("Which department should I visit?", "किस विभाग में जाऊँ?"), ask: L("Which departments are available", "कौन-से डिपार्टमेंट हैं") },
+    { label: L("Not sure? Use the symptom guide", "पक्का नहीं? सिम्पटम गाइड देखें"), href: urls.hp("/symptom-guide/") },
+    { label: L("Book an appointment", "अपॉइंटमेंट बुक करें"), href: urls.book() },
+  ];
   if (first === "hearing-check") return hearingSet("/hearing-check/");
   if (first === "symptom-guide" || first === "health-education" || first === "ent-anatomy") return [
     { label: L("Which department should I visit?", "किस विभाग में जाऊँ?"), ask: L("Which departments are available", "कौन-से डिपार्टमेंट हैं") },
@@ -122,17 +140,18 @@ export function suggestionsFor(pathname: string, lang: Lang, cat: AssistantCatal
   return general;
 }
 
-export function Assistant({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs }: { lang: Lang; phone: string; phoneDisplay: string; whatsapp: string; catalog: AssistantCatalog; hrefs: { book: string; contact: string; doctors: string; specialities: string; callback: string; prefix: string } }) {
+export interface AssistantProps { lang: Lang; phone: string; phoneDisplay: string; whatsapp: string; catalog: AssistantCatalog; hrefs: { book: string; contact: string; doctors: string; specialities: string; callback: string; prefix: string } }
+
+/** The chat panel. Loaded on first open by the small shell in assistant.tsx, so its code is not on the page's critical path. */
+export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs, onMinimize, onClose }: AssistantProps & { onMinimize: () => void; onClose: () => void }) {
   const hi = lang === "hi";
   const pathname = usePathname() || "/";
-  const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const launcherRef = useRef<HTMLButtonElement>(null);
 
   // Conversation history lives only in this browser tab (sessionStorage) and is gone when the tab closes.
   useEffect(() => {
@@ -154,29 +173,20 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs 
 
   const greeting = hi ? "नमस्ते! मैं ENT असिस्टेंट हूँ। मैं अस्पताल की जानकारी में मदद कर सकता हूँ — समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा। मैं बीमारी की पहचान या दवा नहीं बताता।" : "Hello! I'm the ENT Assistant. I can help with hospital information: timings, location, departments, appointments and insurance. I can't diagnose or suggest medicines.";
 
-  useEffect(() => { if (open) { const t = setTimeout(() => inputRef.current?.focus(), 60); return () => clearTimeout(t); } }, [open]);
-  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy, open]);
+  useEffect(() => { const t = setTimeout(() => inputRef.current?.focus(), 60); return () => clearTimeout(t); }, []);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onMinimize(); };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
-  }, []);
-  // The phone bottom bar and the "Ask ENT Assistant" card control the panel through these events.
-  useEffect(() => {
-    const toggle = () => setOpen((o) => !o);
-    const openIt = () => setOpen(true);
-    window.addEventListener("ent-ai:toggle", toggle);
-    window.addEventListener("ent-ai:open", openIt);
-    return () => { window.removeEventListener("ent-ai:toggle", toggle); window.removeEventListener("ent-ai:open", openIt); };
-  }, []);
-  useEffect(() => { window.dispatchEvent(new CustomEvent("ent-ai:state", { detail: open })); }, [open]);
+  }, [onMinimize]);
   // On phones the panel is a full-screen sheet: stop the page behind it from scrolling.
   useEffect(() => {
-    if (!open || !window.matchMedia("(max-width: 767px)").matches) return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = prev; };
-  }, [open]);
+  }, []);
 
   async function ask(text: string) {
     if (!text.trim() || busy) return;
@@ -187,22 +197,12 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs 
     setBusy(false);
   }
   function reset() { setMsgs([]); try { sessionStorage.removeItem(STORE); } catch { /* ignore */ } }
-  function minimize() { setOpen(false); launcherRef.current?.focus(); }
 
   const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => m.text));
   const chips = suggestions.filter((s) => !s.ask || !asked.has(s.ask)).slice(0, 4);
   const action = "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-lavender-2 bg-white px-2 text-[12.5px] font-semibold text-navy hover:bg-lavender";
 
   return (
-    <>
-      {/* Desktop launcher. On phones the launcher is the "Assistant" item in the bottom bar. */}
-      <button ref={launcherRef} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog" aria-controls={open ? "assistant-panel" : undefined} aria-label={hi ? "ENT असिस्टेंट खोलें" : "Open ENT Assistant"}
-        className={cn("fixed bottom-6 right-5 z-40 hidden h-[52px] items-center gap-2.5 rounded-full bg-teal-deep pl-4 pr-5 text-[15px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(11_37_69/0.7)] ring-2 ring-white transition-transform hover:-translate-y-0.5 hover:bg-navy md:flex", open && "md:hidden")}>
-        <span className="relative grid size-7 place-items-center rounded-full bg-amber text-navy"><MessageCircle className="size-4" aria-hidden /><span className="absolute inset-0 rounded-full bg-amber/60 animate-ai-ping" aria-hidden /></span>
-        {hi ? "ENT असिस्टेंट" : "ENT Assistant"}
-      </button>
-
-      {open && (
         <section id="assistant-panel" role="dialog" aria-label={hi ? "ENT असिस्टेंट" : "ENT Assistant"} aria-modal="false"
           className="animate-ai-pop fixed inset-0 z-[60] flex flex-col bg-white pt-[env(safe-area-inset-top)] md:inset-auto md:bottom-6 md:right-5 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:overflow-hidden md:rounded-[var(--radius-panel)] md:border md:border-lavender-2 md:pt-0 md:shadow-[0_30px_80px_-20px_rgb(11_37_69/0.55)]">
           <header className="flex items-center gap-3 bg-teal-deep px-4 py-3 text-white">
@@ -212,8 +212,8 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs 
               <span className="block text-[12.5px] text-white/85">{hi ? "पंकज ईएनटी अस्पताल की जानकारी" : "Pankaj ENT Hospital information"}</span>
             </span>
             {msgs.length > 0 && <button type="button" onClick={reset} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "नई बातचीत" : "Start a new chat"}><RotateCcw className="size-4" /></button>}
-            <button type="button" onClick={minimize} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "छोटा करें" : "Minimize"}><ChevronDown className="size-5" /></button>
-            <button type="button" onClick={() => { reset(); setOpen(false); }} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "बंद करें" : "Close and clear chat"}><X className="size-5" /></button>
+            <button type="button" onClick={onMinimize} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "छोटा करें" : "Minimize"}><ChevronDown className="size-5" /></button>
+            <button type="button" onClick={() => { reset(); onClose(); }} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "बंद करें" : "Close and clear chat"}><X className="size-5" /></button>
           </header>
 
           <div className="flex gap-2 border-b border-lavender-2 bg-lavender p-2">
@@ -250,7 +250,5 @@ export function Assistant({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs 
           </form>
           <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-lavender py-2 text-[13px] font-semibold text-navy"><Phone className="size-3.5" aria-hidden />{hi ? "स्टाफ़ से बात करें" : "Talk to reception"}: {phoneDisplay}</a>
         </section>
-      )}
-    </>
   );
 }

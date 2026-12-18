@@ -69,9 +69,9 @@ export function PageBanner({ title, subtitle, image, crumbs, imageAlt = "", imag
               </ul>
             )}
             {actions.length > 0 && (
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
                 {actions.map((a, i) => (
-                  <Anything key={a.label} href={a.href} className={cn("btn-pill [&_svg]:size-4", a.tone === "whatsapp" ? "bg-whatsapp text-white" : a.tone === "outline" || i > 0 ? "outline" : "amber")}>{a.icon}{a.label}</Anything>
+                  <Anything key={a.label} href={a.href} className={cn("btn-pill !h-12 [&_svg]:size-4", a.tone === "whatsapp" ? "bg-whatsapp text-white" : a.tone === "outline" || i > 0 ? "outline" : "amber")}>{a.icon}{a.label}</Anything>
                 ))}
               </div>
             )}

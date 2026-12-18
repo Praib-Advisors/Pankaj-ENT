@@ -7,7 +7,10 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getSpecialities, getPublishedTreatments } from "@/lib/server/content";
 import { PageBanner, SectionHeading } from "@/components/site/blocks";
-import { Icon, DISC_TONES } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
+import Image from "@/components/ui/photo";
+import { DEPT_PHOTO } from "@/content/centres";
+import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 import { SymptomFinder } from "@/components/features/symptom-finder";
 import { pageMetadata } from "@/lib/seo";
 import { pageBanner } from "@/components/site/banner-presets";
@@ -28,16 +31,16 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
       <nav aria-label={L("Departments", "डिपार्टमेंट")} className="container-x mt-10 flex flex-wrap justify-center gap-2">
         {specs.map((sp) => <a key={sp.slug} href={`#${sp.slug}`} className="rounded-[8px] border border-lavender-2 bg-white px-4 py-2 text-[14.5px] font-medium text-navy hover:border-navy">{pick(sp, "name", lang)}</a>)}
       </nav>
-      {specs.map((sp, i) => {
-        const tone = DISC_TONES[i % DISC_TONES.length]!;
-        const items = trs.filter((x) => x.speciality_id === sp.id);
+      {specs.map((sp) => {
+        const items = trs.filter((x) => x.speciality_id === sp.id && !UNCONFIRMED_PAGE_SLUGS.has(x.slug));
+        const photo = DEPT_PHOTO[sp.slug] ?? null;
         return (
           <section key={sp.slug} id={sp.slug} className="container-x mt-16 scroll-mt-28" aria-labelledby={`h-${sp.slug}`}>
             <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
               {/* On desktop the department panel stays pinned while its own service cards scroll past; it releases at the section's end. */}
               <div className="reveal lg:sticky lg:top-[110px] lg:self-start">
-                {hasPicture(sp.image) && (<div className="relative aspect-[4/3] overflow-hidden rounded-[16px]"><CardPic src={sp.image} alt={photoAlt(sp.image, lang, pick(sp, "name", lang))} icon={sp.icon} sizes="(min-width:1024px) 360px, 100vw" /></div>)}
-                <div className="mt-5 flex items-center gap-4"><span className="icon-disc" style={{ background: tone.bg, color: tone.fg }}><Icon name={sp.icon} className="size-7" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
+                {photo && (<div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-panel)] bg-lavender"><Image src={photo} alt={photoAlt(photo, lang, pick(sp, "name", lang))} fill sizes="(min-width:1024px) 360px, 100vw" className="object-cover" /></div>)}
+                <div className="mt-5 flex items-center gap-4"><span className="icon-disc bg-teal-deep text-white"><Icon name={sp.icon} className="size-6" /></span><h2 id={`h-${sp.slug}`} className="text-[26px] font-semibold text-ink">{pick(sp, "name", lang)}</h2></div>
                 <p className="mt-3 text-[15.5px] leading-7">{pick(sp, "summary", lang)}</p>
                 <Link href={h(`/specialities/${sp.slug}/`)} className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-1 hover:text-navy">{L("View department page", "डिपार्टमेंट पेज देखें")}<ArrowRight className="size-4" aria-hidden /></Link>
               </div>

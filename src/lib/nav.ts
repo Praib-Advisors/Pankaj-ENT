@@ -1,6 +1,6 @@
 import type { Dict, Lang } from "@/i18n/dictionaries";
 import { href } from "@/i18n/dictionaries";
-import { CONCERNS } from "@/content/symptoms";
+import { CONDITIONS } from "@/content/conditions";
 
 export interface NavLink { label: string; href: string; description?: string; badge?: string }
 export interface NavGroup { title: string; href?: string; links: NavLink[] }
@@ -31,7 +31,7 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
   const procedures = treatments.filter((tr) => tr.kind === "treatment" || !tr.kind);
   const clinics = treatments.filter((tr) => tr.kind === "clinic");
   const diagnostics = treatments.filter((tr) => tr.kind === "diagnostic");
-  const concerns = CONCERNS.slice(0, 8).map((c) => ({ label: hi ? c.labelHi : c.label, href: h("/symptom-guide/") }));
+  const conditionLinks = CONDITIONS.map((c) => ({ label: hi ? c.nameHi : c.name, href: h(`/conditions/${c.slug}/`) }));
 
   return [
     { label: t.nav.home, href: h("/") },
@@ -63,9 +63,10 @@ export function buildNav(lang: Lang, t: Dict, specialities: NavSpeciality[], tre
       feature: { title: hi ? "किस विभाग में दिखाएँ?" : "Not sure which department?", body: hi ? "अपनी समस्या चुनें और जानें कि कौन-सा विभाग आमतौर पर इसे देखता है।" : "Choose what you are experiencing to see which department usually evaluates it.", href: h("/symptom-guide/"), cta: hi ? "सिम्पटम गाइड" : "Symptom guide" },
     },
     {
-      label: hi ? "बीमारियाँ और समस्याएँ" : "Diseases & Conditions", short: hi ? "समस्याएँ" : "Conditions", href: h("/symptom-guide/"),
+      label: hi ? "बीमारियाँ और समस्याएँ" : "Diseases & Conditions", short: hi ? "समस्याएँ" : "Conditions", href: h("/conditions/"),
       groups: [
-        { title: hi ? "आम समस्याएँ" : "Common concerns", href: h("/symptom-guide/"), links: concerns },
+        { title: hi ? "कान, नाक और गला" : "Ear, nose & throat", href: h("/conditions/"), links: conditionLinks.slice(0, 8) },
+        { title: hi ? "और बीमारियाँ" : "More conditions", links: [...conditionLinks.slice(8), { label: hi ? "सभी बीमारियाँ" : "All conditions", href: h("/conditions/") }] },
         {
           title: hi ? "समझें" : "Learn", links: [
             { label: t.nav.symptomGuide, href: h("/symptom-guide/") },

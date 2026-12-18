@@ -1,12 +1,12 @@
 import Image from "@/components/ui/photo";
 import type { Metadata } from "next";
-import { Phone, BadgeCheck, Wallet, Hospital, IdCard } from "lucide-react";
+import { Phone, BadgeCheck, Wallet, Hospital } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
-import { PageBanner, SectionHeading } from "@/components/site/blocks";
+import { PageBanner } from "@/components/site/blocks";
+import { ContentShell, Section, Bullets, ActionCard, LinkList, CtaBand } from "@/components/site/page-kit";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import { pageMetadata } from "@/lib/seo";
-import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -37,40 +37,25 @@ export default async function Ayushman({ params }: { params: Promise<{ lang: Lan
     L("Ration card or family ID", "राशन कार्ड या परिवार पहचान पत्र"),
   ];
 
-  const logo = (
-    <div className="mx-auto grid size-56 place-items-center rounded-full bg-white p-3 shadow-[0_24px_50px_-22px_rgb(247_148_29/0.75)] ring-8 ring-[#f7941d]/15 lg:size-[290px]">
-      <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat PM-JAY logo", "आयुष्मान भारत PM-JAY लोगो")} width={474} height={470} unoptimized priority className="h-auto w-full rounded-full" />
-    </div>
-  );
-
   return (
     <>
-      <PageBanner art={logo} {...pageBanner("ayushman", lang, s.hospital)} title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस इलाज मिलता है।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.ayushman }]} />
-
-      {/* What patients get */}
-      <section className="container-x mt-14" aria-labelledby="offer-h">
-        <SectionHeading id="offer-h" eyebrow={L("For Ayushman card holders", "आयुष्मान कार्ड धारकों के लिए")} title={L("What You Get at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में आपको क्या मिलता है")} />
-        <ul className="mt-10 grid gap-5 lg:grid-cols-3">
-          {offers.map((x) => (
-            <li key={x.title} className="reveal rounded-[16px] border border-lavender bg-white p-6 shadow-sm">
-              <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#f7941d] to-[#2e9e4f] text-white"><x.icon className="size-6" aria-hidden /></span>
-              <h3 className="mt-4 text-[18px] font-semibold text-ink">{x.title}</h3>
-              <p className="mt-2 text-[15px] leading-6">{x.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Documents + enquiry */}
-      <section id="ayushman-enquiry" className="container-x mt-14 scroll-mt-28 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="card self-start p-6 md:p-8">
-          <IdCard className="size-9 text-[#2e9e4f]" aria-hidden />
-          <h2 className="mt-3 text-[22px] font-semibold text-ink">{L("Documents required", "ज़रूरी दस्तावेज़")}</h2>
-          <ul className="tick-list mt-4 space-y-2.5 text-[15.5px]">{docs.map((d) => <li key={d}>{d}</li>)}</ul>
-          <a href={`tel:${hp.phone}`} className="btn-pill primary mt-6"><Phone className="size-4" aria-hidden />{hp.phoneDisplay}</a>
-        </div>
-        <EnquiryForm lang={lang} type="ayushman" title={L("Ayushman Bharat enquiry", "आयुष्मान भारत पूछताछ")} />
-      </section>
+      <PageBanner title={L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार")} subtitle={L("Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme.", "पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस इलाज मिलता है।")}
+        actions={[{ label: L("Call the hospital", "अस्पताल को कॉल करें"), href: `tel:${hp.phone}`, icon: <Phone aria-hidden /> }, { label: L("Send an enquiry", "पूछताछ भेजें"), href: "#ayushman-enquiry", tone: "outline" }]}
+        crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Patient Services", "मरीज़ सेवाएँ") }, { label: t.nav.ayushman }]} />
+      <ContentShell toc={[{ id: "offer", label: L("What you get", "क्या मिलता है") }, { id: "documents", label: L("Documents", "दस्तावेज़") }, { id: "ayushman-enquiry", label: L("Enquiry", "पूछताछ") }]} tocLabel={L("On this page", "इस पेज पर")} rail={<>
+        <div className="grid place-items-center rounded-[var(--radius-panel)] border border-lavender-2 bg-white p-5"><Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat PM-JAY logo", "आयुष्मान भारत PM-JAY लोगो")} width={474} height={470} unoptimized className="h-auto w-40" /></div>
+        <ActionCard lang={lang} title={L("Questions about your card?", "कार्ड को लेकर सवाल?")} body={L("Call the hospital or send an enquiry; the card is verified at the hospital before treatment.", "अस्पताल को कॉल करें या पूछताछ भेजें; इलाज से पहले अस्पताल में कार्ड का वेरिफिकेशन होता है।")} bookHref={h("/book-appointment/?from=ayushman")} phone={hp.phone} phoneDisplay={hp.phoneDisplay} />
+        <LinkList title={L("Related", "संबंधित")} links={[{ label: t.nav.insurance, href: h("/insurance-tpa/") }, { label: t.nav.patientInfo, href: h("/patient-information/") }]} />
+      </>}>
+        <Section id="offer" title={L("What you get at Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल में आपको क्या मिलता है")}>
+          <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-lavender-2 md:grid-cols-3">
+            {offers.map((x) => <li key={x.title} className="bg-white p-5"><span className="grid size-10 place-items-center rounded-md bg-lavender text-teal-strong"><x.icon className="size-5" aria-hidden /></span><h3 className="mt-3 text-[16.5px] font-bold text-navy">{x.title}</h3><p className="mt-1.5 text-[14.5px] leading-6">{x.text}</p></li>)}
+          </ul>
+        </Section>
+        <Section id="documents" title={L("Documents required", "ज़रूरी दस्तावेज़")} tone="tint"><Bullets items={docs} /></Section>
+        <section id="ayushman-enquiry" className="mt-12 scroll-mt-32"><EnquiryForm lang={lang} type="ayushman" title={L("Ayushman Bharat enquiry", "आयुष्मान भारत पूछताछ")} /></section>
+      </ContentShell>
+      <CtaBand lang={lang} title={L("Book a consultation with your Ayushman card", "आयुष्मान कार्ड के साथ परामर्श बुक करें")} body={L("Bring your card and Aadhaar; it is verified at the hospital before treatment.", "अपना कार्ड और आधार साथ लाएँ; इलाज से पहले अस्पताल में वेरिफिकेशन होता है।")} bookHref={h("/book-appointment/?from=ayushman")} phone={hp.phone} phoneDisplay={hp.phoneDisplay} />
     </>
   );
 }

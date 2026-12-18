@@ -20,6 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   return pageMetadata({ lang, path: "/about-us/", title: lang === "hi" ? "हमारे बारे में" : "About Pankaj ENT Hospital, Lucknow", description: "Pankaj ENT Hospital, Singar Nagar, Alambagh, Lucknow: a dedicated ENT hospital led by Director Dr. Pankaj Srivastava, with audiology, speech therapy, endoscopy, vertigo and allergy clinics.", image: "/media/hospital-exterior-wide.webp" });
 }
 
+/** Hindi names for the NABH certificate scope (the certificate itself is in English). */
+const SCOPE_HI: Record<string, string> = { Anesthesiology: "एनेस्थीसिया (बेहोशी विभाग)", Otorhinolaryngology: "ईएनटी (कान, नाक, गला)", Audiometry: "ऑडियोमेट्री (सुनने की जाँच)", Dispensary: "दवाखाना", "Speech & Language Therapy": "स्पीच और भाषा थेरेपी", Ambulance: "एम्बुलेंस" };
+
 export default async function About({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
   const { db, s, t, h, L } = await pageCtx(lang);
@@ -117,7 +120,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
                   </div>
                 </div>
                 <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {acc.show_as_current ? <>{L("Accredited since", "मान्यता")} {fmt(acc.valid_from)}{L("", " से")}</> : <>{L("Valid", "वैधता")} {fmt(acc.valid_from)} – {fmt(acc.valid_to)}</>}</p>
-                <p className="mt-2 text-[15px] leading-7 text-white/90">{L("Scope", "दायरा")}: {acc.scope.join(", ")}</p>
+                <p className="mt-2 text-[15px] leading-7 text-white/90">{L("Scope", "दायरा")}: {lang === "hi" ? acc.scope.map((x) => SCOPE_HI[x] ?? x).join(", ") : acc.scope.join(", ")}</p>
               </>
             ) : (
               <>

@@ -21,6 +21,9 @@ export interface CentreDef {
   extra?: { path: string; label: string; labelHi: string }[];
 }
 
+/** Approved hospital photograph for each department page and listing (the seed images for two departments are old-website pictures). */
+export const DEPT_PHOTO: Record<string, string> = { "ear-hearing-balance": "/media/photo-ent-examination.webp", "nose-sinus": "/media/photo-endoscopy-unit.webp", "throat-voice-speech": "/media/photo-voice-clinic.webp", "head-neck": "/media/ot-head-neck-surgery.webp" };
+
 export const CENTRES: CentreDef[] = [
   { id: "ear", label: "Ear & Hearing Care", labelHi: "कान और सुनने की देखभाल", specialitySlug: "ear-hearing-balance", services: ["audiometry-in-lucknow", "ear-surgery-in-lucknow", "cochlear-implant-surgery-in-lucknow"], concerns: ["ear-pain", "hearing-loss", "ear-discharge", "tinnitus", "blocked-ear"], intro: "speciality", image: "/media/photo-ent-examination.webp" },
   { id: "nose", label: "Nose & Sinus Care", labelHi: "नाक और साइनस की देखभाल", specialitySlug: "nose-sinus", services: ["sinus-surgery-in-lucknow", "nose-surgery-in-lucknow", "endoscopy", "allergy-clinic"], concerns: ["blocked-nose", "sinus", "sneezing", "nosebleed", "smell-loss"], intro: "speciality", image: "/media/photo-endoscopy-unit.webp" },

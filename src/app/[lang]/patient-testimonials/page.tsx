@@ -33,6 +33,7 @@ export default async function Testimonials({ params }: { params: Promise<{ lang:
 
       <section className="container-x mt-12" aria-labelledby="google-reviews-h">
         <SectionHeading id="google-reviews-h" eyebrow={L("Patient Reviews & Experiences", "मरीज़ों के रिव्यू और अनुभव")} title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} />
+        {lang === "hi" && <p className="mt-6 rounded-[var(--radius-card)] border border-lavender-2 bg-lavender px-4 py-3 text-[14.5px]">मरीज़ों के रिव्यू उसी भाषा में दिखाए गए हैं जिसमें उन्होंने लिखे थे, ताकि उनके शब्द न बदलें।</p>}
         <div className="mt-6"><GoogleReviews lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} /></div>
       </section>
 

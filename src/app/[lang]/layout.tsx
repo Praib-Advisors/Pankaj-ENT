@@ -16,9 +16,11 @@ import { ClientEffects } from "@/components/site/client-effects";
 import { Assistant } from "@/components/features/assistant";
 import { siteUrl, robotsForEnv } from "@/lib/seo";
 import { OPEN_24X7, UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
+import { CONDITIONS } from "@/content/conditions";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-brand", display: "swap" });
-const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-devanagari", display: "swap" });
+// Not preloaded: English pages never need it, and Hindi pages show the fallback font until it arrives (display: swap).
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-devanagari", display: "swap", preload: false });
 
 export const dynamic = "force-dynamic";
 
@@ -87,7 +89,7 @@ export default async function LangLayout({ children, params }: { children: React
         <Footer lang={lang} t={t} hospital={hosp} open24x7={settings.emergency.show_24x7} departments={specialities.map((sp) => ({ label: lang === "hi" && sp.name_hi ? sp.name_hi : sp.name, href: href(lang, `/specialities/${sp.slug}/`) }))} specialities={treatments.map((tr) => ({ label: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, href: href(lang, `/${tr.slug}/`) }))} />
         <MobileBar ariaLabel={lang === "hi" ? "झटपट विकल्प" : "Quick actions"} labels={{ home: t.mobileBar.home, call: settings.emergency.show_24x7 ? `${t.mobileBar.call} 24×7` : t.mobileBar.call, book: t.mobileBar.book, search: lang === "hi" ? "खोजें" : "Search", assistant: lang === "hi" ? "असिस्टेंट" : "Assistant", assistantLong: lang === "hi" ? "ENT असिस्टेंट खोलें" : "Open ENT Assistant" }} homeHref={href(lang, "/")} bookHref={href(lang, "/book-appointment/")} searchHref={href(lang, "/search/")} phone={hosp.phone} />
         <Assistant lang={lang} phone={hosp.phone} phoneDisplay={hosp.phoneDisplay} whatsapp={hosp.whatsapp}
-          catalog={{ specialities: specialities.map((sp) => ({ slug: sp.slug, name: lang === "hi" && sp.name_hi ? sp.name_hi : sp.name })), treatments: treatments.map((tr) => ({ slug: tr.slug, title: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, kind: tr.kind, speciality: specialities.find((sp) => sp.id === tr.speciality_id)?.slug ?? null })), doctors: doctors.map((d) => ({ slug: d.slug, name: lang === "hi" && d.full_name_hi ? d.full_name_hi : d.full_name })) }}
+          catalog={{ specialities: specialities.map((sp) => ({ slug: sp.slug, name: lang === "hi" && sp.name_hi ? sp.name_hi : sp.name })), treatments: treatments.map((tr) => ({ slug: tr.slug, title: lang === "hi" && tr.short_title_hi ? tr.short_title_hi : tr.short_title, kind: tr.kind, speciality: specialities.find((sp) => sp.id === tr.speciality_id)?.slug ?? null })), doctors: doctors.map((d) => ({ slug: d.slug, name: lang === "hi" && d.full_name_hi ? d.full_name_hi : d.full_name })), conditions: CONDITIONS.map((c) => ({ slug: c.slug, name: lang === "hi" ? c.nameHi : c.name, speciality: c.speciality })) }}
           hrefs={{ book: href(lang, "/book-appointment/"), contact: href(lang, "/contact-us/"), doctors: href(lang, "/doctors/"), specialities: href(lang, "/specialities/"), callback: href(lang, "/contact-us/?topic=callback#enquiry"), prefix: lang === "hi" ? "/hi" : "" }} />
         <ClientEffects />
       </body>

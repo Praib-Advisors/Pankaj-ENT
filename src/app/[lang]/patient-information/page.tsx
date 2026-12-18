@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ClipboardList, CalendarCheck, FileText, Pill, Ambulance, Siren, BedDouble, Accessibility, MapPinned, Info, Scale, HandHeart } from "lucide-react";
-import { pick, type Lang } from "@/i18n/dictionaries";
+import { ClipboardList, CalendarCheck, FileText, Pill, Ambulance, Siren, BedDouble, Accessibility, MapPinned, Info, Scale, HandHeart, Phone } from "lucide-react";
+import { type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getFaqs } from "@/lib/server/content";
-import { PageBanner, SectionHeading, SplitButton, JsonLd } from "@/components/site/blocks";
+import { PageBanner, JsonLd } from "@/components/site/blocks";
+import { ContentShell, Section, Bullets, ActionCard, LinkList, CtaBand } from "@/components/site/page-kit";
+import { FaqSection } from "@/components/site/faq-section";
 import { pageMetadata, faqJsonLd } from "@/lib/seo";
 import { GROUND_FLOOR, VISIT_NOTES, PATIENT_RIGHTS, PATIENT_RESPONSIBILITIES } from "@/content/hospital-boards";
-import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -30,71 +30,78 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
       : [L(`Ambulance services are listed by the hospital. Call ${s.hospital.phoneDisplay} to check availability.`, `अस्पताल के मुताबिक एम्बुलेंस सेवा उपलब्ध है। उपलब्धता के लिए ${s.hospital.phoneDisplay} पर कॉल करें।`)] },
     { id: "accessibility", icon: Accessibility, title: L("Accessibility", "सुगम्यता"), items: [L("Tell reception if you need assistance with mobility, hearing or language.", "चलने, सुनने या भाषा में मदद चाहिए तो रिसेप्शन को बताएँ।"), L("This website supports keyboard navigation, screen readers and browser zoom.", "यह वेबसाइट कीबोर्ड, स्क्रीन रीडर और ज़ूम के साथ चलती है।")] },
   ];
+  const steps = cards.filter((c) => ["before", "bring", "opd", "admission"].includes(c.id));
+  const support = cards.filter((c) => ["pharmacy", "ambulance", "accessibility"].includes(c.id));
+  const toc = [
+    { id: "emergency", label: L("Emergency", "इमरजेंसी") },
+    { id: "visit", label: L("Your visit, step by step", "आपकी विज़िट, क्रम से") },
+    { id: "support", label: L("Pharmacy, ambulance & access", "दवा, एम्बुलेंस और सुगम्यता") },
+    { id: "at-the-hospital", label: L("Finding your way", "रास्ता और जानकारी") },
+    { id: "rights", label: L("Rights & responsibilities", "अधिकार और ज़िम्मेदारियाँ") },
+    ...(faqs.length ? [{ id: "faq", label: L("FAQs", "आम सवाल") }] : []),
+  ];
   return (
     <>
       <JsonLd data={faqJsonLd(faqs, lang)} />
-      <PageBanner {...pageBanner("patientInfo", lang, s.hospital)} title={t.nav.patientInfo} subtitle={L("Everything you need to prepare for your visit.", "आपकी विज़िट की तैयारी के लिए ज़रूरी जानकारी।")} image="/media/photo-lobby.webp" imageAlt={L("Ground-floor lobby with the registration counter and seating", "ग्राउंड फ़्लोर लॉबी, रजिस्ट्रेशन काउंटर और बैठने की जगह")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.patientCare }, { label: t.nav.patientInfo }]} />
-      <section id="emergency" className="container-x mt-12 scroll-mt-28">
-        <div className="flex flex-col gap-4 rounded-[14px] border border-lavender-2 bg-white p-6 shadow-sm md:flex-row md:items-center">
-          <Siren className="size-10 shrink-0 text-navy" aria-hidden />
-          <div className="flex-1"><h2 className="text-[20px] font-semibold text-ink">{s.emergency.show_24x7 ? L("Open 24×7 – All Days: emergency care & ambulance", "24×7 खुला – सभी दिन: इमरजेंसी देखभाल और एम्बुलेंस") : L("Emergency guidance", "इमरजेंसी मार्गदर्शन")}</h2><p className="mt-1 text-[15.5px] text-body">{lang === "hi" ? s.emergency.hi : s.emergency.en}</p></div>
-          <div className="flex flex-wrap gap-3">
-            {s.emergency.show_24x7 && <a href={`tel:${s.hospital.phone}`} className="btn-pill primary">{L("Call the hospital", "अस्पताल को कॉल करें")}</a>}
-            <a href="tel:112" className={s.emergency.show_24x7 ? "btn-pill outline" : "btn-pill primary"}>{L("Call 112", "112 पर कॉल करें")}</a>
+      <PageBanner title={t.nav.patientInfo} subtitle={L("Everything you need to prepare for your visit: what to bring, how the OPD works, admission, emergency and support.", "विज़िट की तैयारी के लिए ज़रूरी सब कुछ: क्या लाएँ, ओपीडी कैसे चलती है, भर्ती, इमरजेंसी और मदद।")} image="/media/photo-lobby.webp" imageAlt={L("Ground-floor lobby with the registration counter and seating", "ग्राउंड फ़्लोर लॉबी, रजिस्ट्रेशन काउंटर और बैठने की जगह")}
+        actions={[{ label: t.cta.book, href: h("/book-appointment/?from=patient-info"), icon: <CalendarCheck aria-hidden /> }, { label: t.nav.opdQueue, href: h("/opd-queue/"), tone: "outline" }]}
+        crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Patient Services", "मरीज़ सेवाएँ") }, { label: t.nav.patientInfo }]} />
+      <ContentShell toc={toc} tocLabel={L("On this page", "इस पेज पर")} rail={<>
+        <ActionCard lang={lang} title={L("Plan your visit", "विज़िट की योजना बनाएँ")} body={L("Request an appointment, then follow your token on the OPD board.", "अपॉइंटमेंट माँगें, फिर ओपीडी बोर्ड पर अपना टोकन देखें।")} bookHref={h("/book-appointment/?from=patient-info")} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
+        <LinkList title={L("Patient services", "मरीज़ सेवाएँ")} links={[{ label: t.nav.appointmentStatus, href: h("/appointment-status/") }, { label: t.nav.opdQueue, href: h("/opd-queue/") }, { label: t.nav.insurance, href: h("/insurance-tpa/") }, { label: t.nav.ayushman, href: h("/ayushman-bharat/") }, { label: t.nav.portal, href: h("/portal/") }]} />
+      </>}>
+        <section id="emergency" aria-labelledby="em-h" className="scroll-mt-32 rounded-[var(--radius-panel)] border border-[#f1c2c2] bg-[#fff6f6] p-5 md:p-6">
+          <h2 id="em-h" className="flex items-center gap-2 text-[19px] font-bold text-alert"><Siren className="size-5" aria-hidden />{s.emergency.show_24x7 ? L("Open 24×7 – All Days: emergency care & ambulance", "24×7 खुला – सभी दिन: इमरजेंसी देखभाल और एम्बुलेंस") : L("Emergency guidance", "इमरजेंसी मार्गदर्शन")}</h2>
+          <p className="mt-2 text-[15.5px] leading-7 text-ink">{hi ? s.emergency.hi : s.emergency.en}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {s.emergency.show_24x7 && <a href={`tel:${s.hospital.phone}`} className="btn-pill primary"><Phone className="size-4" aria-hidden />{L("Call the hospital", "अस्पताल को कॉल करें")}</a>}
+            <a href="tel:112" className="btn-pill border border-alert text-alert hover:bg-alert hover:text-white">{L("Call 112", "112 पर कॉल करें")}</a>
           </div>
-        </div>
-      </section>
-      <section className="even-2-md even-3 container-x mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c) => (
-          <article key={c.id} id={c.id} className="reveal card scroll-mt-28 p-6">
-            <c.icon className="size-9 text-teal-strong" aria-hidden />
-            <h2 className="mt-3 text-[20px] font-semibold text-ink">{c.title}</h2>
-            <ul className="tick-list mt-3 space-y-2 text-[15px] leading-6">{c.items.map((x) => <li key={x}>{x}</li>)}</ul>
-          </article>
-        ))}
-      </section>
-      <section id="at-the-hospital" className="container-x mt-16 scroll-mt-28" aria-labelledby="ath-h">
-        <SectionHeading id="ath-h" eyebrow={L("At the hospital", "अस्पताल में")} title={L("Finding Your Way", "रास्ता और ज़रूरी जानकारी")} body={L("From the information boards at the hospital entrance and reception.", "अस्पताल के गेट और रिसेप्शन पर लगे बोर्ड के हिसाब से।")} />
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <article className="reveal card p-6">
-            <MapPinned className="size-9 text-teal-strong" aria-hidden />
-            <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Ground floor (OPD building)", "ग्राउंड फ़्लोर (ओपीडी भवन)")}</h3>
-            <ul className="tick-list mt-4 grid gap-x-6 gap-y-2 text-[15px] leading-6 sm:grid-cols-2">{GROUND_FLOOR.map((x) => <li key={x.en}>{tx(x)}</li>)}</ul>
-          </article>
-          <article className="reveal card p-6">
-            <Info className="size-9 text-teal-strong" aria-hidden />
-            <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Good to know", "ध्यान दें")}</h3>
-            <ul className="tick-list mt-4 space-y-2 text-[15px] leading-6">{VISIT_NOTES.map((x) => <li key={x.en}>{tx(x)}</li>)}</ul>
-          </article>
-        </div>
-      </section>
+        </section>
 
-      <section id="rights" className="container-x mt-16 scroll-mt-28" aria-labelledby="rights-h">
-        <SectionHeading id="rights-h" eyebrow={L("Patient & family", "मरीज़ और परिवार")} title={L("Rights and Responsibilities", "अधिकार और ज़िम्मेदारियाँ")} body={L("As displayed by the hospital for patients and their families.", "अस्पताल ने मरीज़ों और उनके परिवार के लिए लगाए हैं।")} />
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <article className="reveal card p-6">
-            <Scale className="size-9 text-teal-strong" aria-hidden />
-            <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Your rights", "आपके अधिकार")}</h3>
-            <ul className="tick-list mt-4 space-y-2.5 text-[15px] leading-6">{PATIENT_RIGHTS.map((x) => <li key={x.en}>{tx(x)}</li>)}</ul>
-          </article>
-          <article className="reveal card p-6">
-            <HandHeart className="size-9 text-teal-strong" aria-hidden />
-            <h3 className="mt-3 text-[20px] font-semibold text-ink">{L("Your responsibilities", "आपकी ज़िम्मेदारियाँ")}</h3>
-            <ul className="tick-list mt-4 space-y-2.5 text-[15px] leading-6">{PATIENT_RESPONSIBILITIES.map((x) => <li key={x.en}>{tx(x)}</li>)}</ul>
-          </article>
-        </div>
-      </section>
+        <div className="mt-12"><Section id="visit" title={L("Your visit, step by step", "आपकी विज़िट, क्रम से")}>
+          <ol className="relative space-y-7 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-[2px] before:bg-lavender-2">
+            {steps.map((c, k) => (
+              <li key={c.id} id={c.id} className="relative flex scroll-mt-32 gap-4">
+                <span className="relative z-10 grid size-10 shrink-0 place-items-center rounded-full bg-teal-deep text-white ring-4 ring-white"><c.icon className="size-5" aria-hidden /></span>
+                <div className="min-w-0 flex-1 pt-1.5">
+                  <h3 className="text-[17px] font-bold text-navy"><span className="mr-2 text-teal-strong">{k + 1}.</span>{c.title}</h3>
+                  <div className="mt-2"><Bullets items={c.items} /></div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section></div>
 
-      <section className="container-x mt-16">
-        <SectionHeading eyebrow={t.nav.faqs} title={L("Visit FAQs", "विज़िट से जुड़े सवाल")} />
-        <div className="mx-auto mt-8 max-w-3xl space-y-3">
-          {faqs.map((f) => (
-            <details key={f.id} className="group rounded-[12px] bg-white shadow-sm"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-ink">{pick(f, "question", lang)}<span className="grid size-8 shrink-0 place-items-center rounded-full bg-page text-navy transition-transform group-open:rotate-45" aria-hidden>+</span></summary><p className="px-5 pb-5 leading-7">{pick(f, "answer", lang)}</p></details>
-          ))}
-        </div>
-        <div className="mt-10 flex flex-wrap justify-center gap-4"><SplitButton href={h("/book-appointment/")}>{t.cta.book}</SplitButton><SplitButton href={h("/opd-queue/")} variant="outline">{t.nav.opdQueue}</SplitButton></div>
-        <p className="mt-6 text-center text-[14px]"><Link href={h("/insurance-tpa/")} className="text-blue-1 underline">{t.nav.insurance}</Link> · <Link href={h("/ayushman-bharat/")} className="text-blue-1 underline">{t.nav.ayushman}</Link></p>
-      </section>
+        <Section id="support" title={L("Pharmacy, ambulance & accessibility", "दवा, एम्बुलेंस और सुगम्यता")}>
+          <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-lavender-2 md:grid-cols-3">
+            {support.map((c) => (
+              <article key={c.id} id={c.id} className="scroll-mt-32 bg-white p-5">
+                <c.icon className="size-6 text-teal-strong" aria-hidden />
+                <h3 className="mt-2 text-[16.5px] font-bold text-navy">{c.title}</h3>
+                <ul className="mt-2 space-y-2 text-[14.5px] leading-6">{c.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="at-the-hospital" title={L("Finding your way", "रास्ता और ज़रूरी जानकारी")} intro={<p className="text-[15px]">{L("From the information boards at the hospital entrance and reception.", "अस्पताल के गेट और रिसेप्शन पर लगे बोर्ड के हिसाब से।")}</p>}>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><h3 className="flex items-center gap-2 text-[16.5px] font-bold text-navy"><MapPinned className="size-5 text-teal-strong" aria-hidden />{L("Ground floor (OPD building)", "ग्राउंड फ़्लोर (ओपीडी भवन)")}</h3><div className="mt-3"><Bullets items={GROUND_FLOOR.map(tx)} /></div></div>
+            <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><h3 className="flex items-center gap-2 text-[16.5px] font-bold text-navy"><Info className="size-5 text-teal-strong" aria-hidden />{L("Good to know", "ध्यान दें")}</h3><div className="mt-3"><Bullets items={VISIT_NOTES.map(tx)} /></div></div>
+          </div>
+        </Section>
+
+        <Section id="rights" title={L("Rights and responsibilities", "अधिकार और ज़िम्मेदारियाँ")} intro={<p className="text-[15px]">{L("As displayed by the hospital for patients and their families.", "अस्पताल ने मरीज़ों और उनके परिवार के लिए लगाए हैं।")}</p>}>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><h3 className="flex items-center gap-2 text-[16.5px] font-bold text-navy"><Scale className="size-5 text-teal-strong" aria-hidden />{L("Your rights", "आपके अधिकार")}</h3><div className="mt-3"><Bullets items={PATIENT_RIGHTS.map(tx)} /></div></div>
+            <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><h3 className="flex items-center gap-2 text-[16.5px] font-bold text-navy"><HandHeart className="size-5 text-teal-strong" aria-hidden />{L("Your responsibilities", "आपकी ज़िम्मेदारियाँ")}</h3><div className="mt-3"><Bullets items={PATIENT_RESPONSIBILITIES.map(tx)} /></div></div>
+          </div>
+        </Section>
+
+        <FaqSection faqs={faqs} lang={lang} title={L("Visit FAQs", "विज़िट से जुड़े सवाल")} more={{ href: h("/faqs/"), label: L("All FAQs", "सभी सवाल") }} />
+      </ContentShell>
+      <CtaBand lang={lang} title={L("Ready to book your visit?", "विज़िट बुक करने के लिए तैयार?")} body={L("Request an appointment online; reception will contact you to confirm the time.", "ऑनलाइन अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।")} bookHref={h("/book-appointment/?from=patient-info")} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>
   );
 }

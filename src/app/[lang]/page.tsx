@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Check, Phone, MapPin, CalendarCheck, Stethoscope, Search, PhoneCall, Sparkles, Siren, ShieldCheck, BadgeCheck, Hospital, ScanEye, Microscope, ClipboardList, Clock, Mail, CreditCard, FileText, UserRound, Ear } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
-import { GoogleReviews } from "@/components/features/google-reviews";
+import { LazyReviews } from "@/components/features/lazy-reviews";
 import { googleReviewLinks, manualGoogleReviews, manualReviewSummary } from "@/content/google-reviews";
 import { publishedWebsiteTestimonials } from "@/content/testimonials-website";
 import { googleReviewsActive } from "@/lib/server/google-reviews";
@@ -24,6 +24,7 @@ import { todayIST } from "@/lib/time";
 import { OpdSchedule } from "@/components/site/opd-schedule";
 import { CONCERNS } from "@/content/symptoms";
 import { CENTRES } from "@/content/centres";
+import { conditionForConcern } from "@/content/conditions";
 import { HOSPITAL_FACTS, UNCONFIRMED_PAGE_SLUGS as UNCONFIRMED_SLUGS } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +103,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
   const conditionItems: ConditionItem[] = CONCERNS.map((c) => {
     const sp = spBySlug.get(c.speciality);
+    const cond = conditionForConcern(c.id);
     return {
+      page: cond ? { href: h(`/conditions/${cond.slug}/`), label: hi ? `${cond.nameHi} के बारे में पढ़ें` : `Read about ${cond.name}` } : undefined,
       id: c.id, label: hi ? c.labelHi : c.label, guidance: hi ? c.guidanceHi : c.guidance,
       speciality: { label: sp ? pick(sp, "name", lang) : L("All departments", "सभी विभाग"), href: h(sp ? `/specialities/${sp.slug}/` : "/specialities/") },
       services: c.services.filter((slug) => !UNCONFIRMED_SLUGS.has(slug)).map((slug) => trBySlug.get(slug)).filter((x): x is NonNullable<typeof x> => Boolean(x)).slice(0, 3).map((tr) => ({ label: pick(tr, "short_title", lang), href: h(`/${tr.slug}/`) })),
@@ -174,7 +177,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 1 — Hero: full-width video. No text on the video; headline and actions sit directly below it. */}
       <section aria-labelledby="hero-title">
         <HeroVideo
-          poster={{ small: "/media/hero-loop-poster-720.webp", large: "/media/hero-loop-poster-1280.webp" }}
+          poster={{ base: "/media/hero-loop-poster", widths: [640, 828, 1280, 1920] }}
           src={{ small: "/media/video/hero-loop-720.mp4", large: "/media/video/hero-loop-1280.mp4" }}
           alt={L("The entrance of Pankaj ENT Hospital on Seth Ghannumal Road, Alambagh, Lucknow", "पंकज ईएनटी अस्पताल का प्रवेश द्वार, सेठ घन्नूमल रोड, आलमबाग, लखनऊ")}
           labels={{ pause: L("Pause video", "वीडियो रोकें"), play: L("Play video", "वीडियो चलाएँ") }}
@@ -226,7 +229,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
 
       {/* 4 — Conditions directory */}
       <Sec id="cond-title" tint>
-        <Head id="cond-title" title={L("Diseases & Conditions", "बीमारियाँ और समस्याएँ")} body={L("Find a condition, see which department evaluates it and which services may be involved. This is general guidance, not a diagnosis.", "कोई समस्या खोजें और जानें कि कौन-सा विभाग उसे देखता है। यह सामान्य जानकारी है, निदान नहीं।")} action={<Link href={h("/symptom-guide/")} className="btn-pill outline shrink-0">{t.nav.symptomGuide}<ArrowRight className="size-4" aria-hidden /></Link>} />
+        <Head id="cond-title" title={L("Diseases & Conditions", "बीमारियाँ और समस्याएँ")} body={L("Find a condition, see which department evaluates it and which services may be involved. This is general guidance, not a diagnosis.", "कोई समस्या खोजें और जानें कि कौन-सा विभाग उसे देखता है। यह सामान्य जानकारी है, निदान नहीं।")} action={<div className="flex shrink-0 flex-wrap gap-2.5"><Link href={h("/conditions/")} className="btn-pill primary">{L("All conditions", "सभी बीमारियाँ")}<ArrowRight className="size-4" aria-hidden /></Link><Link href={h("/symptom-guide/")} className="btn-pill outline">{t.nav.symptomGuide}</Link></div>} />
         <ConditionsDirectory items={conditionItems} lang={lang} labels={{ search: L("Search conditions", "समस्या खोजें"), all: L("All", "सभी"), empty: L("No condition matches your search. Try a shorter word or call the hospital.", "कोई समस्या नहीं मिली। छोटा शब्द आज़माएँ या अस्पताल को कॉल करें।"), department: L("Department", "विभाग"), services: L("Related services", "संबंधित सेवाएँ"), count: L("{n} conditions", "{n} समस्याएँ"), showAll: L("Show all {n} conditions", "सभी {n} समस्याएँ दिखाएँ") }} />
       </Sec>
 
@@ -340,7 +343,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* 10 — Patient experiences */}
       <Sec id="reviews-title" tint>
         <Head id="reviews-title" title={L("What Our Patients Say", "हमारे मरीज़ क्या कहते हैं")} action={<Link href={h("/patient-testimonials/")} className="btn-pill outline shrink-0">{L("Reviews & testimonials", "रिव्यू और अनुभव")}<ArrowRight className="size-4" aria-hidden /></Link>} />
-        <GoogleReviews lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} />
+        <LazyReviews placeholder={
+          // Shown until the carousel loads near the screen: the Google buttons always work, even without JavaScript.
+          <div className="flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5 md:flex-row md:items-center md:justify-between">
+            <p className="text-[15px]">{L("Read what patients say about Pankaj ENT Hospital on Google.", "Google पर पढ़ें कि मरीज़ पंकज ईएनटी अस्पताल के बारे में क्या कहते हैं।")}</p>
+            <div className="flex flex-wrap gap-3">
+              <a href={reviewLinks.reviewsUrl} target="_blank" rel="noopener noreferrer" className="btn-pill primary">{L("View All Google Reviews", "सभी गूगल रिव्यू देखें")}</a>
+              <a href={reviewLinks.writeReviewUrl} target="_blank" rel="noopener noreferrer" className="btn-pill outline">{L("Write a Review", "रिव्यू लिखें")}</a>
+            </div>
+          </div>} lang={lang} fallbackLinks={reviewLinks} active={googleReviewsActive(env, Boolean(s.flags.google_reviews))} manual={manualGoogleReviews()} manualSummary={manualReviewSummary()} testimonials={publishedWebsiteTestimonials().map(({ name, photo, title, text }) => ({ name, photo, title, text }))} />
         {testimonials.length > 0 && <ul className="mt-6 grid gap-4 md:grid-cols-3">{testimonials.map((x) => <li key={x.id} className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><p className="text-[15px] leading-7">{x.body}</p><p className="mt-3 font-bold text-navy">{x.display_name}</p></li>)}</ul>}
       </Sec>
 

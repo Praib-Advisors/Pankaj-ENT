@@ -8,7 +8,10 @@ import { ChevronDown, Menu, X, Phone, MapPin, Clock, LifeBuoy, Search, ArrowRigh
 import type { NavItem } from "@/lib/nav";
 import { useBookHref } from "./book-link";
 import { AccountLink } from "./account-link";
-import { SearchForm } from "./search";
+import dynamic from "next/dynamic";
+
+// Search code loads when the search panel or the phone menu is opened.
+const SearchForm = dynamic(() => import("./search").then((m) => m.SearchForm), { ssr: false, loading: () => <div className="h-[52px] rounded-[var(--radius-card)] border border-lavender-2 bg-white" /> });
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 

@@ -3,6 +3,7 @@
 import type { Db } from "./db";
 import { getArticles, getDoctors, getFaqs, getPublishedTreatments, getSpecialities } from "./content";
 import { CONCERNS } from "@/content/symptoms";
+import { CONDITIONS } from "@/content/conditions";
 import { href, type Lang } from "@/i18n/dictionaries";
 
 export type SearchGroup = "doctors" | "specialties" | "treatments" | "diagnostics" | "conditions" | "articles" | "patient";
@@ -67,6 +68,7 @@ export async function searchSite(db: Db, rawQuery: string, lang: Lang, limit = 2
     const group: SearchGroup = t.kind === "treatment" ? "treatments" : "diagnostics";
     add(group, hi && t.short_title_hi ? t.short_title_hi : t.short_title, `${t.title} ${t.summary}`, hi && t.summary_hi ? t.summary_hi : t.summary, `/${t.slug}/`, 1);
   }
+  for (const c of CONDITIONS) add("conditions", hi ? c.nameHi : c.name, `${c.name} ${c.aka} ${c.akaHi} ${c.summary} ${c.symptoms.join(" ")}`, hi ? c.summaryHi : c.summary, `/conditions/${c.slug}/`, 2);
   for (const c of CONCERNS) add("conditions", hi ? c.labelHi : c.label, `${c.label} ${c.guidance}`, hi ? c.guidanceHi : c.guidance, "/symptom-guide/");
   for (const a of articles) add("articles", hi && a.title_hi ? a.title_hi : a.title, `${a.excerpt} ${a.category}`, hi && a.excerpt_hi ? a.excerpt_hi : a.excerpt, `/health-education/${a.slug}/`);
   for (const f of faqs.slice(0, 80)) add("articles", hi && f.question_hi ? f.question_hi : f.question, `${f.answer} ${f.keywords}`, hi && f.answer_hi ? f.answer_hi : f.answer, "/faqs/");

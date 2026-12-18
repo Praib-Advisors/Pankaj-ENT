@@ -18,6 +18,14 @@ function inline(text: string): React.ReactNode[] {
   return out;
 }
 
+const headingId = (text: string, i: number) => { const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); return /[a-z0-9]/.test(slug) ? slug : `section-${i}`; };
+const plain = (t: string) => t.replace(/\*\*|\*|_/g, "");
+
+/** "On this page" entries for the ## headings of an article (same ids as the rendered headings). */
+export function markdownToc(source: string): { id: string; label: string }[] {
+  return source.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).flatMap((t, i) => (t.startsWith("## ") ? [{ id: headingId(plain(t.slice(3)), i), label: plain(t.slice(3)) }] : []));
+}
+
 export function Markdown({ source }: { source: string }) {
   const blocks = source.replace(/\r\n/g, "\n").split(/\n{2,}/);
   return (
@@ -25,7 +33,7 @@ export function Markdown({ source }: { source: string }) {
       {blocks.map((b, i) => {
         const t = b.trim();
         if (t.startsWith("### ")) return <h3 key={i}>{inline(t.slice(4))}</h3>;
-        if (t.startsWith("## ")) return <h2 key={i}>{inline(t.slice(3))}</h2>;
+        if (t.startsWith("## ")) return <h2 key={i} id={headingId(plain(t.slice(3)), i)} className="scroll-mt-32">{inline(t.slice(3))}</h2>;
         const lines = t.split("\n");
         if (lines.every((l) => /^[-*] /.test(l.trim()))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.trim().slice(2))}</li>)}</ul>;
         return <p key={i}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l)}</Fragment>)}</p>;

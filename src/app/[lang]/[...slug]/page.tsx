@@ -4,18 +4,18 @@ import MEDIA_MANIFEST from "@/content/media-manifest.json";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { ArrowRight, Phone, CalendarCheck, ShieldCheck, Building2 } from "lucide-react";
-import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { Phone, CalendarCheck, ShieldCheck } from "lucide-react";
 import { getDict, href, pick, type Lang } from "@/i18n/dictionaries";
 import { getDb } from "@/lib/server/db";
 import { getSettings } from "@/lib/server/context";
 import { getTreatmentBySlug, getTreatmentFaqs, getRedirect, getDoctors, getPublishedTreatments, getFacilities, getSpecialities } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
-import { TreatmentBody } from "@/components/site/treatment-body";
+import { TreatmentBody, treatmentToc } from "@/components/site/treatment-body";
+import { ContentShell, Section, ActionCard, LinkList, ReviewNote, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { CONDITIONS } from "@/content/conditions";
+import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 import { FaqSection } from "@/components/site/faq-section";
 import { ClickVideo } from "@/components/features/click-video";
-import { Icon } from "@/components/ui/icon";
-import { TreatmentArt } from "@/components/site/banner-art";
 import { isWeakImage, isLicensed, facilityPath } from "@/components/site/card-pic";
 import { pageMetadata, siteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { LegalPage, legalDoc } from "./legal";
@@ -78,6 +78,18 @@ export default async function TreatmentPage({ params }: Params) {
   const photoAlt = hi ? `पंकज ईएनटी अस्पताल में ${shortTitle}` : `${shortTitle} at Pankaj ENT Hospital`;
   const kindLabel = { treatment: hi ? "इलाज" : "Treatment", clinic: hi ? "क्लिनिक" : "Clinic", diagnostic: hi ? "जाँच" : "Diagnostic service" }[tr.kind];
 
+  const bookHref = `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`;
+  const sections = (hi && tr.body.sectionsHi) || tr.body.sections;
+  const conditions = CONDITIONS.filter((c) => c.services.includes(tr.slug));
+  const toc = [
+    ...treatmentToc(sections),
+    ...(tr.video ? [{ id: "video", label: hi ? "वीडियो" : "Video" }] : []),
+    ...(facs.length ? [{ id: "facilities", label: hi ? "सुविधाएँ" : "Facilities" }] : []),
+    ...(doctor ? [{ id: "specialist", label: hi ? "विशेषज्ञ" : "Specialist" }] : []),
+    ...(faqs.length ? [{ id: "faq", label: hi ? "आम सवाल" : "FAQs" }] : []),
+  ];
+  const wa = `https://wa.me/${s.hospital.whatsapp}?text=${encodeURIComponent(hi ? `नमस्ते, मुझे पंकज ईएनटी अस्पताल में ${shortTitle} के बारे में जानकारी चाहिए।` : `Hello, I would like to enquire about ${tr.short_title} at Pankaj ENT Hospital.`)}`;
+
   return (
     <>
       <JsonLd data={[
@@ -85,83 +97,71 @@ export default async function TreatmentPage({ params }: Params) {
         { "@context": "https://schema.org", "@type": "MedicalWebPage", name: title, url: `${base}${h(`/${tr.slug}/`)}`, description: pick(tr, "summary", lang), inLanguage: hi ? "hi-IN" : "en-IN", lastReviewed: tr.clinical_reviewed_at ?? undefined, about: { "@type": tr.kind === "diagnostic" ? "MedicalTest" : "MedicalProcedure", name: pick(tr, "short_title", lang) }, publisher: { "@id": `${base}/#hospital` } },
         ...(faqs.length ? [faqJsonLd(faqs, lang)] : []),
       ]} />
-      <PageBanner theme={tr.speciality_id === "spec-ear-hearing-balance" ? "teal" : tr.speciality_id === "spec-nose-sinus" ? "blue" : tr.speciality_id === "spec-throat-voice-speech" ? "indigo" : "navy"} eyebrow={spec ? `${kindLabel} · ${pick(spec, "name", lang)}` : kindLabel} icon={<Icon name={tr.icon} />} chips={facs.slice(0, 3).map((f) => ({ label: pick(f, "name", lang), href: h(`/facilities-diagnostics/#${f.slug}`), icon: <Building2 /> }))} actions={[{ label: t.cta.book, href: `${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]} title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} art={heroImg ? undefined : <TreatmentArt lang={lang} icon={tr.icon} facilities={facs.map((f) => ({ name: pick(f, "name", lang), slug: f.slug }))} />} imageAlt={isIllustration(heroImg) ? altFor(heroImg, lang, shortTitle) : tr.image_is_representative || isLicensed(heroImg) ? "" : altFor(heroImg, lang, photoAlt)} imagePosition={heroFocus} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, { label: pick(tr, "short_title", lang) }]} />
+      <PageBanner title={title} subtitle={pick(tr, "summary", lang)} image={heroImg} imageAlt={isIllustration(heroImg) ? altFor(heroImg, lang, shortTitle) : tr.image_is_representative || isLicensed(heroImg) ? "" : altFor(heroImg, lang, photoAlt)} imagePosition={heroFocus}
+        actions={[{ label: t.cta.book, href: bookHref, icon: <CalendarCheck aria-hidden /> }, { label: s.hospital.phoneDisplay, href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden />, tone: "outline" }]}
+        crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities, href: h("/specialities/") }, ...(spec ? [{ label: pick(spec, "name", lang), href: h(`/specialities/${spec.slug}/`) }] : []), { label: shortTitle }]} />
+      <FactStrip items={[
+        { label: hi ? "प्रकार" : "Type", value: kindLabel },
+        ...(spec ? [{ label: hi ? "विभाग" : "Department", value: <Link href={h(`/specialities/${spec.slug}/`)} className="hover:underline">{pick(spec, "name", lang)}</Link> }] : []),
+        { label: hi ? "अस्पताल की सुविधा" : "At the hospital", value: facs.length ? facs.slice(0, 2).map((f) => pick(f, "name", lang)).join(", ") : (hi ? "ईएनटी ओपीडी" : "ENT OPD") },
+        { label: hi ? "चिकित्सा समीक्षा" : "Medical review", value: tr.clinical_reviewer ? tr.clinical_reviewer : (hi ? "समीक्षा बाकी" : "Review pending") },
+      ]} />
 
-      <div className="container-x mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
-        <article className="min-w-0">
-          <div className="mb-8 flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-teal/15 px-3 py-1 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{kindLabel}</span>
-            {spec && <Link href={h("/specialities/")} className="rounded-full bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(spec, "name", lang)}</Link>}
-          </div>
-          {showCard && tr.card_image && (
-            <figure className={`reveal relative mb-10 overflow-hidden rounded-[16px] ${cardPortrait ? "mx-auto aspect-[3/4] max-w-[420px]" : "aspect-[16/8]"}`}>
-              <Image src={tr.card_image} alt={isIllustration(tr.card_image) ? altFor(tr.card_image, lang, shortTitle) : tr.image_is_representative || isLicensed(tr.card_image) ? shortTitle : altFor(tr.card_image, lang, photoAlt)} fill sizes={cardPortrait ? "420px" : "(min-width:1024px) 860px, 100vw"} className="object-cover" />
-              
-            </figure>
-          )}
-          <TreatmentBody sections={(hi && tr.body.sectionsHi) || tr.body.sections} />
+      <ContentShell toc={toc} tocLabel={hi ? "इस पेज पर" : "On this page"} rail={<>
+        <ActionCard lang={lang} title={hi ? "परामर्श का अनुरोध करें" : "Request a consultation"} body={hi ? "ऑनलाइन अपॉइंटमेंट माँगें या सीधे अस्पताल को कॉल करें।" : "Request an appointment online or call the hospital directly."} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} whatsappHref={wa} />
+        <LinkList title={hi ? "संबंधित सेवाएँ" : "Related services"} links={related.filter((r) => !UNCONFIRMED_PAGE_SLUGS.has(r.slug)).map((r) => ({ label: pick(r, "short_title", lang), href: h(`/${r.slug}/`) }))} />
+        <LinkList title={hi ? "संबंधित बीमारियाँ" : "Related conditions"} links={conditions.map((c) => ({ label: hi ? c.nameHi : c.name, href: h(`/conditions/${c.slug}/`) }))} />
+        <p className="flex gap-2 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-4 text-[14px] leading-6"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden /><span>{hi ? "बीमा/कैशलेस: पात्रता आपकी बीमा कंपनी तय करती है। " : "Insurance/cashless: eligibility is confirmed by your insurer/TPA. "}<Link href={h("/insurance-tpa/")} className="font-semibold text-teal-strong underline">{hi ? "बीमा और टीपीए के बारे में जानें" : "Learn more about insurance & TPA"}</Link></span></p>
+      </>}>
+        {showCard && tr.card_image && (
+          <figure className={`relative mb-10 overflow-hidden rounded-[var(--radius-panel)] bg-lavender ${cardPortrait ? "mx-auto aspect-[3/4] max-w-[380px]" : "aspect-[16/9]"}`}>
+            <Image src={tr.card_image} alt={isIllustration(tr.card_image) ? altFor(tr.card_image, lang, shortTitle) : tr.image_is_representative || isLicensed(tr.card_image) ? shortTitle : altFor(tr.card_image, lang, photoAlt)} fill sizes={cardPortrait ? "380px" : "(min-width:1024px) 820px, 100vw"} className="object-cover" />
+          </figure>
+        )}
+        <TreatmentBody sections={sections} />
 
-          {tr.video && (
-            <section className="mt-12" aria-labelledby="video-h">
-              <h2 id="video-h" className="mb-4 text-[24px] font-semibold text-ink">{hi ? "वीडियो" : "Video"}</h2>
-              <ClickVideo src={tr.video} poster={null} title={hi ? `${shortTitle} — पंकज ईएनटी अस्पताल` : `${tr.short_title} — Pankaj ENT Hospital`} />
-            </section>
-          )}
+        {tr.video && (
+          <Section id="video" title={hi ? "वीडियो" : "Video"}>
+            <ClickVideo src={tr.video} poster={null} title={hi ? `${shortTitle} — पंकज ईएनटी अस्पताल` : `${tr.short_title} — Pankaj ENT Hospital`} />
+          </Section>
+        )}
 
-          {facs.length > 0 && (
-            <section className="mt-12" aria-labelledby="fac-h">
-              <h2 id="fac-h" className="text-[24px] font-semibold text-ink">{hi ? "संबंधित सुविधाएँ" : "Related hospital facilities"}</h2>
-              <div className={`mt-5 grid gap-4 ${facs.length % 3 === 0 ? "sm:grid-cols-2 lg:grid-cols-3 even-2-sm lg:[&>*]:!col-auto" : "sm:grid-cols-2 even-2-sm"}`}>
-                {[...facs].sort((a, b) => Number(Boolean(b.image && !onPage.has(b.image) && !isStock(b.image))) - Number(Boolean(a.image && !onPage.has(a.image) && !isStock(a.image)))).map((f) => (
-                  <Link key={f.slug} href={h(facilityPath(f.slug, `/${tr.slug}/`))} className="group overflow-hidden rounded-[12px] bg-white shadow-sm hover:shadow-[var(--shadow-card)]">
-                    {/* A tile shows the facility photo when it is not already on this page; otherwise it is a text tile (never an empty icon box). */}
-                    {f.image && !onPage.has(f.image) && !isStock(f.image) && <div className="relative aspect-[16/10]"><Image src={f.image} alt={altFor(f.image, lang, pick(f, "name", lang))} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover" /></div>}
-                    <p className="p-4 text-[15.5px] font-semibold text-ink group-hover:text-navy">{pick(f, "name", lang)}</p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
+        {facs.length > 0 && (
+          <div className="mt-12"><Section id="facilities" title={hi ? "अस्पताल में संबंधित सुविधाएँ" : "Related facilities at the hospital"}>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {facs.map((f) => {
+                const pic = f.image && !onPage.has(f.image) && !isStock(f.image) ? f.image : null;
+                return (
+                  <li key={f.slug}>
+                    <Link href={h(facilityPath(f.slug, `/${tr.slug}/`))} className="group flex h-full overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-white hover:shadow-[var(--shadow-card)]">
+                      {pic && <span className="relative w-[38%] shrink-0 bg-lavender"><Image src={pic} alt={altFor(pic, lang, pick(f, "name", lang))} fill sizes="200px" className="object-cover" /></span>}
+                      <span className="flex flex-1 flex-col p-4"><span className="font-bold text-navy group-hover:text-teal-strong">{pick(f, "name", lang)}</span><span className="mt-1 line-clamp-3 text-[14px] leading-6">{pick(f, "summary", lang)}</span></span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section></div>
+        )}
 
-          {doctor && (
-            <section className="mt-12 flex flex-col gap-5 rounded-[16px] bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center" aria-labelledby="spec-h">
-              <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={120} height={150} className="h-[150px] w-[120px] rounded-[12px] object-cover object-top" />
+        {doctor && (
+          <div className="mt-12"><Section id="specialist" title={hi ? "किससे परामर्श लें" : "Who you will see"}>
+            <div className="flex flex-col gap-5 rounded-[var(--radius-panel)] border border-lavender-2 bg-white p-5 sm:flex-row sm:items-center">
+              <Image src={doctor.photo ?? "/media/dr-pankaj-srivastava.webp"} alt={lang === "hi" ? pick(doctor, "full_name", lang) : (doctor.photo_alt ?? doctor.full_name)} width={112} height={140} className="h-[140px] w-[112px] rounded-md object-cover object-top" />
               <div>
-                <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित विशेषज्ञ" : "Relevant specialist"}</p>
-                <h2 id="spec-h" className="mt-1 text-[22px] font-semibold text-ink">{pick(doctor, "full_name", lang)}</h2>
-                <p className="text-[15px] text-navy">{doctor.qualifications}</p>
+                <p className="text-[19px] font-bold text-navy">{pick(doctor, "full_name", lang)}</p>
+                <p className="text-[14.5px] font-semibold text-teal-strong">{doctor.qualifications}</p>
                 <p className="mt-1 text-[14.5px]">{pick(doctor, "designation", lang)}</p>
-                <Link href={h(`/doctors/${doctor.slug}/`)} className="mt-3 inline-flex items-center gap-2 font-medium text-blue-1 hover:text-navy">{t.cta.viewProfile}<ArrowRight className="size-4" aria-hidden /></Link>
+                <div className="mt-3 flex flex-wrap gap-2.5"><Link href={h(`/doctors/${doctor.slug}/`)} className="btn-pill outline !h-10">{t.cta.viewProfile}</Link><Link href={bookHref} className="btn-pill amber !h-10">{t.cta.book}</Link></div>
               </div>
-            </section>
-          )}
+            </div>
+          </Section></div>
+        )}
 
-          <FaqSection faqs={faqs} lang={lang} title={hi ? "आम सवाल" : "Frequently asked questions"} />
-        </article>
-
-        <aside className="space-y-6 lg:sticky lg:top-[110px] lg:self-start">
-          <div className="panel wave-bg bg-navy p-6 text-white">
-            <CalendarCheck className="size-9 text-teal" aria-hidden />
-            <h2 className="mt-3 text-[22px] font-semibold !text-white">{hi ? "अपॉइंटमेंट माँगें" : "Request a consultation"}</h2>
-            <p className="mt-2 text-[14.5px] leading-6 text-white/85">{hi ? "खाली तारीख और समय चुनें; अपॉइंटमेंट तुरंत पक्का हो जाता है।" : "Choose an available date and time; your appointment is confirmed at once."}</p>
-            <Link href={`${h("/book-appointment/")}?speciality=${tr.speciality_id ?? ""}&treatment=${tr.id}&from=service`} className="btn-pill mt-5 w-full justify-center bg-white text-navy hover:bg-teal hover:text-white">{t.cta.book}</Link>
-            <a href={`tel:${s.hospital.phone}`} className="mt-3 flex items-center justify-center gap-2 rounded-[27px] border border-white/30 py-3 text-[15px] font-medium hover:bg-white/10"><Phone className="size-4" aria-hidden />{s.hospital.phoneDisplay}</a>
-            <a href={`https://wa.me/${s.hospital.whatsapp}?text=${encodeURIComponent(hi ? `नमस्ते, मुझे पंकज ईएनटी अस्पताल में ${shortTitle} के बारे में जानकारी चाहिए।` : `Hello, I would like to enquire about ${tr.short_title} at Pankaj ENT Hospital.`)}`} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 rounded-[27px] bg-whatsapp py-3 text-[15px] font-medium text-white"><WhatsAppIcon className="size-5" />{hi ? "व्हाट्सऐप पूछताछ" : "WhatsApp enquiry"}</a>
-          </div>
-          {related.length > 0 && (
-            <nav aria-labelledby="rel-h" className="card p-5">
-              <h2 id="rel-h" className="text-[18px] font-semibold text-ink">{hi ? "संबंधित सेवाएँ" : "Related services"}</h2>
-              <ul className="mt-3 space-y-2">
-                {related.map((r) => <li key={r.slug}><Link href={h(`/${r.slug}/`)} className="group flex items-center gap-3 rounded-[8px] bg-page px-3 py-2.5 text-[15px] font-medium text-ink hover:bg-lavender"><Icon name={r.icon} className="size-4 text-teal-strong" />{pick(r, "short_title", lang)}<ArrowRight className="ml-auto size-4 text-body" aria-hidden /></Link></li>)}
-              </ul>
-            </nav>
-          )}
-          <div className="card space-y-3 p-5 text-[14.5px]">
-            <p className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? "बीमा/कैशलेस: पात्रता आपकी बीमा कंपनी तय करती है।" : "Insurance/cashless: eligibility is confirmed by your insurer/TPA."} <Link href={h("/insurance-tpa/")} className="font-medium text-blue-1 underline">{hi ? "बीमा और टीपीए के बारे में जानें" : "Learn more about insurance & TPA"}</Link></p>
-            <p className="flex gap-2"><Building2 className="size-5 shrink-0 text-teal-strong" aria-hidden />{hi ? `${s.hospital.addressLineHi}, लखनऊ` : `${s.hospital.addressLine}, ${s.hospital.city}`}</p>
-          </div>
-        </aside>
-      </div>
+        <FaqSection faqs={faqs} lang={lang} title={hi ? "आम सवाल" : "Frequently asked questions"} />
+        <div className="mt-10"><ReviewNote lang={lang} reviewer={tr.clinical_reviewer} reviewedAt={tr.clinical_reviewed_at} /></div>
+      </ContentShell>
+      <CtaBand lang={lang} title={hi ? `${shortTitle} के बारे में डॉक्टर से बात करें` : `Talk to an ENT specialist about ${tr.short_title}`} body={hi ? "अपॉइंटमेंट माँगें; रिसेप्शन समय पक्का करने के लिए संपर्क करेगा।" : "Request an appointment; reception will contact you to confirm the time."} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>
   );
 }

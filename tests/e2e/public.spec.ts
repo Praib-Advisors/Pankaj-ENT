@@ -149,10 +149,18 @@ test.describe("content & SEO", () => {
   test("clinic and diagnostic pages exist (vertigo, voice, hearing aids, speech, allergy, endoscopy)", async ({ page }) => {
     for (const s of ["vertigo-clinic", "voice-clinic", "hearing-aids", "speech-therapy", "allergy-clinic", "endoscopy"]) expect((await page.goto(`/${s}/`))?.status(), s).toBe(200);
   });
-  test("structured data contains no fabricated ratings and no 24x7 hours", async ({ page }) => {
+  test("structured data: no fabricated ratings; hospital hours are the confirmed 24x7, OPD timings kept separate", async ({ page }) => {
     await page.goto("/");
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(" ");
-    expect(ld).toContain("Hospital"); expect(ld).not.toMatch(/aggregateRating|ratingValue|reviewCount|openingHours|"opens"/);
+    expect(ld).toContain("Hospital"); expect(ld).not.toMatch(/aggregateRating|ratingValue|reviewCount/);
+    // Hospital availability confirmed by the hospital on 11 Dec 2026: open 24x7, all days (emergency ENT care and ambulance).
+    const hosp = JSON.parse((await page.locator('script[type="application/ld+json"]').allTextContents()).find((t) => t.includes("#hospital"))!);
+    const spec = hosp.openingHoursSpecification as { dayOfWeek: string[]; opens: string; closes: string }[];
+    expect(spec).toHaveLength(1);
+    expect(spec[0]!.dayOfWeek).toHaveLength(7);
+    expect([spec[0]!.opens, spec[0]!.closes]).toEqual(["00:00", "23:59"]);
+    // Doctors' OPD timings are not published as hospital hours (no session-shaped hours such as 10:00-14:00).
+    expect(JSON.stringify(spec)).not.toMatch(/"(0[1-9]|1\d|2[0-2]):\d\d"/);
   });
   test("sitemap, robots, manifest and offline page are served; dev is noindex", async ({ request }) => {
     const sm = await (await request.get("/sitemap.xml")).text();

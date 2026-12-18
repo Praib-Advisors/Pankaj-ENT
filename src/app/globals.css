@@ -116,11 +116,16 @@
   .tick-list li { position: relative; padding-left: 1.75rem; }
   .tick-list li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 1rem; height: 0.55rem; border-left: 2.5px solid var(--color-teal); border-bottom: 2.5px solid var(--color-teal); transform: rotate(-45deg); }
 
-  .prose-ent h2 { font-size: 1.4rem; font-weight: 700; margin: 1.8rem 0 0.7rem; color: var(--color-navy); }
-  .prose-ent h3 { font-size: 1.15rem; font-weight: 600; margin: 1.4rem 0 0.5rem; }
-  .prose-ent p { margin: 0 0 1rem; }
-  .prose-ent ul { margin: 0 0 1rem; padding-left: 1.2rem; list-style: disc; }
-  .prose-ent li { margin: 0.25rem 0; }
+  /* Long-form reading (articles, legal pages): 16.5px / 1.8, comfortable measure, clear heading rhythm. */
+  .prose-ent { font-size: 16.5px; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .prose-ent > :first-child { margin-top: 0; }
+  .prose-ent h2 { font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.6rem); font-weight: 700; line-height: 1.25; margin: 2.4rem 0 0.9rem; padding-bottom: 0.6rem; color: var(--color-navy); border-bottom: 2px solid var(--color-lavender-2); }
+  .prose-ent h3 { font-size: 1.15rem; font-weight: 700; margin: 1.8rem 0 0.5rem; color: var(--color-navy); }
+  .prose-ent p { margin: 0 0 1.1rem; }
+  .prose-ent ul { margin: 0 0 1.2rem; padding-left: 0; list-style: none; }
+  .prose-ent li { position: relative; margin: 0.45rem 0; padding-left: 1.4rem; }
+  .prose-ent li::before { content: ""; position: absolute; left: 0.15rem; top: 0.72em; width: 7px; height: 7px; border-radius: 9999px; background: var(--color-teal-deep); }
+  .prose-ent strong { color: var(--color-navy); }
   .prose-ent a { color: var(--color-teal-strong); text-decoration: underline; }
 
   .field { display: block; width: 100%; height: 50px; border: 1px solid #c3d3dd; border-radius: 8px; background: #fff; padding: 0 1rem; color: var(--color-ink); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s; }
