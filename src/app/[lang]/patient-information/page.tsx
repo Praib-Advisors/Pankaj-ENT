@@ -11,7 +11,7 @@ import { GROUND_FLOOR, VISIT_NOTES, PATIENT_RIGHTS, PATIENT_RESPONSIBILITIES } f
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/patient-information/", title: lang === "hi" ? "मरीज़ जानकारी" : "Patient Information & Visit Guide", description: "What to bring, the OPD process, admission and discharge basics, pharmacy, ambulance and emergency guidance at Pankaj ENT Hospital, Lucknow." });
+  return pageMetadata({ lang, path: "/patient-information/", title: lang === "hi" ? "मरीज़ जानकारी, इमरजेंसी ईएनटी देखभाल" : "Patient Information & Emergency ENT Care", description: "Visit guide: what to bring, OPD, admission, ambulance and emergency ENT care, including a foreign body in the ear, nose or throat, at Pankaj ENT Hospital." });
 }
 
 export default async function PatientInfo({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -53,6 +53,7 @@ export default async function PatientInfo({ params }: { params: Promise<{ lang: 
         <section id="emergency" aria-labelledby="em-h" className="scroll-mt-32 rounded-[var(--radius-panel)] border border-[#f1c2c2] bg-[#fff6f6] p-5 md:p-6">
           <h2 id="em-h" className="flex items-center gap-2 text-[19px] font-bold text-alert"><Siren className="size-5" aria-hidden />{s.emergency.show_24x7 ? L("Open 24×7 – All Days: emergency care & ambulance", "24×7 खुला – सभी दिन: इमरजेंसी देखभाल और एम्बुलेंस") : L("Emergency guidance", "इमरजेंसी मार्गदर्शन")}</h2>
           <p className="mt-2 text-[15.5px] leading-7 text-ink">{hi ? s.emergency.hi : s.emergency.en}</p>
+          <p className="mt-3 text-[15px] leading-7 text-ink"><strong>{L("Foreign body in the ear, nose or throat:", "कान, नाक या गले में कुछ फँस जाए:")}</strong> {L("please do not try to remove it at home. Come to the hospital for emergency ENT care, or call first. If breathing is affected, call 112 at once.", "उसे घर पर निकालने की कोशिश न करें। इमरजेंसी ईएनटी देखभाल के लिए अस्पताल आएँ, या पहले कॉल करें। साँस लेने में दिक्कत हो तो तुरंत 112 पर कॉल करें।")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {s.emergency.show_24x7 && <a href={`tel:${s.hospital.phone}`} className="btn-pill primary"><Phone className="size-4" aria-hidden />{L("Call the hospital", "अस्पताल को कॉल करें")}</a>}
             <a href="tel:112" className="btn-pill border border-alert text-alert hover:bg-alert hover:text-white">{L("Call 112", "112 पर कॉल करें")}</a>

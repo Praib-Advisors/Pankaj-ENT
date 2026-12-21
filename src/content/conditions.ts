@@ -38,7 +38,7 @@ export interface Condition {
   reviewedAt?: string;
 }
 
-const NHS = (path: string, label: string): ConditionSource => ({ label: `NHS — ${label}`, url: `https://www.nhs.uk/conditions/${path}/` });
+const NHS = (path: string, label: string): ConditionSource => ({ label: `NHS, ${label}`, url: `https://www.nhs.uk/conditions/${path}/` });
 
 export const CONDITIONS: Condition[] = [
   {
@@ -65,7 +65,7 @@ export const CONDITIONS: Condition[] = [
       { q: "Is sinusitis contagious?", a: "Sinusitis itself is not usually passed on, but the cold virus that often starts it can be.", qHi: "क्या साइनसाइटिस छूत की बीमारी है?", aHi: "साइनसाइटिस खुद आमतौर पर नहीं फैलता, लेकिन जिस ज़ुकाम के वायरस से यह अक्सर शुरू होता है, वह फैल सकता है।" },
       { q: "Will I need surgery?", a: "Most people do not. Surgery is considered only for chronic sinusitis or polyps that do not improve with medical treatment, after an examination and usually a CT scan.", qHi: "क्या सर्जरी करानी पड़ेगी?", aHi: "ज़्यादातर लोगों को नहीं। सर्जरी पर तभी विचार होता है जब क्रोनिक साइनसाइटिस या पॉलिप दवा से ठीक न हों, और उससे पहले जाँच व आमतौर पर सीटी स्कैन किया जाता है।" },
     ],
-    sources: [NHS("sinusitis-sinus-infection", "Sinusitis (sinus infection)"), { label: "MedlinePlus (NIH) — Sinusitis", url: "https://medlineplus.gov/sinusitis.html" }],
+    sources: [NHS("sinusitis-sinus-infection", "Sinusitis (sinus infection)"), { label: "MedlinePlus (NIH), Sinusitis", url: "https://medlineplus.gov/sinusitis.html" }],
     approved: false,
   },
   {
@@ -111,13 +111,13 @@ export const CONDITIONS: Condition[] = [
     treatmentHi: ["अगर कोई तकलीफ़ नहीं है तो इलाज की ज़रूरत नहीं", "दवाओं से नाक की परत की सूजन कम हो सकती है, पर हड्डी सीधी नहीं होती", "लगातार नाक बंद रहने पर सेप्टोप्लास्टी (नथुनों के अंदर से की जाने वाली सर्जरी, जिससे सेप्टम सीधा किया जाता है) की सलाह दी जा सकती है"],
     seeDoctor: ["A blocked nose that does not go away", "Repeated sinus infections or nosebleeds", "Disturbed sleep because of a blocked nose or snoring"],
     seeDoctorHi: ["नाक बंद रहना जो ठीक न हो", "बार-बार साइनस इन्फेक्शन या नाक से खून आना", "नाक बंद होने या खर्राटों से नींद ख़राब होना"],
-    urgent: ["Heavy nosebleed that does not stop after 10–15 minutes of pressure", "A recent injury with a bent nose, a swelling inside the nose or clear fluid running from it"],
-    urgentHi: ["नाक से तेज़ खून जो 10–15 मिनट दबाने पर भी न रुके", "हाल की चोट के बाद नाक टेढ़ी होना, नाक के अंदर सूजन या नाक से साफ़ पानी जैसा द्रव बहना"],
+    urgent: ["Heavy nosebleed that does not stop after 10 to 15 minutes of pressure", "A recent injury with a bent nose, a swelling inside the nose or clear fluid running from it"],
+    urgentHi: ["नाक से तेज़ खून जो 10 से 15 मिनट दबाने पर भी न रुके", "हाल की चोट के बाद नाक टेढ़ी होना, नाक के अंदर सूजन या नाक से साफ़ पानी जैसा द्रव बहना"],
     services: ["nose-surgery-in-lucknow", "endoscopy"], concerns: ["blocked-nose", "snoring"],
     faqs: [
       { q: "Will septoplasty change the shape of my nose?", a: "Septoplasty works on the inside of the nose to improve breathing. It is not a cosmetic operation.", qHi: "क्या सेप्टोप्लास्टी से नाक का आकार बदल जाएगा?", aHi: "सेप्टोप्लास्टी नाक के अंदर की जाती है ताकि साँस ठीक से आए। यह नाक की सुंदरता बदलने वाली सर्जरी नहीं है।" },
     ],
-    sources: [{ label: "Cleveland Clinic — Deviated septum", url: "https://my.clevelandclinic.org/health/diseases/16924-deviated-septum" }],
+    sources: [{ label: "Cleveland Clinic, Deviated septum", url: "https://my.clevelandclinic.org/health/diseases/16924-deviated-septum" }],
     approved: false,
   },
   {
@@ -159,12 +159,12 @@ export const CONDITIONS: Condition[] = [
     causesHi: ["नाक खुरचना या ज़ोर से छिनकना", "सूखी हवा", "ज़ुकाम, साइनसाइटिस और एलर्जी", "नाक पर चोट", "खून पतला करने वाली दवाएँ और खून की कुछ बीमारियाँ"],
     diagnosis: ["Examination of the nose, often with nasal endoscopy", "Blood tests or a blood pressure check when the doctor advises"],
     diagnosisHi: ["नाक की जाँच, अक्सर नेज़ल एंडोस्कोपी से", "डॉक्टर की सलाह पर खून की जाँच या ब्लड प्रेशर की जाँच"],
-    treatment: ["First aid: sit up, lean forward and pinch the soft part of the nose for 10–15 minutes, breathing through the mouth", "Cautery to seal a bleeding vessel, done by the ENT doctor", "Nasal packing for heavier bleeding", "Treating the underlying cause"],
-    treatmentHi: ["पहली मदद: सीधे बैठें, आगे की ओर झुकें और 10–15 मिनट तक नाक के मुलायम हिस्से को दबाकर रखें, मुँह से साँस लें", "ईएनटी डॉक्टर द्वारा कॉटरी, जिससे खून वाली नस बंद की जाती है", "ज़्यादा खून आने पर नाक में पैकिंग", "असली कारण का इलाज"],
+    treatment: ["First aid: sit up, lean forward and pinch the soft part of the nose for 10 to 15 minutes, breathing through the mouth", "Cautery to seal a bleeding vessel, done by the ENT doctor", "Nasal packing for heavier bleeding", "Treating the underlying cause"],
+    treatmentHi: ["पहली मदद: सीधे बैठें, आगे की ओर झुकें और 10 से 15 मिनट तक नाक के मुलायम हिस्से को दबाकर रखें, मुँह से साँस लें", "ईएनटी डॉक्टर द्वारा कॉटरी, जिससे खून वाली नस बंद की जाती है", "ज़्यादा खून आने पर नाक में पैकिंग", "असली कारण का इलाज"],
     seeDoctor: ["Nosebleeds keep happening", "You take blood-thinning medicine", "A child under 2 has a nosebleed"],
     seeDoctorHi: ["नकसीर बार-बार हो", "आप खून पतला करने की दवा लेते हों", "2 साल से छोटे बच्चे की नाक से खून आए"],
-    urgent: ["Bleeding does not stop after 10–15 minutes of pressure", "Bleeding is heavy, or you feel faint or breathless", "The nosebleed followed a head injury"],
-    urgentHi: ["10–15 मिनट दबाने के बाद भी खून न रुके", "बहुत ज़्यादा खून हो, चक्कर आए या साँस फूले", "सिर में चोट के बाद नकसीर हुई हो"],
+    urgent: ["Bleeding does not stop after 10 to 15 minutes of pressure", "Bleeding is heavy, or you feel faint or breathless", "The nosebleed followed a head injury"],
+    urgentHi: ["10 से 15 मिनट दबाने के बाद भी खून न रुके", "बहुत ज़्यादा खून हो, चक्कर आए या साँस फूले", "सिर में चोट के बाद नकसीर हुई हो"],
     services: ["endoscopy", "nose-surgery-in-lucknow"], concerns: ["nosebleed"],
     faqs: [
       { q: "Should I tilt my head back during a nosebleed?", a: "No. Lean forward so the blood does not run down your throat, and pinch the soft part of the nose.", qHi: "नकसीर में सिर पीछे झुकाना चाहिए?", aHi: "नहीं। आगे की ओर झुकें ताकि खून गले में न जाए, और नाक के मुलायम हिस्से को दबाएँ।" },
@@ -221,7 +221,7 @@ export const CONDITIONS: Condition[] = [
     faqs: [
       { q: "Does whispering rest the voice?", a: "Whispering can strain the voice. Gentle, quiet speech and rest are usually better; follow your doctor's or speech therapist's advice.", qHi: "क्या फुसफुसाकर बोलने से आवाज़ को आराम मिलता है?", aHi: "फुसफुसाने से आवाज़ पर ज़ोर पड़ सकता है। धीरे और कम बोलना व आराम आमतौर पर बेहतर है; डॉक्टर या स्पीच थेरेपिस्ट की सलाह मानें।" },
     ],
-    sources: [{ label: "NIDCD (NIH) — Hoarseness", url: "https://www.nidcd.nih.gov/health/hoarseness" }, { label: "MedlinePlus (NIH) — Hoarseness", url: "https://medlineplus.gov/ency/article/003054.htm" }, NHS("laryngitis", "Laryngitis")],
+    sources: [{ label: "NIDCD (NIH), Hoarseness", url: "https://www.nidcd.nih.gov/health/hoarseness" }, { label: "MedlinePlus (NIH), Hoarseness", url: "https://medlineplus.gov/ency/article/003054.htm" }, NHS("laryngitis", "Laryngitis")],
     approved: false,
   },
   {
@@ -241,8 +241,8 @@ export const CONDITIONS: Condition[] = [
     treatmentHi: ["जीवनशैली में बदलाव: वज़न कम करना, सोने से पहले शराब न पीना, करवट लेकर सोना", "बंद नाक का इलाज", "मध्यम या गंभीर स्लीप एपनिया में CPAP (ऐसा मास्क जो साँस का रास्ता खुला रखता है)", "कुछ मरीज़ों में नाक, टॉन्सिल या तालू की सर्जरी"],
     seeDoctor: ["Someone has noticed you stop breathing during sleep", "You feel very sleepy during the day", "A child snores loudly most nights"],
     seeDoctorHi: ["किसी ने देखा हो कि नींद में आपकी साँस रुकती है", "दिन में बहुत नींद आती हो", "बच्चा ज़्यादातर रातों में तेज़ खर्राटे लेता हो"],
-    urgent: ["Falling asleep while driving — stop driving and seek advice promptly"],
-    urgentHi: ["गाड़ी चलाते समय नींद आना — गाड़ी चलाना बंद करें और जल्दी सलाह लें"],
+    urgent: ["Falling asleep while driving, stop driving and seek advice promptly"],
+    urgentHi: ["गाड़ी चलाते समय नींद आना, गाड़ी चलाना बंद करें और जल्दी सलाह लें"],
     services: ["snoring-sleep-apnea-treatment-in-lucknow", "nose-surgery-in-lucknow", "throat-surgery-in-lucknow"], concerns: ["snoring"],
     faqs: [
       { q: "Is snoring always a problem?", a: "No. Simple snoring can be harmless. Snoring with pauses in breathing, gasping or daytime sleepiness should be checked for sleep apnoea.", qHi: "क्या खर्राटे हमेशा समस्या हैं?", aHi: "नहीं। सामान्य खर्राटे नुकसानदेह नहीं भी हो सकते। पर अगर साथ में साँस रुकना, हाँफना या दिन में नींद आए, तो स्लीप एपनिया की जाँच करानी चाहिए।" },
@@ -342,11 +342,11 @@ export const CONDITIONS: Condition[] = [
     diagnosis: ["Examination of the ears", "Pure tone audiometry and speech audiometry", "Impedance testing, OAE or BERA (especially for babies and young children)"],
     diagnosisHi: ["कानों की जाँच", "प्योर टोन ऑडियोमेट्री और स्पीच ऑडियोमेट्री", "इम्पीडेंस जाँच, OAE या BERA (ख़ासकर बच्चों और शिशुओं के लिए)"],
     treatment: ["Treating the cause, such as removing wax or treating infection", "Ear surgery for some types of conductive hearing loss", "Hearing aids, with a trial and programming to your test results", "Cochlear implant evaluation for severe to profound hearing loss", "Speech therapy and auditory training, especially after an implant"],
-    treatmentHi: ["कारण का इलाज, जैसे मैल निकालना या इन्फेक्शन का इलाज", "कुछ तरह के कंडक्टिव हियरिंग लॉस में कान की सर्जरी", "हियरिंग एड — ट्रायल के साथ और जाँच के नतीजों के अनुसार प्रोग्रामिंग", "बहुत ज़्यादा सुनाई कम होने पर कॉक्लियर इम्प्लांट की जाँच", "स्पीच थेरेपी और सुनने की ट्रेनिंग, ख़ासकर इम्प्लांट के बाद"],
+    treatmentHi: ["कारण का इलाज, जैसे मैल निकालना या इन्फेक्शन का इलाज", "कुछ तरह के कंडक्टिव हियरिंग लॉस में कान की सर्जरी", "हियरिंग एड, ट्रायल के साथ और जाँच के नतीजों के अनुसार प्रोग्रामिंग", "बहुत ज़्यादा सुनाई कम होने पर कॉक्लियर इम्प्लांट की जाँच", "स्पीच थेरेपी और सुनने की ट्रेनिंग, ख़ासकर इम्प्लांट के बाद"],
     seeDoctor: ["Hearing has gradually got worse", "A child does not react to sounds or has delayed speech", "Hearing loss with ringing or dizziness"],
     seeDoctorHi: ["धीरे-धीरे सुनाई कम होता जाए", "बच्चा आवाज़ पर प्रतिक्रिया न दे या देर से बोले", "सुनाई कम होने के साथ कान में आवाज़ या चक्कर"],
-    urgent: ["Sudden hearing loss in one or both ears — seek ENT care within 24 hours", "Hearing loss after a head injury"],
-    urgentHi: ["एक या दोनों कानों से अचानक सुनाई कम होना — 24 घंटे के अंदर ईएनटी डॉक्टर को दिखाएँ", "सिर में चोट के बाद सुनाई कम होना"],
+    urgent: ["Sudden hearing loss in one or both ears, seek ENT care within 24 hours", "Hearing loss after a head injury"],
+    urgentHi: ["एक या दोनों कानों से अचानक सुनाई कम होना, 24 घंटे के अंदर ईएनटी डॉक्टर को दिखाएँ", "सिर में चोट के बाद सुनाई कम होना"],
     services: ["audiometry-in-lucknow", "hearing-aids", "cochlear-implant-surgery-in-lucknow", "speech-therapy", "ear-surgery-in-lucknow"], concerns: ["hearing-loss"],
     faqs: [
       { q: "Do hearing aids restore normal hearing?", a: "Hearing aids make sounds easier to hear but do not restore natural hearing. A trial and careful programming help you get the most benefit.", qHi: "क्या हियरिंग एड से पहले जैसा सुनाई देने लगता है?", aHi: "हियरिंग एड से आवाज़ सुनना आसान होता है, लेकिन प्राकृतिक सुनने की क्षमता वापस नहीं आती। ट्रायल और सही प्रोग्रामिंग से सबसे अच्छा फ़ायदा मिलता है।" },
@@ -397,13 +397,13 @@ export const CONDITIONS: Condition[] = [
     treatmentHi: ["BPPV के लिए सिर की ख़ास हरकतें (जैसे एप्ली मैन्युवर)", "डॉक्टर की लिखी दवाएँ थोड़े समय के लिए", "संतुलन सुधारने वाली एक्सरसाइज़ (वेस्टिबुलर रिहैबिलिटेशन)", "असली कारण का इलाज"],
     seeDoctor: ["Vertigo that keeps coming back", "Vertigo with hearing loss or ringing in the ear", "Dizziness affecting daily life or causing falls"],
     seeDoctorHi: ["बार-बार चक्कर आना", "चक्कर के साथ सुनाई कम होना या कान में आवाज़", "चक्कर से रोज़ के काम पर असर या गिर जाना"],
-    urgent: ["Dizziness with double vision, slurred speech, weakness, numbness or a drooping face — call 112", "Sudden severe headache or fainting", "Dizziness after a head injury"],
-    urgentHi: ["चक्कर के साथ दो-दो दिखना, बोली लड़खड़ाना, कमज़ोरी, सुन्नपन या चेहरा टेढ़ा होना — 112 पर कॉल करें", "अचानक बहुत तेज़ सिरदर्द या बेहोशी", "सिर की चोट के बाद चक्कर"],
+    urgent: ["Dizziness with double vision, slurred speech, weakness, numbness or a drooping face, call 112", "Sudden severe headache or fainting", "Dizziness after a head injury"],
+    urgentHi: ["चक्कर के साथ दो-दो दिखना, बोली लड़खड़ाना, कमज़ोरी, सुन्नपन या चेहरा टेढ़ा होना, 112 पर कॉल करें", "अचानक बहुत तेज़ सिरदर्द या बेहोशी", "सिर की चोट के बाद चक्कर"],
     services: ["vertigo-clinic", "audiometry-in-lucknow"], concerns: ["dizziness"],
     faqs: [
       { q: "Is vertigo always caused by the ear?", a: "Often, but not always. Migraine and, rarely, problems in the brain can also cause dizziness, which is why a careful examination matters.", qHi: "क्या चक्कर हमेशा कान से आता है?", aHi: "अक्सर, पर हमेशा नहीं। माइग्रेन और कभी-कभी दिमाग़ की दिक्कतों से भी चक्कर आ सकता है, इसलिए ध्यान से जाँच ज़रूरी है।" },
     ],
-    sources: [NHS("vertigo", "Vertigo"), { label: "MedlinePlus (NIH) — Benign positional vertigo", url: "https://medlineplus.gov/ency/article/001420.htm" }],
+    sources: [NHS("vertigo", "Vertigo"), { label: "MedlinePlus (NIH), Benign positional vertigo", url: "https://medlineplus.gov/ency/article/001420.htm" }],
     approved: false,
   },
   {

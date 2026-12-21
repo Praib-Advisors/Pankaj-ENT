@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   const { lang } = await params;
   return pageMetadata({
     lang, path: "/ayushman-bharat/",
-    title: lang === "hi" ? "आयुष्मान कार्ड स्वीकार — पंकज ईएनटी अस्पताल" : "Ayushman Card Accepted | Ayushman Bharat (PM-JAY) ENT Treatment",
-    description: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है — पात्र लाभार्थियों के लिए कैशलेस ईएनटी इलाज।" : "Pankaj ENT Hospital, Lucknow accepts Ayushman Bharat (PM-JAY) cards: cashless ENT treatment for eligible beneficiaries.",
+    title: lang === "hi" ? "आयुष्मान कार्ड स्वीकार, पंकज ईएनटी अस्पताल" : "Ayushman Card Accepted | Ayushman Bharat (PM-JAY) ENT Treatment",
+    description: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है, पात्र लाभार्थियों के लिए कैशलेस ईएनटी इलाज।" : "Pankaj ENT Hospital, Lucknow accepts Ayushman Bharat (PM-JAY) cards: cashless ENT treatment for eligible beneficiaries.",
   });
 }
 

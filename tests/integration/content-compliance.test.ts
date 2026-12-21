@@ -54,14 +54,18 @@ describe("published content compliance", () => {
 });
 
 describe("no fabricated or unverified facts are published", () => {
-  it("only Dr. Pankaj Srivastava is public; Dr. Ayush Agrawal stays draft until verified", () => {
-    expect(DOCTORS.filter((d) => d.status === "active").map((d) => d.fullName)).toEqual(["Dr. Pankaj Srivastava"]);
+  it("public doctors are the ones the hospital supplied (21 Dec 2026); unconfirmed qualifications are not published", () => {
+    expect(DOCTORS.filter((d) => d.status === "active").map((d) => d.fullName)).toEqual(["Dr. Pankaj Srivastava", "Dr. Rishi Bhargav", "Dr. Sunny Kumar", "Dr. Kavita Sahu", "Dr. Gargi Shukla"]);
+    // Dr. Rishi Bhargav's M.D. was supplied by the hospital; for the others no qualification has been supplied.
+    for (const d of DOCTORS.filter((x) => x.status === "active" && !["dr-pankaj-srivastava", "dr-rishi-bhargav"].includes(x.slug))) expect(d.qualifications, d.slug).toBe("");
+    expect(DOCTORS.find((d) => d.slug === "dr-rishi-bhargav")?.qualifications).toBe("M.D.");
+    // Dr. Ayush Agrawal stays hidden (the hospital asked that he is not shown).
     expect(DOCTORS.find((d) => d.slug === "dr-ayush-agrawal")?.status).toBe("draft");
   });
   it("facts the hospital has not supplied stay unverified; confirmed ones are marked confirmed", () => {
     const s = Object.fromEntries(SETTINGS.map((x) => [x.key, x]));
-    // Not supplied yet (Dec 2026): OPD timings, fee, renewed NABH certificate.
-    expect(s.opd_hours!.verified).toBe(false); expect(s.consultation_fee_paise!.value).toBeNull();
+    // Not supplied yet (Dec 2026): fee, renewed NABH certificate. OPD timings were confirmed on 21 Dec 2026.
+    expect(s.opd_hours!.verified).toBe(true); expect(s.consultation_fee_paise!.value).toBeNull();
     expect((s.accreditation!.value as { display: boolean }).display).toBe(false);
     // 24x7 emergency + ambulance confirmed by the hospital on 11 Dec 2026.
     expect(s.emergency!.verified).toBe(true);
@@ -135,7 +139,8 @@ describe("Dec 2026 website update", () => {
     const em = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'emergency'").get() as { v: string }).v);
     expect(em.show_24x7).toBe(true); expect(em.en).toMatch(/24×7/); expect(em.hi).toMatch(/24×7/);
     const opd = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'opd_hours'").get() as { v: string }).v);
-    expect(opd.verified).toBe(false);
+    // 0041 (21 Dec 2026): the hospital confirmed OPD timings; they stay separate from the 24×7 emergency availability.
+    expect(opd.verified).toBe(true); expect(opd.en).toMatch(/6:00 PM/); expect(opd.en).toMatch(/9:00 PM/); expect(opd.en).toMatch(/Sunday OPD is 11:00 AM to 2:00 PM/); expect(opd.en).toMatch(/24×7/);
     const acc = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'accreditation'").get() as { v: string }).v);
     // 0030/0035 (client instruction, 17 Dec 2026): NABH is shown as current; the recorded certificate dates stay unchanged.
     expect(acc.display).toBe(true); expect(acc.show_as_current).toBe(true); expect(acc.valid_to).toBe("2026-05-31");
@@ -216,19 +221,21 @@ describe("14 Dec 2026 contact and ENT content update (migration 0020)", () => {
     const throat = of("throat-surgery-in-lucknow", "voice-clinic", "laser-surgery-in-lucknow", "speech-therapy", "neck-cancer-surgery-in-lucknow", "sialendoscopy-in-lucknow");
     for (const x of ["sore throat", "tonsillitis", "adenoid enlargement", "pharyngitis", "laryngitis", "lpr", "hoarseness", "nodules", "polyps", "paralysis", "dysphagia", "foreign body in the throat", "thyroid swelling", "neck lump", "salivary gland disorders", "laryngeal cancer", "head and neck cancer", "laryngoscopy", "videostroboscopy", "tonsillectomy", "adenoidectomy", "microlaryngeal", "co₂ laser", "coblation", "voice therapy", "sialendoscopy"]) expect(throat, x).toContain(x);
   });
-  it("ENT AI is told which services are unconfirmed and gets the exact Hindi address", async () => {
+  it("ENT AI gets the exact Hindi address, and hears of held-back services only when there are any", async () => {
     const k = await siteKnowledge(db, await loadSettings(db));
-    expect(k).toContain("NOT CONFIRMED"); for (const x of UNCONFIRMED_SERVICES) expect(k).toContain(x);
+    if (UNCONFIRMED_SERVICES.length) { expect(k).toContain("NOT CONFIRMED"); for (const x of UNCONFIRMED_SERVICES) expect(k).toContain(x); } else expect(k).not.toContain("NOT CONFIRMED");
     expect(k).toContain("56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग, पूरन नगर चौराहे के पास"); expect(k).toContain("0522-4071220");
   });
-  it("presents thyroid surgery and mouth cancer as general information, and keeps radiotherapy and chemotherapy out of the page sections", () => {
+  it("presents thyroid surgery and mouth cancer as hospital services (no availability hedges), and keeps radiotherapy and chemotherapy out of the page sections", () => {
     const n = TREATMENTS.find((t) => t.slug === "neck-cancer-surgery-in-lucknow")!;
     const sections = JSON.stringify(n.sections);
-    expect(sections).toContain("Please ask the hospital whether thyroid surgery is available");
-    expect(sections).toContain("Please ask the hospital which treatments are available");
+    expect(sections).toContain("Your ENT surgeon will advise whether thyroid surgery is suitable for you");
+    expect(sections).toContain("Your surgeon will explain the treatment plan after assessment");
+    expect(sections).not.toMatch(/ask the hospital (whether|which|about)|for general information/i);
     expect(sections).not.toMatch(/radiotherap|chemotherap|radiation/i);
     expect(JSON.stringify(n.faqs)).toMatch(/not listed among this hospital's services/);
-    expect(UNCONFIRMED_SERVICES).toContain("thyroid surgery");
+    // 21 Dec 2026: the hospital asked that all ENT services are shown, so no service is held back.
+    expect(UNCONFIRMED_SERVICES).toEqual([]);
   });
   it("publishes no success rates, free-surgery promises, CBCT or ward-room claims from the old site", () => {
     expect(JSON.stringify(TREATMENTS.map((t) => [t.sections, t.sectionsHi, t.faqs]))).not.toMatch(/success rate of \w+ is|\d+ (to|-|–) ?\d+%|free of cost|cbct|cone beam|air-conditioned|NABH/i);

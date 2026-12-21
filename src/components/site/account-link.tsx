@@ -22,12 +22,12 @@ export function AccountLink({ href, login, account, variant }: { href: string; l
   return (
     <Link href={href} aria-label={text} data-testid={`account-link-${variant === "utility" ? "desktop" : variant}`} className={cn(
       variant === "mobile" && "grid size-11 place-items-center rounded-md text-navy hover:bg-lavender",
-      variant === "desktop" && "flex h-[46px] items-center gap-2 whitespace-nowrap rounded-md border border-lavender-2 px-3 text-[14.5px] font-semibold text-navy hover:bg-lavender",
+      variant === "desktop" && "grid size-10 place-items-center rounded-full border border-lavender-2 text-navy transition-colors hover:border-teal hover:bg-lavender",
       variant === "drawer" && "btn-pill outline w-full whitespace-nowrap !px-2",
       variant === "utility" && "flex items-center gap-2 hover:underline",
     )}>
-      <UserRound className={variant === "utility" ? "size-3.5" : "size-5"} aria-hidden />
-      {variant !== "mobile" && <span className={cn(variant === "desktop" && "hidden xl:inline")}>{text}</span>}
+      <UserRound className={variant === "utility" ? "size-3.5" : variant === "desktop" ? "size-[18px]" : "size-5"} aria-hidden />
+      {variant !== "mobile" && <span className={cn(variant === "desktop" && "sr-only")}>{text}</span>}
     </Link>
   );
 }

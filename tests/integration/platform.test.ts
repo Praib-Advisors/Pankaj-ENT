@@ -287,13 +287,26 @@ describe("information assistant safety", () => {
     } finally { globalThis.fetch = real; }
     expect(sent[0]).toContain("water-resistant"); expect(sent[1]).toContain("after activation");
   });
+  it("answers the quick-reply topics in English, Hindi and Hinglish without diagnosing", async () => {
+    const ay = await ask("Ayushman Bharat (PM-JAY)"); expect(ay.answer).toMatch(/accepts Ayushman/); expect(ay.links.some((l) => l.href.endsWith("/ayushman-bharat/"))).toBe(true);
+    expect((await ask("Child hearing test (OAE/BERA)")).answer).toMatch(/OAE and BERA/);
+    expect((await ask("bacche ki sunne ki jaanch")).answer).toMatch(/OAE and BERA/);
+    const fb = await ask("coin fas gaya naak me"); expect(fb.answer).toMatch(/do not try to remove it at home/); expect(fb.links.some((l) => l.href === "tel:112")).toBe(true);
+    expect((await ask("Hospital location & hours")).answer).toMatch(/Seth Ghannumal Road/);
+    const sym = await ask("Ear, nose or throat symptoms"); expect(sym.answer).toMatch(/can.t diagnose/); expect(sym.links.map((l) => l.href).join(" ")).toMatch(/ear-hearing-balance.*nose-sinus.*throat-voice-speech/);
+    expect((await ask("kaan me dard hai")).links[0]!.href).toMatch(/ear-hearing-balance/);
+    expect((await ask("gala kharab hai")).links[0]!.href).toMatch(/throat-voice-speech/);
+    expect((await ask("आयुष्मान कार्ड चलता है?", "hi")).answer).toMatch(/आयुष्मान भारत/);
+    // A named service still gets its own page answer.
+    expect((await ask("Sinus surgery")).answer).toMatch(/^Sinusitis & Sinus Surgery:|^Sinus/);
+  });
   it("routes emergencies to 112 without further advice", async () => { const r = await ask("I cannot breathe and my throat is closing"); expect(r.kind).toBe("emergency"); expect(r.answer).toMatch(/112/); });
   it("refuses diagnosis, medicines and report interpretation", async () => {
     for (const q of ["which medicine should I take for ear pain", "what dose of antibiotic", "do I have cancer", "interpret my report", "mujhe konsi dawai leni chahiye? दवा"]) expect((await ask(q)).kind, q).toBe("safety");
   });
   it("answers from verified FAQs and never invents timings or fees", async () => {
     const t = await ask("What are the OPD timings?");
-    expect(t.answer).toMatch(/being confirmed|call/i);
+    expect(t.answer).toMatch(/11:00 AM to 6:00 PM/); expect(t.answer).toMatch(/9:00 PM/); expect(t.answer).toMatch(/Sunday/); expect(t.answer).toMatch(/24×7/);
     const f = await ask("how much is the consultation fee?");
     expect(f.answer).not.toMatch(/₹|Rs\.?\s?\d|\b800\b/);
   });

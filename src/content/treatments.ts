@@ -59,8 +59,8 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/ot-microscope-surgery.webp",
     representative: true,
     // The old clip showed an outdated address and NABH branding. A replacement requires hospital approval.
-    seoTitle: "Ear Surgery in Lucknow | Tympanoplasty, Mastoidectomy | Pankaj ENT Hospital",
-    seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: assessment and treatment of ear infection and discharge, eardrum perforation, cholesteatoma, mastoiditis and hearing loss.",
+    seoTitle: "Ear Surgery in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Ear surgery at Pankaj ENT Hospital, Alambagh, Lucknow: ear infection and discharge, eardrum perforation, cholesteatoma and hearing loss.",
     sections: [
       { type: "intro", paragraphs: [
         "Ear discharge, blockage or reduced hearing often improves with medicines but can return when the underlying problem is in the eardrum or middle ear. In such cases an ENT surgeon may recommend surgical correction after a full evaluation.",
@@ -120,7 +120,7 @@ const SOURCE: TreatmentSeed[] = [
       { type: "table", heading: "Types of tympanoplasty", intro: "The type depends on how much of the middle ear is damaged. Your surgeon decides this from the examination, hearing test and findings during surgery.", rows: [["Type I", "Only the eardrum is repaired; the hearing bones are normal. This is also called myringoplasty."], ["Type II", "The first hearing bone (malleus) is damaged; the graft is placed on the next bone (incus)."], ["Type III", "The first two hearing bones are damaged but the third (stapes) is intact; the graft is placed on the stapes."], ["Type IV", "Only the base of the stapes remains and it can still move; the graft shields the round window of the inner ear."], ["Type V", "The base of the stapes is fixed; a new opening is made in one of the balance canals. It is rarely done today."]] },
       { type: "cards", heading: "Grafting: what is used to patch the eardrum", items: [{ title: "Temporalis fascia", text: "A thin, strong layer taken from over the muscle above the ear. It is a commonly used graft." }, { title: "Cartilage and perichondrium", text: "A small piece of ear cartilage, or the covering over it, often taken from the small flap in front of the ear canal (tragus). It may be chosen for large or repeat holes." }, { title: "Underlay or overlay placement", text: "The graft can be placed under or over the remaining eardrum, depending on the size and place of the hole." }] },
       { type: "steps", heading: "How tympanoplasty is performed", items: [{ title: "Before surgery", text: "Ear examination under magnification, a hearing test and, when needed, a CT scan. Active infection is treated first where possible." }, { title: "Anaesthesia", text: "General anaesthesia, or local anaesthesia with sedation, depending on the repair needed." }, { title: "Reaching the eardrum", text: "A small cut behind the ear, or work through the ear canal using a microscope or endoscope." }, { title: "Graft and repair", text: "The graft is taken and placed to close the hole; damaged hearing bones are repaired if needed." }, { title: "Closure", text: "The cut is stitched and packing is kept in the ear canal. The operation usually takes about one to three hours, and many patients go home the same day or the next day." }] },
-      { type: "table", heading: "Recovery after tympanoplasty", rows: [["First 1–2 weeks", "Packing stays in the ear. Mild discomfort and muffled hearing are normal. Keep the ear dry."], ["2–4 weeks", "Packing is removed at a follow-up visit and hearing begins to improve."], ["1–3 months", "The graft continues to heal. Avoid blowing your nose hard and avoid swimming."], ["3–6 months", "The result is checked, usually with another hearing test."]], outro: "These are usual timelines. Your surgeon's advice for your ear comes first." },
+      { type: "table", heading: "Recovery after tympanoplasty", rows: [["First 1 to 2 weeks", "Packing stays in the ear. Mild discomfort and muffled hearing are normal. Keep the ear dry."], ["2 to 4 weeks", "Packing is removed at a follow-up visit and hearing begins to improve."], ["1 to 3 months", "The graft continues to heal. Avoid blowing your nose hard and avoid swimming."], ["3 to 6 months", "The result is checked, usually with another hearing test."]], outro: "These are usual timelines. Your surgeon's advice for your ear comes first." },
       { type: "list", heading: "Precautions after tympanoplasty", items: ["Do not let water into the ear; protect it while bathing, as advised.", "Do not blow your nose forcefully.", "Sneeze with your mouth open.", "Avoid heavy lifting and hard exercise for at least three weeks.", "Do not fly or dive until your surgeon says it is safe.", "See the hospital promptly for fever, increasing pain, foul-smelling discharge, bleeding, spinning dizziness or weakness of the face."] },
       { type: "intro", heading: "Ear wax and ear pain", paragraphs: ["Ear wax is normal. It traps dust and germs, and jaw movements while talking and chewing usually push old wax out on their own. Pain or blockage starts when wax collects and hardens against the skin of the ear canal or the eardrum.", "Cotton buds push wax deeper. It also collects more easily with hearing aids or earphones worn for long hours, narrow ear canals, and drier wax in older people."] },
       { type: "list", heading: "Signs of impacted ear wax", items: ["Dull ear ache or pressure", "Blocked or full feeling", "Muffled or reduced hearing", "Ringing or buzzing in the ear", "Itching in the ear canal", "Sometimes dizziness or a dry cough"] },
@@ -164,8 +164,8 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/illus-nasal-endoscopy.webp",
     representative: true,
     video: "/media/video/ent-endoscopy.mp4",
-    seoTitle: "Nose & Sinus Surgery in Lucknow | Septoplasty, FESS | Pankaj ENT Hospital",
-    seoDescription: "Septoplasty, functional endoscopic sinus surgery (FESS) and nasal polypectomy at Pankaj ENT Hospital, Alambagh, Lucknow, planned after nasal endoscopy and imaging.",
+    seoTitle: "Nose Surgery & Septoplasty in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Septoplasty, FESS and nasal polyp removal at Pankaj ENT Hospital, Alambagh, Lucknow, planned after nasal endoscopy and imaging.",
     sections: [
       { type: "intro", paragraphs: [
         "A blocked nose can begin as a minor inconvenience but may affect sleep, breathing and daily comfort over time. When symptoms keep returning despite medicines, the cause may be structural or due to long-standing inflammation.",
@@ -208,7 +208,7 @@ const SOURCE: TreatmentSeed[] = [
         { title: "Medical treatment", text: "Nasal sprays, saline rinses, allergy treatment or other medicines are usually tried before surgery is considered." },
         { title: "Turbinate reduction", text: "Reduces enlarged turbinates when blockage continues despite medical treatment." },
         { title: "Rhinoplasty", text: "Surgery on the shape or structure of the nose, planned after a separate consultation." },
-        { title: "Care for nosebleeds, injury and foreign bodies", text: "Treatment depends on the cause and may include controlling the bleeding, removing the object or realigning a fracture. Please ask the hospital about fracture treatment." },
+        { title: "Care for nosebleeds, injury and foreign bodies", text: "Treatment depends on the cause and may include controlling the bleeding, removing the object or realigning a fracture." },
       ] },
       { type: "list", heading: "Patient guidance after surgery", items: [
         "Avoid blowing your nose during the first few days.",
@@ -245,7 +245,7 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/illus-vocal-cord-polyp.webp",
     cardImage: "/media/illus-vocal-cord-polyp.webp",
     representative: true,
-    seoTitle: "Throat Surgery in Lucknow | Tonsillectomy, Microlaryngeal Surgery | Pankaj ENT Hospital",
+    seoTitle: "Throat & Tonsil Surgery in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Tonsillectomy, microlaryngeal and laryngeal procedures at Pankaj ENT Hospital, Lucknow, planned after endoscopic throat evaluation.",
     sections: [
       { type: "intro", paragraphs: [
@@ -321,7 +321,7 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/web-laser-unit-ot.webp",
     cardImage: "/media/web-laser-unit-ot.webp",
     representative: false,
-    seoTitle: "Laser ENT Surgery in Lucknow | CO2 Laser Microlaryngeal Surgery | Pankaj ENT Hospital",
+    seoTitle: "Laser ENT Surgery in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Laser-assisted ENT procedures at Pankaj ENT Hospital, Lucknow, for selected vocal cord, throat and nasal conditions after endoscopic evaluation.",
     sections: [
       { type: "intro", paragraphs: [
@@ -359,7 +359,7 @@ const SOURCE: TreatmentSeed[] = [
       { q: "How do I know if I am a candidate for laser surgery?", a: "Laser is considered for selected soft-tissue conditions after an ENT evaluation. Your doctor will explain whether laser or another approach suits your condition." },
       { q: "Is laser surgery better than conventional surgery?", a: "Laser is a tool that can be useful for specific conditions; it is not automatically better. The choice depends on the diagnosis, location and extent of the problem." },
       { q: "Will I need to stay in hospital?", a: "Many laser procedures are day-care procedures, with discharge the same day or within about 24 hours depending on recovery." },
-      { q: "Is laser used for ear surgery?", a: "Some centres use a laser in selected ear operations, such as stapes surgery. It is one of several techniques. Please ask the hospital whether it is available here and suitable for your condition.", kw: "laser ear" },
+      { q: "Is laser used for ear surgery?", a: "Some centres use a laser in selected ear operations, such as stapes surgery. It is one of several techniques. Your ENT surgeon will advise whether it is suitable for your condition.", kw: "laser ear" },
       { q: "How long does recovery take after laser surgery?", a: "It depends on the area treated. Many people return to routine activity within a few days to a week; healing of the vocal cords and voice rest can take longer.", kw: "laser लेज़र recovery" },
       { q: "Is laser surgery safe?", a: "The laser is a precise tool used with safety precautions, but there are still risks such as soreness, temporary voice change, bleeding or scarring. Your surgeon will explain them.", kw: "laser लेज़र safe" },
     ],
@@ -379,14 +379,14 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/ot-head-neck-surgery.webp",
     cardImage: "/media/ot-head-neck-surgery.webp",
     representative: true,
-    seoTitle: "Head & Neck Cancer Surgery in Lucknow | Neck Lump Evaluation | Pankaj ENT Hospital",
+    seoTitle: "Head & Neck Surgery in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Evaluation of persistent neck lumps (FNAC, imaging, endoscopy) and surgical management of confirmed head and neck tumours at Pankaj ENT Hospital, Lucknow.",
     sections: [
       { type: "intro", paragraphs: [
         "Many neck swellings are benign, but a lump that does not settle within about three weeks, keeps growing, or appears with voice change or swallowing difficulty needs prompt evaluation by an ENT specialist.",
         "Surgery is recommended only after the diagnosis is confirmed and the extent of the condition is understood. Cancer care often involves other specialists, and your doctor will discuss whether additional treatment is needed.",
         "Neck symptoms assessed by an ENT specialist include enlarged lymph nodes, thyroid disorders and thyroid swelling (goitre or nodules), salivary gland swelling, and suspected cancer of the mouth, throat or voice box (larynx).",
-        "The procedures on this page are described for general information. Please contact the hospital to confirm which are available.",
+        "Your ENT surgeon will advise which procedure suits your condition after an examination.",
       ] },
       { type: "list", heading: "Warning signs that need prompt assessment", items: [
         "A neck lump present for more than three weeks",
@@ -409,7 +409,7 @@ const SOURCE: TreatmentSeed[] = [
         { title: "Modified radical neck dissection", text: "Removal of multiple lymph node levels while preserving key nerves and vessels where possible." },
         { title: "Primary tumour removal", text: "Removal of the tumour with clear margins, planned to preserve swallowing, breathing and voice where possible." },
         { title: "Excision biopsy", text: "When initial tests are inconclusive, removal of the lump establishes a definitive diagnosis." },
-        { title: "Thyroid swelling assessment", text: "Examination, blood tests, ultrasound and FNAC help decide whether a thyroid swelling needs monitoring, medicines or surgery. Please ask the hospital about thyroid surgery." },
+        { title: "Thyroid swelling assessment", text: "Examination, blood tests, ultrasound and FNAC help decide whether a thyroid swelling needs monitoring, medicines or surgery. If surgery is advised, your ENT surgeon will explain it." },
         { title: "Salivary gland disorders", text: "Stones, infection and lumps of the salivary glands are assessed, with sialendoscopy for selected duct blockages." },
       ] },
       { type: "list", heading: "Recovery", items: [
@@ -418,7 +418,7 @@ const SOURCE: TreatmentSeed[] = [
         "Follow-up visits guide any further treatment that may be required.",
       ] },
       { type: "list", heading: "When surgery may be advised", items: ["A neck lump confirmed as cancer on FNAC or biopsy", "Cancer that has spread to the lymph nodes of the neck", "A tumour of the throat or voice box that extends into the neck", "A lump that initial tests cannot clearly identify", "A swelling that keeps growing or causes symptoms despite medicines"] },
-      { type: "intro", heading: "Thyroid surgery (thyroidectomy)", paragraphs: ["The thyroid is a butterfly-shaped gland in the front of the neck. Its hormones control metabolism, heart rate, body temperature and energy. Thyroidectomy is surgery to remove part or all of it.", "This section is general information. Please ask the hospital whether thyroid surgery is available and suitable for you."] },
+      { type: "intro", heading: "Thyroid surgery (thyroidectomy)", paragraphs: ["The thyroid is a butterfly-shaped gland in the front of the neck. Its hormones control metabolism, heart rate, body temperature and energy. Thyroidectomy is surgery to remove part or all of it.", "Your ENT surgeon will advise whether thyroid surgery is suitable for you."] },
       { type: "list", heading: "When thyroid surgery may be advised", items: ["Thyroid cancer, or a nodule suspected to be cancer", "A nodule that keeps growing", "A large goitre that presses on the windpipe or food pipe and affects breathing or swallowing", "An overactive thyroid, including Graves' disease, that medicines and other treatment do not control"] },
       { type: "table", heading: "Types of thyroidectomy", rows: [["Total thyroidectomy", "The whole gland is removed, for example for many thyroid cancers or disease on both sides."], ["Hemithyroidectomy (lobectomy)", "One half (lobe) is removed when the disease is on one side only."], ["Near-total thyroidectomy", "Almost all of the gland is removed, leaving a very small piece."], ["Subtotal thyroidectomy", "Most of the gland is removed and a small part is left."]] },
       { type: "steps", heading: "Thyroid surgery: what happens", items: [{ title: "Tests before surgery", text: "Thyroid and other blood tests, neck ultrasound, FNAC (a needle test of the nodule) and a check of the vocal cords. Tell your doctor about all medicines, especially blood thinners." }, { title: "Anaesthesia and time", text: "Surgery is done under general anaesthesia and often takes about one to two hours." }, { title: "Removing the gland", text: "Through a small cut in a skin crease of the lower neck, the thyroid or part of it is removed while protecting the voice nerves and the parathyroid glands, which control calcium." }, { title: "Closure and stay", text: "The cut is closed, sometimes with a small drain for a day. Many patients stay one to two nights." }] },
@@ -427,7 +427,7 @@ const SOURCE: TreatmentSeed[] = [
       { type: "intro", heading: "Mouth care and oral cancer", paragraphs: ["The mouth (oral cavity) includes the lips, tongue, gums, inner cheeks, palate and the floor of the mouth. An ENT specialist examines ulcers, patches, swellings and growths in these areas.", "Tobacco, gutka, khaini, paan masala, areca nut (supari) and alcohol greatly raise the risk of mouth cancer. Stopping them lowers the risk."] },
       { type: "list", heading: "Mouth warning signs", items: ["An ulcer that does not heal within two to three weeks", "A white or red patch in the mouth", "A lump or thickening in the mouth or tongue", "Difficulty opening the mouth, chewing or swallowing", "Unexplained bleeding, pain or numbness", "A tooth becoming loose without a dental reason, or a lump in the neck"] },
       { type: "list", heading: "Everyday mouth care", items: ["Stop all forms of tobacco, gutka and areca nut, and limit alcohol.", "Brush twice a day and keep teeth and gums healthy.", "Get sharp teeth or badly fitting dentures corrected.", "Look inside your mouth in a mirror from time to time and see a doctor about any change."] },
-      { type: "steps", heading: "How mouth cancer is assessed and treated", items: [{ title: "Examination", text: "The mouth, throat and neck are examined, with endoscopy where needed." }, { title: "Biopsy", text: "A small piece of tissue is tested to confirm the diagnosis." }, { title: "Scans", text: "Ultrasound, CT or MRI show how far the disease has spread." }, { title: "Treatment plan", text: "Surgery is often the main treatment for mouth cancer, and some patients also need other cancer treatment from a specialist team. Please ask the hospital which treatments are available." }, { title: "Follow-up", text: "Regular check-ups watch healing, speech, swallowing and any return of the disease." }] },
+      { type: "steps", heading: "How mouth cancer is assessed and treated", items: [{ title: "Examination", text: "The mouth, throat and neck are examined, with endoscopy where needed." }, { title: "Biopsy", text: "A small piece of tissue is tested to confirm the diagnosis." }, { title: "Scans", text: "Ultrasound, CT or MRI show how far the disease has spread." }, { title: "Treatment plan", text: "Surgery is often the main treatment for mouth cancer, and some patients also need other cancer treatment from a specialist team. Your surgeon will explain the treatment plan after assessment." }, { title: "Follow-up", text: "Regular check-ups watch healing, speech, swallowing and any return of the disease." }] },
     ],
     facilities: ["operation-theatre", "endoscopy"],
     related: ["throat-surgery-in-lucknow", "sialendoscopy-in-lucknow"],
@@ -436,7 +436,7 @@ const SOURCE: TreatmentSeed[] = [
       { q: "When should I worry about a neck lump?", a: "Seek evaluation if a lump lasts more than two to three weeks, grows, or is associated with pain, difficulty swallowing or voice change." },
       { q: "What tests are done to diagnose neck cancer?", a: "Diagnosis usually involves FNAC or biopsy, together with imaging such as ultrasound or CT scan." },
       { q: "Is surgery the only treatment for head and neck cancer?", a: "No. Depending on the type and stage, treatment may involve surgery, radiotherapy, medicines such as chemotherapy, or a combination, planned by a team of specialists. Radiotherapy and chemotherapy are not listed among this hospital's services; your doctor can discuss referral if they are needed.", kw: "cancer radiotherapy chemotherapy radiation कैंसर" },
-      { q: "What causes a thyroid swelling?", a: "A thyroid swelling (goitre) may be due to iodine deficiency, nodules, inflammation or an over- or under-active gland. Most thyroid nodules are not cancer. Blood tests, ultrasound and sometimes FNAC help find the cause. If surgery is advised, please ask the hospital about the options.", kw: "thyroid thyroid surgery goitre थायरॉयड" },
+      { q: "What causes a thyroid swelling?", a: "A thyroid swelling (goitre) may be due to iodine deficiency, nodules, inflammation or an over- or under-active gland. Most thyroid nodules are not cancer. Blood tests, ultrasound and sometimes FNAC help find the cause. If surgery is advised, your ENT surgeon will explain the options.", kw: "thyroid thyroid surgery goitre थायरॉयड" },
       { q: "Does every thyroid swelling need surgery?", a: "No. Many nodules are not cancer and only need monitoring or medicines. Surgery is considered for suspected cancer, pressure symptoms or some overactive glands.", kw: "thyroid thyroidectomy goitre nodule थायरॉयड गांठ ऑपरेशन" },
       { q: "Will I need medicine for life after thyroid surgery?", a: "After total removal, yes: a daily thyroid hormone tablet with regular blood tests. After removal of one half, many people do not need it, but blood tests are still required.", kw: "thyroid thyroidectomy goitre nodule थायरॉयड गांठ ऑपरेशन" },
       { q: "Will thyroid surgery affect my voice?", a: "Hoarseness or a tired voice for some time can happen, because the nerves to the vocal cords lie close to the gland. Lasting change is uncommon, but it is a known risk that your surgeon will discuss.", kw: "thyroid thyroidectomy goitre nodule थायरॉयड गांठ ऑपरेशन" },
@@ -460,7 +460,7 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/sialendoscopy-procedure.webp",
     cardImage: "/media/sialendoscopy-procedure.webp",
     representative: true,
-    seoTitle: "Sialendoscopy in Lucknow | Salivary Gland Stone Treatment | Pankaj ENT Hospital",
+    seoTitle: "Sialendoscopy in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Sialendoscopy at Pankaj ENT Hospital, Lucknow: endoscopic evaluation and treatment of salivary gland blockage, stones and duct narrowing.",
     sections: [
       { type: "intro", paragraphs: [
@@ -513,8 +513,8 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/photo-audiometer.webp",
     cardImage: "/media/photo-audiometer.webp",
     representative: false,
-    seoTitle: "Audiometry in Lucknow | PTA, Impedance, OAE, BERA | Pankaj ENT Hospital",
-    seoDescription: "Hearing tests at Pankaj ENT Hospital, Alambagh, Lucknow: pure tone and speech audiometry, impedance (tympanometry), free-field audiometry, OAE and BERA, including newborn hearing assessment.",
+    seoTitle: "Hearing Test & Audiologist in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Hearing test with an audiologist at Pankaj ENT Hospital, Lucknow: pure tone, impedance, OAE and BERA, including newborn hearing assessment.",
     sections: [
       { type: "intro", paragraphs: [
         "Audiometry is a non-invasive test of how well you hear different sounds and speech. Results are recorded on an audiogram, which helps identify the degree and type of hearing loss and guides further management.",
@@ -526,7 +526,7 @@ const SOURCE: TreatmentSeed[] = [
         "Ringing or buzzing in the ears (tinnitus)",
         "Dizziness, spinning or loss of balance",
         "A sensation of blockage or pressure",
-        "Sudden or gradual hearing loss — sudden loss needs urgent attention",
+        "Sudden or gradual hearing loss, sudden loss needs urgent attention",
         "Concerns about a child's response to sound or speech development",
       ] },
       { type: "cards", heading: "Hearing tests available", intro: "Test selection depends on age, symptoms and examination.", items: [
@@ -543,17 +543,17 @@ const SOURCE: TreatmentSeed[] = [
       ] },
       { type: "table", heading: "Understanding hearing levels", intro: "Commonly used hearing-level categories (decibels hearing level).", rows: [
         ["Up to 25 dB", "Normal hearing"],
-        ["26 – 40 dB", "Mild hearing loss"],
-        ["41 – 55 dB", "Moderate hearing loss"],
-        ["56 – 70 dB", "Moderately severe hearing loss"],
-        ["71 – 90 dB", "Severe hearing loss"],
+        ["26 to 40 dB", "Mild hearing loss"],
+        ["41 to 55 dB", "Moderate hearing loss"],
+        ["56 to 70 dB", "Moderately severe hearing loss"],
+        ["71 to 90 dB", "Severe hearing loss"],
         ["Above 90 dB", "Profound hearing loss"],
       ], outro: "Hearing loss may be conductive (outer/middle ear), sensorineural (inner ear or nerve) or mixed (both). Only a clinician can interpret your audiogram." },
       { type: "list", heading: "Preparing for your test", items: [
         "No special preparation is usually needed.",
         "Avoid loud noise exposure for several hours before the test.",
         "Bring previous hearing reports and any hearing aids you use.",
-        "A standard test usually takes about 20–40 minutes; additional tests may take longer.",
+        "A standard test usually takes about 20 to 40 minutes; additional tests may take longer.",
       ] },
       {"type":"steps","heading":"How the hearing test is done","items":[{"title":"Consultation and ear examination","text":"The ear is checked first for wax, infection or fluid, which can affect the result."},{"title":"Testing in the sound-treated booth","text":"You listen to tones or words through headphones and respond each time you hear them."},{"title":"Audiogram","text":"The results are recorded on an audiogram, which the doctor explains along with the next steps."}]},
     ],
@@ -581,8 +581,8 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/illus-cochlear-implant-child.webp",
     cardImage: "/media/illus-cochlear-implant-child.webp",
     representative: true,
-    seoTitle: "Cochlear Implant Surgery in Lucknow | Evaluation & Rehabilitation | Pankaj ENT Hospital",
-    seoDescription: "Cochlear implant assessment, surgery, activation, mapping and rehabilitation for children and adults with severe-to-profound hearing loss at Pankaj ENT Hospital, Alambagh, Lucknow.",
+    seoTitle: "Cochlear Implant in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Cochlear implant assessment, surgery, activation and rehabilitation for children and adults at Pankaj ENT Hospital, Alambagh, Lucknow.",
     sections: [
       { type: "intro",
         paragraphs: [
@@ -674,8 +674,8 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/photo-vertigo-clinic.webp",
     representative: false,
     video: "/media/video/vertigo-clinic.mp4",
-    seoTitle: "Vertigo Clinic in Lucknow | Dizziness & Balance Evaluation | Pankaj ENT Hospital",
-    seoDescription: "Vertigo and balance evaluation at Pankaj ENT Hospital, Alambagh, Lucknow, with hearing and vestibular assessment.",
+    seoTitle: "Vertigo Treatment Clinic in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Vertigo treatment and balance evaluation at Pankaj ENT Hospital, Alambagh, Lucknow, with hearing and vestibular assessment.",
     sections: [
       { type: "intro", heading: "Understanding vertigo", paragraphs: [
         "Vertigo is a false sense that you or your surroundings are spinning. It is a symptom, not a disease, and can come from the inner ear (the balance organ) or, less commonly, from the brain.",
@@ -724,7 +724,7 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/photo-voice-clinic.webp",
     cardImage: "/media/photo-voice-clinic.webp",
     representative: false,
-    seoTitle: "Voice Clinic in Lucknow | Hoarseness & Vocal Cord Evaluation | Pankaj ENT Hospital",
+    seoTitle: "Voice Clinic in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Voice and vocal cord evaluation at Pankaj ENT Hospital, Lucknow, with endoscopy and stroboscopy, and links to voice therapy and microlaryngeal surgery.",
     sections: [
       { type: "intro", heading: "Your voice and the larynx", paragraphs: [
@@ -736,7 +736,7 @@ const SOURCE: TreatmentSeed[] = [
         "Voice fatigue in teachers, singers and other professional voice users",
         "Pain or effort while speaking",
         "Change in voice in a smoker",
-        "Voice change with difficulty swallowing or breathing — needs prompt review",
+        "Voice change with difficulty swallowing or breathing, needs prompt review",
       ] },
       { type: "steps", heading: "Evaluation", items: [
         { title: "Voice history", text: "Voice use, onset of symptoms, reflux, smoking and medical history." },
@@ -776,8 +776,8 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/photo-hearing-aid-fitting.webp",
     representative: false,
     video: "/media/video/hearing-aids.mp4",
-    seoTitle: "Hearing Aids in Lucknow | Digital Hearing Aid Fitting | Pankaj ENT Hospital",
-    seoDescription: "Hearing assessment and digital hearing aid fitting with follow-up at Pankaj ENT Hospital, Alambagh, Lucknow.",
+    seoTitle: "Hearing Aids & Solutions in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Hearing aids and solutions at Pankaj ENT Hospital, Lucknow: assessment, trial, digital fitting and programming, with follow-up.",
     sections: [
       { type: "intro", paragraphs: [
         "Hearing aids amplify sound for people with hearing loss that cannot be corrected medically or surgically. Choosing the right device starts with an accurate hearing assessment.",
@@ -827,8 +827,8 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/illus-speech-therapy-session.webp",
     representative: true,
     video: "/media/video/speech-therapy.mp4",
-    seoTitle: "Speech Therapy in Lucknow | Auditory Verbal Training | Pankaj ENT Hospital",
-    seoDescription: "Speech and language therapy and auditory verbal training for children and adults at Pankaj ENT Hospital, Lucknow.",
+    seoTitle: "Speech Therapy in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Speech therapy with a speech therapist, and auditory verbal training, for children and adults at Pankaj ENT Hospital, Lucknow.",
     sections: [
       { type: "intro", paragraphs: [
         "Speech therapy helps children and adults with difficulties in speech, language, voice, communication and swallowing.",
@@ -874,8 +874,8 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/photo-allergy-exam.webp",
     cardImage: "/media/illus-allergy-skin-test.webp",
     representative: false,
-    seoTitle: "Allergy Clinic in Lucknow | Allergic Rhinitis | Pankaj ENT Hospital",
-    seoDescription: "Nasal allergy (allergic rhinitis) evaluation and management at Pankaj ENT Hospital, Alambagh, Lucknow.",
+    seoTitle: "Allergy Clinic in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Allergy clinic at Pankaj ENT Hospital, Alambagh, Lucknow: nasal allergy (allergic rhinitis) evaluation and management by an ENT specialist.",
     sections: [
       { type: "intro", paragraphs: [
         "Allergic rhinitis is inflammation of the nasal lining triggered by allergens such as dust mites, pollen, mould or animal dander. It can cause sneezing, a runny or blocked nose and itching, and may worsen sinus problems and sleep.",
@@ -920,7 +920,7 @@ const SOURCE: TreatmentSeed[] = [
     cardImage: "/media/photo-endoscopy-unit.webp",
     representative: false,
     video: "/media/video/ent-endoscopy.mp4",
-    seoTitle: "ENT Endoscopy in Lucknow | Nasal & Laryngeal Endoscopy | Pankaj ENT Hospital",
+    seoTitle: "ENT Endoscopy in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Diagnostic nasal, ear and laryngeal endoscopy at Pankaj ENT Hospital, Lucknow, using a STORZ endoscopic system with HD camera.",
     sections: [
       { type: "intro", paragraphs: [
@@ -967,11 +967,11 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/illus-sinus-ct.webp",
     cardImage: "/media/illus-sinus-ct.webp",
     representative: true,
-    seoTitle: "Sinusitis Treatment & Sinus Surgery (FESS) in Lucknow | Pankaj ENT Hospital",
+    seoTitle: "Sinusitis Treatment & FESS in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Sinusitis evaluation with nasal endoscopy and, when needed, endoscopic sinus surgery (FESS) at Pankaj ENT Hospital, Alambagh, Lucknow.",
     sections: [
       { type: "intro", paragraphs: [
-        "The sinuses are air-filled spaces around the nose that drain into the nasal passages. When this drainage is blocked by swelling, polyps or a structural problem, mucus collects and the lining becomes inflamed — this is sinusitis.",
+        "The sinuses are air-filled spaces around the nose that drain into the nasal passages. When this drainage is blocked by swelling, polyps or a structural problem, mucus collects and the lining becomes inflamed, this is sinusitis.",
         "Most sinusitis settles with medical treatment. When symptoms keep returning or last longer than about 12 weeks, a detailed ENT evaluation helps find the cause and plan treatment.",
       ] },
       { type: "list", heading: "Common symptoms", items: [
@@ -1026,19 +1026,19 @@ const SOURCE: TreatmentSeed[] = [
     titleHi: "लखनऊ में कॉस्मेटिक नाक सर्जरी (राइनोप्लास्टी)",
     shortTitle: "Rhinoplasty",
     shortTitleHi: "राइनोप्लास्टी",
-    summary: "General information on surgery to change the shape of the nose or correct breathing problems from its structure. Ask the hospital about availability.",
+    summary: "Surgery to change the shape of the nose or correct breathing problems from its structure.",
     summaryHi: "नाक के आकार में बदलाव या उसकी बनावट से जुड़ी साँस की समस्या की सर्जरी के बारे में सामान्य जानकारी। उपलब्धता के लिए अस्पताल से पूछें।",
     icon: "wind",
     heroImage: "/media/web-rhinoplasty-consultation.webp",
     cardImage: "/media/web-rhinoplasty-consultation.webp",
     representative: true,
-    seoTitle: "Rhinoplasty (Cosmetic & Functional Nose Surgery) in Lucknow | Pankaj ENT Hospital",
-    seoDescription: "General information on cosmetic and functional rhinoplasty from Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
+    seoTitle: "Rhinoplasty in Lucknow | Pankaj ENT Hospital",
+    seoDescription: "Cosmetic and functional rhinoplasty at Pankaj ENT Hospital, Lucknow: assessment, realistic expectations, procedure and recovery.",
     sections: [
       { type: "intro", paragraphs: [
-        "Rhinoplasty is surgery on the bone and cartilage of the nose. It may be done to change the appearance of the nose (cosmetic rhinoplasty), to improve breathing (functional rhinoplasty), or both — often together with septoplasty.",
+        "Rhinoplasty is surgery on the bone and cartilage of the nose. It may be done to change the appearance of the nose (cosmetic rhinoplasty), to improve breathing (functional rhinoplasty), or both, often together with septoplasty.",
         "A detailed consultation comes first: your concerns, a nasal examination, and an honest discussion of what surgery can and cannot change.",
-        "This page is general information. Please ask the hospital whether the procedure is currently available.",
+        "Your ENT surgeon will advise whether the procedure is suitable for you.",
       ] },
       { type: "list", heading: "Reasons people consider rhinoplasty", items: [
         "A hump, crooked or deviated nose",
@@ -1057,14 +1057,14 @@ const SOURCE: TreatmentSeed[] = [
         "Results vary between individuals; your doctor will discuss realistic expectations.",
         "Tell your doctor about any medicines, previous nasal surgery or bleeding tendency.",
       ] },
-      { type: "cards", heading: "Other facial cosmetic procedures", intro: "This is general information. Please ask the hospital which cosmetic procedures are currently available.", items: [{ title: "Ear reshaping (otoplasty)", text: "Changes the shape or position of the outer ear, for example when the ears stick out." }, { title: "Torn earlobe repair", text: "Closes an earlobe that has been torn or stretched by earrings or injury." }, { title: "What the consultation covers", text: "Your goals, what surgery can and cannot change, risks, scars, recovery time and cost." }] },
+      { type: "cards", heading: "Other facial cosmetic procedures", intro: "Your surgeon will advise which procedure suits you.", items: [{ title: "Ear reshaping (otoplasty)", text: "Changes the shape or position of the outer ear, for example when the ears stick out." }, { title: "Torn earlobe repair", text: "Closes an earlobe that has been torn or stretched by earrings or injury." }, { title: "What the consultation covers", text: "Your goals, what surgery can and cannot change, risks, scars, recovery time and cost." }] },
     ],
     facilities: ["operation-theatre", "endoscopy"],
     related: ["nose-surgery-in-lucknow", "sinus-surgery-in-lucknow", "snoring-sleep-apnea-treatment-in-lucknow"],
     faqs: [
       { q: "Can rhinoplasty also improve my breathing?", a: "When breathing difficulty is caused by the nasal structure, a functional rhinoplasty or septorhinoplasty can address both shape and airflow. Your doctor will assess this first." },
       { q: "How long is the recovery?", a: "Most people return to light routine work in about one to two weeks. Swelling reduces gradually, and the final shape can take several months to settle." },
-      { q: "Is rhinoplasty covered by insurance?", a: "Purely cosmetic surgery is usually not covered. Functional surgery for breathing problems may be covered depending on your policy — check with the insurance desk." },
+      { q: "Is rhinoplasty covered by insurance?", a: "Purely cosmetic surgery is usually not covered. Functional surgery for breathing problems may be covered depending on your policy, check with the insurance desk." },
     ],
     source: "Site content (Dec 2026); cosmetic nose procedures appear on the hospital's in-house posters. Availability to be confirmed by the hospital and clinically reviewed.",
   },
@@ -1082,12 +1082,12 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/illus-sleep-study.webp",
     cardImage: "/media/illus-sleep-study.webp",
     representative: true,
-    seoTitle: "Snoring & Sleep Apnea Treatment in Lucknow | ENT Evaluation | Pankaj ENT Hospital",
+    seoTitle: "Snoring & Sleep Apnea Care in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Evaluation of snoring and obstructive sleep apnea at Pankaj ENT Hospital, Lucknow: ENT examination, sleep study and treatment options.",
     sections: [
       { type: "intro", paragraphs: [
         "Snoring happens when the airway narrows during sleep and the soft tissues vibrate. In obstructive sleep apnea (OSA) the airway repeatedly narrows or closes, causing pauses in breathing and disturbed sleep.",
-        "An ENT evaluation looks for the site of narrowing — in the nose, palate, tonsils, tongue base or throat — so that treatment can be matched to the cause.",
+        "An ENT evaluation looks for the site of narrowing, in the nose, palate, tonsils, tongue base or throat, so that treatment can be matched to the cause.",
       ] },
       { type: "list", heading: "Signs that need evaluation", items: [
         "Loud, regular snoring",
@@ -1132,11 +1132,11 @@ const SOURCE: TreatmentSeed[] = [
     heroImage: "/media/illus-child-ear-exam.webp",
     cardImage: "/media/illus-child-ear-exam.webp",
     representative: true,
-    seoTitle: "Paediatric ENT in Lucknow | Children's Ear, Nose & Throat Care | Pankaj ENT Hospital",
+    seoTitle: "Paediatric ENT in Lucknow | Pankaj ENT Hospital",
     seoDescription: "Children's ENT care at Pankaj ENT Hospital, Lucknow: newborn hearing tests (OAE, BERA), ear infections, tonsils and adenoids, and speech therapy.",
     sections: [
       { type: "intro", paragraphs: [
-        "Children have ENT problems that differ from adults — frequent ear infections, enlarged tonsils and adenoids, and the need to detect hearing loss early so that speech and language can develop well.",
+        "Children have ENT problems that differ from adults, frequent ear infections, enlarged tonsils and adenoids, and the need to detect hearing loss early so that speech and language can develop well.",
         "Hearing in newborns and infants can be assessed with OAE and BERA, and the hospital has a speech therapist and an auditory verbal trainer for children who need support.",
       ] },
       { type: "list", heading: "Common reasons children are brought to an ENT", items: [
@@ -1158,7 +1158,7 @@ const SOURCE: TreatmentSeed[] = [
       { type: "list", heading: "Tips for parents", items: [
         "Do not put cotton buds, oil or other objects into a child's ear.",
         "Seek prompt help for ear pain with high fever, swelling behind the ear, or any breathing difficulty.",
-        "If you are worried about your child's hearing or speech, ask for a hearing test — it can be done at any age.",
+        "If you are worried about your child's hearing or speech, ask for a hearing test, it can be done at any age.",
       ] },
     ],
     facilities: ["audiology", "speech-therapy", "endoscopy"],

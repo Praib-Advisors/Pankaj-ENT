@@ -101,7 +101,7 @@ function presets(lang: Lang, c?: Contact) {
       actions: [...call(c && `${L("Insurance desk", "बीमा डेस्क")}: ${c.phoneDisplay}`, "light"), outline(L("Ayushman Bharat", "आयुष्मान भारत"), "/ayushman-bharat/", <BadgeCheck aria-hidden />)],
     },
     ayushman: {
-      theme: "green", eyebrow: L("Ayushman Bharat – PM-JAY", "आयुष्मान भारत – PM-JAY"), icon: <BadgeCheck />,
+      theme: "green", eyebrow: L("Ayushman Bharat, PM-JAY", "आयुष्मान भारत, PM-JAY"), icon: <BadgeCheck />,
       chips: [
         { label: L("Cashless ENT treatment", "कैशलेस ईएनटी इलाज"), icon: <Wallet /> },
         { label: L("Up to ₹5 lakh per family per year", "प्रति परिवार प्रति साल ₹5 लाख तक"), icon: <ShieldCheck /> },

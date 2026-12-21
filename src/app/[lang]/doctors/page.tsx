@@ -12,7 +12,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/doctors/", title: lang === "hi" ? "डॉक्टर और ओपीडी" : "Doctors & OPD Schedule", description: "ENT specialists at Pankaj ENT Hospital, Lucknow, with qualifications, roles, languages and OPD schedule." });
+  return pageMetadata({ lang, path: "/doctors/", title: lang === "hi" ? "ईएनटी विशेषज्ञ और सर्जन, लखनऊ" : "ENT Specialist & ENT Surgeon in Lucknow", description: lang === "hi" ? "पंकज ईएनटी अस्पताल, लखनऊ के कान, नाक और गले के डॉक्टर: ईएनटी सर्जन, एनेस्थेटिस्ट और डेंटल सर्जन, ओपीडी समय के साथ।" : "Ear, nose and throat doctors at Pankaj ENT Hospital, Lucknow: ENT specialist and surgeon, anaesthetist and dental surgeon, with OPD timings." });
 }
 
 export default async function Doctors({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -33,10 +33,10 @@ export default async function Doctors({ params }: { params: Promise<{ lang: Lang
               <div className="mt-4 flex flex-wrap gap-2">{map.filter((m) => m.doctor_id === d.id).map((m) => { const sp = specs.find((x) => x.id === m.speciality_id); return sp ? <span key={sp.id} className="rounded-md bg-lavender px-3 py-1 text-[13px] font-medium text-navy">{pick(sp, "name", lang)}</span> : null; })}</div>
               <dl className="mt-5 grid gap-3 text-[14.5px] sm:grid-cols-2">
                 <div className="rounded-md bg-lavender p-3"><dt className="text-body">{L("Languages", "भाषाएँ")}</dt><dd className="font-medium text-ink">{lang === "hi" ? "हिन्दी, अंग्रेज़ी" : d.languages}</dd></div>
-                <div className="rounded-md bg-lavender p-3"><dt className="text-body">{L("Medical registration", "मेडिकल रजिस्ट्रेशन")}</dt><dd className="font-medium text-ink">{d.registration_number ? `${d.registration_council ?? ""} ${d.registration_number}` : "—"}</dd></div>
+                <div className="rounded-md bg-lavender p-3"><dt className="text-body">{L("Medical registration", "मेडिकल रजिस्ट्रेशन")}</dt><dd className="font-medium text-ink">{d.registration_number ? `${d.registration_council ?? ""} ${d.registration_number}` : L("To be updated", "जल्द अपडेट होगा")}</dd></div>
               </dl>
-              <div className="mt-5 rounded-[12px] border border-lavender p-4"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === d.id)} /></div>
-              <div className="mt-6 flex flex-wrap gap-4"><Link href={h(`/book-appointment/?doctor=${d.id}&from=doctors`)} className="btn-pill amber">{t.cta.book}</Link><Link href={h(`/doctors/${d.slug}/`)} className="btn-pill outline">{t.cta.viewProfile}</Link></div>
+              <div className="mt-5 rounded-[12px] border border-lavender p-4"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === d.id)} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
+              <div className="mt-6 flex flex-wrap gap-4"><Link href={d.accepts_online_booking === 1 ? h(`/book-appointment/?doctor=${d.id}&from=doctors`) : d.slug === "dr-sunny-kumar" ? h("/dental-care/#dental-appointment") : h("/contact-us/?topic=callback#enquiry")} className="btn-pill amber">{d.accepts_online_booking === 1 ? t.cta.book : d.slug === "dr-sunny-kumar" ? L("Book Dental Visit", "डेंटल अपॉइंटमेंट") : L("Request Callback", "कॉल बैक")}</Link><Link href={h(`/doctors/${d.slug}/`)} className="btn-pill outline">{t.cta.viewProfile}</Link></div>
             </div>
           </article>
         ))}

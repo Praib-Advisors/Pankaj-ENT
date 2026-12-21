@@ -47,7 +47,7 @@ export function AyushmanBanner({ lang, phone, phoneDisplay, whatsapp, headingId 
       <span className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-[#2e9e4f]/10" aria-hidden />
       <div className="relative grid items-center gap-5 px-5 py-6 md:gap-8 md:px-10 md:py-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
         <div className="mx-auto grid size-32 place-items-center md:size-52 rounded-full bg-white p-3 shadow-[0_24px_50px_-22px_rgb(247_148_29/0.75)] ring-8 ring-[#f7941d]/15 lg:size-[270px]">
-          <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat – Pradhan Mantri Jan Arogya Yojana (PM-JAY) logo", "आयुष्मान भारत – प्रधानमंत्री जन आरोग्य योजना (PM-JAY) लोगो")} width={474} height={470} unoptimized className="h-auto w-full rounded-full" />
+          <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat, Pradhan Mantri Jan Arogya Yojana (PM-JAY) logo", "आयुष्मान भारत, प्रधानमंत्री जन आरोग्य योजना (PM-JAY) लोगो")} width={474} height={470} unoptimized className="h-auto w-full rounded-full" />
         </div>
         <div className="min-w-0 text-center lg:text-left">
           <p className="inline-flex items-center gap-2 rounded-full bg-[#1f7a3a] px-4 py-1.5 text-[15px] font-bold text-white"><CircleCheck className="size-5" aria-hidden />{L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार किया जाता है")}</p>

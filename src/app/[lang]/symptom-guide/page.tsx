@@ -9,7 +9,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/symptom-guide/", title: lang === "hi" ? "लक्षण गाइड" : "ENT Symptom Guide", description: "Find which ENT department usually evaluates your concern. A navigation aid only — not a diagnosis." });
+  return pageMetadata({ lang, path: "/symptom-guide/", title: lang === "hi" ? "लक्षण गाइड" : "ENT Symptom Guide", description: "Find which ENT department usually evaluates your concern. A navigation aid only, not a diagnosis." });
 }
 
 export default async function SymptomGuide({ params }: { params: Promise<{ lang: Lang }> }) {

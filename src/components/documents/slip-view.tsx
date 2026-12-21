@@ -110,7 +110,7 @@ export function SlipView({ doc }: { doc: SlipDoc }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2 print:grid-cols-2">
         {[{ k: L("date"), big: docDate(a.date, lang), sub: docWeekday(a.date, lang) }, { k: L("time"), big: slipTimeText(doc), sub: a.reportingTime ? `${L("reporting")}: ${docTime(a.reportingTime)} · IST` : request ? L("hospitalConfirms") : L("timezone") }].map((b) => (
           <div key={b.k} className="rounded-lg border-[1.5px] border-navy p-3.5">
-            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wide text-teal-strong"><span className="h-0.5 w-6 bg-teal-strong" aria-hidden />{b.k}</p>
+            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wide text-teal-strong">{b.k}</p>
             <p className="mt-1 text-[22px] font-bold leading-tight text-ink">{b.big}</p>
             <p className="text-[13px] text-body">{b.sub}</p>
           </div>
@@ -185,7 +185,7 @@ export function ReceiptView({ doc }: { doc: ReceiptDoc }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2 print:grid-cols-2">
         {blocks.map((b) => (
           <div key={b.k} className="rounded-lg border-[1.5px] border-navy p-3.5">
-            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wide text-teal-strong"><span className="h-0.5 w-6 bg-teal-strong" aria-hidden />{b.k}</p>
+            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-wide text-teal-strong">{b.k}</p>
             <p className={cn("mt-1 text-[22px] font-bold leading-tight", b.ok ? "text-[#0f7a41]" : "text-ink")}>{b.big}</p>
             <p className="text-[13px] text-body">{b.sub}</p>
           </div>

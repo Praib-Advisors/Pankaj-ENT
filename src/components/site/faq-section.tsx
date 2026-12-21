@@ -12,7 +12,6 @@ export function FaqSection({ faqs, lang, title, more, className = "mt-12", id = 
   return (
     <section id={id} className={`scroll-mt-32 ${className}`} aria-labelledby="faq-h">
       <h2 id="faq-h" className="text-[clamp(1.3rem,1.1rem+0.7vw,1.65rem)] font-bold leading-tight text-navy">{title}</h2>
-      <span className="mt-3 block h-[3px] w-12 rounded-full bg-teal-deep" aria-hidden />
       <div className="mt-5 divide-y divide-lavender-2 rounded-[var(--radius-card)] border border-lavender-2 bg-white">
         {faqs.map((f, i) => {
           const { q, a } = qa(f);

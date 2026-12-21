@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang, slug } = await params;
   const d = await getDoctorBySlug(await getDb(), slug);
   if (!d) return {};
-  if (lang === "hi" && d.full_name_hi) return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name_hi}, ${d.qualifications} — ईएनटी सर्जन, लखनऊ`, description: `${d.full_name_hi} (${d.qualifications})${d.designation_hi ? `, ${d.designation_hi}` : ""}। योग्यता, प्रशिक्षण, सदस्यता और ओपीडी समय-सारणी।`, image: d.photo ?? undefined });
-  return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name}, ${d.qualifications} — ENT Surgeon, Lucknow`, description: `${d.full_name} (${d.qualifications}), ${d.designation}. Qualifications, training, memberships and OPD schedule.`, image: d.photo ?? undefined });
+  if (lang === "hi" && d.full_name_hi) return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name_hi}, ${d.slug === "dr-pankaj-srivastava" ? "ईएनटी विशेषज्ञ और सर्जन" : (d.designation_hi || d.designation).split(" · ").pop() || "डॉक्टर"}`, description: `${d.full_name_hi} (${d.qualifications})${d.designation_hi ? `, ${d.designation_hi}` : ""}। योग्यता, प्रशिक्षण, सदस्यता और ओपीडी समय-सारणी।`, image: d.photo ?? undefined });
+  return pageMetadata({ lang, path: `/doctors/${d.slug}/`, title: `${d.full_name}, ${d.slug === "dr-pankaj-srivastava" ? "ENT Specialist & Surgeon" : d.designation.split(" · ").pop() || "Doctor"}`, description: `${d.full_name}${d.qualifications ? ` (${d.qualifications})` : ""}, ${d.designation}. Qualifications, training, memberships and OPD schedule.`, image: d.photo ?? undefined });
 }
 
 export default async function DoctorProfile({ params }: P) {
@@ -31,10 +31,11 @@ export default async function DoctorProfile({ params }: P) {
   const p = (lang === "hi" && d.profile.hi) || d.profile;
   const base = await siteUrl();
   const name = pick(d, "full_name", lang);
-  const bookHref = h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`);
+  // Doctors without an online timetable are reached through the dental page or a callback request.
+  const bookHref = d.accepts_online_booking === 1 ? h(`/book-appointment/?doctor=${d.id}&from=doctor-profile`) : d.slug === "dr-sunny-kumar" ? h("/dental-care/#dental-appointment") : h("/contact-us/?topic=callback#enquiry");
   const blocks: { id: string; icon: typeof GraduationCap; title: string; items: string[] }[] = [
     { id: "areas", icon: Stethoscope, title: L("Areas of clinical work", "किन बीमारियों पर काम करते हैं"), items: p.areas ?? [] },
-    { id: "education", icon: GraduationCap, title: L("Education", "शिक्षा"), items: (p.education ?? []).map((e) => `${e.degree} — ${e.institution ?? ""}${e.year ? ` (${e.year})` : ""}${e.note ? `. ${e.note}` : ""}`) },
+    { id: "education", icon: GraduationCap, title: L("Education", "शिक्षा"), items: (p.education ?? []).map((e) => `${e.degree}${e.institution ? ", " : ""}${e.institution ?? ""}${e.year ? ` (${e.year})` : ""}${e.note ? `. ${e.note}` : ""}`) },
     { id: "training", icon: Globe2, title: L("International training", "अंतरराष्ट्रीय प्रशिक्षण"), items: p.training ?? [] },
     { id: "memberships", icon: Users, title: L("Professional memberships", "पेशेवर सदस्यताएँ"), items: p.memberships ?? [] },
     { id: "academic", icon: BookOpen, title: L("Academic work", "पढ़ाई-लिखाई से जुड़ा काम"), items: p.academic ?? [] },
@@ -85,7 +86,7 @@ export default async function DoctorProfile({ params }: P) {
       </>}>
         <Section id="about" title={L("About", "परिचय")}><Prose paragraphs={pick(d, "bio", lang).split(/\n\n+/)} /></Section>
         <Section id="opd" title={L("OPD schedule", "ओपीडी समय")}>
-          <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} /></div>
+          <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
           <p className="mt-3 text-[14px] text-muted">{L("OPD timings are the doctor's consultation hours. The hospital itself is open 24×7 for emergency ENT care.", "ओपीडी समय डॉक्टर के परामर्श का समय है। इमरजेंसी ईएनटी देखभाल के लिए अस्पताल 24×7 खुला है।")}</p>
         </Section>
         {blocks.map((b) => (

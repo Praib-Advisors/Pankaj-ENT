@@ -16,7 +16,7 @@ export default async function Queue({ params }: { params: Promise<{ lang: Lang }
   const { s, t, h, L, hi } = await pageCtx(lang);
   return (
     <>
-      <PageBanner {...pageBanner("queue", lang, s.hospital)} title={t.nav.opdQueue} subtitle={L("Token numbers only — no personal details are shown.", "सिर्फ़ टोकन नंबर दिखते हैं — कोई निजी जानकारी नहीं।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.opdQueue }]} />
+      <PageBanner {...pageBanner("queue", lang, s.hospital)} title={t.nav.opdQueue} subtitle={L("Token numbers only, no personal details are shown.", "सिर्फ़ टोकन नंबर दिखते हैं, कोई निजी जानकारी नहीं।")} image="/media/waiting-area.webp" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.opdQueue }]} />
       <div className="container-x mt-12 space-y-6">
         <OpdBoard hi={hi} />
       </div>

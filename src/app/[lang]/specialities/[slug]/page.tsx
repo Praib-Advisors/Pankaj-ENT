@@ -4,7 +4,7 @@ import { isWeakImage, hasPicture } from "@/components/site/card-pic";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Check, Phone } from "lucide-react";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getSpecialities, getPublishedTreatments, getDoctors, getFaqDigest } from "@/lib/server/content";
@@ -14,6 +14,7 @@ import { ContentShell, Section, Prose, ActionCard, LinkList, CtaBand, FactStrip 
 import { CONDITIONS } from "@/content/conditions";
 import { DEPT_PHOTO } from "@/content/centres";
 import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
+import { ENT_PROCEDURES } from "@/content/ent-services";
 import { Icon } from "@/components/ui/icon";
 import { CONCERNS } from "@/content/symptoms";
 import { SPECIALITY_PAGES } from "@/content/pages";
@@ -51,12 +52,14 @@ export default async function SpecialityPage({ params }: Params) {
   const listed = items.filter((x) => !UNCONFIRMED_PAGE_SLUGS.has(x.slug));
   const byKind = (["treatment", "clinic", "diagnostic"] as const).map((k) => ({ k, list: listed.filter((x) => x.kind === k) })).filter((g) => g.list.length);
   const conditions = CONDITIONS.filter((c) => c.speciality === slug);
+  const procedures = ENT_PROCEDURES[slug] ?? [];
   const bookHref = h(`/book-appointment/?speciality=${sp.id}&from=department`);
   const groupTitle = { treatment: L("Treatments & procedures", "इलाज और प्रक्रियाएँ"), clinic: L("Specialised clinics", "विशेष क्लिनिक"), diagnostic: L("Tests & diagnostics", "जाँच") };
   const toc = [
     { id: "overview", label: L("Overview", "परिचय") },
     ...(conditions.length || concerns.length ? [{ id: "conditions", label: L("Conditions we evaluate", "जिन समस्याओं की जाँच होती है") }] : []),
     ...byKind.map((g) => ({ id: `svc-${g.k}`, label: groupTitle[g.k] })),
+    ...(procedures.length ? [{ id: "more-procedures", label: L("More ENT procedures and care", "और ईएनटी प्रक्रियाएँ और देखभाल") }] : []),
     ...(doctor ? [{ id: "specialist", label: L("Specialist", "विशेषज्ञ") }] : []),
     ...(faqs.length ? [{ id: "faq", label: L("FAQs", "आम सवाल") }] : []),
   ];
@@ -103,6 +106,18 @@ export default async function SpecialityPage({ params }: Params) {
             </ul>
           </Section>
         ))}
+
+        {procedures.length > 0 && (
+          <Section id="more-procedures" title={L("More ENT procedures and care", "और ईएनटी प्रक्रियाएँ और देखभाल")} intro={L("The procedures and care our ENT team provides in this department. Your ENT surgeon will advise which is right for you after an examination.", "इस विभाग में हमारी ईएनटी टीम जो प्रक्रियाएँ और देखभाल देती है। आपके लिए कौन-सी सही है, यह ईएनटी सर्जन जाँच के बाद बताएँगे।")}>
+            <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              {procedures.map((x) => {
+                const label = hi ? x.hi : x.en;
+                const inner = <><Check className="mt-1 size-4 shrink-0 text-teal-strong" aria-hidden /><span>{label}</span></>;
+                return <li key={x.en} className="rounded-[10px] border border-lavender-2 bg-white px-4 py-3 text-[15px] font-medium text-navy">{x.page ? <Link href={h(x.page.includes("#") ? `/${x.page}` : `/${x.page}/`)} className="flex items-start gap-2.5 hover:text-teal-strong">{inner}</Link> : <span className="flex items-start gap-2.5">{inner}</span>}</li>;
+              })}
+            </ul>
+          </Section>
+        )}
 
         {doctor && (
           <Section id="specialist" title={L("Your specialist", "आपके विशेषज्ञ")}>

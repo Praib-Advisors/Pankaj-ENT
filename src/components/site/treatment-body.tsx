@@ -16,7 +16,6 @@ export function treatmentToc(sections: BodySection[]): TocItem[] {
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <>
     <h2 id={`${id}-h`} className="text-[clamp(1.3rem,1.1rem+0.7vw,1.65rem)] font-bold leading-tight text-navy">{children}</h2>
-    <span className="mt-3 block h-[3px] w-12 rounded-full bg-teal-deep" aria-hidden />
   </>
 );
 

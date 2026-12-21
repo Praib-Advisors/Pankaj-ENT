@@ -30,17 +30,12 @@ export const HOSPITAL = {
 /** Hospital availability label. It describes the hospital, never an individual doctor: OPD timings are stated separately. */
 export const OPEN_24X7 = { en: "Open 24×7 – All Days", hi: "24×7 खुला – सभी दिन" };
 
-/** Services the hospital has not confirmed yet (docs/website-update-dec-2026.md §11). Pages describe them as general information
-    and ENT AI neither offers nor denies them. Remove an entry once the hospital confirms it. */
-export const UNCONFIRMED_SERVICES = [
-  "thyroid surgery", "laser ear procedures", "rhinoplasty", "cosmetic ear surgery (otoplasty)", "head and neck cancer surgery", "myringoplasty",
-  "adenoidectomy", "turbinate reduction", "surgery for fungal sinusitis", "nasal fracture treatment",
-  "oral (mouth) cancer treatment", "allergy immunotherapy", "facial cosmetic procedures",
-];
+/** Services the hospital has not confirmed. Empty since 21 Dec 2026: the hospital asked that all ENT services are shown as its services
+    (ENT specialist care in Lucknow covers ear, nose, throat, hearing, voice and head and neck surgery). Add a name here to hold a service back. */
+export const UNCONFIRMED_SERVICES: string[] = [];
 
-/** Pages that exist (and keep their indexed URLs) but describe services still on UNCONFIRMED_SERVICES. They stay reachable by
-    URL and from the department pages, but the redesigned menus, footer, home page and assistant do not feature them as available services. */
-export const UNCONFIRMED_PAGE_SLUGS = new Set(["neck-cancer-surgery-in-lucknow", "rhinoplasty-in-lucknow"]);
+/** Pages held back from menus, the home page and the assistant. Empty: every published service page is featured. */
+export const UNCONFIRMED_PAGE_SLUGS = new Set<string>();
 
 /** 24x7 emergency and ambulance wording, confirmed by the hospital on 11 Dec 2026 (migration 0019; updated in 0020). */
 export const EMERGENCY = {
@@ -60,7 +55,7 @@ export const HOSPITAL_FACTS: { experienceYears: string; happyPatients: string | 
 
 export const SETTINGS: Array<{ key: string; value: unknown; description: string; verified: boolean }> = [
   { key: "hospital", value: HOSPITAL, description: "Name, contact numbers, email, address, map and social links (single source of truth).", verified: true },
-  { key: "opd_hours", value: { verified: false, en: "Please call +91 86048 32357 for current OPD timings before visiting.", hi: "मौजूदा ओपीडी समय के लिए आने से पहले +91 86048 32357 पर कॉल करें।", schedule_text: [] }, description: "Public OPD hours text. Not published on pankajent.com; awaiting hospital confirmation.", verified: false },
+  { key: "opd_hours", value: { verified: true, en: "Doctors' OPD: Monday to Saturday, Dr. Pankaj Srivastava 11:00 AM to 6:00 PM and other doctors up to 9:00 PM. Sunday OPD is 11:00 AM to 2:00 PM. Emergency visits are welcome 24×7, all days.", hi: "डॉक्टरों का ओपीडी: सोमवार से शनिवार, डॉ. पंकज श्रीवास्तव सुबह 11:00 बजे से शाम 6:00 बजे तक और अन्य डॉक्टर रात 9:00 बजे तक। रविवार को ओपीडी सुबह 11:00 बजे से दोपहर 2:00 बजे तक है। इमरजेंसी में किसी भी समय आएँ, 24×7, सभी दिन।", schedule_text: ["Monday to Saturday: Dr. Pankaj Srivastava 11:00 AM to 6:00 PM; other doctors up to 9:00 PM", "Sunday: OPD 11:00 AM to 2:00 PM; emergency care all day", "Emergency visits: 24×7, all days"] }, description: "Public OPD hours text, confirmed by the hospital on 21 Dec 2026.", verified: true },
   { key: "emergency", value: EMERGENCY, description: "24x7 emergency ENT care and ambulance service, confirmed by the hospital (11 Dec 2026; closes PDF-A open decision #9).", verified: true },
   { key: "consultation_fee_paise", value: null, description: "Default consultation fee in paise. The client brief mentions INR 800 but it was not found on pankajent.com; set after hospital confirmation.", verified: false },
   { key: "booking", value: { mode: "session", advance_days: 30, min_notice_minutes: 120, cancel_cutoff_minutes: 120, max_requests_per_phone_per_day: 3 }, description: "Booking mode: 'session' (request for morning/evening session, reception confirms; PDF-B p.3) or 'timed' (specific slot).", verified: true },
@@ -87,9 +82,9 @@ export const FEATURE_FLAGS: Array<{ key: string; enabled: boolean; description: 
 ];
 
 export const SPECIALITIES = [
-  { slug: "ear-hearing-balance", name: "Ear, Hearing & Balance", nameHi: "कान, सुनना और बैलेंस", icon: "ear", image: "/media/photo-ent-examination.webp", summary: "Ear pain, infection and discharge, hearing loss, tinnitus and vertigo, with hearing tests, hearing aids, ear surgery and cochlear implants.", summaryHi: "कान दर्द, इन्फेक्शन, कान बहना, कम सुनाई देना, टिनिटस और वर्टिगो की देखभाल — सुनने की जाँच, हियरिंग एड, कान की सर्जरी और कॉक्लियर इम्प्लांट सहित।" },
-  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक और साइनस", icon: "wind", image: "/media/photo-allergy-exam.webp", summary: "Nasal blockage, sinusitis, allergy, DNS, polyps, nosebleeds and loss of smell, with nasal endoscopy, septoplasty and sinus surgery (FESS).", summaryHi: "नाक बंद रहना, साइनसाइटिस, एलर्जी, DNS, पॉलिप, नकसीर और सूँघने की क्षमता कम होना — नेज़ल एंडोस्कोपी, सेप्टोप्लास्टी और साइनस सर्जरी (FESS) सहित।" },
-  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ और बोली", icon: "mic-vocal", image: "/media/web-throat-examination.webp", summary: "Sore throat, tonsils, adenoids, acid reflux, hoarseness and swallowing difficulty, with laryngoscopy, laser procedures, voice clinic and speech therapy.", summaryHi: "गले में दर्द, टॉन्सिल, एडेनॉइड, एसिड रिफ्लक्स, आवाज़ बैठना और निगलने में दिक्कत — लैरिंगोस्कोपी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी सहित।" },
+  { slug: "ear-hearing-balance", name: "Ear, Hearing & Balance", nameHi: "कान, सुनना और बैलेंस", icon: "ear", image: "/media/photo-ent-examination.webp", summary: "Ear pain, infection and discharge, hearing loss, tinnitus and vertigo, with hearing tests, hearing aids, ear surgery and cochlear implants.", summaryHi: "कान दर्द, इन्फेक्शन, कान बहना, कम सुनाई देना, टिनिटस और वर्टिगो की देखभाल, सुनने की जाँच, हियरिंग एड, कान की सर्जरी और कॉक्लियर इम्प्लांट सहित।" },
+  { slug: "nose-sinus", name: "Nose & Sinus", nameHi: "नाक और साइनस", icon: "wind", image: "/media/photo-allergy-exam.webp", summary: "Nasal blockage, sinusitis, allergy, DNS, polyps, nosebleeds and loss of smell, with nasal endoscopy, septoplasty and sinus surgery (FESS).", summaryHi: "नाक बंद रहना, साइनसाइटिस, एलर्जी, DNS, पॉलिप, नकसीर और सूँघने की क्षमता कम होना, नेज़ल एंडोस्कोपी, सेप्टोप्लास्टी और साइनस सर्जरी (FESS) सहित।" },
+  { slug: "throat-voice-speech", name: "Throat, Voice & Speech", nameHi: "गला, आवाज़ और बोली", icon: "mic-vocal", image: "/media/web-throat-examination.webp", summary: "Sore throat, tonsils, adenoids, acid reflux, hoarseness and swallowing difficulty, with laryngoscopy, laser procedures, voice clinic and speech therapy.", summaryHi: "गले में दर्द, टॉन्सिल, एडेनॉइड, एसिड रिफ्लक्स, आवाज़ बैठना और निगलने में दिक्कत, लैरिंगोस्कोपी, लेज़र प्रक्रियाएँ, वॉइस क्लिनिक और स्पीच थेरेपी सहित।" },
   { slug: "head-neck", name: "Head & Neck", nameHi: "सिर और गर्दन", icon: "shield-plus", image: "/media/web-neck-examination.webp", summary: "Assessment of neck lumps, thyroid swelling, salivary gland disorders and head and neck tumours, with sialendoscopy for blocked salivary ducts.", summaryHi: "गर्दन की गांठ, थायरॉयड की सूजन, लार ग्रंथि की बीमारी और सिर-गर्दन के ट्यूमर की जाँच; लार नली की रुकावट के लिए सायलेंडोस्कोपी।" },
 ];
 
@@ -110,26 +105,26 @@ export const DOCTORS = [
     bio: "Dr. Pankaj Srivastava is the Director of Pankaj ENT Hospital and a Senior Consultant ENT and Head & Neck Surgeon in Lucknow. He completed his MBBS and MS (ENT) at King George's Medical College, Lucknow, where he was awarded Best Postgraduate Student of the Year (1997) and later served as Chief Resident in the ENT Department. His clinical work covers ear, nose and throat surgery, hearing care including cochlear implantation, sialendoscopy and head and neck surgery.",
     bioHi: "डॉ. पंकज श्रीवास्तव पंकज ईएनटी अस्पताल के डायरेक्टर और लखनऊ के सीनियर ईएनटी और हेड-नेक सर्जन हैं। उन्होंने किंग जॉर्ज मेडिकल कॉलेज, लखनऊ से एमबीबीएस और एमएस (ईएनटी) किया, जहाँ उन्हें साल 1997 का सबसे अच्छा पोस्टग्रेजुएट छात्र चुना गया और बाद में वे ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट रहे। वे कान, नाक और गले की सर्जरी, कॉक्लियर इम्प्लांट समेत सुनने की देखभाल, सायलेंडोस्कोपी और सिर-गर्दन की सर्जरी करते हैं।",
     profile: {
-      hi: {"education": [{"degree": "इंटरमीडिएट", "institution": "गवर्नमेंट इंटर कॉलेज", "note": "ऑनर्स के साथ पास; राष्ट्रीय छात्रवृत्ति (नेशनल स्कॉलरशिप) मिली"}, {"degree": "एम.बी.बी.एस.", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "note": "CPMT (उ.प्र.) में 27वीं रैंक; पढ़ाई में चार सिल्वर और एक गोल्ड मेडल"}, {"degree": "एम.एस. (ईएनटी)", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "year": 1997, "note": "साल 1997 के सबसे अच्छे पोस्टग्रेजुएट छात्र; बाद में ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट"}], "training": ["कॉक्लियर इम्प्लांट – वुर्ज़बर्ग यूनिवर्सिटी, जर्मनी", "लेज़र ईएनटी सर्जरी – सियोल, कोरिया", "माइक्रो ईयर सर्जरी – सिंगापुर", "माइक्रो ईयर सर्जरी – हाउस ईयर इंस्टिट्यूट, अमेरिका", "डिजिटल हियरिंग एड – कोपेनहेगन, डेनमार्क", "माइक्रो ईयर सर्जरी – ज़्यूरिख, स्विट्ज़रलैंड"], "memberships": ["एसोसिएशन ऑफ़ ओटोलैरिंगोलॉजिस्ट्स ऑफ़ इंडिया (AOI)", "इंडियन मेडिकल एसोसिएशन (IMA)", "कॉक्लियर इम्प्लांट ग्रुप ऑफ़ इंडिया", "न्यूरो-इक्विलिब्रियोमेट्रिक सोसाइटी ऑफ़ इंडिया", "AOI लखनऊ – सेक्रेटरी (2014), बाद में वाइस प्रेसिडेंट"], "academic": ["कॉन्फ्रेंस में 12 रिसर्च पेपर पेश किए", "राष्ट्रीय जर्नल में 30 से ज़्यादा वैज्ञानिक लेख", "कॉक्लियर इम्प्लांट और सायलेंडोस्कोपी पर राष्ट्रीय वर्कशॉप आयोजित कीं; कई कॉन्फ्रेंस में फ़ैकल्टी और वक्ता", "100 से ज़्यादा राष्ट्रीय और अंतरराष्ट्रीय वर्कशॉप और कॉन्फ्रेंस में हिस्सा", "लाइव ऑपरेशन करके दिखाना (सर्जिकल डेमॉन्स्ट्रेशन) और ईएनटी सर्जनों को सिखाना", "उत्तर प्रदेश में निजी क्षेत्र में कॉक्लियर इम्प्लांट कार्यक्रम शुरू किया"], "community": ["गाँवों में मुफ़्त ओपीडी और सेहत जागरूकता कैंप", "अस्पताल में छोटी अवधि की ट्रेनिंग से ईएनटी सर्जनों को सिखाते हैं"], "other_roles": ["डायरेक्टर, लखनऊ HBOT क्लिनिक (अलग जगह; HBOT को पंकज ईएनटी अस्पताल की सेवा के रूप में नहीं बताया गया है)"], "areas": ["कान की सर्जरी और सुनना वापस लाने का इलाज", "कॉक्लियर इम्प्लांट", "साइनस और नाक की दूरबीन वाली सर्जरी", "लेज़र और वोकल कॉर्ड की सर्जरी", "सायलेंडोस्कोपी", "सिर और गर्दन की सर्जरी", "चक्कर (वर्टिगो) की जाँच"]},
+      hi: {"education": [{"degree": "इंटरमीडिएट", "institution": "गवर्नमेंट इंटर कॉलेज", "note": "ऑनर्स के साथ पास; राष्ट्रीय छात्रवृत्ति (नेशनल स्कॉलरशिप) मिली"}, {"degree": "एम.बी.बी.एस.", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "note": "CPMT (उ.प्र.) में 27वीं रैंक; पढ़ाई में चार सिल्वर और एक गोल्ड मेडल"}, {"degree": "एम.एस. (ईएनटी)", "institution": "किंग जॉर्ज मेडिकल कॉलेज, लखनऊ", "year": 1997, "note": "साल 1997 के सबसे अच्छे पोस्टग्रेजुएट छात्र; बाद में ईएनटी डिपार्टमेंट में चीफ़ रेज़िडेंट"}], "training": ["कॉक्लियर इम्प्लांट, वुर्ज़बर्ग यूनिवर्सिटी, जर्मनी", "लेज़र ईएनटी सर्जरी, सियोल, कोरिया", "माइक्रो ईयर सर्जरी, सिंगापुर", "माइक्रो ईयर सर्जरी, हाउस ईयर इंस्टिट्यूट, अमेरिका", "डिजिटल हियरिंग एड, कोपेनहेगन, डेनमार्क", "माइक्रो ईयर सर्जरी, ज़्यूरिख, स्विट्ज़रलैंड"], "memberships": ["एसोसिएशन ऑफ़ ओटोलैरिंगोलॉजिस्ट्स ऑफ़ इंडिया (AOI)", "इंडियन मेडिकल एसोसिएशन (IMA)", "कॉक्लियर इम्प्लांट ग्रुप ऑफ़ इंडिया", "न्यूरो-इक्विलिब्रियोमेट्रिक सोसाइटी ऑफ़ इंडिया", "AOI लखनऊ, सेक्रेटरी (2014), बाद में वाइस प्रेसिडेंट"], "academic": ["कॉन्फ्रेंस में 12 रिसर्च पेपर पेश किए", "राष्ट्रीय जर्नल में 30 से ज़्यादा वैज्ञानिक लेख", "कॉक्लियर इम्प्लांट और सायलेंडोस्कोपी पर राष्ट्रीय वर्कशॉप आयोजित कीं; कई कॉन्फ्रेंस में फ़ैकल्टी और वक्ता", "100 से ज़्यादा राष्ट्रीय और अंतरराष्ट्रीय वर्कशॉप और कॉन्फ्रेंस में हिस्सा", "लाइव ऑपरेशन करके दिखाना (सर्जिकल डेमॉन्स्ट्रेशन) और ईएनटी सर्जनों को सिखाना", "उत्तर प्रदेश में निजी क्षेत्र में कॉक्लियर इम्प्लांट कार्यक्रम शुरू किया"], "community": ["गाँवों में मुफ़्त ओपीडी और सेहत जागरूकता कैंप", "अस्पताल में छोटी अवधि की ट्रेनिंग से ईएनटी सर्जनों को सिखाते हैं"], "other_roles": ["डायरेक्टर, लखनऊ HBOT क्लिनिक (अलग जगह; HBOT को पंकज ईएनटी अस्पताल की सेवा के रूप में नहीं बताया गया है)"], "areas": ["कान की सर्जरी और सुनना वापस लाने का इलाज", "कॉक्लियर इम्प्लांट", "साइनस और नाक की दूरबीन वाली सर्जरी", "लेज़र और वोकल कॉर्ड की सर्जरी", "सायलेंडोस्कोपी", "सिर और गर्दन की सर्जरी", "चक्कर (वर्टिगो) की जाँच"]},
       education: [
         { degree: "Intermediate", institution: "Government Inter College", note: "Passed with honours; received a national scholarship" },
         { degree: "M.B.B.S.", institution: "King George's Medical College, Lucknow", note: "Ranked 27th in the CPMT (U.P.); four silver medals and one gold medal for academic achievement" },
         { degree: "M.S. (ENT)", institution: "King George's Medical College, Lucknow", year: 1997, note: "Best Postgraduate Student of the Year, 1997; subsequently Chief Resident, ENT Department" },
       ],
       training: [
-        "Cochlear Implant – University of Würzburg, Germany",
-        "Laser ENT Surgery – Seoul, Korea",
-        "Micro Ear Surgery – Singapore",
-        "Micro Ear Surgery – House Ear Institute, USA",
-        "Digital Hearing Aid – Copenhagen, Denmark",
-        "Micro Ear Surgery – Zurich, Switzerland",
+        "Cochlear Implant, University of Würzburg, Germany",
+        "Laser ENT Surgery, Seoul, Korea",
+        "Micro Ear Surgery, Singapore",
+        "Micro Ear Surgery, House Ear Institute, USA",
+        "Digital Hearing Aid, Copenhagen, Denmark",
+        "Micro Ear Surgery, Zurich, Switzerland",
       ],
       memberships: [
         "Association of Otolaryngologists of India (AOI)",
         "Indian Medical Association (IMA)",
         "Cochlear Implant Group of India",
         "Neuro-Equilibriometric Society of India",
-        "AOI Lucknow – Secretary (2014), later Vice President",
+        "AOI Lucknow, Secretary (2014), later Vice President",
       ],
       academic: [
         "Presented 12 research papers at conferences",
@@ -147,6 +142,78 @@ export const DOCTORS = [
       areas: ["Ear surgery and hearing restoration", "Cochlear implantation", "Endoscopic sinus and nasal surgery", "Laser and microlaryngeal surgery", "Sialendoscopy", "Head and neck surgery", "Vertigo evaluation"],
     },
     source: "https://pankajent.com/about-us/",
+  },
+  {
+    slug: "dr-rishi-bhargav",
+    fullName: "Dr. Rishi Bhargav",
+    fullNameHi: "डॉ. ऋषि भार्गव",
+    designation: "Anaesthetist",
+    designationHi: "एनेस्थेटिस्ट (बेहोशी विशेषज्ञ)",
+    qualifications: "M.D.",
+    languages: "Hindi, English",
+    photo: "/media/photo-dr-rishi-bhargav.webp",
+    photoAlt: "Dr. Rishi Bhargav, Anaesthetist",
+    status: "active" as const,
+    specialities: [] as string[],
+    verificationNote: "Qualifications, registration and timings to be supplied. Not bookable online until a schedule is confirmed.",
+    bio: "Dr. Rishi Bhargav is the anaesthetist at Pankaj ENT Hospital. He looks after anaesthesia and patient monitoring for ENT procedures in the operation theatre.",
+    bioHi: "डॉ. ऋषि भार्गव पंकज ईएनटी अस्पताल में एनेस्थेटिस्ट हैं। वे ऑपरेशन थिएटर में ईएनटी प्रक्रियाओं के दौरान बेहोशी और मरीज़ की निगरानी देखते हैं।",
+    profile: {},
+    source: "Supplied by the hospital on 21 Dec 2026 (WhatsApp, with photograph).",
+  },
+  {
+    slug: "dr-sunny-kumar",
+    fullName: "Dr. Sunny Kumar",
+    fullNameHi: "डॉ. सनी कुमार",
+    designation: "Dental Surgeon",
+    designationHi: "डेंटल सर्जन",
+    qualifications: "",
+    languages: "Hindi, English",
+    photo: "/media/photo-dr-sunny-kumar.webp",
+    photoAlt: "Dr. Sunny Kumar, Dentist",
+    status: "active" as const,
+    specialities: [] as string[],
+    verificationNote: "Name, role (Dental Surgeon) and photographs supplied by the hospital on 21 Dec 2026. Qualifications, registration and timings to be supplied. Not bookable online until a schedule is confirmed.",
+    bio: "Dr. Sunny Kumar is the dental surgeon at Pankaj ENT Hospital and provides the hospital's dental consultations and treatments.",
+    bioHi: "डॉ. सनी कुमार पंकज ईएनटी अस्पताल में डेंटल सर्जन हैं और अस्पताल में दाँतों की जाँच और इलाज करते हैं।",
+    profile: {},
+    source: "Supplied by the hospital on 21 Dec 2026 (WhatsApp, with photograph).",
+  },
+  {
+    slug: "dr-kavita-sahu",
+    fullName: "Dr. Kavita Sahu",
+    fullNameHi: "डॉ. कविता साहू",
+    designation: "ENT Doctor, Pankaj ENT Team",
+    designationHi: "ईएनटी डॉक्टर, पंकज ईएनटी टीम",
+    qualifications: "",
+    languages: "Hindi, English",
+    photo: "/media/photo-dr-kavita-sahu.webp",
+    photoAlt: "Dr. Kavita Sahu, ENT doctor",
+    status: "active" as const,
+    specialities: [] as string[],
+    verificationNote: "Qualifications, registration and timings to be supplied. Not bookable online until a schedule is confirmed.",
+    bio: "Dr. Kavita Sahu is an ENT doctor in the Pankaj ENT Hospital team.",
+    bioHi: "डॉ. कविता साहू पंकज ईएनटी अस्पताल की टीम में ईएनटी डॉक्टर हैं।",
+    profile: {},
+    source: "Supplied by the hospital on 21 Dec 2026 (WhatsApp, with photograph).",
+  },
+  {
+    slug: "dr-gargi-shukla",
+    fullName: "Dr. Gargi Shukla",
+    fullNameHi: "डॉ. गार्गी शुक्ला",
+    designation: "ENT Doctor, Pankaj ENT Team",
+    designationHi: "ईएनटी डॉक्टर, पंकज ईएनटी टीम",
+    qualifications: "",
+    languages: "Hindi, English",
+    photo: "/media/photo-dr-gargi-shukla.webp",
+    photoAlt: "Dr. Gargi Shukla, ENT doctor",
+    status: "active" as const,
+    specialities: [] as string[],
+    verificationNote: "Qualifications, registration and timings to be supplied. Not bookable online until a schedule is confirmed.",
+    bio: "Dr. Gargi Shukla is an ENT doctor in the Pankaj ENT Hospital team.",
+    bioHi: "डॉ. गार्गी शुक्ला पंकज ईएनटी अस्पताल की टीम में ईएनटी डॉक्टर हैं।",
+    profile: {},
+    source: "Supplied by the hospital on 21 Dec 2026 (WhatsApp, with photograph).",
   },
   {
     slug: "dr-ayush-agrawal",
@@ -194,12 +261,12 @@ export const FACILITIES = [
 export const EQUIPMENT = [
   { slug: "anaesthesia-workstation", facility: "operation-theatre", name: "Anaesthesia workstation", manufacturer: "GE", description: "Anaesthesia delivery and ventilation workstation used during surgery under general anaesthesia.", usedFor: "General anaesthesia for ENT surgery", nameHi: "बेहोशी (एनेस्थीसिया) की मशीन", descriptionHi: "पूरी बेहोशी वाले ऑपरेशन में बेहोशी और साँस देने के लिए मशीन।", usedForHi: "ईएनटी ऑपरेशन में पूरी बेहोशी", image: "/media/ot-equipment.webp", sourceNote: "Listed as 'GE Latest Anesthesia Station' on pankajent.com/case-details/" },
   { slug: "multipara-monitors", facility: "operation-theatre", name: "Multi-parameter patient monitors", manufacturer: "L&T", description: "Continuous monitoring of vital signs such as ECG, oxygen saturation and blood pressure during procedures.", usedFor: "Intra-operative and recovery monitoring", nameHi: "मरीज़ पर नज़र रखने वाले मॉनिटर", descriptionHi: "ऑपरेशन के दौरान ECG, ऑक्सीजन और ब्लड प्रेशर जैसी चीज़ों पर लगातार नज़र रखते हैं।", usedForHi: "ऑपरेशन के समय और बाद में निगरानी", image: "/media/ot-portrait.webp", sourceNote: "Listed as 'L&T Multi-Para monitors'" },
-  { slug: "operating-microscopes", facility: "operation-theatre", name: "Operating microscopes with multiple display units", manufacturer: "Carl Zeiss", description: "Surgical microscopes providing magnified, illuminated views for microscopic ear and laryngeal surgery, with display units for the surgical team.", usedFor: "Micro-ear surgery, microlaryngeal surgery", nameHi: "कई स्क्रीन वाले ऑपरेटिंग माइक्रोस्कोप", descriptionHi: "कान और वॉइस बॉक्स के बारीक ऑपरेशन में हिस्से को बड़ा और रोशनी में दिखाते हैं, पूरी टीम के लिए स्क्रीन के साथ।", usedForHi: "कान की माइक्रो सर्जरी, वोकल कॉर्ड की सर्जरी", image: "/media/ot-microscope-surgery.webp", sourceNote: "Listed as 'Carl Zeis sensara operating microscopes with multiple display unit' — exact model to be confirmed" },
-  { slug: "endoscopic-system", facility: "endoscopy", name: "Endoscopic system with HD camera", manufacturer: "KARL STORZ", description: "Rigid endoscopes, light source, HD camera and monitor for diagnostic endoscopy and endoscopic sinus surgery.", usedFor: "Nasal, sinus, ear and laryngeal endoscopy; FESS", nameHi: "HD कैमरे वाला एंडोस्कोपी सिस्टम", descriptionHi: "जाँच वाली एंडोस्कोपी और साइनस के ऑपरेशन के लिए दूरबीन, रोशनी, HD कैमरा और स्क्रीन।", usedForHi: "नाक, साइनस, कान और वॉइस बॉक्स की एंडोस्कोपी; FESS", image: "/media/endoscopy-system.webp", sourceNote: "Listed as 'STORZ TOPLINE endoscopic system with monitor Spykar HD Camera System' — camera model to be confirmed" },
+  { slug: "operating-microscopes", facility: "operation-theatre", name: "Operating microscopes with multiple display units", manufacturer: "Carl Zeiss", description: "Surgical microscopes providing magnified, illuminated views for microscopic ear and laryngeal surgery, with display units for the surgical team.", usedFor: "Micro-ear surgery, microlaryngeal surgery", nameHi: "कई स्क्रीन वाले ऑपरेटिंग माइक्रोस्कोप", descriptionHi: "कान और वॉइस बॉक्स के बारीक ऑपरेशन में हिस्से को बड़ा और रोशनी में दिखाते हैं, पूरी टीम के लिए स्क्रीन के साथ।", usedForHi: "कान की माइक्रो सर्जरी, वोकल कॉर्ड की सर्जरी", image: "/media/ot-microscope-surgery.webp", sourceNote: "Listed as 'Carl Zeis sensara operating microscopes with multiple display unit', exact model to be confirmed" },
+  { slug: "endoscopic-system", facility: "endoscopy", name: "Endoscopic system with HD camera", manufacturer: "KARL STORZ", description: "Rigid endoscopes, light source, HD camera and monitor for diagnostic endoscopy and endoscopic sinus surgery.", usedFor: "Nasal, sinus, ear and laryngeal endoscopy; FESS", nameHi: "HD कैमरे वाला एंडोस्कोपी सिस्टम", descriptionHi: "जाँच वाली एंडोस्कोपी और साइनस के ऑपरेशन के लिए दूरबीन, रोशनी, HD कैमरा और स्क्रीन।", usedForHi: "नाक, साइनस, कान और वॉइस बॉक्स की एंडोस्कोपी; FESS", image: "/media/endoscopy-system.webp", sourceNote: "Listed as 'STORZ TOPLINE endoscopic system with monitor Spykar HD Camera System', camera model to be confirmed" },
   { slug: "microdebrider", facility: "operation-theatre", name: "Microdebrider for sinus surgery", manufacturer: "Medtronic", description: "A powered instrument that removes soft tissue such as polyps with precision during endoscopic sinus surgery.", usedFor: "Endoscopic sinus surgery, polypectomy", nameHi: "साइनस सर्जरी का माइक्रोडिब्राइडर", descriptionHi: "बिजली से चलने वाला बारीक औज़ार, जो साइनस ऑपरेशन में पॉलिप जैसा नरम हिस्सा सफ़ाई से निकालता है।", usedForHi: "साइनस का दूरबीन वाला ऑपरेशन, पॉलिप निकालना", image: "/media/ot-complete.webp", sourceNote: "Listed as 'Medtronic microdebrider for Sinus surgeries'" },
   { slug: "stroboscope", facility: "voice-clinic", name: "Stroboscope", manufacturer: "KARL STORZ", description: "Uses synchronised flashing light to show vocal fold vibration in slow motion for voice assessment.", usedFor: "Voice clinic evaluation", nameHi: "स्ट्रोबोस्कोप", descriptionHi: "तालमेल से चमकती रोशनी से वोकल कॉर्ड का हिलना धीमी गति में दिखाता है, ताकि आवाज़ की जाँच हो सके।", usedForHi: "वॉइस क्लिनिक में जाँच", image: "/media/photo-endoscopy-tower.webp", sourceNote: "Listed as 'STORZ Stroboscope'" },
-  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", nameHi: "कोब्लेशन मशीन", descriptionHi: "रेडियोफ्रीक्वेंसी वाली मशीन, जो टॉन्सिल, एडेनॉइड और साँस की नली के कुछ ऑपरेशन में इस्तेमाल होती है।", usedForHi: "गले और साँस की नली के कुछ ऑपरेशन", image: "/media/ot-wide.webp", sourceNote: "Listed as 'System Coblator Units' — manufacturer to be confirmed" },
-  { slug: "co2-laser", facility: "operation-theatre", name: "CO₂ laser with micromanipulator", manufacturer: null, description: "Surgical CO₂ laser coupled to the operating microscope through a micromanipulator for precise laryngeal and selected nasal procedures.", usedFor: "Laser microlaryngeal surgery", nameHi: "माइक्रोमैनिपुलेटर वाला CO₂ लेज़र", descriptionHi: "ऑपरेटिंग माइक्रोस्कोप से जुड़ा सर्जिकल CO₂ लेज़र, वॉइस बॉक्स और नाक के कुछ बारीक ऑपरेशन के लिए।", usedForHi: "लेज़र से वोकल कॉर्ड की सर्जरी", image: "/media/laser-unit.webp", sourceNote: "Listed as 'LOKTAL radiofrequency CO2 Laser with micromanupulator' — manufacturer/model to be confirmed" },
+  { slug: "coblator", facility: "operation-theatre", name: "Coblation units", manufacturer: null, description: "Radiofrequency-based coblation system used in selected tonsil, adenoid and airway procedures.", usedFor: "Selected throat and airway procedures", nameHi: "कोब्लेशन मशीन", descriptionHi: "रेडियोफ्रीक्वेंसी वाली मशीन, जो टॉन्सिल, एडेनॉइड और साँस की नली के कुछ ऑपरेशन में इस्तेमाल होती है।", usedForHi: "गले और साँस की नली के कुछ ऑपरेशन", image: "/media/ot-wide.webp", sourceNote: "Listed as 'System Coblator Units', manufacturer to be confirmed" },
+  { slug: "co2-laser", facility: "operation-theatre", name: "CO₂ laser with micromanipulator", manufacturer: null, description: "Surgical CO₂ laser coupled to the operating microscope through a micromanipulator for precise laryngeal and selected nasal procedures.", usedFor: "Laser microlaryngeal surgery", nameHi: "माइक्रोमैनिपुलेटर वाला CO₂ लेज़र", descriptionHi: "ऑपरेटिंग माइक्रोस्कोप से जुड़ा सर्जिकल CO₂ लेज़र, वॉइस बॉक्स और नाक के कुछ बारीक ऑपरेशन के लिए।", usedForHi: "लेज़र से वोकल कॉर्ड की सर्जरी", image: "/media/laser-unit.webp", sourceNote: "Listed as 'LOKTAL radiofrequency CO2 Laser with micromanupulator', manufacturer/model to be confirmed" },
 ];
 
 type FaqSeed = { category: string; q: string; a: string; qHi?: string; aHi?: string; keywords: string };
@@ -208,11 +275,11 @@ export const GENERAL_FAQS: FaqSeed[] = [
   { category: "appointment", q: "Is my appointment confirmed when I book online?", a: "Yes. When you book an available time on the Book Appointment page, the appointment is confirmed at once with a reference number and appointment slip. You can check it anytime on the Appointment Status page using your reference number and mobile number.", qHi: "क्या ऑनलाइन बुक करते ही अपॉइंटमेंट पक्का हो जाता है?", aHi: "हाँ। बुक अपॉइंटमेंट पेज पर खाली समय चुनकर बुक करते ही अपॉइंटमेंट तुरंत पक्का हो जाता है और रेफरेंस नंबर व अपॉइंटमेंट स्लिप मिलती है। रेफरेंस नंबर और मोबाइल नंबर से अपॉइंटमेंट स्टेटस पेज पर कभी भी देख सकते हैं।", keywords: "confirm confirmation status pending पुष्टि" },
   { category: "appointment", q: "How can I cancel or reschedule my appointment?", a: "Open the Appointment Status page, enter your reference number and mobile number, and choose Cancel or Reschedule. You can also call the hospital.", qHi: "अपॉइंटमेंट रद्द या बदलें कैसे?", aHi: "अपॉइंटमेंट स्टेटस पेज पर रेफरेंस नंबर और मोबाइल नंबर डालें और रद्द करें या समय बदलें चुनें। आप अस्पताल को कॉल भी कर सकते हैं।", keywords: "cancel reschedule change date रद्द बदलें" },
   { category: "appointment", q: "What should I bring to my consultation?", a: "Bring any previous prescriptions, test reports, scans and hearing reports, a list of medicines you take, a photo ID, and your insurance card or scheme card if you plan to use one. Please do not upload medical reports on the website.", qHi: "कंसल्टेशन के लिए क्या लाएँ?", aHi: "पुराने पर्चे, जाँच रिपोर्ट, स्कैन और सुनने की रिपोर्ट, दवाइयों की सूची, फोटो पहचान पत्र और बीमा/योजना कार्ड साथ लाएँ। कृपया वेबसाइट पर मेडिकल रिपोर्ट अपलोड न करें।", keywords: "bring documents reports prepare visit what to carry दस्तावेज़" },
-  { category: "timings", q: "What are the OPD timings?", a: "The hospital is open 24×7, all days, for emergency ENT care. Each doctor's OPD timings are separate, so please call +91 86048 32357 for current OPD timings before visiting.", qHi: "ओपीडी का समय क्या है?", aHi: "अस्पताल इमरजेंसी ईएनटी देखभाल के लिए सभी दिन 24×7 खुला है। हर डॉक्टर का ओपीडी समय अलग है, इसलिए मौजूदा ओपीडी समय के लिए आने से पहले +91 86048 32357 पर कॉल करें।", keywords: "timing timings hours opd open time 24x7 समय" },
+  { category: "timings", q: "What are the OPD timings?", a: "Doctors' OPD is Monday to Saturday: Dr. Pankaj Srivastava 11:00 AM to 6:00 PM and other doctors up to 9:00 PM. Sunday OPD is 11:00 AM to 2:00 PM. The hospital is open all days and emergency visits are welcome 24×7. Please call +91 86048 32357 if you are unsure.", qHi: "ओपीडी का समय क्या है?", aHi: "डॉक्टरों का ओपीडी सोमवार से शनिवार: डॉ. पंकज श्रीवास्तव सुबह 11:00 बजे से शाम 6:00 बजे तक और अन्य डॉक्टर रात 9:00 बजे तक। रविवार को ओपीडी सुबह 11:00 बजे से दोपहर 2:00 बजे तक है। अस्पताल सभी दिन खुला है और इमरजेंसी में 24×7 आ सकते हैं। असमंजस हो तो +91 86048 32357 पर कॉल करें।", keywords: "timing timings hours opd open time 24x7 समय" },
   { category: "location", q: "Where is Pankaj ENT Hospital located?", a: "56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005. Use the Get Directions button for Google Maps.", qHi: "पंकज ईएनटी अस्पताल कहाँ है?", aHi: "56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग, पूरन नगर चौराहे के पास, लखनऊ, उत्तर प्रदेश 226005। गूगल मैप्स के लिए 'रास्ता देखें' बटन दबाएँ।", keywords: "address location where directions map alambagh पता" },
   { category: "insurance", q: "Is cashless treatment available?", a: "The hospital states that it is empanelled with a range of insurance companies and TPAs for cashless and reimbursement-based services. Eligibility and approval are decided by your insurer or TPA. Contact the insurance desk with your policy details to check.", qHi: "क्या कैशलेस इलाज उपलब्ध है?", aHi: "अस्पताल के मुताबिक यह कई बीमा कंपनियों और टीपीए से कैशलेस और रीइम्बर्समेंट सेवाओं के लिए जुड़ा है। पात्रता और मंज़ूरी आपकी बीमा कंपनी/टीपीए तय करती है। जाँच के लिए पॉलिसी की जानकारी के साथ बीमा डेस्क से संपर्क करें।", keywords: "insurance cashless tpa mediclaim policy बीमा कैशलेस" },
   { category: "insurance", q: "Is treatment available under Ayushman Bharat (PM-JAY)?", a: "Yes. Pankaj ENT Hospital accepts Ayushman Bharat (PM-JAY) cards. Eligible beneficiaries receive cashless treatment for ENT procedures covered under the scheme. Please bring your Ayushman card and Aadhaar card.", qHi: "क्या आयुष्मान भारत (PM-JAY) के तहत इलाज होता है?", aHi: "हाँ। पंकज ईएनटी अस्पताल में आयुष्मान भारत (PM-JAY) कार्ड स्वीकार किया जाता है। पात्र लाभार्थियों को योजना में शामिल ईएनटी प्रक्रियाओं का कैशलेस इलाज मिलता है। कृपया अपना आयुष्मान कार्ड और आधार कार्ड साथ लाएँ।", keywords: "ayushman pmjay pm-jay golden card government scheme आयुष्मान" },
-  { category: "departments", q: "Which conditions are treated at the hospital?", a: "Ear, nose, throat and head & neck conditions, including chronic ear infection, hearing loss, sinus and nasal blockage, tonsil and voice problems, salivary gland blockage and neck lumps. Hearing tests, hearing aids, cochlear implant evaluation, speech therapy and vertigo evaluation are also available.", qHi: "अस्पताल में किन बीमारियों का इलाज होता है?", aHi: "कान, नाक, गला और सिर-गर्दन की समस्याएँ — जैसे कान बहना, कम सुनना, साइनस और नाक बंद होना, टॉन्सिल और आवाज़ की समस्या, लार ग्रंथि की रुकावट और गर्दन की गांठ। सुनने की जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट चेकअप, स्पीच थेरेपी और वर्टिगो जाँच भी उपलब्ध है।", keywords: "treat conditions departments services specialities इलाज" },
+  { category: "departments", q: "Which conditions are treated at the hospital?", a: "Ear, nose, throat and head & neck conditions, including chronic ear infection, hearing loss, sinus and nasal blockage, tonsil and voice problems, salivary gland blockage and neck lumps. Hearing tests, hearing aids, cochlear implant evaluation, speech therapy and vertigo evaluation are also available.", qHi: "अस्पताल में किन बीमारियों का इलाज होता है?", aHi: "कान, नाक, गला और सिर-गर्दन की समस्याएँ, जैसे कान बहना, कम सुनना, साइनस और नाक बंद होना, टॉन्सिल और आवाज़ की समस्या, लार ग्रंथि की रुकावट और गर्दन की गांठ। सुनने की जाँच, हियरिंग एड, कॉक्लियर इम्प्लांट चेकअप, स्पीच थेरेपी और वर्टिगो जाँच भी उपलब्ध है।", keywords: "treat conditions departments services specialities इलाज" },
   { category: "patient_care", q: "Is there a pharmacy at the hospital?", a: "The hospital website lists an on-site medical store. Please ask at reception for current timings.", qHi: "क्या अस्पताल में दवा की दुकान है?", aHi: "अस्पताल की वेबसाइट पर परिसर में मेडिकल स्टोर बताया गया है। मौजूदा समय के लिए रिसेप्शन से पूछें।", keywords: "pharmacy medical store medicine chemist दवा" },
   { category: "patient_care", q: "Is an ambulance available?", a: "Yes. The hospital is open 24×7, all days, with ambulance service. Please call +91 86048 32357. In a life-threatening emergency, call 112.", qHi: "क्या एम्बुलेंस उपलब्ध है?", aHi: "हाँ। अस्पताल सभी दिन 24×7 खुला है और एम्बुलेंस सेवा उपलब्ध है। +91 86048 32357 पर कॉल करें। जानलेवा इमरजेंसी में 112 पर कॉल करें।", keywords: "ambulance emergency transport एम्बुलेंस" },
   { category: "patient_care", q: "What should I do in an emergency?", a: "For a life-threatening emergency such as severe breathing difficulty, heavy bleeding or loss of consciousness, call 112 or go to the nearest emergency department immediately. For urgent ENT problems, the hospital is open 24×7, all days: call +91 86048 32357, 0522-4010637 or 0522-4071220.", qHi: "इमरजेंसी में क्या करें?", aHi: "साँस लेने में बहुत ज़्यादा दिक्कत, ज़्यादा खून बहना या बेहोशी जैसी जानलेवा स्थिति में तुरंत 112 पर कॉल करें या नज़दीकी इमरजेंसी डिपार्टमेंट जाएँ। तत्काल ईएनटी समस्या के लिए अस्पताल सभी दिन 24×7 खुला है: +91 86048 32357, 0522-4010637 या 0522-4071220 पर कॉल करें।", keywords: "emergency urgent bleeding breathing आपात" },
@@ -226,7 +293,7 @@ export const GENERAL_FAQS: FaqSeed[] = [
 
 export const BANNERS = [
   { eyebrow: "Pankaj Ear, Nose & Throat Hospital", eyebrowHi: "पंकज नाक, कान एवं गला अस्पताल", title: "Dedicated ENT Hospital in Alambagh, Lucknow", titleHi: "आलमबाग, लखनऊ में समर्पित ईएनटी अस्पताल", subtitle: "Ear, nose, throat and head & neck care with audiology, speech therapy, endoscopy and operation theatre facilities under one roof.", subtitleHi: "ऑडियोलॉजी, स्पीच थेरेपी, एंडोस्कोपी और ऑपरेशन थिएटर सुविधाओं के साथ कान, नाक, गला और सिर-गर्दन की देखभाल एक ही जगह पर।", image: "/media/photo-exterior.webp", imageMobile: "/media/photo-exterior.webp", alt: "Pankaj ENT Hospital building, Singar Nagar, Alambagh, Lucknow", cta: ["Book Appointment", "अपॉइंटमेंट बुक करें", "/book-appointment/"], cta2: ["Explore Specialities", "डिपार्टमेंट देखें", "/specialities/"] },
-  { eyebrow: "Diagnosis & surgical care", eyebrowHi: "जाँच और सर्जरी", title: "ENT Diagnosis and Surgical Care", titleHi: "ईएनटी जाँच और सर्जरी", subtitle: "Microscope- and endoscope-assisted ear, nose and throat procedures, planned after careful evaluation and explained clearly before treatment.", subtitleHi: "माइक्रोस्कोप और एंडोस्कोप की मदद से कान, नाक और गले की प्रक्रियाएँ — सावधानीपूर्वक जाँच के बाद और इलाज से पहले साफ़ जानकारी के साथ।", image: "/media/ot-microscope-surgery.webp", imageMobile: "/media/ot-portrait.webp", alt: "ENT surgical team operating with an operating microscope at Pankaj ENT Hospital", cta: ["View Treatments", "इलाज देखें", "/specialities/"], cta2: ["Facilities & Diagnostics", "सुविधाएँ और जाँच", "/facilities-diagnostics/"] },
+  { eyebrow: "Diagnosis & surgical care", eyebrowHi: "जाँच और सर्जरी", title: "ENT Diagnosis and Surgical Care", titleHi: "ईएनटी जाँच और सर्जरी", subtitle: "Microscope- and endoscope-assisted ear, nose and throat procedures, planned after careful evaluation and explained clearly before treatment.", subtitleHi: "माइक्रोस्कोप और एंडोस्कोप की मदद से कान, नाक और गले की प्रक्रियाएँ, सावधानीपूर्वक जाँच के बाद और इलाज से पहले साफ़ जानकारी के साथ।", image: "/media/ot-microscope-surgery.webp", imageMobile: "/media/ot-portrait.webp", alt: "ENT surgical team operating with an operating microscope at Pankaj ENT Hospital", cta: ["View Treatments", "इलाज देखें", "/specialities/"], cta2: ["Facilities & Diagnostics", "सुविधाएँ और जाँच", "/facilities-diagnostics/"] },
   { eyebrow: "Hearing care", eyebrowHi: "सुनने से जुड़ी देखभाल", title: "Hearing Care from Tests to Cochlear Implants", titleHi: "सुनने की जाँच से कॉक्लियर इम्प्लांट तक", subtitle: "Audiometry, OAE and BERA, hearing aids, speech therapy and cochlear implant evaluation for children and adults.", subtitleHi: "बच्चों और बड़ों के लिए ऑडियोमेट्री, OAE, BERA, हियरिंग एड, स्पीच थेरेपी और कॉक्लियर इम्प्लांट चेकअप।", image: "/media/audiometry-booth.webp", imageMobile: "/media/audiometry-booth.webp", alt: "Audiologist conducting a hearing test in the sound-treated audiometry booth", cta: ["Hearing Care", "सुनने से जुड़ी देखभाल", "/cochlear-implant-surgery-in-lucknow/"], cta2: ["Hearing Questionnaire", "सुनने से जुड़े सवाल", "/hearing-check/"] },
   { eyebrow: "Insurance guidance", eyebrowHi: "बीमा मार्गदर्शन", title: "Insurance, TPA & Ayushman Bharat Guidance", titleHi: "बीमा, टीपीए और आयुष्मान भारत मार्गदर्शन", subtitle: "Our insurance desk helps you understand cashless and reimbursement options. Coverage and eligibility are subject to insurer, TPA and scheme verification.", subtitleHi: "हमारी बीमा डेस्क कैशलेस और रीइम्बर्समेंट विकल्प समझने में मदद करती है। कवरेज और पात्रता बीमा कंपनी, टीपीए और योजना के वेरिफिकेशन पर निर्भर है।", image: "/media/hospital-entrance.webp", imageMobile: "/media/hospital-entrance-close.webp", alt: "Main entrance of Pankaj ENT Hospital", cta: ["Insurance & TPA", "बीमा और टीपीए", "/insurance-tpa/"], cta2: ["Ayushman Bharat", "आयुष्मान भारत", "/ayushman-bharat/"] },
 ];
@@ -291,7 +358,7 @@ export const SHOOT_GALLERY: Array<{ name: string; alt: string; altHi: string; ca
   { name: "photo-hearing-aid-counselling", alt: "Hearing-aid counselling at the audiology desk", altHi: "ऑडियोलॉजी डेस्क पर हियरिंग एड कंसल्टेशन", category: "facilities" },
   { name: "photo-hearing-aid-fitting", alt: "Behind-the-ear hearing aid fitted on a patient", altHi: "मरीज़ को लगाया गया कान के पीछे वाला हियरिंग एड", category: "equipment" },
   { name: "photo-endoscopy-unit", alt: "ENT endoscopy unit with HD camera tower and examination chair", altHi: "एचडी कैमरा टावर और जाँच कुर्सी वाली ईएनटी एंडोस्कोपी यूनिट", category: "equipment" },
-  { name: "photo-operation-theatre", alt: "Operation theatre with operating table and ceiling lights", altHi: "ऑपरेशन टेबल और सीलिंग लाइट वाला ऑपरेशन थिएटर", category: "operation_theatre" },
+  { name: "photo-operation-theatre", alt: "Operation theatre with ceiling lights, a procedure chair, suction and anaesthesia equipment", altHi: "सीलिंग लाइट, प्रोसीजर चेयर, सक्शन और एनेस्थीसिया उपकरण वाला ऑपरेशन थिएटर", category: "operation_theatre" },
   { name: "photo-ward", alt: "In-patient room with electric beds and bedside monitoring", altHi: "इलेक्ट्रिक बेड और मॉनिटरिंग वाला भर्ती रूम", category: "facilities" },
 ];
 

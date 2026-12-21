@@ -20,7 +20,7 @@ export default async function Anatomy({ params }: { params: Promise<{ lang: Lang
   const trs = await getPublishedTreatments(db);
   return (
     <>
-      <PageBanner {...pageBanner("anatomy", lang, s.hospital)} image="/media/photo-head-light-exam.webp" imageAlt={L("Doctor examining a patient with a head light", "हेड लाइट से मरीज़ की जाँच करते डॉक्टर")} title={t.nav.anatomy} subtitle={L("Explore how the ear, nose and throat work — for education only.", "कान, नाक और गला कैसे काम करते हैं — आसान भाषा में समझें।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.anatomy }]} />
+      <PageBanner {...pageBanner("anatomy", lang, s.hospital)} image="/media/photo-head-light-exam.webp" imageAlt={L("Doctor examining a patient with a head light", "हेड लाइट से मरीज़ की जाँच करते डॉक्टर")} title={t.nav.anatomy} subtitle={L("Explore how the ear, nose and throat work, for education only.", "कान, नाक और गला कैसे काम करते हैं, आसान भाषा में समझें।")} crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.resources }, { label: t.nav.anatomy }]} />
       {/* How to use */}
       <section className="container-x mt-10" aria-label={L("How to use the explorer", "एक्सप्लोरर का इस्तेमाल कैसे करें")}>
         <ol className="grid gap-3 md:grid-cols-3">

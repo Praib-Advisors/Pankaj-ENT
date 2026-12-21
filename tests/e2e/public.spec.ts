@@ -15,7 +15,13 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Pankaj ENT Hospital/);
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    for (const heading of [/Welcome to Pankaj ENT Hospital, Lucknow/, /Centres of ENT Expertise/, /Diseases & Conditions/, /Why Choose Pankaj ENT Hospital\?/, /Meet Our (ENT Specialist|Doctors)/, /Advanced Diagnostics & Technology/, /Hearing Care & Specialised Clinics/, /Patient Services/, /What Our Patients Say/, /Inside Pankaj ENT Hospital/, /Health Library/, /Frequently Asked Questions/, /Visit Pankaj ENT Hospital/]) await expect(page.getByRole("heading", { name: heading }).first()).toBeAttached();
+    // Landing-page order (hospital-page brief, 18 Dec 2026): hero, about, location, doctors, specialties, department services,
+    // why choose, facilities, specialised clinics, patient services, gallery & achievements, FAQs, callback.
+    const order = [/^Pankaj ENT Hospital, Lucknow$/, /About Pankaj ENT Hospital/, /Visit Pankaj ENT Hospital/, /^Diseases & Conditions$/, /Meet Our (ENT Specialist|Doctors)/, /Explore Our ENT Specialties/, /Procedures, Treatments & Diagnostic Services/, /Why Choose Pankaj ENT Hospital\?/, /Hospital Facilities & Advanced Equipment/, /Specialised ENT Clinics/, /Patient Services, Insurance & Ayushman/, /Inside Pankaj ENT Hospital/, /Frequently Asked Questions/, /^Request a Callback$/];
+    const tops: number[] = [];
+    for (const heading of order) { const el = page.getByRole("heading", { name: heading }).first(); await expect(el).toBeAttached(); tops.push(await el.evaluate((n) => n.getBoundingClientRect().top + window.scrollY)); }
+    expect(tops).toEqual([...tops].sort((x, y) => x - y));
+    await expect(page.getByRole("heading", { name: "What Our Patients Say" })).toBeAttached();
     await noOverflow(page);
     expect(errs).toEqual([]);
   });
@@ -26,60 +32,118 @@ test.describe("homepage", () => {
       await noOverflow(page);
     });
   }
-  test("hero: full-width video with poster; headline and actions sit below it (EN/HI)", async ({ page }) => {
-    for (const [path, h1, book, explore, bookUrl, exploreUrl] of [
-      ["/", "Welcome to Pankaj ENT Hospital, Lucknow", "Book Appointment", "Explore ENT Specialties", /\/book-appointment\/\?from=hero$/, /\/specialities\/$/],
-      ["/hi/", "पंकज ईएनटी अस्पताल, लखनऊ में आपका स्वागत है", "अपॉइंटमेंट बुक करें", "ईएनटी विशेषताएँ देखें", /\/hi\/book-appointment\/\?from=hero$/, /\/hi\/specialities\/$/],
+  test("hero: building photograph, hospital details, call and book, Google rating, 24x7 and search (EN/HI)", async ({ page }) => {
+    for (const [path, h1, address, call, book, open, directions] of [
+      ["/", "Pankaj ENT Hospital, Lucknow", "56-C, Seth Ghannumal Road, Singar Nagar, Alambagh, Near Puran Nagar Chauraha, Lucknow, Uttar Pradesh 226005", "Call +91 86048 32357", "Book Appointment", "Open 24×7 – All Days", "Get Directions"],
+      ["/hi/", "पंकज ईएनटी अस्पताल, लखनऊ", "56-सी, सेठ घन्नूमल रोड, सिंगार नगर, आलमबाग", "कॉल करें +91 86048 32357", "अपॉइंटमेंट बुक करें", "24×7 खुला – सभी दिन", "रास्ता देखें"],
     ] as const) {
       for (const [w, hgt] of [[1440, 900], [390, 844]] as const) {
         await page.setViewportSize({ width: w, height: hgt });
         await page.goto(path);
-        const hero = page.locator("section", { has: page.getByTestId("hero-video") });
+        const hero = page.locator('section[aria-labelledby="hero-title"]');
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
-        // The poster is the LCP image; no text or link is placed over the video.
-        await expect(page.getByTestId("hero-video").locator("img")).toHaveAttribute("fetchpriority", "high");
-        await expect(page.getByTestId("hero-video").getByRole("link")).toHaveCount(0);
+        // The building photograph is the LCP image.
+        const img = hero.locator("img").first();
+        await expect(img).toHaveAttribute("fetchpriority", "high");
+        await expect(img).toHaveAttribute("src", /hospital-exterior-wide/);
+        await expect(hero.locator("address")).toContainText(address);
+        await expect(hero.getByRole("link", { name: directions })).toHaveAttribute("href", /^https:\/\/maps\.app\.goo\.gl\//);
+        await expect(hero.getByRole("link", { name: "info@pankajent.com" })).toHaveAttribute("href", "mailto:info@pankajent.com");
+        await expect(hero.getByText(open)).toBeVisible();
+        await expect(hero.getByRole("link", { name: /4\.2 out of 5|5 में से 4\.2/ })).toHaveAttribute("href", /^https:\/\/search\.google\.com\//);
+        await expect(hero.getByRole("link", { name: /Share your Feedback|अपना फ़ीडबैक दें/ })).toHaveAttribute("href", /writereview/);
+        await expect(hero.getByRole("link", { name: call })).toHaveAttribute("href", "tel:+918604832357");
+        const box = hero.getByRole("combobox");
+        await box.fill("sinus");
+        await expect(hero.getByRole("option").first()).toBeVisible();
+        await noOverflow(page);
         await hero.getByRole("link", { name: book }).click();
-        await expect(page).toHaveURL(bookUrl);
-        await page.goto(path);
-        await page.locator("section", { has: page.getByTestId("hero-video") }).getByRole("link", { name: explore }).click();
-        await expect(page).toHaveURL(exploreUrl);
+        await expect(page).toHaveURL(/\/book-appointment\/\?from=hero$/);
       }
     }
   });
-  test("hero video is not loaded for visitors who prefer reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("header: one white row with four grouped categories and call, WhatsApp, search and language", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.waitForTimeout(1200);
-    await expect(page.getByTestId("hero-video").locator("video")).toHaveCount(0);
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("button", { name: /submenu$/ })).toHaveCount(4);
+    for (const name of ["Hospital", "Specialities & Treatments", "Patient Services", "Health Library"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    const header = page.locator("header");
+    await expect(header.getByTestId("header-call")).toHaveAttribute("href", "tel:+918604832357");
+    await expect(header.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/918604832357/);
+    await expect(header.getByRole("button", { name: "Search", exact: true })).toBeVisible();
+    await expect(header.getByTestId("lang-switch")).toBeVisible();
+    // Reference layout: two menus left of the logo and two right of it, logo centred on the page, all in one row.
+    const [logo, left, right] = await Promise.all([header.getByRole("link", { name: /Pankaj ENT Hospital, home/ }).boundingBox(), nav.getByRole("link", { name: "Specialities & Treatments", exact: true }).boundingBox(), nav.getByRole("link", { name: "Patient Services", exact: true }).boundingBox()]);
+    expect(left!.x + left!.width).toBeLessThan(logo!.x);
+    expect(right!.x).toBeGreaterThan(logo!.x + logo!.width);
+    expect(Math.abs(logo!.x + logo!.width / 2 - 720)).toBeLessThanOrEqual(2);
+    const bar = await page.getByTestId("main-bar").boundingBox();
+    expect(bar!.height).toBeLessThanOrEqual(90);
+  });
+  test("specialties explorer: choosing a specialty shows its photo, procedures, tests and specialist (EN/HI)", async ({ page }) => {
+    for (const [path, tabName, nose, proc, diag] of [["/", "ENT specialties", "Nose & Sinus Care", "Procedures & treatments", "Diagnostic services"], ["/hi/", "ईएनटी विशेषताएँ", "नाक और साइनस की देखभाल", "प्रक्रियाएँ और इलाज", "जाँच सेवाएँ"]] as const) {
+      for (const w of [1440, 390]) {
+        await page.setViewportSize({ width: w, height: 900 });
+        await page.goto(path);
+        const tabs = page.getByRole("tablist", { name: tabName });
+        await expect(tabs.getByRole("tab")).toHaveCount(7);
+        await tabs.getByRole("tab", { name: nose }).click();
+        const panel = page.getByRole("tabpanel", { name: nose });
+        await expect(panel).toBeVisible();
+        await expect(page.getByRole("tabpanel")).toHaveCount(1); // only the chosen panel is shown
+        await expect(panel.locator("img").first()).toHaveAttribute("src", /photo-endoscopy-unit/);
+        await expect(panel.getByText(proc)).toBeVisible();
+        await expect(panel.getByText(diag)).toBeVisible();
+        await expect(panel.getByRole("link", { name: /Pankaj Srivastava|पंकज श्रीवास्तव/ })).toHaveAttribute("href", /\/doctors\/dr-pankaj-srivastava\/$/);
+        await tabs.getByRole("tab", { name: nose }).press("ArrowRight");
+        await expect(page.getByRole("tabpanel")).not.toHaveAccessibleName(nose);
+        await noOverflow(page);
+      }
+    }
+  });
+  test("callback section loads the enquiry form near the screen", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#callback").scrollIntoViewIfNeeded();
+    await expect(page.locator("#callback").getByLabel(/full name|पूरा नाम/i).first()).toBeVisible();
+    await expect(page.locator("#callback").getByRole("link", { name: "Book Appointment" })).toHaveAttribute("href", "/book-appointment/?from=home-callback");
   });
   test("desktop mega menus open and navigate", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Treatments & Procedures submenu" }).click();
-    await page.getByRole("link", { name: "Cochlear Implant", exact: true }).first().click();
+    await page.getByRole("button", { name: "Specialities & Treatments submenu" }).click();
+    // Category list on the left, its links in the middle, Quick Links on the right.
+    const menu = page.locator("header");
+    await expect(menu.getByRole("complementary", { name: "Quick Links" }).getByRole("link", { name: /Find Doctors/ })).toBeVisible();
+    await menu.getByRole("link", { name: "Cochlear Implant", exact: true }).click();
     await expect(page).toHaveURL(/cochlear-implant-surgery-in-lucknow/);
     await page.getByRole("button", { name: "Patient Services submenu" }).click();
-    await page.getByRole("link", { name: "Insurance & TPA" }).first().click();
+    await menu.getByRole("button", { name: "Insurance & schemes" }).hover();
+    await menu.getByRole("link", { name: "Insurance & TPA" }).click();
     await expect(page).toHaveURL(/insurance-tpa/);
   });
-  test("menus do not feature services the hospital has not confirmed", async ({ page }) => {
+  test("menus feature every ENT service, including head and neck surgery and rhinoplasty", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Treatments & Procedures submenu" }).click();
-    await expect(page.locator("header").getByRole("link", { name: /Rhinoplasty|Head & Neck Surgery/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Specialities & Treatments submenu" }).click();
+    const menu = page.locator("header");
+    await menu.getByRole("button", { name: "Nose & Sinus" }).hover();
+    await expect(menu.getByRole("link", { name: /Rhinoplasty/ })).toBeVisible();
+    await menu.getByRole("button", { name: "Head & Neck" }).hover();
+    await expect(menu.getByRole("link", { name: /Head & Neck Surgery/ })).toBeVisible();
   });
-  test("header stays at the top while scrolling; utility bar shows the verified phone", async ({ page }) => {
+  test("header stays at the top while scrolling; the call control shows the verified phone and 24x7", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await expect(page.getByTestId("utility-bar").getByRole("link", { name: /86048 32357/ })).toHaveAttribute("href", "tel:+918604832357");
+    await expect(page.getByTestId("header-call")).toHaveAttribute("href", "tel:+918604832357");
+    await expect(page.getByTestId("header-call")).toHaveAttribute("aria-label", /86048 32357/);
     await page.evaluate(() => window.scrollTo(0, 1600));
     await expect.poll(async () => (await page.getByTestId("main-bar").boundingBox())?.y).toBe(0);
   });
   test("search autocomplete suggests real pages and opens the results page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.locator("header").getByRole("button", { name: "Search", exact: true }).click();
     const box = page.locator("#site-search-panel").getByRole("combobox");
     await box.fill("sinus");
     await expect(page.locator("#site-search-panel").getByRole("option").first()).toBeVisible();
@@ -213,6 +277,31 @@ test.describe("interactive features", () => {
     await expect(page.getByRole("heading", { name: /professional hearing test/ })).toBeVisible();
     await expect(page.getByText(/score|%|\/\s?\d+/i)).toHaveCount(0);
   });
+  test("ENT Assistant launcher: round icon with a nudge that follows the page and can be dismissed", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [path, text] of [["/", /Coming to Lucknow for ENT care/], ["/doctors/", /Not sure which doctor to see/], ["/contact-us/", /directions or OPD timings/], ["/dental-care/", /Planning a dental visit/]] as const) {
+      await page.goto(path);
+      await expect(page.getByRole("status").filter({ hasText: text })).toBeVisible({ timeout: 8000 });
+    }
+    await page.goto("/");
+    await page.getByRole("button", { name: "Dismiss suggestion" }).click();
+    await expect(page.getByRole("status").filter({ hasText: /Coming to Lucknow/ })).toHaveCount(0);
+    await page.goto("/doctors/"); await page.waitForTimeout(3500);
+    await expect(page.getByRole("status").filter({ hasText: /Not sure which doctor/ })).toHaveCount(0);
+    await page.locator("button[aria-label=\"Open ENT Assistant\"]:visible").click();
+    await expect(page.getByRole("dialog", { name: "ENT Assistant" })).toBeVisible();
+  });
+  test("conditions finder sits above the doctors: letters and search lead to condition pages (EN/HI)", async ({ page }) => {
+    for (const [path, letter, name] of [["/", "S", /Sinusitis/], ["/hi/", "S", /साइनसाइटिस/]] as const) {
+      await page.goto(path);
+      const finder = page.locator("#cond-title").locator("xpath=ancestor::section");
+      const [fy, dy] = await Promise.all([finder.boundingBox(), page.locator("#doc-title").boundingBox()]);
+      expect(fy!.y).toBeLessThan(dy!.y);
+      await finder.getByRole("button", { name: letter, exact: true }).click();
+      await expect(finder.getByRole("link", { name })).toBeVisible();
+      await expect(finder.getByRole("button", { name: "X", exact: true })).toBeDisabled();
+    }
+  });
   test("ENT Assistant answers, refuses medical advice and escalates emergencies", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
@@ -338,7 +427,8 @@ test.describe("Dec 2026 client confirmations", () => {
     await page.goto("/facilities-diagnostics/");
     for (const id of ["hearing-aid-trial", "hearing-aid-programming", "sleep-lab", "ear-ct-diagnostics", "ear-nose-piercing"]) await expect(page.locator(`#${id}`)).toBeVisible();
     await page.goto("/");
-    for (const name of ["Hearing Aid Trial", "Hearing Aid Programming", "Sleep Lab for Snoring", "Ear CT & Diagnostic Testing", "Ear & Nose Piercing"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+    // The same names also appear in the department table; the facility list is the one under "Medical facilities".
+    for (const name of ["Hearing Aid Trial", "Hearing Aid Programming", "Sleep Lab for Snoring", "Ear CT & Diagnostic Testing", "Ear & Nose Piercing"]) await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
   });
   test("dental care: confirmed treatments, appointment form and FAQs; no pending placeholders (EN/HI)", async ({ page }) => {
     await page.goto("/dental-care/");

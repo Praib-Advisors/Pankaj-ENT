@@ -311,11 +311,11 @@
   },
   "photo-operation-theatre": {
     "src": "/media/photo-operation-theatre.webp",
-    "width": 4528,
-    "height": 3016,
+    "width": 1200,
+    "height": 1600,
     "kind": "photo",
-    "source": "photo-shoot-2026-11/DSC_4379.JPG",
-    "alt": "Operation theatre with operating table and ceiling lights"
+    "source": "client-whatsapp-2026-12-21/c8ed",
+    "alt": "Operation theatre with ceiling lights, a procedure chair, suction and anaesthesia equipment"
   },
   "photo-exterior": {
     "src": "/media/photo-exterior.webp",
@@ -593,5 +593,53 @@
     "source": "AI-generated illustration (Figma AI, Dec 2026) made for the website; not a hospital patient or photograph",
     "alt": "Illustration: skin prick allergy test on the forearm with gloved hands",
     "altHi": "चित्रण: दस्ताने पहने हाथों से बाँह पर स्किन प्रिक एलर्जी टेस्ट"
+  },
+  "photo-dr-rishi-bhargav": {
+    "src": "/media/photo-dr-rishi-bhargav.webp",
+    "width": 1071,
+    "height": 1468,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/5c08",
+    "alt": "Dr. Rishi Bhargav, Anaesthetist"
+  },
+  "photo-ent-doctors-team": {
+    "src": "/media/photo-ent-doctors-team.webp",
+    "width": 1200,
+    "height": 1600,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/2755",
+    "alt": "Dr. Kavita Sahu and Dr. Gargi Shukla, ENT doctors at Pankaj ENT Hospital"
+  },
+  "photo-dr-kavita-sahu": {
+    "src": "/media/photo-dr-kavita-sahu.webp",
+    "width": 600,
+    "height": 992,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/2755",
+    "alt": "Dr. Kavita Sahu, ENT doctor"
+  },
+  "photo-dr-gargi-shukla": {
+    "src": "/media/photo-dr-gargi-shukla.webp",
+    "width": 1086,
+    "height": 1448,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/gargi-portrait",
+    "alt": "Dr. Gargi Shukla, ENT doctor"
+  },
+  "photo-dental-procedure": {
+    "src": "/media/photo-dental-procedure.webp",
+    "width": 1200,
+    "height": 1600,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/015c",
+    "alt": "Dr. Sunny Kumar treating a patient in the dental chair"
+  },
+  "photo-dr-sunny-kumar": {
+    "src": "/media/photo-dr-sunny-kumar.webp",
+    "width": 1086,
+    "height": 1448,
+    "kind": "photo",
+    "source": "client-whatsapp-2026-12-21/3e2d",
+    "alt": "Dr. Sunny Kumar, Dental Surgeon"
   }
 }

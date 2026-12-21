@@ -17,7 +17,7 @@ import { pageBanner } from "@/components/site/banner-presets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
   const { lang } = await params;
-  return pageMetadata({ lang, path: "/about-us/", title: lang === "hi" ? "हमारे बारे में" : "About Pankaj ENT Hospital, Lucknow", description: "Pankaj ENT Hospital, Singar Nagar, Alambagh, Lucknow: a dedicated ENT hospital led by Director Dr. Pankaj Srivastava, with audiology, speech therapy, endoscopy, vertigo and allergy clinics.", image: "/media/hospital-exterior-wide.webp" });
+  return pageMetadata({ lang, path: "/about-us/", title: lang === "hi" ? "हमारे बारे में" : "About Pankaj ENT Hospital, Lucknow", description: "Dedicated ENT hospital in Alambagh, Lucknow, led by Director Dr. Pankaj Srivastava, with audiology, speech therapy, endoscopy, vertigo and allergy clinics.", image: "/media/hospital-exterior-wide.webp" });
 }
 
 /** Hindi names for the NABH certificate scope (the certificate itself is in English). */
@@ -41,7 +41,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
           <h2 className="h-section">{L("Pankaj E.N.T. Hospital", "पंकज ई.एन.टी. अस्पताल")}</h2>
           <div className="lead mt-5 space-y-4">
             <p>{L("Pankaj ENT Hospital is a complete Ear, Nose and Throat hospital in Lucknow for the diagnosis and treatment of diseases of the ear, nose and throat. It has its own Audiology department, Speech Therapy, Medical Store, Endoscopy unit, Allergy clinic, Vertigo clinic and hearing-aid services.", "पंकज ईएनटी अस्पताल लखनऊ का कान, नाक और गले का पूरा अस्पताल है, जहाँ जाँच से लेकर इलाज तक होता है, जिसमें ऑडियोलॉजी डिपार्टमेंट, स्पीच थेरेपी, मेडिकल स्टोर, एंडोस्कोपी यूनिट, एलर्जी क्लिनिक, वर्टिगो क्लिनिक और हियरिंग-एड सेवाएँ हैं।")}</p>
-            <p>{L("Our centre is equipped with diagnostic and surgical technology to manage conditions such as sinus disorders, hearing loss, sleep-related breathing problems, vertigo, throat infections and other ENT conditions — for adults and children.", "हमारे यहाँ साइनस, कम सुनाई देना, चक्कर, गले का इन्फेक्शन और कान-नाक-गले की दूसरी दिक्कतों की जाँच और ऑपरेशन की अच्छी सुविधा है — बड़ों और बच्चों, दोनों के लिए।")}</p>
+            <p>{L("Our centre is equipped with diagnostic and surgical technology to manage conditions such as sinus disorders, hearing loss, sleep-related breathing problems, vertigo, throat infections and other ENT conditions, for adults and children.", "हमारे यहाँ साइनस, कम सुनाई देना, चक्कर, गले का इन्फेक्शन और कान-नाक-गले की दूसरी दिक्कतों की जाँच और ऑपरेशन की अच्छी सुविधा है, बड़ों और बच्चों, दोनों के लिए।")}</p>
           </div>
         </div>
         <div className="reveal sticky top-3 grid grid-cols-2 gap-3 self-start max-lg:order-first md:gap-4 lg:static">
@@ -92,7 +92,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
             {[
               [Target, L("Mission", "मिशन"), L("To provide accessible, ethical, and high-quality ENT care under one roof, improving patient health through expertise, innovation, and commitment to excellence.", "एक ही जगह पर आसान, ईमानदार और अच्छी ईएनटी देखभाल देना।")],
               [Compass, L("Approach", "दृष्टिकोण"), L("Accurate diagnosis and effective treatment plans tailored to individual needs, under the leadership of Dr. Pankaj Srivastava.", "डॉ. पंकज श्रीवास्तव की देखरेख में हर मरीज़ की ज़रूरत के हिसाब से सही जाँच और असरदार इलाज।")],
-              [HeartHandshake, L("Values", "मूल्य"), L("Compassionate care, transparent communication, and long-term patient relationships — from consultation to recovery.", "अपनेपन से देखभाल, साफ़-साफ़ बात और मरीज़ों से लंबा रिश्ता।")],
+              [HeartHandshake, L("Values", "मूल्य"), L("Compassionate care, transparent communication, and long-term patient relationships, from consultation to recovery.", "अपनेपन से देखभाल, साफ़-साफ़ बात और मरीज़ों से लंबा रिश्ता।")],
             ].map(([I, title, text]) => {
               const Ic = I as typeof Target;
               return <div key={title as string} className="reveal rounded-[14px] bg-white/10 p-6 text-white"><Ic className="size-9 text-teal" aria-hidden /><h3 className="mt-4 text-[22px] font-semibold !text-white">{title as string}</h3><p className="mt-3 text-[15.5px] leading-7 text-white/90">{text as string}</p></div>;
@@ -119,7 +119,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
                     <h3 className="mt-1 text-[21px] font-semibold text-white">{accreditationLabel(s, todayIST(), lang === "hi" ? "hi" : "en")}</h3>
                   </div>
                 </div>
-                <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {acc.show_as_current ? <>{L("Accredited since", "मान्यता")} {fmt(acc.valid_from)}{L("", " से")}</> : <>{L("Valid", "वैधता")} {fmt(acc.valid_from)} – {fmt(acc.valid_to)}</>}</p>
+                <p className="mt-4 text-[15.5px] leading-7 text-white/90">{acc.entity} · {L("Certificate", "प्रमाणपत्र")} {acc.certificate} · {acc.show_as_current ? <>{L("Accredited since", "मान्यता")} {fmt(acc.valid_from)}{L("", " से")}</> : <>{L("Valid", "वैधता")} {fmt(acc.valid_from)} {L("to", "से")} {fmt(acc.valid_to)}</>}</p>
                 <p className="mt-2 text-[15px] leading-7 text-white/90">{L("Scope", "दायरा")}: {lang === "hi" ? acc.scope.map((x) => SCOPE_HI[x] ?? x).join(", ") : acc.scope.join(", ")}</p>
               </>
             ) : (

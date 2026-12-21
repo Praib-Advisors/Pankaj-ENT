@@ -67,8 +67,8 @@ export function SlotPicker({ lang, doctorId, date, value, onChange, onData, relo
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {items.map((s) => {
                 return (
-                  <button key={s.start} type="button" disabled={!s.available} aria-pressed={value === s.start} onClick={() => onChange(s.start, `${fmt12(s.start)} – ${fmt12(s.end)}`)} data-slot={s.start}
-                    aria-label={`${fmt12(s.start)} – ${fmt12(s.end)}${s.available ? "" : `, ${L("fully booked", "पूरी तरह बुक")}`}`}
+                  <button key={s.start} type="button" disabled={!s.available} aria-pressed={value === s.start} onClick={() => onChange(s.start, `${fmt12(s.start)} ${L("to", "से")} ${fmt12(s.end)}`)} data-slot={s.start}
+                    aria-label={`${fmt12(s.start)} ${L("to", "से")} ${fmt12(s.end)}${s.available ? "" : `, ${L("fully booked", "पूरी तरह बुक")}`}`}
                     className={cn("flex min-h-12 flex-col items-center justify-center rounded-[10px] border px-1 text-[14px] font-semibold transition-colors",
                       value === s.start ? "border-navy bg-navy text-white" : s.available ? "border-lavender-2 bg-white text-ink hover:border-navy" : "cursor-not-allowed border-dashed border-[#e3e5ee] bg-[#f7f7fa] text-[#a7abb8] line-through")}>
                     {fmt12(s.start)}

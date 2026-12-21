@@ -77,7 +77,7 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
   const choices = availability
     ? availability.mode === "preference"
       ? (availability.windows ?? []).map((w) => ({ value: w.key as string, label: WINDOW_LABEL[w.key][lang], available: w.available }))
-      : (availability.slots ?? []).map((s) => ({ value: s.start, label: `${fmt12(s.start)} – ${fmt12(s.end)}`, available: s.available }))
+      : (availability.slots ?? []).map((s) => ({ value: s.start, label: `${fmt12(s.start)} ${L("to", "से")} ${fmt12(s.end)}`, available: s.available }))
     : [];
   const noneOpen = Boolean(availability) && !choices.some((c) => c.available);
 

@@ -66,7 +66,7 @@ export function accreditationIsShown(s: SiteSettings): boolean {
 export function accreditationLabel(s: SiteSettings, today: string, lang: "en" | "hi"): string {
   const a = s.accreditation;
   // show_as_current: set on the client's instruction (Dec 2026) — the hospital states its accreditation is current.
-  const years = a.show_as_current ? ` · ${a.valid_from.slice(0, 4)}–${lang === "hi" ? "अब तक" : "present"}` : a.valid_to >= today ? "" : ` · ${a.valid_from.slice(0, 4)}–${a.valid_to.slice(0, 4)}`;
+  const years = a.show_as_current ? (lang === "hi" ? ` · ${a.valid_from.slice(0, 4)} से` : ` · since ${a.valid_from.slice(0, 4)}`) : a.valid_to >= today ? "" : (lang === "hi" ? ` · ${a.valid_from.slice(0, 4)} से ${a.valid_to.slice(0, 4)}` : ` · ${a.valid_from.slice(0, 4)} to ${a.valid_to.slice(0, 4)}`);
   return lang === "hi" ? `${a.body} (${a.programme}) मान्यता प्राप्त${years}` : `${a.body} (${a.programme}) accredited${years}`;
 }
 

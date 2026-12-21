@@ -7,7 +7,6 @@ import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { whatsappUrl } from "@/lib/appointments";
 import { PageBanner, JsonLd, SectionHeading } from "@/components/site/blocks";
-import { DentalArt } from "@/components/site/banner-art";
 import { FaqSection } from "@/components/site/faq-section";
 import { EnquiryForm } from "@/components/features/enquiry-form";
 import type { FaqRow } from "@/lib/server/content";
@@ -88,7 +87,16 @@ export default async function DentalCare({ params }: { params: Promise<{ lang: L
             <p>{L(`Dental consultations are by appointment. Request one with the form on this page or call ${hp.phoneDisplay}; our team will confirm the day and time with you.`, `दाँत दिखाने के लिए अपॉइंटमेंट लेना होता है। इस पेज के फ़ॉर्म से रिक्वेस्ट भेजें या ${hp.phoneDisplay} पर कॉल करें; हमारी टीम आपके साथ दिन और समय तय करेगी।`)}</p>
           </div>
         </div>
-        <DentalArt lang={lang} />
+        {/* The dentist and a procedure at the hospital (photographs supplied by the hospital, 21 Dec 2026). */}
+        <div className="reveal grid grid-cols-[1.15fr_1fr] gap-3">
+          <div className="relative row-span-2 min-h-[340px] overflow-hidden rounded-[16px] bg-lavender">
+            <Image src="/media/photo-dental-procedure.webp" alt={L("Dr. Sunny Kumar treating a patient in the dental chair", "डॉ. सनी कुमार डेंटल चेयर पर मरीज़ का इलाज करते हुए")} fill sizes="(min-width:1024px) 300px, 55vw" className="object-cover" />
+          </div>
+          <Link href={h("/doctors/dr-sunny-kumar/")} className="group flex flex-col overflow-hidden rounded-[16px] border border-lavender-2 bg-white">
+            <span className="relative block aspect-[4/5] bg-lavender"><Image src="/media/photo-dr-sunny-kumar.webp" alt={L("Dr. Sunny Kumar, Dental Surgeon", "डॉ. सनी कुमार, डेंटल सर्जन")} fill sizes="(min-width:1024px) 260px, 45vw" className="object-cover object-top" /></span>
+            <span className="p-3"><span className="block text-[15.5px] font-bold text-navy group-hover:text-teal-strong">{L("Dr. Sunny Kumar", "डॉ. सनी कुमार")}</span><span className="block text-[13.5px] text-teal-strong">{L("Dental Surgeon", "डेंटल सर्जन")}</span></span>
+          </Link>
+        </div>
       </section>
 
       <section className="container-x mt-14" aria-labelledby="dental-visit-photos">

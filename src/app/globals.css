@@ -67,7 +67,11 @@
   h1, h2, h3, h4, h5, h6 { color: var(--color-navy); line-height: 1.18; }
   :focus-visible { outline: 3px solid var(--color-amber-deep); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: var(--color-teal-deep); color: white; }
-  @media (prefers-reduced-motion: reduce) {
+  /* "Need help?" badge next to the floating assistant button. */
+@keyframes help-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(242 176 30 / 0.55); } 50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgb(242 176 30 / 0); } }
+.animate-help-pulse { animation: help-pulse 2.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }

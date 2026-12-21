@@ -1,0 +1,9 @@
+-- 21 Dec 2026: OPD timings confirmed by the hospital. The hospital is open all days and emergency visits are 24×7.
+-- OPD: Dr. Pankaj Srivastava 11:00 AM to 6:00 PM; other doctors up to 9:00 PM; Sunday OPD 11:00 AM to 2:00 PM with emergency care all day.
+-- Doctors' OPD timings stay separate from the hospital's 24×7 availability. Individual booking slots are set in Admin, Availability.
+UPDATE website_settings SET verified = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+  description = 'Public OPD hours text, confirmed by the hospital on 21 Dec 2026.',
+  value_json = '{"verified":true,"en":"Doctors'' OPD: Monday to Saturday, Dr. Pankaj Srivastava 11:00 AM to 6:00 PM and other doctors up to 9:00 PM. Sunday OPD is 11:00 AM to 2:00 PM. Emergency visits are welcome 24×7, all days.","hi":"डॉक्टरों का ओपीडी: सोमवार से शनिवार, डॉ. पंकज श्रीवास्तव सुबह 11:00 बजे से शाम 6:00 बजे तक और अन्य डॉक्टर रात 9:00 बजे तक। रविवार को ओपीडी सुबह 11:00 बजे से दोपहर 2:00 बजे तक है। इमरजेंसी में किसी भी समय आएँ, 24×7, सभी दिन।","schedule_text":["Monday to Saturday: Dr. Pankaj Srivastava 11:00 AM to 6:00 PM; other doctors up to 9:00 PM","Sunday: OPD 11:00 AM to 2:00 PM; emergency care all day","Emergency visits: 24×7, all days"]}'
+  WHERE key = 'opd_hours';
+
+UPDATE faqs SET answer = 'Doctors'' OPD is Monday to Saturday: Dr. Pankaj Srivastava 11:00 AM to 6:00 PM and other doctors up to 9:00 PM. Sunday OPD is 11:00 AM to 2:00 PM. The hospital is open all days and emergency visits are welcome 24×7. Please call +91 86048 32357 if you are unsure.', answer_hi = 'डॉक्टरों का ओपीडी सोमवार से शनिवार: डॉ. पंकज श्रीवास्तव सुबह 11:00 बजे से शाम 6:00 बजे तक और अन्य डॉक्टर रात 9:00 बजे तक। रविवार को ओपीडी सुबह 11:00 बजे से दोपहर 2:00 बजे तक है। अस्पताल सभी दिन खुला है और इमरजेंसी में 24×7 आ सकते हैं। असमंजस हो तो +91 86048 32357 पर कॉल करें।' WHERE id = 'faq-general-4';

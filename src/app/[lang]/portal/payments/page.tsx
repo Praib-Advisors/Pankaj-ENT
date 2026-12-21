@@ -30,9 +30,9 @@ export default async function Payments({ params }: { params: Promise<{ lang: Lan
             [L("Amount paid", "पेमेंट की गई रकम"), formatINR(paid) ?? "₹0"],
             [L("Outstanding", "बकाया"), formatINR(i.outstandingPaise) ?? "₹0"],
             [L("Payment method", "पेमेंट का तरीका"), methodText(payment?.method ?? a.payment_method, lang)],
-            [L("Payment date", "पेमेंट की तारीख"), payment ? docStamp(payment.issuedAt, lang) : "—"],
-            [L("Transaction reference", "लेनदेन संदर्भ"), payment?.providerPaymentId ?? payment?.transactionRef ?? "—"],
-            [L("Receipt number", "रसीद नंबर"), payment?.receiptNumber ?? "—"],
+            [L("Payment date", "पेमेंट की तारीख"), payment ? docStamp(payment.issuedAt, lang) : L("Not available", "उपलब्ध नहीं")],
+            [L("Transaction reference", "लेनदेन संदर्भ"), payment?.providerPaymentId ?? payment?.transactionRef ?? L("Not available", "उपलब्ध नहीं")],
+            [L("Receipt number", "रसीद नंबर"), payment?.receiptNumber ?? L("Not available", "उपलब्ध नहीं")],
           ];
           return (
             <article key={a.id} className="card p-4 md:p-5" data-testid="portal-payment" data-reference={a.reference}>
@@ -41,7 +41,7 @@ export default async function Payments({ params }: { params: Promise<{ lang: Lan
                 <span className={cn("rounded-full px-3 py-1 text-[12.5px] font-semibold", view.paymentState === "paid" ? "bg-[#e6f6ec] text-[#0f6b38]" : view.paymentState === "failed" ? "bg-[#fdeeee] text-[#a3261c]" : view.paymentState.includes("refund") ? "bg-lavender text-navy" : "bg-[#fff4e0] text-[#8a5300]")}>{paymentStateText(view.paymentState, lang)}</span>
               </div>
               <dl className="mt-3 grid gap-x-5 gap-y-2 text-[14px] sm:grid-cols-2 lg:grid-cols-4">{facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[12px] text-muted">{k}</dt><dd className="break-all font-semibold text-ink">{v}</dd></div>)}</dl>
-              {i.refunds.length > 0 && <ul className="mt-3 space-y-1 rounded-[10px] bg-page p-3 text-[13.5px]">{i.refunds.map((f) => <li key={f.id}>{L("Refund", "रिफ़ंड")} {formatINR(f.amount_paise)} — <strong>{f.status === "processed" ? L("completed", "पूरा हो गया") : f.status === "pending" ? L("pending", "बाकी") : L("failed", "नहीं हुआ")}</strong></li>)}</ul>}
+              {i.refunds.length > 0 && <ul className="mt-3 space-y-1 rounded-[10px] bg-page p-3 text-[13.5px]">{i.refunds.map((f) => <li key={f.id}>{L("Refund", "रिफ़ंड")} {formatINR(f.amount_paise)}: <strong>{f.status === "processed" ? L("completed", "पूरा हो गया") : f.status === "pending" ? L("pending", "बाकी") : L("failed", "नहीं हुआ")}</strong></li>)}</ul>}
               {view.receipts.length > 0 && <ul className="mt-3 space-y-2">{view.receipts.map((r) => <li key={r.receiptNumber} className="flex flex-wrap items-center gap-3 border-t border-lavender pt-3"><span className="font-mono text-[13.5px] font-semibold text-navy">{r.receiptNumber}</span><ReceiptActions doc={r} /></li>)}</ul>}
               <div className="mt-3"><PayButtons view={view} lang={lang} payAtHospitalAllowed={s.appointment.pay_at_hospital} /></div>
             </article>

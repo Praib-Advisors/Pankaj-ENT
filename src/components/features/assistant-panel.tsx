@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Send, X, Phone, Loader2, ChevronDown, CalendarCheck, PhoneCall, MessageCircle, RotateCcw, ArrowUpRight } from "lucide-react";
+import { Send, X, Phone, Loader2, ChevronDown, CalendarCheck, MessageCircle, RotateCcw, ArrowUpRight } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
@@ -143,8 +143,12 @@ export function suggestionsFor(pathname: string, lang: Lang, cat: AssistantCatal
 export interface AssistantProps { lang: Lang; phone: string; phoneDisplay: string; whatsapp: string; catalog: AssistantCatalog; hrefs: { book: string; contact: string; doctors: string; specialities: string; callback: string; prefix: string } }
 
 /** The chat panel. Loaded on first open by the small shell in assistant.tsx, so its code is not on the page's critical path. */
-export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, catalog, hrefs, onMinimize, onClose }: AssistantProps & { onMinimize: () => void; onClose: () => void }) {
+export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, whatsapp, catalog, hrefs, onMinimize, onClose }: AssistantProps & { onMinimize: () => void; onClose: () => void }) {
+  // The chat has its own English / हिन्दी switch; it starts in the page language.
+  const [lang, setLang] = useState<Lang>(pageLang);
   const hi = lang === "hi";
+  const [bookOpen, setBookOpen] = useState(false);
+  const [mini, setMini] = useState({ name: "", day: "", concern: "" });
   const pathname = usePathname() || "/";
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -157,7 +161,7 @@ export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, ca
   useEffect(() => {
     // Restored after hydration (sessionStorage does not exist on the server). Deferred so the state update is not synchronous.
     const t = setTimeout(() => {
-      try { const raw = sessionStorage.getItem(STORE); if (raw) setMsgs(JSON.parse(raw) as Msg[]); } catch { /* ignore */ }
+      try { const raw = sessionStorage.getItem(STORE); if (raw) setMsgs(JSON.parse(raw) as Msg[]); const l = sessionStorage.getItem(`${STORE}-lang`); if (l === "en" || l === "hi") setLang(l); } catch { /* ignore */ }
       setReady(true);
     }, 0);
     return () => clearTimeout(t);
@@ -171,7 +175,7 @@ export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, ca
   }), [hrefs]);
   const suggestions = useMemo(() => suggestionsFor(pathname, lang, catalog, urls), [pathname, lang, catalog, urls]);
 
-  const greeting = hi ? "नमस्ते! मैं ENT असिस्टेंट हूँ। मैं अस्पताल की जानकारी में मदद कर सकता हूँ — समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा। मैं बीमारी की पहचान या दवा नहीं बताता।" : "Hello! I'm the ENT Assistant. I can help with hospital information: timings, location, departments, appointments and insurance. I can't diagnose or suggest medicines.";
+  const greeting = hi ? "नमस्ते! मैं ENT असिस्टेंट हूँ। मैं अस्पताल की जानकारी में मदद कर सकता हूँ, समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा। मैं बीमारी की पहचान या दवा नहीं बताता।" : "Hello! I'm the ENT Assistant. I can help with hospital information: timings, location, departments, appointments and insurance. I can't diagnose or suggest medicines.";
 
   useEffect(() => { const t = setTimeout(() => inputRef.current?.focus(), 60); return () => clearTimeout(t); }, []);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
@@ -196,11 +200,24 @@ export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, ca
     setMsgs((m) => [...m, r.ok ? { from: "bot", text: r.data.answer, links: r.data.links } : { from: "bot", text: r.status === 0 ? (hi ? `कनेक्शन गड़बड़ी। कृपया ${phoneDisplay} पर कॉल करें।` : `Connection problem. Please call ${phoneDisplay}.`) : r.error.message, links: [{ label: phoneDisplay, href: `tel:${phone}` }] }]);
     setBusy(false);
   }
+  function switchLang(l: Lang) { setLang(l); try { sessionStorage.setItem(`${STORE}-lang`, l); } catch { /* ignore */ } }
+  const waText = (text: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+  const miniText = hi
+    ? `नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट चाहिए।${mini.name ? ` नाम: ${mini.name}।` : ""}${mini.day ? ` पसंदीदा दिन: ${mini.day}।` : ""}${mini.concern ? ` समस्या: ${mini.concern}।` : ""}`
+    : `Hello Pankaj ENT Hospital, I would like an appointment.${mini.name ? ` Name: ${mini.name}.` : ""}${mini.day ? ` Preferred day: ${mini.day}.` : ""}${mini.concern ? ` Concern: ${mini.concern}.` : ""}`;
+  // Quick replies: fixed topics, each answered by the assistant (Book Appointment opens a short form instead).
+  const quick: { label: string; ask?: string }[] = [
+    { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment" },
+    { label: hi ? "आयुष्मान भारत (PM-JAY)" : "Ayushman Bharat (PM-JAY)", ask: hi ? "आयुष्मान भारत (PM-JAY)" : "Ayushman Bharat (PM-JAY)" },
+    { label: hi ? "बच्चों के सुनने की जाँच (OAE/BERA)" : "Child Hearing Test (OAE/BERA)", ask: "Child hearing test (OAE/BERA)" },
+    { label: hi ? "24×7 इमरजेंसी और फँसी चीज़" : "24×7 Emergency & Foreign Body", ask: hi ? "इमरजेंसी, कुछ फँस गया" : "Emergency, foreign body stuck" },
+    { label: hi ? "अस्पताल का पता और समय" : "Hospital Location & Hours", ask: "Hospital location & hours" },
+    { label: hi ? "कान / नाक / गले के लक्षण" : "Ear / Nose / Throat Symptoms", ask: hi ? "कान नाक गले के लक्षण" : "Ear, nose or throat symptoms" },
+  ];
   function reset() { setMsgs([]); try { sessionStorage.removeItem(STORE); } catch { /* ignore */ } }
 
   const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => m.text));
   const chips = suggestions.filter((s) => !s.ask || !asked.has(s.ask)).slice(0, 4);
-  const action = "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-lavender-2 bg-white px-2 text-[12.5px] font-semibold text-navy hover:bg-lavender";
 
   return (
         <section id="assistant-panel" role="dialog" aria-label={hi ? "ENT असिस्टेंट" : "ENT Assistant"} aria-modal="false"
@@ -209,18 +226,40 @@ export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, ca
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-navy"><MessageCircle className="size-5" aria-hidden /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[16px] font-bold leading-tight">{hi ? "ENT असिस्टेंट" : "ENT Assistant"}</span>
-              <span className="block text-[12.5px] text-white/85">{hi ? "पंकज ईएनटी अस्पताल की जानकारी" : "Pankaj ENT Hospital information"}</span>
+              <span className="mt-1 block"><div role="group" aria-label={hi ? "चैट की भाषा" : "Chat language"} className="inline-flex h-7 shrink-0 items-center rounded-full bg-white/15 p-[3px] text-[12px] font-bold">
+              {(["en", "hi"] as const).map((l) => <button key={l} type="button" onClick={() => switchLang(l)} aria-pressed={lang === l} className={cn("h-full rounded-full px-2.5", lang === l ? "bg-white text-teal-deep" : "text-white hover:bg-white/15")}>{l === "en" ? "English" : "हिन्दी"}</button>)}
+            </div></span>
             </span>
             {msgs.length > 0 && <button type="button" onClick={reset} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "नई बातचीत" : "Start a new chat"}><RotateCcw className="size-4" /></button>}
             <button type="button" onClick={onMinimize} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "छोटा करें" : "Minimize"}><ChevronDown className="size-5" /></button>
             <button type="button" onClick={() => { reset(); onClose(); }} className="grid size-9 place-items-center rounded-md hover:bg-white/15" aria-label={hi ? "बंद करें" : "Close and clear chat"}><X className="size-5" /></button>
           </header>
 
-          <div className="flex gap-2 border-b border-lavender-2 bg-lavender p-2">
-            <a href={urls.book()} className={action}><CalendarCheck className="size-3.5" aria-hidden />{hi ? "बुक करें" : "Book"}</a>
-            <a href={urls.callback} className={action}><PhoneCall className="size-3.5" aria-hidden />{hi ? "कॉल बैक" : "Callback"}</a>
-            <a href={`tel:${phone}`} className={action}><Phone className="size-3.5" aria-hidden />{hi ? "कॉल" : "Call"}</a>
-            <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट के बारे में जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like to enquire about an appointment.")}`} target="_blank" rel="noopener noreferrer" className={action} aria-label="WhatsApp"><WhatsAppIcon className="size-3.5 text-whatsapp" />WhatsApp</a>
+          <div className="border-b border-lavender-2 bg-lavender px-2 py-2">
+            <p className="sr-only">{hi ? "झटपट विकल्प" : "Quick replies"}</p>
+            <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+              {quick.map((q) => q.ask
+                ? <button key={q.label} type="button" disabled={busy} onClick={() => { setBookOpen(false); ask(q.ask!); }} className="shrink-0 whitespace-nowrap rounded-full border border-teal-deep/30 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-navy hover:border-teal-deep disabled:opacity-60">{q.label}</button>
+                : <button key={q.label} type="button" aria-expanded={bookOpen} aria-controls="assistant-book" onClick={() => setBookOpen((o) => !o)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber px-3 py-1.5 text-[12.5px] font-bold text-navy hover:bg-amber-light"><CalendarCheck className="size-3.5" aria-hidden />{q.label}</button>)}
+            </div>
+            {bookOpen && (
+              <form id="assistant-book" onSubmit={(e) => e.preventDefault()} className="mt-2 rounded-[10px] border border-lavender-2 bg-white p-3">
+                <p className="text-[13px] font-semibold text-navy">{hi ? "अपनी जानकारी भरें और व्हाट्सऐप पर भेजें, या ऑनलाइन बुक करें।" : "Fill in your details and send them on WhatsApp, or book online."}</p>
+                <div className="mt-2 grid gap-2">
+                  <label className="sr-only" htmlFor="ab-name">{hi ? "नाम" : "Name"}</label>
+                  <input id="ab-name" value={mini.name} onChange={(e) => setMini({ ...mini, name: e.target.value })} maxLength={60} placeholder={hi ? "मरीज़ का नाम" : "Patient name"} className="field !h-10 !text-[15px]" autoComplete="name" />
+                  <label className="sr-only" htmlFor="ab-day">{hi ? "पसंदीदा दिन" : "Preferred day"}</label>
+                  <input id="ab-day" value={mini.day} onChange={(e) => setMini({ ...mini, day: e.target.value })} maxLength={40} placeholder={hi ? "पसंदीदा दिन (जैसे सोमवार सुबह)" : "Preferred day (e.g. Monday morning)"} className="field !h-10 !text-[15px]" />
+                  <label className="sr-only" htmlFor="ab-concern">{hi ? "समस्या (छोटे में)" : "Concern (briefly)"}</label>
+                  <input id="ab-concern" value={mini.concern} onChange={(e) => setMini({ ...mini, concern: e.target.value })} maxLength={80} placeholder={hi ? "समस्या, जैसे कान दर्द (वैकल्पिक)" : "Concern, e.g. ear pain (optional)"} className="field !h-10 !text-[15px]" />
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <a href={waText(miniText)} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-whatsapp text-[13px] font-bold text-white hover:opacity-90"><WhatsAppIcon className="size-4" />{hi ? "व्हाट्सऐप पर भेजें" : "Send on WhatsApp"}</a>
+                  <a href={urls.book()} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-teal-deep text-[13px] font-bold text-white hover:bg-navy"><CalendarCheck className="size-4" aria-hidden />{hi ? "ऑनलाइन बुक करें" : "Book online"}</a>
+                </div>
+                <p className="mt-2 text-[11.5px] leading-4 text-muted">{hi ? "यह जानकारी सिर्फ़ आपके व्हाट्सऐप मैसेज में जाती है, वेबसाइट पर सेव नहीं होती।" : "These details only go into your WhatsApp message; the website does not store them."}</p>
+              </form>
+            )}
           </div>
 
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-white p-3" aria-live="polite">
@@ -248,7 +287,10 @@ export default function AssistantPanel({ lang, phone, phoneDisplay, whatsapp, ca
             <input id="assistant-input" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} maxLength={500} enterKeyHint="send" placeholder={hi ? "सवाल लिखें… (निजी जानकारी न लिखें)" : "Ask a question… (no personal details)"} className="field !h-11 flex-1 !text-[16px]" autoComplete="off" />
             <button type="submit" disabled={busy || !input.trim()} className="grid size-11 place-items-center rounded-md bg-teal-deep text-white disabled:opacity-50" aria-label={hi ? "भेजें" : "Send"}><Send className="size-4" /></button>
           </form>
-          <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-lavender py-2 text-[13px] font-semibold text-navy"><Phone className="size-3.5" aria-hidden />{hi ? "स्टाफ़ से बात करें" : "Talk to reception"}: {phoneDisplay}</a>
+          <div className="grid grid-cols-2 gap-2 bg-lavender p-2">
+            <a href={`tel:${phone}`} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-teal-deep text-[13.5px] font-bold text-white hover:bg-navy" aria-label={`${hi ? "अभी कॉल करें" : "Call Now"} ${phoneDisplay}`}><Phone className="size-4" aria-hidden />{hi ? "अभी कॉल करें" : "Call Now"}</a>
+            <a href={waText(hi ? "नमस्ते पंकज ईएनटी अस्पताल, मुझे जानकारी चाहिए।" : "Hello Pankaj ENT Hospital, I would like some information.")} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-whatsapp text-[13.5px] font-bold text-white hover:opacity-90"><WhatsAppIcon className="size-4" />{hi ? "व्हाट्सऐप करें" : "WhatsApp Us"}</a>
+          </div>
         </section>
   );
 }

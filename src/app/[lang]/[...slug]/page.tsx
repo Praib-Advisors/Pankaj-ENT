@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/server/context";
 import { getTreatmentBySlug, getTreatmentFaqs, getRedirect, getDoctors, getPublishedTreatments, getFacilities, getSpecialities } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { TreatmentBody, treatmentToc } from "@/components/site/treatment-body";
-import { ContentShell, Section, ActionCard, LinkList, ReviewNote, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { ContentShell, Section, ActionCard, LinkList, MedicalNote, CtaBand, FactStrip } from "@/components/site/page-kit";
 import { CONDITIONS } from "@/content/conditions";
 import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 import { FaqSection } from "@/components/site/faq-section";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, slug } = await params;
   if (slug.length !== 1) return {};
   const legal = legalDoc(slug[0]!);
-  if (legal) return pageMetadata({ lang, path: `/${legal.slug}/`, title: lang === "hi" ? legal.titleHi : legal.title, description: legal.approved ? (LEGAL_DESCRIPTIONS[legal.slug] ?? `${legal.title} of Pankaj ENT Hospital, Lucknow.`) : legal.title + " — Pankaj ENT Hospital, Lucknow (draft pending approval).", noindex: !legal.approved });
+  if (legal) return pageMetadata({ lang, path: `/${legal.slug}/`, title: lang === "hi" ? legal.titleHi : legal.title, description: legal.approved ? (LEGAL_DESCRIPTIONS[legal.slug] ?? `${legal.title} of Pankaj ENT Hospital, Lucknow.`) : legal.title + ", Pankaj ENT Hospital, Lucknow (draft pending approval).", noindex: !legal.approved });
   const t = await getTreatmentBySlug(await getDb(), slug[0]!);
   if (!t) return { title: "Page not found" };
   return pageMetadata({ lang, path: `/${t.slug}/`, title: lang === "hi" && t.title_hi ? t.title_hi : (t.seo_title ?? t.title), description: lang === "hi" && t.summary_hi ? t.summary_hi : (t.seo_description ?? t.summary), image: t.hero_image ?? undefined });
@@ -122,7 +122,7 @@ export default async function TreatmentPage({ params }: Params) {
 
         {tr.video && (
           <Section id="video" title={hi ? "वीडियो" : "Video"}>
-            <ClickVideo src={tr.video} poster={null} title={hi ? `${shortTitle} — पंकज ईएनटी अस्पताल` : `${tr.short_title} — Pankaj ENT Hospital`} />
+            <ClickVideo src={tr.video} poster={null} title={hi ? `${shortTitle}, पंकज ईएनटी अस्पताल` : `${tr.short_title}, Pankaj ENT Hospital`} />
           </Section>
         )}
 
@@ -159,7 +159,7 @@ export default async function TreatmentPage({ params }: Params) {
         )}
 
         <FaqSection faqs={faqs} lang={lang} title={hi ? "आम सवाल" : "Frequently asked questions"} />
-        <div className="mt-10"><ReviewNote lang={lang} reviewer={tr.clinical_reviewer} reviewedAt={tr.clinical_reviewed_at} /></div>
+        <div className="mt-10"><MedicalNote lang={lang} /></div>
       </ContentShell>
       <CtaBand lang={lang} title={hi ? `${shortTitle} के बारे में डॉक्टर से बात करें` : `Talk to an ENT specialist about ${tr.short_title}`} body={hi ? "अपॉइंटमेंट माँगें; रिसेप्शन समय पक्का करने के लिए संपर्क करेगा।" : "Request an appointment; reception will contact you to confirm the time."} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>

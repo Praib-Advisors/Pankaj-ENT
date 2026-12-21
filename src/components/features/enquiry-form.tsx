@@ -10,7 +10,7 @@ import type { Lang } from "@/i18n/dictionaries";
 type EType = "contact" | "callback" | "insurance" | "ayushman" | "hearing_care" | "general";
 
 /** `messagePrefix` tags the request for reception (e.g. "Dental appointment request") without a new enquiry type. */
-export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers = [], title, messagePrefix, submitLabel }: { lang: Lang; type: EType; allowTypeChoice?: boolean; insurers?: string[]; title?: string; messagePrefix?: string; submitLabel?: string }) {
+export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers = [], title, messagePrefix, submitLabel, compact }: { lang: Lang; type: EType; allowTypeChoice?: boolean; insurers?: string[]; title?: string; messagePrefix?: string; submitLabel?: string; /** Name and mobile only (callback banner). */ compact?: boolean }) {
   const hi = lang === "hi";
   const captcha = useTurnstile(lang);
   const [type, setType] = useState<EType>(initialType);
@@ -51,7 +51,7 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
   if (done) return (
     <div className="card p-8 text-center" role="status">
       <span className="mx-auto grid size-14 place-items-center rounded-full bg-teal/15 text-teal-strong"><Check className="size-7" aria-hidden /></span>
-      <h3 className="mt-4 text-[22px] font-semibold text-navy">{L("Thank you — your enquiry has been received", "धन्यवाद — हमें आपकी पूछताछ मिल गई है")}</h3>
+      <h3 className="mt-4 text-[22px] font-semibold text-navy">{L("Thank you, your enquiry has been received", "धन्यवाद, हमें आपकी पूछताछ मिल गई है")}</h3>
       <p className="mt-2">{L("Our team will contact you during working hours.", "हमारी टीम काम के समय में आपसे संपर्क करेगी।")} {L("Reference", "संदर्भ")}: <strong className="font-mono">{done}</strong></p>
     </div>
   );
@@ -80,8 +80,8 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
       <div className="grid gap-4 md:grid-cols-2">
         {field("name", `${L("Full name", "पूरा नाम")} *`, { autoComplete: "name" })}
         {field("phone", `${L("Mobile number", "मोबाइल नंबर")} *`, { type: "tel", inputMode: "numeric", autoComplete: "tel-national" })}
-        {field("email", L("Email (optional)", "ईमेल (वैकल्पिक)"), { type: "email", autoComplete: "email" })}
-        {(type === "callback" || type === "insurance" || type === "ayushman") ? field("preferredTime", L("Preferred time to call", "कॉल का पसंदीदा समय"), { placeholder: L("e.g. weekday mornings", "जैसे सप्ताह के दिन सुबह") }) : <div className="hidden md:block" />}
+        {!compact && field("email", L("Email (optional)", "ईमेल (वैकल्पिक)"), { type: "email", autoComplete: "email" })}
+        {!compact && (type === "callback" || type === "insurance" || type === "ayushman") ? field("preferredTime", L("Preferred time to call", "कॉल का पसंदीदा समय"), { placeholder: L("e.g. weekday mornings", "जैसे सप्ताह के दिन सुबह") }) : <div className="hidden md:block" />}
         {type === "insurance" && (
           <>
             <div>
@@ -105,10 +105,10 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
             <div className="flex gap-3">{[["yes", L("Yes", "हाँ")], ["no", L("No / not sure", "नहीं / पता नहीं")]].map(([v, l]) => <label key={v} className="flex items-center gap-2 rounded-[8px] border border-lavender-2 px-3 py-2 text-[14.5px]"><input type="radio" name="card" checked={f.hasCard === v} onChange={() => setF({ ...f, hasCard: v! })} className="accent-[#192273]" />{l}</label>)}</div>
           </fieldset>
         )}
-        <div className="md:col-span-2">
+        {!compact && <div className="md:col-span-2">
           <label htmlFor="eq-message" className="label">{L("Message (optional)", "मैसेज (वैकल्पिक)")}</label>
           <textarea id="eq-message" className="field" maxLength={1000 - (messagePrefix ? messagePrefix.length + 3 : 0)} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
-        </div>
+        </div>}
         <div className="hidden" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} /></div>
       </div>
       <label className="mt-5 flex items-start gap-3 text-[14.5px] leading-6">

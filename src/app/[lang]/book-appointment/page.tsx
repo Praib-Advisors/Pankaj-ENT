@@ -24,7 +24,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
   return (
     <div className="container-x mt-8 max-w-[760px] md:mt-10">
       <h1 className="text-center text-[28px] font-semibold text-ink md:text-[34px]">{t.booking.title}</h1>
-      <p className="mb-6 mt-2 text-center text-[15px]">{L("Choose an available time. Your appointment is confirmed at once — pay online or at the hospital.", "खाली समय चुनें। अपॉइंटमेंट तुरंत पक्का हो जाता है — ऑनलाइन या अस्पताल में पेमेंट करें।")}</p>
+      <p className="mb-6 mt-2 text-center text-[15px]">{L("Choose an available time. Your appointment is confirmed at once, pay online or at the hospital.", "खाली समय चुनें। अपॉइंटमेंट तुरंत पक्का हो जाता है, ऑनलाइन या अस्पताल में पेमेंट करें।")}</p>
       <BookingWizard key={`${preselect.speciality}|${preselect.doctorId}`} lang={lang} options={options} preselect={preselect} entryPoint={entryPoint}
         bookingOpen={Boolean(s.flags.online_booking)} collectGender={s.appointment.collect_gender} payAtHospital={s.appointment.pay_at_hospital}
         account={me ? publicAccount(me.account) : null} otpEnabled={Boolean(s.flags.patient_sms_otp)}

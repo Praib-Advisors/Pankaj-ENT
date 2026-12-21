@@ -59,10 +59,10 @@ export function HearingQuestionnaire({ lang }: { lang: Lang }) {
             ) : (
               <>
                 <h2 className="mt-3 text-[22px] font-semibold text-navy">{hi ? "आपने कोई दिक्कत नहीं बताई" : "No difficulties reported"}</h2>
-                <p className="mt-2 text-[15.5px] leading-7">{hi ? "अगर भविष्य में कोई बदलाव महसूस हो, या आप चिंतित हों, तो सुनने की जाँच करवाएँ।" : "If you notice changes in future, or have any concern, a hearing test is still a good idea — especially for children and older adults."}</p>
+                <p className="mt-2 text-[15.5px] leading-7">{hi ? "अगर भविष्य में कोई बदलाव महसूस हो, या आप चिंतित हों, तो सुनने की जाँच करवाएँ।" : "If you notice changes in future, or have any concern, a hearing test is still a good idea, especially for children and older adults."}</p>
               </>
             )}
-            <p className="mt-3 rounded-[8px] bg-[#fff8ea] p-3 text-[14px] text-[#6b4a00]">{hi ? "अचानक सुनाई कम होना इमरजेंसी है — तुरंत ईएनटी डॉक्टर को दिखाएँ।" : "Sudden hearing loss is urgent — see an ENT specialist promptly, ideally within a day."}</p>
+            <p className="mt-3 rounded-[8px] bg-[#fff8ea] p-3 text-[14px] text-[#6b4a00]">{hi ? "अचानक सुनाई कम होना इमरजेंसी है, तुरंत ईएनटी डॉक्टर को दिखाएँ।" : "Sudden hearing loss is urgent, see an ENT specialist promptly, ideally within a day."}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href={hi ? "/hi/book-appointment/" : "/book-appointment/"} className="btn-pill primary">{hi ? "सुनने की जाँच की रिक्वेस्ट" : "Request a hearing test"}</Link>
               <Link href={hi ? "/hi/audiometry-in-lucknow/" : "/audiometry-in-lucknow/"} className="btn-pill outline">{hi ? "ऑडियोमेट्री के बारे में" : "About audiometry"}</Link>

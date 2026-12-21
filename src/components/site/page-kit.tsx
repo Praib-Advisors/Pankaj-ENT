@@ -42,7 +42,7 @@ export function Section({ id, title, children, intro, tone }: { id: string; titl
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-32 [&+&]:mt-12", tone === "tint" && "rounded-[var(--radius-panel)] bg-lavender p-5 md:p-7", tone === "alert" && "rounded-[var(--radius-panel)] border border-[#f1c2c2] bg-[#fff6f6] p-5 md:p-7")}>
       <h2 id={`${id}-h`} className="text-[clamp(1.3rem,1.1rem+0.7vw,1.65rem)] font-bold leading-tight text-navy">{title}</h2>
-      <span className={cn("mt-3 block h-[3px] w-12 rounded-full", tone === "alert" ? "bg-alert" : "bg-teal-deep")} aria-hidden />
+      
       {intro && <div className="mt-4 text-[16px] leading-7">{intro}</div>}
       {children && <div className="mt-5">{children}</div>}
     </section>
@@ -91,24 +91,11 @@ export function LinkList({ title, links }: { title: string; links: { label: stri
   );
 }
 
-/** Medical review status. Pending content says so plainly; reviewed content names the reviewer and date. */
-export function ReviewNote({ lang, reviewer, reviewedAt, pending, sources }: { lang: Lang; reviewer?: string | null; reviewedAt?: string | null; pending?: boolean; sources?: { label: string; url: string }[] }) {
+/** Plain medical disclaimer shown at the end of health information pages. */
+export function MedicalNote({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   return (
-    <div className={cn("rounded-[var(--radius-card)] border p-4 text-[14px] leading-6", pending ? "border-[#f2d39a] bg-[#fff8ea] text-[#5c4300]" : "border-lavender-2 bg-white text-body")}>
-      <p className="flex items-start gap-2 font-semibold">{pending ? <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> : <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden />}
-        {pending
-          ? (hi ? "मसौदा — अस्पताल के डॉक्टरों की चिकित्सा समीक्षा बाकी है।" : "Draft — medical review by the hospital's doctors is pending.")
-          : reviewer ? `${hi ? "चिकित्सा समीक्षा" : "Medically reviewed by"} ${reviewer}${reviewedAt ? ` · ${reviewedAt.slice(0, 10)}` : ""}` : (hi ? "यह जानकारी केवल समझने के लिए है।" : "This information is for general understanding.")}
-      </p>
-      <p className="mt-1">{hi ? "यह जानकारी डॉक्टर से परामर्श का विकल्प नहीं है।" : "This information is not a substitute for a consultation with a doctor."}</p>
-      {sources && sources.length > 0 && (
-        <div className="mt-2">
-          <p className="font-semibold">{hi ? "स्रोत" : "Sources"}</p>
-          <ul className="mt-1 space-y-0.5">{sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-1 underline-offset-2 hover:text-navy">{s.label}</a></li>)}</ul>
-        </div>
-      )}
-    </div>
+    <p className="flex items-start gap-2 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-4 text-[14px] leading-6 text-body"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden />{hi ? "यह जानकारी डॉक्टर से परामर्श का विकल्प नहीं है। अपनी समस्या के लिए डॉक्टर से मिलें।" : "This information is not a substitute for consulting a doctor. Please see a doctor about your own symptoms."}</p>
   );
 }
 

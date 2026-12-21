@@ -6,7 +6,7 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
-import { ContentShell, Section, Prose, Bullets, ActionCard, LinkList, ReviewNote, UrgentBox, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { ContentShell, Section, Prose, Bullets, ActionCard, LinkList, MedicalNote, UrgentBox, CtaBand, FactStrip } from "@/components/site/page-kit";
 import { FaqSection } from "@/components/site/faq-section";
 import { CONDITIONS, conditionBySlug } from "@/content/conditions";
 import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
@@ -69,7 +69,6 @@ export default async function ConditionPage({ params }: P) {
         <LinkList title={L("Related services", "संबंधित सेवाएँ")} links={services.map((x) => ({ label: pick(x, "short_title", lang), href: h(`/${x.slug}/`) }))} />
         <LinkList title={L("Related conditions", "संबंधित बीमारियाँ")} links={others.map((x) => ({ label: hi ? x.nameHi : x.name, href: h(`/conditions/${x.slug}/`) }))} />
       </>}>
-        <div className="mb-10"><ReviewNote lang={lang} pending={!c.approved} reviewer={c.reviewer} reviewedAt={c.reviewedAt} /></div>
         <Section id="overview" title={L(`About ${c.name}`, `${c.nameHi} क्या है?`)}><Prose paragraphs={pick2(c.what, c.whatHi)} /></Section>
         <Section id="symptoms" title={L("Symptoms", "लक्षण")}><Bullets items={pick2(c.symptoms, c.symptomsHi)} cols /></Section>
         <Section id="causes" title={L("Causes", "कारण")}><Bullets items={pick2(c.causes, c.causesHi)} cols /></Section>
@@ -95,7 +94,7 @@ export default async function ConditionPage({ params }: P) {
           </Section>
         )}
         <FaqSection faqs={c.faqs.map((f) => ({ q: hi ? f.qHi : f.q, a: hi ? f.aHi : f.a }))} lang={lang} title={L("Frequently asked questions", "आम सवाल")} />
-        <div className="mt-10"><ReviewNote lang={lang} pending={!c.approved} reviewer={c.reviewer} reviewedAt={c.reviewedAt} sources={c.sources} /></div>
+        <div className="mt-10"><MedicalNote lang={lang} /></div>
       </ContentShell>
       <CtaBand lang={lang} title={L("Talk to an ENT specialist", "ईएनटी विशेषज्ञ से बात करें")} body={L(`If you have symptoms of ${c.name.toLowerCase()}, request an appointment; reception will contact you to confirm the time.`, `अगर आपको ${c.nameHi} के लक्षण हैं, तो अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।`)} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>

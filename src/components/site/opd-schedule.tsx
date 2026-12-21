@@ -5,9 +5,12 @@ const DAYS = { en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], hi: ["र�
 const fmt = (t: string) => { const [h, m] = t.split(":").map(Number); return `${((h ?? 0) % 12) || 12}:${String(m).padStart(2, "0")} ${(h ?? 0) >= 12 ? "PM" : "AM"}`; };
 
 /** OPD timetable built from doctor_schedules (single source of truth; PDF-B p.4). */
-export function OpdSchedule({ lang, schedules }: { lang: Lang; schedules: { weekday: number; session: string; start_time: string; end_time: string }[] }) {
+export function OpdSchedule({ lang, schedules, note }: { lang: Lang; schedules: { weekday: number; session: string; start_time: string; end_time: string }[]; /** Hospital-confirmed OPD text, shown when the doctor has no weekly timetable of their own. */ note?: string }) {
   const hi = lang === "hi";
   const title = hi ? "ओपीडी समय" : "OPD schedule";
+  if (schedules.length === 0 && note) {
+    return <p className="flex items-start gap-2 text-[14.5px]"><Clock className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden /><span><strong className="text-ink">{title}:</strong> {note}</span></p>;
+  }
   if (schedules.length === 0) {
     return <p className="flex items-start gap-2 text-[14.5px]"><Clock className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden /><span><strong className="text-ink">{title}:</strong> {hi ? "ओपीडी समय के लिए कृपया अस्पताल को कॉल करें।" : "Please call the hospital for current OPD timings."}</span></p>;
   }
@@ -24,8 +27,8 @@ export function OpdSchedule({ lang, schedules }: { lang: Lang; schedules: { week
               const [st, en] = sess.split("-") as [string, string];
               return (
                 <tr key={sess}>
-                  <th scope="row" className="border-b border-page py-1 pr-1 text-left font-medium text-ink sm:whitespace-nowrap sm:px-1.5"><span className="whitespace-nowrap">{fmt(st)} –</span> <span className="whitespace-nowrap">{fmt(en)}</span></th>
-                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध" : "Available"} /> : <span role="img" className="text-muted" aria-label={lang === "hi" ? "उपलब्ध नहीं" : "Not available"}>–</span>}</td>)}
+                  <th scope="row" className="border-b border-page py-1 pr-1 text-left font-medium text-ink sm:whitespace-nowrap sm:px-1.5"><span className="whitespace-nowrap">{fmt(st)} {hi ? "से" : "to"}</span> <span className="whitespace-nowrap">{fmt(en)}</span></th>
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध" : "Available"} /> : <span role="img" className="inline-block size-2 rounded-full border border-muted/50 sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध नहीं" : "Not available"} />}</td>)}
                 </tr>
               );
             })}
