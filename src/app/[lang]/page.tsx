@@ -279,7 +279,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {director && (
         <Sec id="doc-title" tone="tint">
           <Head id="doc-title" title={doctors.length > 1 ? L("Meet Our Doctors", "हमारे डॉक्टरों से मिलें") : L("Meet Our ENT Specialist", "हमारे ईएनटी विशेषज्ञ से मिलें")} body={L("The doctors of Pankaj ENT Hospital, from ENT surgery and anaesthesia to dental care.", "पंकज ईएनटी अस्पताल के डॉक्टर: ईएनटी सर्जरी और एनेस्थीसिया से लेकर दाँतों के इलाज तक।")} action={<Link href={h("/doctors/")} className="btn-pill primary shrink-0">{L("View all doctors", "सभी डॉक्टर देखें")}<ArrowRight className="size-4" aria-hidden /></Link>} />
-          <DoctorRail phone={hosp.phone} labels={{ call: L("Call Now", "कॉल करें"), location: L("Pankaj ENT Hospital, Alambagh", "पंकज ईएनटी अस्पताल, आलमबाग"), prev: L("Previous doctors", "पिछले डॉक्टर"), next: L("More doctors", "और डॉक्टर"), profile: t.cta.viewProfile }}
+          <DoctorRail phone={hosp.phone} labels={{ call: L("Call Now", "कॉल करें"), location: L("Alambagh, Lucknow", "आलमबाग, लखनऊ"), prev: L("Previous doctors", "पिछले डॉक्टर"), next: L("More doctors", "और डॉक्टर"), profile: t.cta.viewProfile }}
             doctors={doctors.map((d) => ({
               slug: d.slug, name: pick(d, "full_name", lang), role: pick(d, "designation", lang).split(" · ").pop() ?? "",
               meta: d.slug === "dr-pankaj-srivastava" ? `${d.qualifications} · ${L(`${HOSPITAL_FACTS.experienceYears} years`, `${HOSPITAL_FACTS.experienceYears} साल`)}` : d.qualifications || null,

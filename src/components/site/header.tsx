@@ -242,7 +242,10 @@ export function Header(p: Props) {
           <div ref={drawerRef} className="absolute inset-y-0 right-0 flex w-[min(92vw,400px)] flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-lavender-2 px-4 py-3">
               {logo(hi ? "h-[44px]" : "h-9")}
-              <button type="button" onClick={closeDrawer} className="grid size-10 place-items-center rounded-full bg-lavender text-navy" aria-label={p.labels.close}><X className="size-5" aria-hidden /></button>
+              <div className="flex items-center gap-2">
+                <LangSwitch lang={p.lang} href={switchHref} />
+                <button type="button" onClick={closeDrawer} className="grid size-10 place-items-center rounded-full bg-lavender text-navy" aria-label={p.labels.close}><X className="size-5" aria-hidden /></button>
+              </div>
             </div>
             <div className="border-b border-lavender-2 p-3"><SearchForm lang={p.lang} action={p.searchHref} onNavigate={() => setDrawer(false)} /></div>
             <nav aria-label={hi ? "मोबाइल मेनू" : "Mobile"} className="flex-1 overflow-y-auto px-2 py-1">
@@ -262,7 +265,7 @@ export function Header(p: Props) {
                         <div className="mb-3 ml-3 border-l-2 border-teal-deep/30 pl-2">
                           {groups.map((g) => (
                             <div key={g.title} className="mb-1">
-                              <p className="px-3 pt-2 text-[12px] font-bold uppercase tracking-wide text-teal-strong">{g.title}</p>
+                              <p className="px-3 pt-2 text-[14px] font-bold text-navy">{g.title}</p>
                               <ul>{g.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className="flex items-center gap-2 px-3 py-2.5 text-[14.5px] text-body">{l.label}{l.badge && <span className="rounded bg-amber px-1.5 py-0.5 text-[10.5px] font-bold text-navy">{l.badge}</span>}</Link></li>)}</ul>
                             </div>
                           ))}
@@ -278,18 +281,14 @@ export function Header(p: Props) {
                   <li key={label}><Link href={to!} className="flex items-center justify-center rounded-md bg-lavender px-3 py-2.5 text-[14.5px] font-semibold text-navy">{label}</Link></li>
                 ))}
               </ul>
+              <div className="grid px-1 pb-3"><AccountLink variant="drawer" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} /></div>
               <p className="flex items-start gap-2 px-3 pb-3 text-[13.5px] leading-5 text-muted"><MapPin className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden />{p.location}</p>
             </nav>
-            <div className="space-y-3 border-t border-lavender-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Link href={menuBookHref} className="btn-pill amber w-full">{p.labels.book}</Link>
-              <div className="grid grid-cols-2 gap-2">
-                <a href={`tel:${p.phone}`} className="btn-pill outline w-full !px-2"><Phone className="size-4" aria-hidden />{p.labels.call}</a>
-                <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="btn-pill outline w-full !px-2"><WhatsAppIcon className="size-4" />{p.labels.whatsapp}</a>
-              </div>
-              <div className="grid">
-                <AccountLink variant="drawer" href={p.accountHref} login={p.labels.patientLogin} account={p.labels.myAccount} />
-              </div>
-              <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-body">{hi ? "भाषा" : "Language"}</span><LangSwitch lang={p.lang} href={switchHref} /></div>
+            {/* One compact row, so the menu list keeps most of the screen on phones. */}
+            <div className="flex items-center gap-2 border-t border-lavender-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <Link href={menuBookHref} className="btn-pill amber min-w-0 flex-1">{p.labels.book}</Link>
+              <a href={`tel:${p.phone}`} className="grid size-12 shrink-0 place-items-center rounded-full bg-amber text-navy" aria-label={p.labels.call}><Phone className="size-5" aria-hidden /></a>
+              <a href={p.whatsappHref} target="_blank" rel="noopener noreferrer" className="grid size-12 shrink-0 place-items-center rounded-full bg-whatsapp text-white" aria-label={p.labels.whatsapp}><WhatsAppIcon className="size-5" /></a>
             </div>
           </div>
         </div>

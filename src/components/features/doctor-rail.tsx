@@ -24,16 +24,16 @@ export function DoctorRail({ doctors, phone, labels }: { doctors: DoctorCard[]; 
       </div>
       <ul ref={rail} className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 scrollbar-none md:mx-0 md:px-0">
         {doctors.map((d) => (
-          <li key={d.slug} className="flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-white shadow-[0_14px_30px_-24px_rgb(11_37_69/0.5)] sm:w-[340px]">
-            <Link href={d.profileHref} className="group flex flex-1 gap-4 p-4">
-              <span className="relative h-[150px] w-[118px] shrink-0 overflow-hidden rounded-[10px] bg-lavender">
-                {d.photo ? <Image src={d.photo} alt={d.photoAlt} fill sizes="118px" className="object-cover object-top" /> : <UserRound className="absolute inset-0 m-auto size-12 text-teal-strong" aria-hidden />}
+          <li key={d.slug} className="flex w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-white shadow-[0_14px_30px_-24px_rgb(11_37_69/0.5)] sm:w-[340px]">
+            <Link href={d.profileHref} className="group flex flex-1 items-start gap-3.5 p-4">
+              <span className="relative h-[128px] w-[100px] shrink-0 overflow-hidden rounded-[10px] bg-lavender sm:h-[150px] sm:w-[118px]">
+                {d.photo ? <Image src={d.photo} alt={d.photoAlt} fill sizes="(min-width:640px) 118px, 100px" className="object-cover object-top" /> : <UserRound className="absolute inset-0 m-auto size-12 text-teal-strong" aria-hidden />}
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-[17px] font-bold leading-snug text-navy group-hover:text-teal-strong">{d.name}</span>
                 <span className="mt-1 text-[14px] font-medium leading-snug text-teal-strong">{d.role}</span>
                 {d.meta && <span className="mt-1 text-[13px] leading-snug text-muted">{d.meta}</span>}
-                <span className="mt-auto flex items-start gap-1.5 pt-3 text-[13px] text-body"><MapPin className="mt-0.5 size-3.5 shrink-0 text-teal-strong" aria-hidden />{labels.location}</span>
+                <span className="mt-2 flex items-start gap-1.5 text-[13px] leading-snug text-body"><MapPin className="mt-0.5 size-3.5 shrink-0 text-teal-strong" aria-hidden />{labels.location}</span>
               </span>
             </Link>
             <div className="grid grid-cols-2 border-t border-lavender-2">
