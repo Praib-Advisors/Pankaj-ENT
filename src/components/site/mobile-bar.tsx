@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useBookHref } from "./book-link";
-import { House, Phone, CalendarCheck, Search, MessageCircle } from "lucide-react";
+import { House, Phone, CalendarCheck, Search } from "lucide-react";
+import { BotAvatar } from "@/components/features/bot-avatar";
 
 /** Phone bottom bar: home, call, a raised appointment action, search and the ENT Assistant. Hidden from 768px up. */
 export function MobileBar({ ariaLabel, labels, homeHref, bookHref, searchHref, phone }: { ariaLabel: string; labels: { home: string; call: string; book: string; search: string; assistant: string; assistantLong: string }; homeHref: string; bookHref: string; searchHref: string; phone: string }) {
@@ -25,7 +26,7 @@ export function MobileBar({ ariaLabel, labels, homeHref, bookHref, searchHref, p
         <li className="flex flex-1"><Link href={searchHref} className={item}><Search className="size-5 text-teal-strong" aria-hidden />{labels.search}</Link></li>
         <li className="flex flex-1">
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("ent-ai:toggle"))} aria-expanded={open} aria-haspopup="dialog" aria-controls={open ? "assistant-panel" : undefined} aria-label={labels.assistantLong} className={item}>
-            <MessageCircle className="size-5 text-teal-strong" aria-hidden />{labels.assistant}
+            <BotAvatar size={26} />{labels.assistant}
           </button>
         </li>
       </ul>

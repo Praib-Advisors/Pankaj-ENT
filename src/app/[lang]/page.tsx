@@ -271,7 +271,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <Sec id="cond-title">
         <Head id="cond-title" title={L("Diseases & Conditions", "बीमारियाँ और समस्याएँ")} body={L("Find a condition by its first letter or by name, and see which department looks after it.", "पहले अक्षर या नाम से कोई बीमारी खोजें और जानें कि कौन-सा विभाग उसे देखता है।")} />
         <ConditionsFinder items={CONDITIONS.map((c) => ({ name: hi ? c.nameHi : c.name, sort: c.name, href: h(`/conditions/${c.slug}/`) })).sort((x, y) => x.sort.localeCompare(y.sort))}
-          labels={{ byLetter: L("Find diseases & conditions by first letter", "पहले अक्षर से बीमारी और समस्या खोजें"), search: L("Search diseases and conditions", "बीमारी और समस्या खोजें"), placeholder: L("Search", "खोजें"), help: L("Find clear information on common ear, nose and throat conditions: symptoms, causes, tests and treatment options.", "कान, नाक और गले की आम बीमारियों की साफ़ जानकारी पाएँ: लक्षण, कारण, जाँच और इलाज के विकल्प।"), empty: L("No condition matches. Try another word or call the hospital.", "कोई बीमारी नहीं मिली। दूसरा शब्द आज़माएँ या अस्पताल को कॉल करें।"), all: L("View all conditions", "सभी बीमारियाँ देखें"), allHref: h("/conditions/") }} />
+          labels={{ byLetter: L("Find diseases & conditions by first letter", "पहले अक्षर से बीमारी और समस्या खोजें"), search: L("Search diseases and conditions", "बीमारी और समस्या खोजें"), placeholder: L("Search", "खोजें"), help: L("Find clear information on common ear, nose and throat conditions: symptoms, causes, tests and treatment options.", "कान, नाक और गले की आम बीमारियों की साफ़ जानकारी पाएँ: लक्षण, कारण, जाँच और इलाज के विकल्प।"), empty: L("No condition matches. Try another word or call the hospital.", "कोई बीमारी नहीं मिली। दूसरा शब्द आज़माएँ या अस्पताल को कॉल करें।"), emptyLetter: L("No ENT condition in our library starts with {l}. Try another letter or the search box.", "हमारी सूची में {l} से शुरू होने वाली कोई ईएनटी बीमारी नहीं है। दूसरा अक्षर या खोज आज़माएँ।"), all: L("View all conditions", "सभी बीमारियाँ देखें"), allHref: h("/conditions/") }} />
       </Sec>
 
       {/* 5 — Doctors: cards with booking and call actions */}
@@ -517,33 +517,33 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       </Sec>
 
       {/* 14 — Request a callback: teal banner with a short form and the doctors team photograph */}
-      <section id="callback" aria-labelledby="callback-title" className="scroll-mt-28 py-14 md:py-20">
+      <section id="callback" aria-labelledby="callback-title" className="scroll-mt-28 py-10 md:py-12">
         <div className="container-x">
           <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-gradient-to-br from-teal-deep via-[#0b4f63] to-navy text-white">
             <span className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full border-[40px] border-white/5" aria-hidden />
-            <div className="relative grid lg:grid-cols-[1fr_0.95fr]">
-              <div className="p-6 md:p-10">
+            <div className="relative grid lg:grid-cols-[1.35fr_1fr]">
+              <div className="p-5 md:p-8">
                 <h2 id="callback-title" className="text-[clamp(1.6rem,1.2rem+1.4vw,2.3rem)] font-bold italic leading-tight !text-white">{L("Request a Callback", "कॉल बैक का अनुरोध करें")}</h2>
-                <p className="mt-2 max-w-md text-[15px] leading-7 text-white/85">{L("Leave your name and mobile number. The hospital will call you back to help with your appointment.", "अपना नाम और मोबाइल नंबर दें। अस्पताल आपको अपॉइंटमेंट में मदद के लिए वापस कॉल करेगा।")}</p>
-                <div className="mt-6 max-w-xl text-ink">
+                <p className="mt-1.5 max-w-xl text-[14.5px] leading-6 text-white/85">{L("Leave your name and mobile number. The hospital will call you back to help with your appointment.", "अपना नाम और मोबाइल नंबर दें। अस्पताल आपको अपॉइंटमेंट में मदद के लिए वापस कॉल करेगा।")}</p>
+                <div className="mt-4 max-w-xl text-ink">
                   <LazyEnquiry compact lang={lang} type="callback" submitLabel={L("Submit", "भेजें")} placeholder={
-                    <div className="card flex min-h-[300px] flex-col items-start justify-center gap-4 p-6">
+                    <div className="card flex min-h-[230px] flex-col items-start justify-center gap-4 p-6">
                       <p className="text-[15px]">{L("The callback form opens here. You can also use the contact page.", "कॉल बैक फ़ॉर्म यहाँ खुलता है। आप संपर्क पेज का भी उपयोग कर सकते हैं।")}</p>
                       <Link href={h("/contact-us/?topic=callback#enquiry")} className="btn-pill primary">{L("Open the callback form", "कॉल बैक फ़ॉर्म खोलें")}</Link>
                     </div>} />
                 </div>
-                <div className="mt-6 flex flex-col gap-3 min-[460px]:flex-row min-[460px]:flex-wrap">
-                  <Link href={book("home-callback")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-amber px-5 text-[15px] font-bold text-navy hover:bg-amber-light"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>
-                  <a href={`tel:${hosp.phone}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-white/60 px-5 text-[15px] font-bold text-white hover:bg-white hover:text-navy"><Phone className="size-4" aria-hidden />{hosp.phoneDisplay}</a>
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-white/60 px-5 text-[15px] font-bold text-white hover:bg-white hover:text-navy"><WhatsAppIcon className="size-4" />WhatsApp</a>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <Link href={book("home-callback")} className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-amber px-4 text-[14px] font-bold text-navy hover:bg-amber-light"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>
+                  <a href={`tel:${hosp.phone}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-white/60 px-4 text-[14px] font-bold text-white hover:bg-white hover:text-navy"><Phone className="size-4" aria-hidden />{hosp.phoneDisplay}</a>
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-white/60 px-4 text-[14px] font-bold text-white hover:bg-white hover:text-navy"><WhatsAppIcon className="size-4" />WhatsApp</a>
                 </div>
               </div>
-              <div className="relative min-h-[300px] lg:min-h-full">
-                <Image src="/media/photo-head-light-exam.webp" alt={photoAlt("/media/photo-head-light-exam.webp", lang, L("ENT examination with an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच"))} fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+              <div className="relative h-[220px] sm:h-[260px] lg:h-auto">
+                <Image src="/media/photo-head-light-exam.webp" alt={photoAlt("/media/photo-head-light-exam.webp", lang, L("ENT examination with an LED headlight", "एलईडी हेडलाइट से ईएनटी जाँच"))} fill sizes="(min-width:1024px) 520px, 100vw" className="object-cover object-[50%_30%]" />
                 <span className="absolute inset-0 bg-gradient-to-r from-[#0b4f63] via-transparent to-transparent max-lg:bg-gradient-to-b" aria-hidden />
                 {s.emergency.show_24x7 && (
-                  <div className="absolute bottom-5 left-5 right-5 rounded-[var(--radius-card)] bg-navy/75 p-4 backdrop-blur-md lg:left-8 lg:right-auto">
-                    <p className="text-[clamp(1.2rem,1rem+0.8vw,1.6rem)] font-bold uppercase leading-tight">{L("Unwell at night?", "रात में तबीयत बिगड़ी?")}</p>
+                  <div className="absolute bottom-4 left-4 right-4 rounded-[var(--radius-card)] bg-navy/75 p-3.5 backdrop-blur-md lg:left-6 lg:right-auto">
+                    <p className="text-[clamp(1.05rem,0.95rem+0.5vw,1.3rem)] font-bold uppercase leading-tight">{L("Unwell at night?", "रात में तबीयत बिगड़ी?")}</p>
                     <p className="mt-1 text-[15px] font-bold uppercase text-amber-light">{L("We are open 24×7, all days", "हम 24×7, सभी दिन खुले हैं")}</p>
                   </div>
                 )}

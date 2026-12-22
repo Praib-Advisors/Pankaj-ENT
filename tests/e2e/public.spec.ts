@@ -299,7 +299,8 @@ test.describe("interactive features", () => {
       expect(fy!.y).toBeLessThan(dy!.y);
       await finder.getByRole("button", { name: letter, exact: true }).click();
       await expect(finder.getByRole("link", { name })).toBeVisible();
-      await expect(finder.getByRole("button", { name: "X", exact: true })).toBeDisabled();
+      await finder.getByRole("button", { name: /^X/ }).click();
+      await expect(finder.getByRole("status")).toContainText(/X/);
     }
   });
   test("ENT Assistant answers, refuses medical advice and escalates emergencies", async ({ page }) => {
@@ -314,6 +315,35 @@ test.describe("interactive features", () => {
     await expect(panel.getByText(/can.t diagnose/).last()).toBeVisible();
     await input.fill("I cannot breathe"); await input.press("Enter");
     await expect(panel.getByText(/call 112/i).first()).toBeVisible();
+  });
+  test("ENT Assistant books step by step and hands every choice to the booking page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => sessionStorage.clear());
+    await page.locator('button[aria-label="Open ENT Assistant"]:visible').click();
+    const panel = page.getByRole("dialog", { name: "ENT Assistant" });
+    await panel.getByRole("button", { name: "Book Appointment" }).click();
+    await panel.getByRole("button", { name: /^Ear, Hearing/ }).click();
+    await panel.getByRole("button", { name: "Just a consultation" }).click();
+    await panel.getByRole("button", { name: /Dr\. Pankaj Srivastava/ }).click();
+    await panel.locator("div.grid.grid-cols-2 button").first().click();
+    await panel.locator("div.grid.grid-cols-3 button").first().click();
+    const confirm = panel.getByRole("link", { name: "Confirm on the booking page" });
+    const href = (await confirm.getAttribute("href"))!;
+    expect(href).toMatch(/doctor=doc-dr-pankaj-srivastava&date=\d{4}-\d{2}-\d{2}&time=/);
+    await expect(panel.getByRole("link", { name: "Or send on WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+    await page.goto(href);
+    await expect(page.getByRole("heading", { name: "Choose a date and time" })).toBeVisible();
+    // A doctor named in a typed request goes straight to that doctor; doctors without online slots offer WhatsApp and a callback.
+    await page.goto("/");
+    await page.locator('button[aria-label="Open ENT Assistant"]:visible').click();
+    const input = panel.getByLabel("Type your question");
+    await input.fill("mujhe dr gargi ko dikhana hai"); await input.press("Enter");
+    await expect(panel.getByText(/Dr\. Gargi Shukla's appointments are arranged by the hospital team/)).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Request on WhatsApp" })).toBeVisible();
+    await panel.getByRole("button", { name: "Our Services" }).click();
+    await panel.getByRole("button", { name: /^Nose & Sinus/ }).click();
+    await expect(panel.getByRole("link", { name: /Sinusitis & Sinus Surgery/ })).toHaveAttribute("href", "/sinus-surgery-in-lucknow/");
   });
   test("ENT Assistant suggestions follow the page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

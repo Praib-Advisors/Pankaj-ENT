@@ -5,6 +5,7 @@
 // Every page renders a "clinical review pending" notice until a clinician reviewer is recorded in the CMS.
 
 import HI from "./treatments-hi.json" with { type: "json" };
+import { TREATMENT_EXTRA_FAQS } from "./treatment-faqs-extra";
 
 export type BodySection =
   | { type: "intro"; heading?: string; paragraphs: string[] }
@@ -1191,5 +1192,5 @@ function localise(t: TreatmentSeed): TreatmentSeed {
   return { ...t, summaryHi: hi[t.summary] ?? t.summaryHi, ...(missing ? {} : { sectionsHi }), faqs: t.faqs.map((f) => ({ ...f, qHi: hi[f.q] ?? f.qHi, aHi: hi[f.a] ?? f.aHi })) };
 }
 
-export const TREATMENTS: TreatmentSeed[] = SOURCE.map(localise);
+export const TREATMENTS: TreatmentSeed[] = SOURCE.map((t) => ({ ...t, faqs: [...t.faqs, ...(TREATMENT_EXTRA_FAQS[t.slug] ?? [])] })).map(localise);
 

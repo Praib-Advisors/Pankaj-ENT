@@ -59,8 +59,7 @@ export function HomeHero(p: HeroProps) {
           <span className="absolute inset-y-0 right-0 hidden w-px bg-white/20 xl:block" aria-hidden />
           <div className="relative flex h-full flex-col justify-center px-5 py-8 sm:px-8 xl:pl-[max(28px,calc((100vw-1400px)/2+28px))] xl:pr-14 xl:pb-24 xl:pt-10">
             <ul className="mb-4 flex flex-wrap gap-2">
-              {p.open24x7 && <li className="inline-flex items-center gap-2 rounded-full bg-amber px-3.5 py-1.5 text-[13px] font-bold uppercase tracking-[0.04em] text-navy"><span className="size-2 rounded-full bg-navy" aria-hidden />{hi ? "24×7 खुला" : "Open 24×7"}</li>}
-              {p.nabh && <li className="inline-flex items-center gap-1.5 rounded-full bg-amber-light px-3.5 py-1.5 text-[13px] font-bold uppercase tracking-[0.04em] text-navy"><Award className="size-4" aria-hidden />{hi ? "NABH प्रमाणित" : "NABH Certified"}</li>}
+              {p.nabh && <li className="inline-flex items-center gap-1.5 rounded-full bg-amber px-3.5 py-1.5 text-[13px] font-bold uppercase tracking-[0.04em] text-navy"><Award className="size-4" aria-hidden />{hi ? "NABH प्रमाणित" : "NABH Certified"}</li>}
             </ul>
             <h1 id="hero-title" className="text-balance font-bold leading-[1.1] tracking-[-0.01em] text-white text-[clamp(1.85rem,1.3rem+2vw,2.6rem)]">
               {hi ? <>पंकज ईएनटी अस्पताल, <span className="text-amber-light">लखनऊ</span></> : <>Pankaj ENT Hospital, <em className="font-bold italic text-amber-light">Lucknow</em></>}

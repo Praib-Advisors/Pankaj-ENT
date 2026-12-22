@@ -65,9 +65,9 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
   );
 
   return (
-    <form onSubmit={submit} noValidate className="card p-5 md:p-8">
+    <form onSubmit={submit} noValidate className={compact ? "card p-4 md:p-5" : "card p-5 md:p-8"}>
       {title && <h3 className="mb-1 text-[22px] font-semibold text-ink">{title}</h3>}
-      <p className="mb-5 text-[13.5px] text-muted">{L("Please do not share medical reports or detailed medical history in this form.", "कृपया इस फ़ॉर्म में मेडिकल रिपोर्ट या पूरी मेडिकल हिस्ट्री साझा न करें।")}</p>
+      <p className={compact ? "mb-3 text-[12.5px] text-muted" : "mb-5 text-[13.5px] text-muted"}>{L("Please do not share medical reports or detailed medical history in this form.", "कृपया इस फ़ॉर्म में मेडिकल रिपोर्ट या पूरी मेडिकल हिस्ट्री साझा न करें।")}</p>
       {err && <p role="alert" className="mb-4 rounded-[8px] bg-[#fff1f1] p-3 text-[14.5px] text-[#9b1c1c]">{err}</p>}
       {allowTypeChoice && (
         <fieldset className="mb-5">
@@ -111,13 +111,13 @@ export function EnquiryForm({ lang, type: initialType, allowTypeChoice, insurers
         </div>}
         <div className="hidden" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} /></div>
       </div>
-      <label className="mt-5 flex items-start gap-3 text-[14.5px] leading-6">
+      <label className={compact ? "mt-3 flex items-start gap-3 text-[13.5px] leading-5" : "mt-5 flex items-start gap-3 text-[14.5px] leading-6"}>
         <input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-1 size-5 shrink-0 accent-[#192273]" aria-invalid={!!errors.consent} />
         <span>{L("I agree that the hospital may use these details to respond to my enquiry, as described in the", "मैं सहमत हूँ कि अस्पताल मेरी पूछताछ का उत्तर देने के लिए इस जानकारी का इस्तेमाल कर सकता है, जैसा कि")} <Link href={hi ? "/hi/privacy-policy/" : "/privacy-policy/"} className="text-blue-1 underline" target="_blank">{L("privacy notice", "प्राइवेसी सूचना में बताया गया है")}</Link>.</span>
       </label>
       {errors.consent && <p className="mt-1 text-[13.5px] text-alert">{errors.consent}</p>}
       {captcha.widget}
-      <button type="submit" disabled={busy || !captcha.ready} className="btn-pill primary mt-6">{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : submitLabel ?? L("Send enquiry", "पूछताछ भेजें")}</button>
+      <button type="submit" disabled={busy || !captcha.ready} className={compact ? "btn-pill primary mt-4" : "btn-pill primary mt-6"}>{busy ? <><Loader2 className="size-4 animate-spin" aria-hidden />{L("Sending…", "भेजा जा रहा है…")}</> : submitLabel ?? L("Send enquiry", "पूछताछ भेजें")}</button>
     </form>
   );
 }

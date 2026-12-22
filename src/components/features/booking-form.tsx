@@ -54,7 +54,15 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
   const captcha = useTurnstile(lang);
 
   // Dates depend on the visitor's clock, so they are filled in after hydration.
-  useEffect(() => { queueMicrotask(() => { idem.current = newKey(); setToday(istToday()); if (autoDate) setDate(addDays(istToday(), 1)); }); }, [autoDate]);
+  // A date picked in the ENT Assistant is used when it is still bookable; otherwise the booking page starts on tomorrow.
+  const wantedTime = useRef(preselect.time ?? "");
+  useEffect(() => {
+    queueMicrotask(() => {
+      idem.current = newKey(); const now = istToday(); setToday(now);
+      const pick = preselect.date && preselect.date >= now && preselect.date <= addDays(now, advanceDays) ? preselect.date : "";
+      if (pick) setDate(pick); else if (autoDate) setDate(addDays(now, 1));
+    });
+  }, [autoDate, preselect.date, advanceDays]);
   const days = useMemo(() => (today ? Array.from({ length: Math.min(advanceDays, 60) + 1 }, (_, i) => addDays(today, i)) : []), [today, advanceDays]);
 
   useEffect(() => {
@@ -80,6 +88,14 @@ export function BookingForm({ lang, options, preselect, advanceDays, bookingOpen
       : (availability.slots ?? []).map((s) => ({ value: s.start, label: `${fmt12(s.start)} ${L("to", "से")} ${fmt12(s.end)}`, available: s.available }))
     : [];
   const noneOpen = Boolean(availability) && !choices.some((c) => c.available);
+  // The time picked in the ENT Assistant is selected once that date's times load, if it is still open.
+  useEffect(() => {
+    const want = wantedTime.current;
+    if (!availability || !want) return;
+    wantedTime.current = "";
+    const open = availability.mode === "preference" ? (availability.windows ?? []).some((w) => w.key === want && w.available) : (availability.slots ?? []).some((s) => s.start === want && s.available);
+    if (open) queueMicrotask(() => setTime(want));
+  }, [availability]);
 
   function validate() {
     const e: Record<string, string> = {};

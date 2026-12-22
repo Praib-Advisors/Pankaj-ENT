@@ -6,26 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AssistantProps } from "./assistant-panel";
+import { BotAvatar } from "./bot-avatar";
 
 export type { AssistantCatalog, Suggestion } from "./assistant-panel";
 
 // The panel (chat, page-aware suggestions, history) downloads only when the visitor first opens the assistant.
 const AssistantPanel = dynamic(() => import("./assistant-panel"), { ssr: false });
-
-/** Round launcher icon: a white disc with a teal ring and a chat bubble mark. */
-function LauncherIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-      <defs>
-        <linearGradient id="ai-ring" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop stopColor="#19a7a8" /><stop offset="1" stopColor="#0b2545" /></linearGradient>
-        <linearGradient id="ai-mark" x1="14" y1="12" x2="34" y2="36" gradientUnits="userSpaceOnUse"><stop stopColor="#19a7a8" /><stop offset="1" stopColor="#0a5c66" /></linearGradient>
-      </defs>
-      <circle cx="24" cy="24" r="22" fill="#fff" stroke="url(#ai-ring)" strokeWidth="2.5" />
-      <path d="M13 22c0-5.5 4.9-10 11-10s11 4.5 11 10-4.9 10-11 10c-1.3 0-2.6-.2-3.7-.6L14.5 35l1.6-5.2C14.2 28.2 13 25.3 13 22Z" fill="url(#ai-mark)" />
-      <circle cx="19.5" cy="22" r="1.7" fill="#fff" /><circle cx="24" cy="22" r="1.7" fill="#fff" /><circle cx="28.5" cy="22" r="1.7" fill="#f2b01e" />
-    </svg>
-  );
-}
 
 /** The nudge shown beside the launcher: one short, page-specific offer of help. */
 function nudgeFor(pathname: string, hi: boolean, cat: AssistantProps["catalog"]): { line1: string; line2: string } {
@@ -50,7 +36,7 @@ function nudgeFor(pathname: string, hi: boolean, cat: AssistantProps["catalog"])
 }
 
 /**
- * ENT Assistant shell: the desktop launcher (round icon with a nudge bubble that changes with the page) and the open/close
+ * ENT Assistant shell: the desktop launcher (the animated robot with a nudge bubble that changes with the page) and the open/close
  * wiring. Phones open it from the bottom bar, and the "Ask ENT Assistant" buttons on pages send an "ent-ai:open" event.
  */
 export function Assistant(props: AssistantProps) {
@@ -100,9 +86,10 @@ export function Assistant(props: AssistantProps) {
           // Warm the panel code when the pointer approaches, so opening feels instant.
           onPointerEnter={() => { void import("./assistant-panel"); }}
           aria-expanded={open} aria-haspopup="dialog" aria-controls={open ? "assistant-panel" : undefined} aria-label={hi ? "ENT असिस्टेंट खोलें" : "Open ENT Assistant"}
-          className="relative size-[64px] shrink-0 rounded-full bg-white shadow-[0_14px_30px_-10px_rgb(11_37_69/0.6)] transition-transform hover:scale-105">
-          <LauncherIcon />
-          <span className="absolute right-0.5 top-0.5 size-3.5 rounded-full bg-amber ring-2 ring-white" aria-hidden />
+          className="group relative grid size-[72px] shrink-0 place-items-center rounded-full bg-white shadow-[0_14px_30px_-10px_rgb(11_37_69/0.6)] ring-2 ring-teal/40 transition-transform hover:scale-105">
+          <span className="bot-ring pointer-events-none absolute inset-0 rounded-full border-2 border-teal" aria-hidden />
+          <BotAvatar size={60} wave={nudge} />
+          <span className="absolute right-1 top-1 size-3.5 rounded-full bg-amber ring-2 ring-white" aria-hidden />
         </button>
       </div>
       {loaded && open && <AssistantPanel {...props} onMinimize={minimize} onClose={close} />}

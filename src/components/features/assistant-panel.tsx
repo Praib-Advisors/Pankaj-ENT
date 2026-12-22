@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Send, X, Phone, Loader2, ChevronDown, CalendarCheck, MessageCircle, RotateCcw, ArrowUpRight } from "lucide-react";
+import { Send, X, Phone, ChevronDown, CalendarCheck, RotateCcw, ArrowUpRight, Stethoscope, UserRound, PhoneCall } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { Lang } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { apiFetch } from "@/lib/http";
+import { BotAvatar } from "./bot-avatar";
+import { FlowCard, bookingStart, type Flow } from "./assistant-flows";
 
 interface Msg { from: "bot" | "me"; text: string; links?: { label: string; href: string }[] }
 /** A suggestion either asks the assistant (`ask`) or goes straight to a real page (`href`). */
 export interface Suggestion { label: string; ask?: string; href?: string }
 export interface AssistantCatalog {
-  specialities: { slug: string; name: string }[];
-  treatments: { slug: string; title: string; kind: string; speciality: string | null }[];
-  doctors: { slug: string; name: string }[];
+  specialities: { id: string; slug: string; name: string }[];
+  treatments: { id: string; slug: string; title: string; kind: string; speciality: string | null }[];
+  /** `online`: the doctor takes online bookings with live slots; others are booked through the hospital team. */
+  doctors: { id: string; slug: string; name: string; role: string; roleEn: string; online: boolean }[];
   conditions: { slug: string; name: string; speciality: string }[];
 }
 
@@ -140,15 +143,14 @@ export function suggestionsFor(pathname: string, lang: Lang, cat: AssistantCatal
   return general;
 }
 
-export interface AssistantProps { lang: Lang; phone: string; phoneDisplay: string; whatsapp: string; catalog: AssistantCatalog; hrefs: { book: string; contact: string; doctors: string; specialities: string; callback: string; prefix: string } }
+export interface AssistantProps { lang: Lang; phone: string; phoneDisplay: string; whatsapp: string; opd: string; catalog: AssistantCatalog; hrefs: { book: string; contact: string; doctors: string; specialities: string; callback: string; dental: string; prefix: string } }
 
 /** The chat panel. Loaded on first open by the small shell in assistant.tsx, so its code is not on the page's critical path. */
-export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, whatsapp, catalog, hrefs, onMinimize, onClose }: AssistantProps & { onMinimize: () => void; onClose: () => void }) {
+export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, whatsapp, opd, catalog, hrefs, onMinimize, onClose }: AssistantProps & { onMinimize: () => void; onClose: () => void }) {
   // The chat has its own English / हिन्दी switch; it starts in the page language.
   const [lang, setLang] = useState<Lang>(pageLang);
   const hi = lang === "hi";
-  const [bookOpen, setBookOpen] = useState(false);
-  const [mini, setMini] = useState({ name: "", day: "", concern: "" });
+  const [flow, setFlow] = useState<Flow | null>(null);
   const pathname = usePathname() || "/";
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -175,10 +177,10 @@ export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, wh
   }), [hrefs]);
   const suggestions = useMemo(() => suggestionsFor(pathname, lang, catalog, urls), [pathname, lang, catalog, urls]);
 
-  const greeting = hi ? "नमस्ते! मैं ENT असिस्टेंट हूँ। मैं अस्पताल की जानकारी में मदद कर सकता हूँ, समय, पता, डिपार्टमेंट, अपॉइंटमेंट और बीमा। मैं बीमारी की पहचान या दवा नहीं बताता।" : "Hello! I'm the ENT Assistant. I can help with hospital information: timings, location, departments, appointments and insurance. I can't diagnose or suggest medicines.";
+  const greeting = hi ? "नमस्ते! मैं ENT असिस्टेंट हूँ। मैं अपॉइंटमेंट बुक करने, सही विभाग और डॉक्टर चुनने, सेवाएँ देखने, कॉल बैक, समय, पता और बीमा में मदद कर सकता हूँ। मैं बीमारी की पहचान या दवा नहीं बताता।" : "Hello! I'm the ENT Assistant. I can help you book an appointment, choose the right department and doctor, explore our services, request a callback, and answer questions on timings, location and insurance. I can't diagnose or suggest medicines.";
 
   useEffect(() => { const t = setTimeout(() => inputRef.current?.focus(), 60); return () => clearTimeout(t); }, []);
-  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy, flow]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") onMinimize(); };
     document.addEventListener("keydown", k);
@@ -192,8 +194,32 @@ export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, wh
     return () => { document.body.style.overflow = prev; };
   }, []);
 
+  // Guided tasks. `go` moves a task on and writes the visitor's choice (and the assistant's next line) into the chat.
+  const go = useCallback((next: Flow | null, choice?: string, botLine?: string) => {
+    setMsgs((m) => [...m, ...(choice ? [{ from: "me" as const, text: choice }] : []), ...(botLine ? [{ from: "bot" as const, text: botLine }] : [])]);
+    setFlow(next);
+  }, []);
+  const L = (en: string, h: string) => (hi ? h : en);
+  const startTask = (kind: Flow["kind"], choice?: string, typed?: string) => {
+    const line = kind === "book" ? L("Let's book your appointment. I'll check the live calendar for open times.", "चलिए अपॉइंटमेंट बुक करते हैं। मैं खाली समय लाइव कैलेंडर से देखूँगा।")
+      : kind === "browse" ? L("Here are our departments. Pick one to see its services.", "ये हमारे विभाग हैं। सेवाएँ देखने के लिए एक चुनें।")
+      : kind === "doctors" ? L("These are our doctors. You can open a profile or book directly.", "ये हमारे डॉक्टर हैं। प्रोफ़ाइल देखें या सीधे बुक करें।")
+      : L("Sure, the hospital team can call you back.", "ज़रूर, अस्पताल की टीम आपको कॉल बैक करेगी।");
+    go(kind === "book" ? (typed ? bookingStart(typed, catalog, hi) : { kind: "book", step: "need" }) : (kind === "browse" ? { kind: "browse" } : kind === "doctors" ? { kind: "doctors" } : { kind: "callback" }), choice, line);
+  };
+  // Typed requests for a task open the guided task instead of a text answer.
+  const TASKS: Array<[RegExp, Flow["kind"]]> = [
+    [/(call ?back|callback|call me|कॉल बैक|kol bak|call karo|call kijiye)/i, "callback"],
+    [/(\bbook|booking|appointment|appoint|slot|बुक|अपॉइंटमेंट|अपोइंटमेंट|dikhana|dikhane|milna hai|time lena)/i, "book"],
+    [/(\bservices?\b|treatments? (do you|available|list)|what do you (treat|offer)|सेवाएँ|सेवाएं|सेवा|kya kya ilaj|ilaj hota)/i, "browse"],
+    [/(which doctor|find (a |an )?doctor|doctors? list|our doctors|kaun se doctor|डॉक्टर कौन|कौन से डॉक्टर)/i, "doctors"],
+  ];
+
   async function ask(text: string) {
     if (!text.trim() || busy) return;
+    const task = TASKS.find(([re]) => re.test(text) && !/(status|cancel|reschedul|रद्द|स्थिति)/i.test(text));
+    if (task) { setInput(""); startTask(task[1], text, text); return; }
+    setFlow(null);
     setMsgs((m) => [...m, { from: "me", text }]);
     setInput(""); setBusy(true);
     const r = await apiFetch<{ answer: string; links: { label: string; href: string }[] }>("/api/assistant", { body: { message: text, lang } });
@@ -202,19 +228,21 @@ export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, wh
   }
   function switchLang(l: Lang) { setLang(l); try { sessionStorage.setItem(`${STORE}-lang`, l); } catch { /* ignore */ } }
   const waText = (text: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
-  const miniText = hi
-    ? `नमस्ते पंकज ईएनटी अस्पताल, मुझे अपॉइंटमेंट चाहिए।${mini.name ? ` नाम: ${mini.name}।` : ""}${mini.day ? ` पसंदीदा दिन: ${mini.day}।` : ""}${mini.concern ? ` समस्या: ${mini.concern}।` : ""}`
-    : `Hello Pankaj ENT Hospital, I would like an appointment.${mini.name ? ` Name: ${mini.name}.` : ""}${mini.day ? ` Preferred day: ${mini.day}.` : ""}${mini.concern ? ` Concern: ${mini.concern}.` : ""}`;
-  // Quick replies: fixed topics, each answered by the assistant (Book Appointment opens a short form instead).
-  const quick: { label: string; ask?: string }[] = [
-    { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment" },
+  // Quick replies: guided tasks first (booking, services, doctors, callback), then topics the assistant answers.
+  const tasks: { label: string; kind: Flow["kind"]; icon: typeof CalendarCheck }[] = [
+    { label: hi ? "अपॉइंटमेंट बुक करें" : "Book Appointment", kind: "book", icon: CalendarCheck },
+    { label: hi ? "हमारी सेवाएँ" : "Our Services", kind: "browse", icon: Stethoscope },
+    { label: hi ? "डॉक्टर खोजें" : "Find a Doctor", kind: "doctors", icon: UserRound },
+    { label: hi ? "कॉल बैक" : "Request Callback", kind: "callback", icon: PhoneCall },
+  ];
+  const quick: { label: string; ask: string }[] = [
     { label: hi ? "आयुष्मान भारत (PM-JAY)" : "Ayushman Bharat (PM-JAY)", ask: hi ? "आयुष्मान भारत (PM-JAY)" : "Ayushman Bharat (PM-JAY)" },
     { label: hi ? "बच्चों के सुनने की जाँच (OAE/BERA)" : "Child Hearing Test (OAE/BERA)", ask: "Child hearing test (OAE/BERA)" },
     { label: hi ? "24×7 इमरजेंसी और फँसी चीज़" : "24×7 Emergency & Foreign Body", ask: hi ? "इमरजेंसी, कुछ फँस गया" : "Emergency, foreign body stuck" },
     { label: hi ? "अस्पताल का पता और समय" : "Hospital Location & Hours", ask: "Hospital location & hours" },
     { label: hi ? "कान / नाक / गले के लक्षण" : "Ear / Nose / Throat Symptoms", ask: hi ? "कान नाक गले के लक्षण" : "Ear, nose or throat symptoms" },
   ];
-  function reset() { setMsgs([]); try { sessionStorage.removeItem(STORE); } catch { /* ignore */ } }
+  function reset() { setMsgs([]); setFlow(null); try { sessionStorage.removeItem(STORE); } catch { /* ignore */ } }
 
   const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => m.text));
   const chips = suggestions.filter((s) => !s.ask || !asked.has(s.ask)).slice(0, 4);
@@ -223,7 +251,7 @@ export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, wh
         <section id="assistant-panel" role="dialog" aria-label={hi ? "ENT असिस्टेंट" : "ENT Assistant"} aria-modal="false"
           className="animate-ai-pop fixed inset-0 z-[60] flex flex-col bg-white pt-[env(safe-area-inset-top)] md:inset-auto md:bottom-6 md:right-5 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:overflow-hidden md:rounded-[var(--radius-panel)] md:border md:border-lavender-2 md:pt-0 md:shadow-[0_30px_80px_-20px_rgb(11_37_69/0.55)]">
           <header className="flex items-center gap-3 bg-teal-deep px-4 py-3 text-white">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-navy"><MessageCircle className="size-5" aria-hidden /></span>
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white/95"><BotAvatar size={38} /><span className="absolute bottom-0 right-0 size-3 rounded-full bg-[#3ddc97] ring-2 ring-teal-deep" aria-hidden /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[16px] font-bold leading-tight">{hi ? "ENT असिस्टेंट" : "ENT Assistant"}</span>
               <span className="mt-1 block"><div role="group" aria-label={hi ? "चैट की भाषा" : "Chat language"} className="inline-flex h-7 shrink-0 items-center rounded-full bg-white/15 p-[3px] text-[12px] font-bold">
@@ -238,39 +266,24 @@ export default function AssistantPanel({ lang: pageLang, phone, phoneDisplay, wh
           <div className="border-b border-lavender-2 bg-lavender px-2 py-2">
             <p className="sr-only">{hi ? "झटपट विकल्प" : "Quick replies"}</p>
             <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
-              {quick.map((q) => q.ask
-                ? <button key={q.label} type="button" disabled={busy} onClick={() => { setBookOpen(false); ask(q.ask!); }} className="shrink-0 whitespace-nowrap rounded-full border border-teal-deep/30 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-navy hover:border-teal-deep disabled:opacity-60">{q.label}</button>
-                : <button key={q.label} type="button" aria-expanded={bookOpen} aria-controls="assistant-book" onClick={() => setBookOpen((o) => !o)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber px-3 py-1.5 text-[12.5px] font-bold text-navy hover:bg-amber-light"><CalendarCheck className="size-3.5" aria-hidden />{q.label}</button>)}
+              {tasks.map((t) => <button key={t.kind} type="button" onClick={() => startTask(t.kind, t.label)} className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-bold", t.kind === "book" ? "bg-amber text-navy hover:bg-amber-light" : "border border-teal-deep/30 bg-white text-navy hover:border-teal-deep")}><t.icon className="size-3.5" aria-hidden />{t.label}</button>)}
+              {quick.map((q) => <button key={q.label} type="button" disabled={busy} onClick={() => ask(q.ask)} className="shrink-0 whitespace-nowrap rounded-full border border-teal-deep/30 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-navy hover:border-teal-deep disabled:opacity-60">{q.label}</button>)}
             </div>
-            {bookOpen && (
-              <form id="assistant-book" onSubmit={(e) => e.preventDefault()} className="mt-2 rounded-[10px] border border-lavender-2 bg-white p-3">
-                <p className="text-[13px] font-semibold text-navy">{hi ? "अपनी जानकारी भरें और व्हाट्सऐप पर भेजें, या ऑनलाइन बुक करें।" : "Fill in your details and send them on WhatsApp, or book online."}</p>
-                <div className="mt-2 grid gap-2">
-                  <label className="sr-only" htmlFor="ab-name">{hi ? "नाम" : "Name"}</label>
-                  <input id="ab-name" value={mini.name} onChange={(e) => setMini({ ...mini, name: e.target.value })} maxLength={60} placeholder={hi ? "मरीज़ का नाम" : "Patient name"} className="field !h-10 !text-[15px]" autoComplete="name" />
-                  <label className="sr-only" htmlFor="ab-day">{hi ? "पसंदीदा दिन" : "Preferred day"}</label>
-                  <input id="ab-day" value={mini.day} onChange={(e) => setMini({ ...mini, day: e.target.value })} maxLength={40} placeholder={hi ? "पसंदीदा दिन (जैसे सोमवार सुबह)" : "Preferred day (e.g. Monday morning)"} className="field !h-10 !text-[15px]" />
-                  <label className="sr-only" htmlFor="ab-concern">{hi ? "समस्या (छोटे में)" : "Concern (briefly)"}</label>
-                  <input id="ab-concern" value={mini.concern} onChange={(e) => setMini({ ...mini, concern: e.target.value })} maxLength={80} placeholder={hi ? "समस्या, जैसे कान दर्द (वैकल्पिक)" : "Concern, e.g. ear pain (optional)"} className="field !h-10 !text-[15px]" />
-                </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  <a href={waText(miniText)} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-whatsapp text-[13px] font-bold text-white hover:opacity-90"><WhatsAppIcon className="size-4" />{hi ? "व्हाट्सऐप पर भेजें" : "Send on WhatsApp"}</a>
-                  <a href={urls.book()} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-teal-deep text-[13px] font-bold text-white hover:bg-navy"><CalendarCheck className="size-4" aria-hidden />{hi ? "ऑनलाइन बुक करें" : "Book online"}</a>
-                </div>
-                <p className="mt-2 text-[11.5px] leading-4 text-muted">{hi ? "यह जानकारी सिर्फ़ आपके व्हाट्सऐप मैसेज में जाती है, वेबसाइट पर सेव नहीं होती।" : "These details only go into your WhatsApp message; the website does not store them."}</p>
-              </form>
-            )}
           </div>
 
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-white p-3" aria-live="polite">
-            {[{ from: "bot", text: greeting } as Msg, ...msgs].map((m, i) => (
-              <div key={i} className={cn("animate-ai-msg max-w-[88%] rounded-[10px] px-3 py-2 text-[14.5px] leading-6", m.from === "me" ? "ml-auto bg-teal-deep text-white" : "bg-lavender text-ink")}>
+            {[{ from: "bot", text: greeting } as Msg, ...msgs].map((m, i, all) => (
+              <div key={i} className={cn("flex items-end gap-1.5", m.from === "me" && "justify-end")}>
+              {m.from === "bot" && (all[i + 1]?.from !== "bot" ? <BotAvatar size={26} animated={false} className="mb-0.5" /> : <span className="w-[26px] shrink-0" aria-hidden />)}
+              <div className={cn("animate-ai-msg max-w-[84%] rounded-[12px] px-3 py-2 text-[14.5px] leading-6", m.from === "me" ? "rounded-br-[4px] bg-teal-deep text-white" : "rounded-bl-[4px] bg-lavender text-ink")}>
                 <p className="whitespace-pre-line">{m.text}</p>
                 {m.links && m.links.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{m.links.map((l) => <a key={l.href + l.label} href={l.href} className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-[12.5px] font-semibold text-teal-strong hover:bg-lavender-2" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}<ArrowUpRight className="size-3" aria-hidden /></a>)}</div>}
               </div>
+              </div>
             ))}
-            {busy && <Loader2 className="size-4 animate-spin text-teal-strong" aria-label={hi ? "लोड हो रहा है" : "Loading"} />}
-            {!busy && chips.length > 0 && (
+            {busy && <div className="flex items-end gap-1.5"><BotAvatar size={26} animated={false} /><span className="bot-typing inline-flex items-center gap-1 rounded-[12px] rounded-bl-[4px] bg-lavender px-3 py-3" role="status" aria-label={hi ? "जवाब लिखा जा रहा है" : "Typing"}><span /><span /><span /></span></div>}
+            {flow && !busy && <FlowCard flow={flow} ctx={{ lang, catalog, opd, phone, phoneDisplay, whatsapp, hrefs: { book: hrefs.book, callback: hrefs.callback, dental: hrefs.dental, doctors: hrefs.doctors, prefix: hrefs.prefix }, go }} />}
+            {!flow && !busy && chips.length > 0 && (
               <div className="pt-1">
                 <p className="mb-1.5 text-[12px] font-semibold text-muted">{msgs.length === 0 ? (hi ? "इस पेज के लिए सुझाव:" : "Suggested for this page:") : (hi ? "और जानें:" : "You may also ask:")}</p>
                 <div className="flex flex-wrap gap-1.5">

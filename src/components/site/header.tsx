@@ -133,7 +133,7 @@ export function Header(p: Props) {
         <div ref={barRef} className="relative" data-testid="main-bar">
           <div className="container-x !max-w-[1400px] relative flex h-16 items-center gap-3 sm:h-[72px] xl:h-[84px]">
             {/* Hospital availability (confirmed by the hospital): shown at the left end of the desktop bar. */}
-            {p.labels.open24x7 && <p className="pointer-events-none absolute left-[28px] top-1/2 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap text-[12.5px] font-bold text-navy xl:flex"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-amber opacity-70 motion-reduce:hidden" /><span className="relative inline-flex size-2 rounded-full bg-amber-deep" /></span>{p.labels.open24x7}</p>}
+            {p.labels.open24x7 && <p className="pointer-events-none absolute left-[28px] top-1/2 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-amber/60 bg-[#fff4d1] px-3 py-1.5 text-[12.5px] font-bold text-navy xl:flex"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-amber opacity-70 motion-reduce:hidden" /><span className="relative inline-flex size-2 rounded-full bg-amber-deep" /></span>{p.labels.open24x7}</p>}
             <div className="xl:absolute xl:left-1/2 xl:z-10 xl:-translate-x-1/2">{logo(hi ? "h-[42px] sm:h-[48px] xl:h-[50px]" : "h-[30px] sm:h-[36px] xl:h-[40px] 2xl:h-[44px]")}</div>
 
             {/* Desktop navigation: four categories (two on each side of the logo), each with a mega menu */}

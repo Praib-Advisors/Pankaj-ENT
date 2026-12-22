@@ -38,10 +38,12 @@ export default async function ConditionPage({ params }: P) {
   const pick2 = (en: string[], hiList: string[]) => (hi ? hiList : en);
   const toc = [
     { id: "overview", label: L("Overview", "परिचय") },
+    ...(c.types?.length ? [{ id: "types", label: L("Types", "प्रकार") }] : []),
     { id: "symptoms", label: L("Symptoms", "लक्षण") },
     { id: "causes", label: L("Causes", "कारण") },
     { id: "diagnosis", label: L("Diagnosis", "जाँच") },
     { id: "treatment", label: L("Treatment", "इलाज") },
+    ...(c.recovery?.length ? [{ id: "recovery", label: L("Recovery and aftercare", "ठीक होना और देखभाल") }] : []),
     { id: "when", label: L("When to see a doctor", "डॉक्टर को कब दिखाएँ") },
     ...(services.length ? [{ id: "care", label: L("Care at Pankaj ENT", "पंकज ईएनटी में देखभाल") }] : []),
     { id: "faq", label: L("FAQs", "आम सवाल") },
@@ -70,10 +72,12 @@ export default async function ConditionPage({ params }: P) {
         <LinkList title={L("Related conditions", "संबंधित बीमारियाँ")} links={others.map((x) => ({ label: hi ? x.nameHi : x.name, href: h(`/conditions/${x.slug}/`) }))} />
       </>}>
         <Section id="overview" title={L(`About ${c.name}`, `${c.nameHi} क्या है?`)}><Prose paragraphs={pick2(c.what, c.whatHi)} /></Section>
+        {c.types?.length ? <Section id="types" title={L("Types", "प्रकार")}><Bullets items={pick2(c.types, c.typesHi ?? c.types)} /></Section> : null}
         <Section id="symptoms" title={L("Symptoms", "लक्षण")}><Bullets items={pick2(c.symptoms, c.symptomsHi)} cols /></Section>
         <Section id="causes" title={L("Causes", "कारण")}><Bullets items={pick2(c.causes, c.causesHi)} cols /></Section>
         <Section id="diagnosis" title={L("How it is diagnosed", "जाँच कैसे होती है")}><Bullets items={pick2(c.diagnosis, c.diagnosisHi)} /></Section>
         <Section id="treatment" title={L("Treatment options", "इलाज के विकल्प")} intro={<p className="text-[14.5px] text-muted">{L("General information. Your doctor will advise what suits you after an examination.", "यह सामान्य जानकारी है। जाँच के बाद डॉक्टर बताएँगे कि आपके लिए क्या सही है।")}</p>}><Bullets items={pick2(c.treatment, c.treatmentHi)} /></Section>
+        {c.recovery?.length ? <Section id="recovery" title={L("Recovery and aftercare", "ठीक होना और देखभाल")}><Bullets items={pick2(c.recovery, c.recoveryHi ?? c.recovery)} /></Section> : null}
         <Section id="when" title={L("When to see an ENT doctor", "ईएनटी डॉक्टर को कब दिखाएँ")} tone="tint">
           <Bullets items={pick2(c.seeDoctor, c.seeDoctorHi)} />
           <div className="mt-6"><UrgentBox lang={lang} items={pick2(c.urgent, c.urgentHi)} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} /></div>

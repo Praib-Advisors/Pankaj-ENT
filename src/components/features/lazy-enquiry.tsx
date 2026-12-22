@@ -19,5 +19,5 @@ export function LazyEnquiry({ placeholder, ...props }: ComponentProps<typeof EF>
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <div ref={ref} className="min-h-[420px]">{show ? <EnquiryForm {...props} /> : placeholder}</div>;
+  return <div ref={ref} className={props.compact ? "min-h-[250px]" : "min-h-[420px]"}>{show ? <EnquiryForm {...props} /> : placeholder}</div>;
 }

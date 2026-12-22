@@ -10,6 +10,7 @@ import type { Lang } from "@/i18n/dictionaries";
 import type { BookingOptions, Preselect } from "@/lib/server/booking-options";
 import type { PatientView } from "@/lib/server/patient-view";
 import { apiFetch } from "@/lib/http";
+import { WINDOW_LABEL, fmt12 } from "@/lib/appointments";
 import { cn, formatINR } from "@/lib/utils";
 import { docDate, docWeekday } from "@/lib/documents/model";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
@@ -67,6 +68,18 @@ export function BookingWizard({ lang, options, preselect, entryPoint, bookingOpe
         }
       } catch { /* storage unavailable: nothing to restore */ }
       restored.current = true;
+      // A date and time chosen in the ENT Assistant: selected here when that time is still open, opening on the date & time step.
+      if (preselect.date) {
+        const d = preselect.date, want = preselect.time ?? "";
+        setDate(d); setTime(""); setStep(2);
+        if (want) void apiFetch<DayData>(`/api/public/availability?doctor=${encodeURIComponent(doctorId)}&date=${d}`).then((r) => {
+          if (!r.ok) return;
+          const w = r.data.windows?.find((x) => x.key === want && x.available);
+          const sl = r.data.slots?.find((x) => x.start === want && x.available);
+          if (w) { setTime(w.key); setTimeLabel(WINDOW_LABEL[w.key][lang]); }
+          else if (sl) { setTime(sl.start); setTimeLabel(`${fmt12(sl.start)} ${L("to", "से")} ${fmt12(sl.end)}`); }
+        });
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once
   }, []);

@@ -17,10 +17,11 @@ export async function bookingOptions(db: Db, lang: Lang): Promise<BookingOptions
   };
 }
 
-export interface Preselect { speciality: string; doctorId: string }
+/** `date` and `time` come from the ENT Assistant: a date and an open time (slot start or time-of-day window) the visitor already picked. */
+export interface Preselect { speciality: string; doctorId: string; date?: string; time?: string }
 
 /** Works out the preselected speciality / doctor from the booking link: ?speciality, ?treatment, ?doctor or ?page=<path the visitor came from>. */
-export function preselection(o: BookingOptions, q: { speciality?: string; treatment?: string; doctor?: string; page?: string }): Preselect {
+export function preselection(o: BookingOptions, q: { speciality?: string; treatment?: string; doctor?: string; page?: string; date?: string; time?: string }): Preselect {
   const services = o.departments.flatMap((d) => d.services);
   const parts = (q.page ?? "").split("/").filter(Boolean);
   let service = services.find((s) => s.id === q.treatment);
@@ -29,5 +30,7 @@ export function preselection(o: BookingOptions, q: { speciality?: string; treatm
   if (parts[0] === "specialities") dept ??= o.departments.find((d) => d.slug === parts[1]);
   else if (parts[0] === "doctors") doctor ??= o.doctors.find((d) => d.slug === parts[1]);
   else if (parts.length === 1) service ??= services.find((s) => s.slug === parts[0]);
-  return { speciality: service ? `trt:${service.id}` : dept ? `dept:${dept.id}` : "general", doctorId: doctor?.id ?? "any" };
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(q.date ?? "") ? q.date : undefined;
+  const time = date && /^(\d{2}:\d{2}|morning|afternoon|evening)$/.test(q.time ?? "") ? q.time : undefined;
+  return { speciality: service ? `trt:${service.id}` : dept ? `dept:${dept.id}` : "general", doctorId: doctor?.id ?? "any", ...(date ? { date } : {}), ...(time ? { time } : {}) };
 }

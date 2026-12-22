@@ -10,7 +10,7 @@ export interface FinderItem { name: string; sort: string; href: string }
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 /** Diseases and conditions by first letter, plus a search box. Letters without a condition page are shown but disabled. */
-export function ConditionsFinder({ items, labels }: { items: FinderItem[]; labels: { byLetter: string; search: string; placeholder: string; help: string; empty: string; all: string; allHref: string } }) {
+export function ConditionsFinder({ items, labels }: { items: FinderItem[]; labels: { byLetter: string; search: string; placeholder: string; help: string; empty: string; emptyLetter: string; all: string; allHref: string } }) {
   const [letter, setLetter] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const has = useMemo(() => new Set(items.map((i) => i.sort[0]!.toUpperCase())), [items]);
@@ -26,8 +26,8 @@ export function ConditionsFinder({ items, labels }: { items: FinderItem[]; label
               const on = has.has(l);
               return (
                 <li key={l}>
-                  <button type="button" disabled={!on} aria-pressed={letter === l && !term} onClick={() => { setQ(""); setLetter(letter === l ? null : l); }}
-                    className={cn("grid aspect-square w-full max-w-11 place-items-center rounded-full border text-[14px] font-semibold transition-colors", !on ? "cursor-not-allowed border-lavender-2 text-muted/50" : letter === l && !term ? "border-amber bg-amber text-navy" : "border-navy/40 text-navy hover:border-teal hover:bg-lavender")}>
+                  <button type="button" aria-pressed={letter === l && !term} aria-label={on ? l : `${l} (0)`} onClick={() => { setQ(""); setLetter(letter === l ? null : l); }}
+                    className={cn("grid aspect-square w-full max-w-11 place-items-center rounded-full border text-[14px] font-semibold transition-colors", letter === l && !term ? "border-amber bg-amber text-navy" : on ? "border-navy/40 text-navy hover:border-teal hover:bg-lavender" : "border-lavender-2 text-muted hover:bg-lavender")}>
                     {l}
                   </button>
                 </li>
@@ -51,7 +51,7 @@ export function ConditionsFinder({ items, labels }: { items: FinderItem[]; label
             <ul className="mt-5 grid gap-2 border-t border-lavender-2 pt-5 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((i) => <li key={i.href}><Link href={i.href} className="flex items-center justify-between gap-2 rounded-[10px] border border-lavender-2 px-4 py-3 text-[15px] font-semibold text-navy hover:border-teal hover:bg-lavender">{i.name}<ArrowRight className="size-4 shrink-0 text-teal-strong" aria-hidden /></Link></li>)}
             </ul>
-          ) : <p className="mt-5 border-t border-lavender-2 pt-5 text-[15px]">{labels.empty}</p>
+          ) : <p role="status" className="mt-5 border-t border-lavender-2 pt-5 text-[15px]">{term ? labels.empty : labels.emptyLetter.replace("{l}", letter ?? "")}</p>
         )}
       </div>
     </div>

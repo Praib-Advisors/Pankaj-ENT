@@ -7,6 +7,7 @@ import { getSpecialities } from "@/lib/server/content";
 import { PageBanner } from "@/components/site/blocks";
 import { CtaBand } from "@/components/site/page-kit";
 import { CONDITIONS } from "@/content/conditions";
+import { ConditionsFinder } from "@/components/features/conditions-finder";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
@@ -25,6 +26,9 @@ export default async function Conditions({ params }: { params: Promise<{ lang: L
         actions={[{ label: t.nav.symptomGuide, href: h("/symptom-guide/"), icon: <Compass aria-hidden /> }]}
         crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Diseases & Conditions", "बीमारियाँ और समस्याएँ") }]} />
       <div className="container-x mt-8 md:mt-12">
+        <ConditionsFinder items={CONDITIONS.map((c) => ({ name: hi ? c.nameHi : c.name, sort: c.name, href: h(`/conditions/${c.slug}/`) })).sort((x, y) => x.sort.localeCompare(y.sort))}
+          labels={{ byLetter: L("Find diseases & conditions by first letter", "पहले अक्षर से बीमारी और समस्या खोजें"), search: L("Search diseases and conditions", "बीमारी और समस्या खोजें"), placeholder: L("Search", "खोजें"), help: L(`${CONDITIONS.length} ear, nose, throat, hearing, balance, voice, head and neck, and children's ENT conditions, explained in plain language.`, `कान, नाक, गला, सुनना, बैलेंस, आवाज़, सिर-गर्दन और बच्चों की ${CONDITIONS.length} ईएनटी बीमारियाँ, आसान भाषा में।`), empty: L("No condition matches. Try another word or call the hospital.", "कोई बीमारी नहीं मिली। दूसरा शब्द आज़माएँ या अस्पताल को कॉल करें।"), emptyLetter: L("No ENT condition in our library starts with {l}. Try another letter or the search box.", "हमारी सूची में {l} से शुरू होने वाली कोई ईएनटी बीमारी नहीं है। दूसरा अक्षर या खोज आज़माएँ।"), all: L("Browse by department below", "नीचे विभाग के अनुसार देखें"), allHref: "#by-department" }} />
+        <div id="by-department" className="scroll-mt-32" />
         <nav aria-label={L("Departments", "विभाग")} className="-mx-4 mt-8 overflow-x-auto px-4 scrollbar-none">
           <ul className="flex w-max gap-2">{groups.map((g) => <li key={g.sp.slug}><a href={`#${g.sp.slug}`} className="block whitespace-nowrap rounded-md border border-lavender-2 bg-white px-3 py-2 text-[14px] font-semibold text-navy hover:bg-lavender">{pick(g.sp, "name", lang)} <span className="text-muted">({g.items.length})</span></a></li>)}</ul>
         </nav>

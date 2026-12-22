@@ -8,6 +8,13 @@
 // Rules followed: no medicine names or doses, no success rates, no promises. Hospital services are linked only when the
 // hospital has confirmed them (services on UNCONFIRMED_SERVICES are never offered here).
 
+import { EAR_CONDITIONS } from "./conditions-ear";
+import { NOSE_CONDITIONS } from "./conditions-nose";
+import { THROAT_CONDITIONS } from "./conditions-throat";
+import { HEADNECK_CONDITIONS } from "./conditions-headneck";
+import { CHILD_CONDITIONS } from "./conditions-child";
+import { EXTRA_FAQS } from "./conditions-faqs-extra";
+
 export interface ConditionSource { label: string; url: string }
 export interface ConditionFaq { q: string; a: string; qHi: string; aHi: string }
 export interface Condition {
@@ -19,6 +26,10 @@ export interface Condition {
   speciality: string;
   summary: string; summaryHi: string;
   what: string[]; whatHi: string[];
+  /** Types or forms of the condition (optional). */
+  types?: string[]; typesHi?: string[];
+  /** Recovery and aftercare (optional). */
+  recovery?: string[]; recoveryHi?: string[];
   symptoms: string[]; symptomsHi: string[];
   causes: string[]; causesHi: string[];
   diagnosis: string[]; diagnosisHi: string[];
@@ -40,7 +51,7 @@ export interface Condition {
 
 const NHS = (path: string, label: string): ConditionSource => ({ label: `NHS, ${label}`, url: `https://www.nhs.uk/conditions/${path}/` });
 
-export const CONDITIONS: Condition[] = [
+const BASE_CONDITIONS: Condition[] = [
   {
     slug: "sinusitis", name: "Sinusitis", nameHi: "साइनसाइटिस (साइनस में सूजन)", aka: "Sinus infection", akaHi: "साइनस इन्फेक्शन",
     speciality: "nose-sinus",
@@ -433,6 +444,10 @@ export const CONDITIONS: Condition[] = [
     approved: false,
   },
 ];
+
+/** The full A to Z library: the first 15 guides plus the conditions added on 22 Dec 2026, sorted by English name. */
+export const CONDITIONS: Condition[] = [...BASE_CONDITIONS.map((c) => ({ ...c, faqs: [...c.faqs, ...(EXTRA_FAQS[c.slug] ?? []).filter((x) => !c.faqs.some((f) => f.q === x.q))] })), ...EAR_CONDITIONS, ...NOSE_CONDITIONS, ...THROAT_CONDITIONS, ...HEADNECK_CONDITIONS, ...CHILD_CONDITIONS]
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 export const conditionBySlug = (slug: string) => CONDITIONS.find((c) => c.slug === slug);
 /** The condition page a symptom-guide concern leads to (first match). */

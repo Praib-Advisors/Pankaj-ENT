@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   return pageMetadata({ lang, path: "/book-appointment/", title: lang === "hi" ? "अपॉइंटमेंट बुक करें" : "Book an Appointment", description: "Book an appointment at Pankaj ENT Hospital, Lucknow: choose the doctor, an available date and time, and pay online or at the hospital. Confirmation and appointment slip at once." });
 }
 
-export default async function Book({ params, searchParams }: { params: Promise<{ lang: Lang }>; searchParams: Promise<{ speciality?: string; treatment?: string; doctor?: string; page?: string; from?: string }> }) {
+export default async function Book({ params, searchParams }: { params: Promise<{ lang: Lang }>; searchParams: Promise<{ speciality?: string; treatment?: string; doctor?: string; page?: string; from?: string; date?: string; time?: string }> }) {
   const { lang } = await params;
   const sp = await searchParams;
   const { db, s, t, L } = await pageCtx(lang);
