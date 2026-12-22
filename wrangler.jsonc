@@ -39,6 +39,19 @@
         { "binding": "DB", "database_name": "pankaj-ent-staging", "database_id": "140890f9-641c-4f21-a5ae-5137e50cbe5f", "migrations_dir": "migrations" }
       ]
     },
+    // The new redesign as its own Worker (own URL, own deploys), sharing the staging site's D1 database on purpose:
+    // same data, same ENV. Deploying it never touches the "pankaj-ent" Worker. Database migrations are NOT run on
+    // redesign deploys; any change to the shared database is applied by hand only after checking both versions.
+    // Secrets are per Worker: copy them once with `npx wrangler secret put NAME --env redesign` before the first deploy.
+    "redesign": {
+      "name": "pankaj-ent-redesign",
+      "version_metadata": { "binding": "WORKER_VERSION" },
+      "durable_objects": { "bindings": [{ "name": "RENDERER", "class_name": "SiteRenderer" }] },
+      "vars": { "APP_ENV": "staging", "SITE_URL": "https://pankaj-ent-redesign.officepraibadvisors.workers.dev" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "pankaj-ent-staging", "database_id": "140890f9-641c-4f21-a5ae-5137e50cbe5f", "migrations_dir": "migrations" }
+      ]
+    },
     "production": {
       "name": "pankaj-ent-production",
       "version_metadata": { "binding": "WORKER_VERSION" },
