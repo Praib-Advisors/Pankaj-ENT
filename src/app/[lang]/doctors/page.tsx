@@ -1,7 +1,7 @@
 import Image from "@/components/ui/photo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HOSPITAL_FACTS } from "@/content/site";
+import { HOSPITAL_FACTS, doctorOpd } from "@/content/site";
 import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getDoctorSchedules, getDoctorSpecialityMap, getSpecialities } from "@/lib/server/content";
@@ -35,7 +35,7 @@ export default async function Doctors({ params }: { params: Promise<{ lang: Lang
                 <div className="rounded-md bg-lavender p-3"><dt className="text-body">{L("Languages", "भाषाएँ")}</dt><dd className="font-medium text-ink">{lang === "hi" ? "हिन्दी, अंग्रेज़ी" : d.languages}</dd></div>
                 <div className="rounded-md bg-lavender p-3"><dt className="text-body">{L("Medical registration", "मेडिकल रजिस्ट्रेशन")}</dt><dd className="font-medium text-ink">{d.registration_number ? `${d.registration_council ?? ""} ${d.registration_number}` : L("To be updated", "जल्द अपडेट होगा")}</dd></div>
               </dl>
-              <div className="mt-5 rounded-[12px] border border-lavender p-4"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === d.id)} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
+              <div className="mt-5 rounded-[12px] border border-lavender p-4"><OpdSchedule lang={lang} schedules={schedules.filter((x) => x.doctor_id === d.id)} rows={doctorOpd(d.slug, lang)} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
               <div className="mt-6 flex flex-wrap gap-4"><Link href={d.accepts_online_booking === 1 ? h(`/book-appointment/?doctor=${d.id}&from=doctors`) : d.slug === "dr-sunny-kumar" ? h("/dental-care/#dental-appointment") : h("/contact-us/?topic=callback#enquiry")} className="btn-pill amber">{d.accepts_online_booking === 1 ? t.cta.book : d.slug === "dr-sunny-kumar" ? L("Book Dental Visit", "डेंटल अपॉइंटमेंट") : L("Request Callback", "कॉल बैक")}</Link><Link href={h(`/doctors/${d.slug}/`)} className="btn-pill outline">{t.cta.viewProfile}</Link></div>
             </div>
           </article>

@@ -17,7 +17,7 @@ export interface AssistantCatalog {
   specialities: { id: string; slug: string; name: string }[];
   treatments: { id: string; slug: string; title: string; kind: string; speciality: string | null }[];
   /** `online`: the doctor takes online bookings with live slots; others are booked through the hospital team. */
-  doctors: { id: string; slug: string; name: string; role: string; roleEn: string; online: boolean }[];
+  doctors: { id: string; slug: string; name: string; role: string; roleEn: string; online: boolean; opd?: string }[];
   conditions: { slug: string; name: string; speciality: string }[];
 }
 

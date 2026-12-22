@@ -11,6 +11,7 @@ import { getDoctorBySlug } from "@/lib/server/content";
 import { JsonLd } from "@/components/site/blocks";
 import { ContentShell, Section, Prose, ActionCard, LinkList, CtaBand } from "@/components/site/page-kit";
 import { OpdSchedule } from "@/components/site/opd-schedule";
+import { doctorOpd } from "@/content/site";
 import { pageMetadata, siteUrl, breadcrumbJsonLd } from "@/lib/seo";
 
 type P = { params: Promise<{ lang: Lang; slug: string }> };
@@ -86,7 +87,7 @@ export default async function DoctorProfile({ params }: P) {
       </>}>
         <Section id="about" title={L("About", "परिचय")}><Prose paragraphs={pick(d, "bio", lang).split(/\n\n+/)} /></Section>
         <Section id="opd" title={L("OPD schedule", "ओपीडी समय")}>
-          <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
+          <div className="rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5"><OpdSchedule lang={lang} schedules={d.schedules} rows={doctorOpd(d.slug, lang)} note={lang === "hi" ? s.opdHours.hi : s.opdHours.en} /></div>
           <p className="mt-3 text-[14px] text-muted">{L("OPD timings are the doctor's consultation hours. The hospital itself is open 24×7 for emergency ENT care.", "ओपीडी समय डॉक्टर के परामर्श का समय है। इमरजेंसी ईएनटी देखभाल के लिए अस्पताल 24×7 खुला है।")}</p>
         </Section>
         {blocks.map((b) => (

@@ -48,6 +48,37 @@ export const EMERGENCY = {
  * Figures the hospital has confirmed for public display. `null` = not supplied yet; the UI shows nothing for it
  * (never an estimate). Experience: "over 30 years" for Dr. Pankaj Srivastava on pankajent.com, confirmed 11 Dec 2026.
  */
+/**
+ * Each doctor's own OPD timing, as confirmed by the hospital on 22 Dec 2026. Shown on the doctor cards and profiles whenever
+ * the weekly timetable (doctor_schedules) has no rows for that doctor, so a page never falls back to the hospital-wide text.
+ */
+type OpdRow = { days: { en: string; hi: string }; time: { en: string; hi: string } };
+const MON_SAT = { en: "Monday to Saturday", hi: "सोमवार से शनिवार" };
+const SUNDAY = { en: "Sunday", hi: "रविवार" };
+const TEAM_OPD: OpdRow[] = [
+  { days: MON_SAT, time: { en: "11:00 AM to 9:00 PM", hi: "सुबह 11:00 से रात 9:00 बजे तक" } },
+  { days: SUNDAY, time: { en: "11:00 AM to 2:00 PM", hi: "सुबह 11:00 से दोपहर 2:00 बजे तक" } },
+];
+export const DOCTOR_OPD: Record<string, OpdRow[]> = {
+  "dr-pankaj-srivastava": [
+    { days: MON_SAT, time: { en: "11:00 AM to 6:00 PM", hi: "सुबह 11:00 से शाम 6:00 बजे तक" } },
+    { days: SUNDAY, time: { en: "No OPD", hi: "ओपीडी नहीं" } },
+  ],
+  "dr-rishi-bhargav": TEAM_OPD,
+  "dr-sunny-kumar": TEAM_OPD,
+  "dr-kavita-sahu": TEAM_OPD,
+  "dr-gargi-shukla": TEAM_OPD,
+};
+/** A doctor's OPD rows in one language, or null when the hospital has not given that doctor's timing. */
+export function doctorOpd(slug: string, lang: "en" | "hi"): { days: string; time: string }[] | null {
+  const rows = DOCTOR_OPD[slug];
+  return rows ? rows.map((r) => ({ days: r.days[lang], time: r.time[lang] })) : null;
+}
+/** The same timing as one line of text (assistant replies). */
+export function doctorOpdText(slug: string, lang: "en" | "hi"): string {
+  return (doctorOpd(slug, lang) ?? []).map((r) => `${r.days}: ${r.time}`).join(lang === "hi" ? "। " : ". ");
+}
+
 export const HOSPITAL_FACTS: { experienceYears: string; happyPatients: string | null } = {
   experienceYears: "30+",
   happyPatients: null, // confirmed as a requirement, but the figure itself has not been supplied

@@ -216,7 +216,7 @@ export function FlowCard({ flow, ctx }: { flow: Flow; ctx: FlowCtx }) {
     : doc ? L(`${doc.name}'s appointments are arranged by the hospital team.`, `${doc.name} का अपॉइंटमेंट अस्पताल की टीम तय करती है।`) : "";
   return wrap(<>
     <p className="text-[13.5px] text-ink">{why} {L("Send a request on WhatsApp or ask for a callback, and we will fix a time with you.", "व्हाट्सऐप पर रिक्वेस्ट भेजें या कॉल बैक माँगें, हम आपके साथ समय तय करेंगे।")}</p>
-    {ctx.opd && <p className="mt-1.5 text-[12.5px] leading-5 text-muted">{ctx.opd}</p>}
+    {(doc?.opd || ctx.opd) && <p className="mt-1.5 text-[12.5px] leading-5 text-muted">{doc?.opd ? `${L("OPD", "ओपीडी")}: ${doc.opd}` : ctx.opd}</p>}
     <div className="mt-2.5 grid gap-2">
       <a href={waLink(text)} target="_blank" rel="noopener noreferrer" className={cn(action, "bg-whatsapp text-white hover:opacity-90")}><WhatsAppIcon className="size-4" />{L("Request on WhatsApp", "व्हाट्सऐप पर रिक्वेस्ट भेजें")}</a>
       {flow.dept.dental && <a href={ctx.hrefs.dental} className={cn(action, "bg-amber text-navy hover:bg-amber-light")}><CalendarCheck className="size-4" aria-hidden />{L("Dental appointment form", "दाँतों का अपॉइंटमेंट फ़ॉर्म")}</a>}
