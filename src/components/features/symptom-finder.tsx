@@ -46,8 +46,7 @@ export function SymptomFinder({ lang, services, specialities, phone, phoneDispla
           </div>
         ) : (
           <div className="animate-fade-up">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "सुझाया गया डिपार्टमेंट" : "Suggested department"}</p>
-            <h3 className="mt-1 text-[24px] font-semibold text-navy">{specialities[c.speciality]?.name}</h3>
+            <h3 className="text-[24px] font-semibold text-navy">{hi ? "सुझाया गया डिपार्टमेंट" : "Suggested department"}: {specialities[c.speciality]?.name}</h3>
             <p className="mt-3 text-[15px] leading-7">{hi ? c.guidanceHi : c.guidance}</p>
             <ul className="mt-4 space-y-2">
               {c.services.filter((s) => services[s]).map((s) => (

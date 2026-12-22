@@ -76,7 +76,7 @@ export default async function About({ params }: { params: Promise<{ lang: Lang }
           <div className="reveal mx-auto aspect-[442/580] w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[var(--shadow-card)] sticky top-3 self-start lg:top-[90px]"><Image src={d.photo ?? ""} alt={lang === "hi" ? pick(d, "full_name", lang) : (d.photo_alt ?? d.full_name)} fill sizes="360px" className="object-cover object-top" /></div>
           <div className="reveal lg:sticky lg:top-[90px] lg:self-start max-lg:relative max-lg:z-10 max-lg:rounded-[20px] max-lg:bg-white max-lg:p-6 max-lg:shadow-[0_-14px_30px_-20px_rgb(25_34_115/0.45)]">
             <h2 id="dir-h" className="h-section">{pick(d, "full_name", lang)}</h2>
-            <p className="mt-2 text-[18px] font-medium text-teal-strong">{d.qualifications} · {lang === "hi" ? `${HOSPITAL_FACTS.experienceYears} साल का अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of experience`}</p>
+            <p className="mt-2 text-[18px] font-semibold text-amber-text">{d.qualifications} · {lang === "hi" ? `${HOSPITAL_FACTS.experienceYears} साल का अनुभव` : `${HOSPITAL_FACTS.experienceYears} years of experience`}</p>
             <p className="mt-1 text-[16px] text-ink">{pick(d, "designation", lang)}</p>
             <p className="lead mt-5">{pick(d, "bio", lang)}</p>
             {s.directorMessage.verified && <blockquote className="mt-6 border-l-4 border-teal pl-5 text-[17px] italic text-ink">{lang === "hi" ? s.directorMessage.hi : s.directorMessage.en}</blockquote>}

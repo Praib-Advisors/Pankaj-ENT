@@ -395,10 +395,10 @@ test.describe("appointment booking (end to end)", () => {
     await page.getByRole("button", { name: "Send enquiry" }).click();
     await expect(page.getByText(/your enquiry has been received/)).toBeVisible();
   });
-  test("insurance page: TPA board list, disclaimers and Ayushman page", async ({ page }) => {
+  test("insurance page: TPA board list without caution notes, and Ayushman page", async ({ page }) => {
     await page.goto("/insurance-tpa/");
     await expect(page.getByText(/Listed on the hospital's TPA board/)).toBeVisible();
-    await expect(page.getByText(/Empanelments change from time to time/)).toBeVisible();
+    await expect(page.getByText(/Empanelments change from time to time|For reference only/)).toHaveCount(0);
     await page.goto("/ayushman-bharat/");
     await expect(page.getByText(/Ayushman Card Accepted/).first()).toBeVisible();
   });

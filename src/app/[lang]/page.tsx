@@ -20,6 +20,7 @@ import { DoctorRail } from "@/components/features/doctor-rail";
 import { ConditionsFinder } from "@/components/features/conditions-finder";
 import { SpecialtyExplorer, type SpecialtyView, type SpecialtyLink } from "@/components/features/specialty-explorer";
 import { Highlight247, JsonLd } from "@/components/site/blocks";
+import { AyushmanCashlessStrip, InsurancePanel } from "@/components/site/insurance";
 import { hospitalJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { accreditationIsShown, accreditationLabel } from "@/lib/server/settings";
 import { todayIST } from "@/lib/time";
@@ -69,8 +70,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const db = await getDb();
   const s = await getSettings();
   const env = await getEnv();
-  const [specialities, treatments, doctors, faqs, announcements] = await Promise.all([
-    C.getSpecialities(db), C.getPublishedTreatments(db), C.getDoctors(db), C.getFaqs(db), C.getAnnouncements(db),
+  const [specialities, treatments, doctors, faqs, announcements, insurers] = await Promise.all([
+    C.getSpecialities(db), C.getPublishedTreatments(db), C.getDoctors(db), C.getFaqs(db), C.getAnnouncements(db), C.getInsurers(db),
   ]);
   const hosp = s.hospital;
   const director = doctors[0];
@@ -362,6 +363,20 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         </Sec>
       )}
 
+      {/* 7b — Ayushman card and cashless insurance, highlighted just above the Insurance & TPA panel */}
+      <AyushmanCashlessStrip lang={lang} ayushmanHref={h("/ayushman-bharat/")} insuranceHref={h("/insurance-tpa/")} />
+
+      {/* 7b — Insurance & TPA panel: the empanelled insurers' logos, as on the hospital's earlier website */}
+      {insurers.length > 0 && (
+        <section aria-labelledby="tpa-title" className="scroll-mt-28 py-14 md:py-20">
+          <div className="container-x">
+            <InsurancePanel lang={lang} items={insurers} headingId="tpa-title" body={L("Cashless treatment and reimbursement help for patients covered by these insurers and TPAs. Our insurance desk helps with the paperwork.", "इन बीमा कंपनियों और टीपीए के मरीज़ों के लिए कैशलेस इलाज और रीइम्बर्समेंट में मदद। हमारा बीमा डेस्क कागज़ी काम में मदद करता है।")}>
+              <p className="mt-8 text-center"><Link href={h("/insurance-tpa/")} className="btn-pill amber">{L("View all empanelments", "सभी पैनल देखें")}<ArrowRight className="size-4" aria-hidden /></Link></p>
+            </InsurancePanel>
+          </div>
+        </section>
+      )}
+
       {/* 8 — Why choose the hospital, with figures the hospital has confirmed */}
       <Sec id="why-title">
 
@@ -371,9 +386,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {stats.map((x) => (
               <li key={x.label} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-5 transition-shadow hover:shadow-[var(--shadow-card)]">
-                <span className="grid size-14 shrink-0 place-items-center rounded-[12px] bg-lavender text-teal-strong"><x.icon className="size-7" aria-hidden /></span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-[12px] bg-amber-soft text-amber-text"><x.icon className="size-7" aria-hidden /></span>
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-baseline gap-x-2"><span className="text-[1.7rem] font-bold leading-none text-teal-strong">{x.value}</span><span className="text-[14px] font-bold text-navy">{x.label}</span></span>
+                  <span className="flex flex-wrap items-baseline gap-x-2"><span className="text-[1.7rem] font-bold leading-none text-amber-text">{x.value}</span><span className="text-[14px] font-bold text-navy">{x.label}</span></span>
                   <span className="mt-1.5 block text-[13.5px] leading-5 text-muted">{x.text}</span>
                 </span>
               </li>
@@ -451,7 +466,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           </ol>
           <div className="grid content-start gap-3">
             <Link href={h("/ayushman-bharat/")} className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-4 hover:border-teal">
-              <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat PM-JAY logo", "आयुष्मान भारत PM-JAY लोगो")} width={474} height={470} unoptimized className="h-auto w-16 shrink-0" />
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-amber text-navy"><BadgeCheck className="size-7" aria-hidden /></span>
               <span><span className="block text-[16.5px] font-bold text-navy">{L("Ayushman Bharat (PM-JAY)", "आयुष्मान भारत (PM-JAY)")}</span><span className="block text-[14px]">{L("Ayushman card accepted. Check your eligibility with the help desk.", "आयुष्मान कार्ड स्वीकार। पात्रता के लिए हेल्प डेस्क से पूछें।")}</span></span>
               <ArrowRight className="ml-auto size-4 shrink-0 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>

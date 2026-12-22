@@ -44,13 +44,12 @@ export default async function Facilities({ params }: { params: Promise<{ lang: L
         <SectionHeading id="fac-title" eyebrow={L("Facilities", "सुविधाएँ")} title={L("Diagnostics, Clinics & Surgical Care", "जाँच, क्लिनिक और सर्जिकल देखभाल")} />
         <div className="mt-10 flex flex-wrap justify-center gap-5">
           {/* The medical store has no photograph, so it is not shown as a picture card here (the hospital asked for this). */}
-          {cards.map(({ f, g }) => (
+          {cards.map(({ f }) => (
             <article key={f.slug} id={f.slug} className={`reveal flex scroll-mt-28 basis-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm sm:basis-[calc((100%-1.25rem)/2)] ${wide}`}>
               <FacilityCardLink href={facilityServicePath(f.slug) && h(facilityServicePath(f.slug)!)}>
               {hasPicture(f.image) && (<div className="relative aspect-[4/3]"><CardPic src={f.image} alt={photoAlt(f.image, lang, pick(f, "name", lang))} icon={FACILITY_ICON[f.slug] ?? "hospital"} sizes="(min-width:1280px) 250px, (min-width:640px) 50vw, 100vw" /></div>)}
               <div className="flex-1 p-5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{g.title}</span>
-                <h3 className="mt-1 text-[18px] font-semibold leading-snug text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3>
+                <h3 className="text-[18px] font-semibold leading-snug text-ink group-hover:text-navy">{pick(f, "name", lang)}</h3>
                 <p className="mt-2 text-[14.5px] leading-6">{pick(f, "summary", lang)}</p>
               </div>
               </FacilityCardLink>

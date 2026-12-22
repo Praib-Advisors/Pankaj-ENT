@@ -23,7 +23,6 @@ export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; service
     { id: "throat", label: hi ? "गला" : "Throat", sub: hi ? "आवाज़, निगलना और गर्दन" : "Voice, swallowing & neck", icon: "mic-vocal", first: "larynx" },
   ];
   const go = (d: number) => setActive(regions[(idx + d + regions.length) % regions.length]!.id);
-  const organLabel = organs.find((o) => o.id === organ)!.label;
   return (
     <div>
       {/* Organ selector */}
@@ -66,15 +65,14 @@ export function AnatomyExplorer({ lang, services, phone }: { lang: Lang; service
         {/* Details */}
         <div className="overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-card)] lg:self-start" aria-live="polite">
           <div className="wave-bg bg-navy px-6 py-5 text-white">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-teal">{organLabel} · {idx + 1} / {regions.length}</p>
-            <h3 className="mt-1 text-[24px] font-semibold leading-snug !text-white">{hi ? cur.nameHi : cur.name}</h3>
+            <h3 className="text-[24px] font-semibold leading-snug !text-white">{hi ? cur.nameHi : cur.name}</h3>
           </div>
           <div className="p-6">
             <p className="text-[15.5px] leading-7">{hi ? cur.textHi : cur.text}</p>
-            <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "संबंधित स्थितियाँ" : "Related conditions"}</p>
+            <p className="mt-5 text-[15px] font-bold text-navy">{hi ? "संबंधित स्थितियाँ" : "Related conditions"}</p>
             <ul className="mt-2 flex flex-wrap gap-2">{(hi ? cur.conditionsHi : cur.conditions).map((c) => <li key={c} className="rounded-full bg-lavender px-3 py-1 text-[13.5px] font-medium text-navy">{c}</li>)}</ul>
             {cur.services.some((x) => services[x]) && <>
-              <p className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-teal-strong">{hi ? "उपलब्ध सेवाएँ" : "Available services"}</p>
+              <p className="mt-5 text-[15px] font-bold text-navy">{hi ? "उपलब्ध सेवाएँ" : "Available services"}</p>
               <ul className="mt-2 space-y-2">
                 {cur.services.filter((x) => services[x]).map((x) => (
                   <li key={x}><Link href={services[x]!.href} className="group flex items-center justify-between rounded-[10px] border border-lavender bg-page px-4 py-3 text-[15px] font-medium text-ink hover:border-blue-2 hover:bg-lavender">{services[x]!.title}<ArrowRight className="size-4 text-teal-strong transition-transform group-hover:translate-x-1" aria-hidden /></Link></li>

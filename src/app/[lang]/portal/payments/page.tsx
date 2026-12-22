@@ -26,7 +26,7 @@ export default async function Payments({ params }: { params: Promise<{ lang: Lan
           const { a, view } = i;
           const paid = view.slip.payment.paidPaise; const payment = view.receipts.find((r) => r.kind === "payment");
           const facts: [string, string][] = [
-            [L("Consultation fee", "कंसल्टेशन फीस"), formatINR(a.fee_paise) ?? L("To be confirmed", "बताया जाएगा")],
+            ...(formatINR(a.fee_paise) ? [[L("Consultation fee", "कंसल्टेशन फीस"), formatINR(a.fee_paise)!] as [string, string]] : []),
             [L("Amount paid", "पेमेंट की गई रकम"), formatINR(paid) ?? "₹0"],
             [L("Outstanding", "बकाया"), formatINR(i.outstandingPaise) ?? "₹0"],
             [L("Payment method", "पेमेंट का तरीका"), methodText(payment?.method ?? a.payment_method, lang)],

@@ -8,7 +8,9 @@ const fmt = (t: string) => { const [h, m] = t.split(":").map(Number); return `${
 export function OpdSchedule({ lang, schedules, rows, note }: { lang: Lang; schedules: { weekday: number; session: string; start_time: string; end_time: string }[]; /** The doctor's own confirmed timing (days and hours), shown when the weekly timetable has no rows. */ rows?: { days: string; time: string }[] | null; /** Hospital-confirmed OPD text, the last fallback. */ note?: string }) {
   const hi = lang === "hi";
   const title = hi ? "ओपीडी समय" : "OPD schedule";
-  if (schedules.length === 0 && rows?.length) {
+  // The doctor's confirmed timing, as plain rows, always wins: the weekly grid matched sessions by start time only and showed
+  // every doctor's Sunday session (11 AM to 2 PM) on every day.
+  if (rows?.length) {
     return (
       <div>
         <p className="mb-2 flex items-center gap-2 text-[14.5px] font-semibold text-ink"><Clock className="size-4 text-teal-strong" aria-hidden />{title}</p>
@@ -39,7 +41,7 @@ export function OpdSchedule({ lang, schedules, rows, note }: { lang: Lang; sched
               return (
                 <tr key={sess}>
                   <th scope="row" className="border-b border-page py-1 pr-1 text-left font-medium text-ink sm:whitespace-nowrap sm:px-1.5"><span className="whitespace-nowrap">{fmt(st)} {hi ? "से" : "to"}</span> <span className="whitespace-nowrap">{fmt(en)}</span></th>
-                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध" : "Available"} /> : <span role="img" className="inline-block size-2 rounded-full border border-muted/50 sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध नहीं" : "Not available"} />}</td>)}
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => <td key={d} className="border-b border-page px-0.5 py-1 text-center sm:px-1.5">{schedules.some((s) => s.weekday === d && s.start_time === st && s.end_time === en) ? <span role="img" className="inline-block size-2 rounded-full bg-teal sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध" : "Available"} /> : <span role="img" className="inline-block size-2 rounded-full border border-muted/50 sm:size-2.5" aria-label={lang === "hi" ? "उपलब्ध नहीं" : "Not available"} />}</td>)}
                 </tr>
               );
             })}

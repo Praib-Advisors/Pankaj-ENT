@@ -24,7 +24,6 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
   const { lang } = await params;
   const { db, s, t, h, L } = await pageCtx(lang);
   const [specs, trs] = await Promise.all([getSpecialities(db), getPublishedTreatments(db)]);
-  const kinds = { treatment: L("Treatment", "इलाज"), clinic: L("Clinic", "क्लिनिक"), diagnostic: L("Diagnostic", "जाँच") };
   return (
     <>
       <PageBanner {...pageBanner("specialities", lang, s.hospital)} title={t.nav.allSpecialities} subtitle={L("Services grouped the way patients look for care.", "सेवाएँ उसी तरह दी गई हैं जैसे मरीज़ ढूँढते हैं।")} image="/media/surgical-team-crop.webp" imageAlt={L("The surgical team of Pankaj ENT Hospital in the operation theatre", "ऑपरेशन थिएटर में पंकज ईएनटी अस्पताल की सर्जिकल टीम")} imagePosition="60% 40%" imageFade="short" crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: t.nav.specialities }]} />
@@ -50,8 +49,7 @@ export default async function Specialities({ params }: { params: Promise<{ lang:
                     <Link href={h(`/${x.slug}/`)} className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition-shadow hover:shadow-[var(--shadow-card)]">
                       {hasPicture(x.card_image) && (<div className="relative aspect-[16/8] overflow-hidden"><CardPic src={x.card_image} alt={photoAlt(x.card_image, lang, pick(x, "short_title", lang))} icon={x.icon} sizes="(min-width:1024px) 420px, 100vw" className="transition-transform duration-500 group-hover:scale-105" /></div>)}
                       <div className="flex flex-1 flex-col p-5">
-                        <span className="text-[12px] font-semibold uppercase tracking-wide text-teal-strong">{kinds[x.kind]}</span>
-                        <h3 className="mt-1 text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>
+                        <h3 className="text-[19px] font-semibold text-ink group-hover:text-navy">{pick(x, "short_title", lang)}</h3>
                         <p className="mt-2 flex-1 text-[14.5px] leading-6">{pick(x, "summary", lang)}</p>
                         <span className="mt-4 inline-flex items-center gap-2 text-[14.5px] font-medium text-blue-1">{t.cta.learnMore}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
                       </div>

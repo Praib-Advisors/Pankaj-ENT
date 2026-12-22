@@ -48,7 +48,6 @@ export function Gallery({ items, categories, limit, labels }: { items: GalleryIt
                 ? <span className="absolute inset-0 bg-gradient-to-br from-navy to-blue-1" aria-hidden><span className="absolute inset-x-3 bottom-3 text-left text-[13.5px] font-medium leading-snug text-white">{it.title ?? it.alt}</span></span>
                 : <Image src={it.url} alt={it.alt} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
               {it.video && <span className="absolute inset-0 grid place-items-center bg-navy/30"><span className="grid size-14 place-items-center rounded-full bg-white/95 text-navy shadow-lg"><Play className="ml-0.5 size-6" aria-hidden /></span></span>}
-              {it.representative && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">{labels.representative}</span>}
             </button>
           </li>
         ))}
@@ -66,7 +65,7 @@ export function Gallery({ items, categories, limit, labels }: { items: GalleryIt
             {cur.video
               ? <video src={cur.video} controls autoPlay playsInline className="max-h-[78vh] w-full rounded-lg bg-black" />
               : <div className="relative h-[72vh] w-full"><Image src={cur.url} alt={cur.alt} fill sizes="100vw" className="object-contain" /></div>}
-            <figcaption className="mt-3 text-center text-[14.5px] text-white/90">{cur.title ?? cur.alt}{cur.representative ? ` · ${labels.representative}` : ""}</figcaption>
+            <figcaption className="mt-3 text-center text-[14.5px] text-white/90">{cur.title ?? cur.alt}</figcaption>
           </figure>
         </div>
       )}

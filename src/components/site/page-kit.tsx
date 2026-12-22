@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Phone, ShieldCheck, ShieldAlert, Siren, MessageCircle } from "lucide-react";
+import { ArrowRight, CalendarCheck, Phone, Siren, MessageCircle } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { AssistantTrigger } from "@/components/site/assistant-trigger";
 import type { Lang } from "@/i18n/dictionaries";
@@ -88,14 +88,6 @@ export function LinkList({ title, links }: { title: string; links: { label: stri
       <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-teal-strong">{title}</p>
       <ul className="divide-y divide-lavender">{links.map((l) => <li key={l.href + l.label}><Link href={l.href} className="group flex items-center justify-between gap-3 py-2.5 text-[14.5px] font-semibold text-navy hover:text-teal-strong"><span>{l.label}{l.meta && <span className="block text-[12.5px] font-medium text-muted">{l.meta}</span>}</span><ArrowRight className="size-4 shrink-0 text-teal-strong transition-transform group-hover:translate-x-0.5" aria-hidden /></Link></li>)}</ul>
     </nav>
-  );
-}
-
-/** Plain medical disclaimer shown at the end of health information pages. */
-export function MedicalNote({ lang }: { lang: Lang }) {
-  const hi = lang === "hi";
-  return (
-    <p className="flex items-start gap-2 rounded-[var(--radius-card)] border border-lavender-2 bg-white p-4 text-[14px] leading-6 text-body"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-strong" aria-hidden />{hi ? "यह जानकारी डॉक्टर से परामर्श का विकल्प नहीं है। अपनी समस्या के लिए डॉक्टर से मिलें।" : "This information is not a substitute for consulting a doctor. Please see a doctor about your own symptoms."}</p>
   );
 }
 

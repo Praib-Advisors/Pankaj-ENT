@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Phone, ShieldAlert } from "lucide-react";
+import { Phone } from "lucide-react";
 import type { Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getInsurers, getFaqs } from "@/lib/server/content";
@@ -38,7 +38,7 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
   ];
   return (
     <>
-      <PageBanner title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk. Eligibility and coverage are confirmed by your insurer or TPA.", "हमारी बीमा डेस्क से कैशलेस और रीइम्बर्समेंट मार्गदर्शन। पात्रता और कवरेज आपकी बीमा कंपनी या टीपीए तय करती है।")} image="/media/photo-tpa-desk.webp" imageAlt={L("The TPA empanelled list displayed at the hospital", "अस्पताल में लगी TPA पैनल सूची")}
+      <PageBanner compact title={t.nav.insurance} subtitle={L("Cashless and reimbursement guidance from our insurance desk. Eligibility and coverage are confirmed by your insurer or TPA.", "हमारी बीमा डेस्क से कैशलेस और रीइम्बर्समेंट मार्गदर्शन। पात्रता और कवरेज आपकी बीमा कंपनी या टीपीए तय करती है।")}
         actions={[{ label: L("Call the insurance desk", "बीमा डेस्क को कॉल करें"), href: `tel:${s.hospital.phone}`, icon: <Phone aria-hidden /> }, { label: L("Send an enquiry", "पूछताछ भेजें"), href: "#enquiry", tone: "outline" }]}
         crumbs={[{ label: t.common.breadcrumbHome, href: h("/") }, { label: L("Patient Services", "मरीज़ सेवाएँ") }, { label: t.nav.insurance }]} />
       <ContentShell toc={toc} tocLabel={L("On this page", "इस पेज पर")} rail={<>
@@ -53,9 +53,8 @@ export default async function Insurance({ params }: { params: Promise<{ lang: La
         </Section>
         <Section id="reimbursement" title={L("Reimbursement", "रीइम्बर्समेंट")}><Prose paragraphs={[L("If cashless is not available, you pay the hospital and claim reimbursement from your insurer with the original bills, discharge summary and reports, as per your policy.", "कैशलेस न होने पर आप अस्पताल को पेमेंट करते हैं और मूल बिल, डिस्चार्ज समरी और रिपोर्ट के साथ बीमा कंपनी से क्लेम करते हैं।")]} /></Section>
         <Section id="documents" title={L("Document checklist", "दस्तावेज़ सूची")} tone="tint"><Bullets items={docs} cols /></Section>
-        <Section id="directory" title={L("Listed on the hospital's TPA board", "अस्पताल के TPA बोर्ड पर लिखी कंपनियाँ")} intro={<p className="text-[15px]">{L("For reference only, verify with your insurer/TPA and our desk.", "सिर्फ़ जानकारी के लिए, बीमा कंपनी/टीपीए और डेस्क से कन्फ़र्म करें।")}</p>}>
+        <Section id="directory" title={L("Listed on the hospital's TPA board", "अस्पताल के TPA बोर्ड पर लिखी कंपनियाँ")}>
           <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-lavender-2 bg-lavender-2 text-[14.5px] sm:grid-cols-2 lg:grid-cols-3">{TPA_BOARD.map((n) => <li key={n} className="bg-white px-4 py-3 font-medium text-navy">{n}</li>)}</ul>
-          <p className="mt-4 flex gap-2.5 text-[14px] leading-6"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#8a5a00]" aria-hidden />{L("Empanelments change from time to time. Please confirm that your insurer or TPA is currently accepted, and whether cashless treatment applies, with the insurance desk before planned treatment.", "यह सूची समय-समय पर बदलती है। इलाज से पहले इंश्योरेंस डेस्क से पूछ लें कि आपकी बीमा कंपनी/TPA अभी चलती है और कैशलेस मिलेगा या नहीं।")}</p>
         </Section>
         <section id="enquiry" className="mt-12 scroll-mt-32"><EnquiryForm lang={lang} type="insurance" insurers={insurers.map((x) => x.name)} title={L("Insurance eligibility enquiry", "बीमा पात्रता पूछताछ")} /></section>
         <FaqSection faqs={faqs} lang={lang} title={L("Insurance FAQs", "बीमा से जुड़े सवाल")} />

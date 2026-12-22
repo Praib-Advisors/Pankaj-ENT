@@ -39,7 +39,6 @@ export default async function Contact({ params, searchParams }: { params: Promis
       <section className="container-x mt-12 grid gap-8 lg:grid-cols-2">
         <div className="flex flex-col overflow-hidden rounded-[16px] bg-white shadow-[var(--shadow-card)]">
           <MapEmbed title={L("Map showing Pankaj ENT Hospital", "पंकज ईएनटी अस्पताल का नक्शा")} src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`} mapUrl={hp.mapUrl} address={lang === "hi" ? `${hp.addressLineHi}, ${hp.landmarkHi}, लखनऊ ${hp.pincode}` : `${hp.addressLine}, ${hp.landmark}, ${hp.city} ${hp.pincode}`} labels={{ show: L("Show map", "नक्शा दिखाएँ"), open: L("Open in Google Maps", "गूगल मैप्स में खोलें") }} />
-          <p className="p-4 text-[13px] text-muted">{L("Map pin from the hospital's published coordinates. Please confirm the exact entrance using the Google Maps link.", "यह नक्शा अस्पताल की बताई हुई लोकेशन दिखाता है। सही प्रवेश द्वार के लिए गूगल मैप्स लिंक देखें।")}</p>
         </div>
         <div id="enquiry" className="scroll-mt-32"><EnquiryForm lang={lang} type={type} allowTypeChoice title={L("Send us an enquiry", "हमें पूछताछ भेजें")} /></div>
       </section>

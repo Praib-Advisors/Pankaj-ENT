@@ -45,7 +45,6 @@ export default async function DoctorProfile({ params }: P) {
   const toc = [{ id: "about", label: L("About", "परिचय") }, { id: "opd", label: L("OPD schedule", "ओपीडी समय") }, ...blocks.map((b) => ({ id: b.id, label: b.title }))];
   const facts = [
     ...(d.slug === "dr-pankaj-srivastava" ? [{ label: L("Experience", "अनुभव"), value: L(`${HOSPITAL_FACTS.experienceYears} years`, `${HOSPITAL_FACTS.experienceYears} साल`) }] : []),
-    { label: L("Languages", "भाषाएँ"), value: L(d.languages, "हिन्दी, अंग्रेज़ी") },
     ...(d.registration_number ? [{ label: L("Registration", "रजिस्ट्रेशन"), value: d.registration_number }] : []),
   ];
   return (
@@ -68,9 +67,10 @@ export default async function DoctorProfile({ params }: P) {
                 <li aria-current="page">{name}</li>
               </ol></nav>
               <h1 id="page-title" className="mt-3 text-[clamp(1.8rem,1.3rem+1.8vw,2.7rem)] font-bold leading-tight text-navy">{name}</h1>
-              <p className="mt-2 text-[17px] font-semibold text-teal-strong">{d.qualifications}</p>
+              <p className="mt-2 text-[17px] font-semibold text-amber-text">{d.qualifications}</p>
               <p className="mt-1 text-[16px]">{pick(d, "designation", lang)}</p>
-              <dl className="mt-5 flex flex-wrap gap-2.5">{facts.map((f) => <div key={f.label} className="rounded-md border border-lavender-2 bg-white px-3 py-2"><dt className="text-[11.5px] font-bold uppercase tracking-wide text-muted">{f.label}</dt><dd className="text-[14.5px] font-semibold text-navy">{f.value}</dd></div>)}</dl>
+              {d.languages && <p className="mt-3 text-[14.5px] text-body">{L("Languages", "भाषाएँ")}: {L(d.languages, "हिन्दी, अंग्रेज़ी")}</p>}
+              {facts.length > 0 && <dl className="mt-5 flex flex-wrap gap-2.5">{facts.map((f) => <div key={f.label} className="rounded-md border border-lavender-2 bg-white px-3 py-2"><dt className="text-[11.5px] font-bold uppercase tracking-wide text-muted">{f.label}</dt><dd className="text-[14.5px] font-semibold text-navy">{f.value}</dd></div>)}</dl>}
               {d.specialities.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{d.specialities.map((x) => <li key={x.id}><Link href={h(`/specialities/${x.slug}/`)} className="inline-block rounded-md bg-white px-3 py-1.5 text-[13.5px] font-semibold text-navy hover:bg-lavender-2">{pick(x, "name", lang)}</Link></li>)}</ul>}
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={bookHref} className="btn-pill amber !h-12 !px-6"><CalendarCheck className="size-4" aria-hidden />{t.cta.book}</Link>

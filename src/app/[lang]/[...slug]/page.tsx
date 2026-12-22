@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/server/context";
 import { getTreatmentBySlug, getTreatmentFaqs, getRedirect, getDoctors, getPublishedTreatments, getFacilities, getSpecialities } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { TreatmentBody, treatmentToc } from "@/components/site/treatment-body";
-import { ContentShell, Section, ActionCard, LinkList, MedicalNote, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { ContentShell, Section, ActionCard, LinkList, CtaBand, FactStrip } from "@/components/site/page-kit";
 import { CONDITIONS } from "@/content/conditions";
 import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
 import { FaqSection } from "@/components/site/faq-section";
@@ -23,7 +23,6 @@ import { LegalPage, legalDoc } from "./legal";
 type Params = { params: Promise<{ lang: Lang; slug: string[] }> };
 
 const LEGAL_DESCRIPTIONS: Record<string, string> = {
-  "medical-disclaimer": "Medical Disclaimer of Pankaj ENT Hospital, Lucknow: website information is educational and not a substitute for a consultation.",
   "privacy-policy": "Privacy Notice of Pankaj ENT Hospital, Lucknow: what the website collects for appointments and enquiries, who can see it, how long it is kept and your choices.",
   terms: "Terms of Use of the Pankaj ENT Hospital, Lucknow website: information only, appointment requests, insurance guidance and acceptable use.",
 };
@@ -159,7 +158,6 @@ export default async function TreatmentPage({ params }: Params) {
         )}
 
         <FaqSection faqs={faqs} lang={lang} title={hi ? "आम सवाल" : "Frequently asked questions"} />
-        <div className="mt-10"><MedicalNote lang={lang} /></div>
       </ContentShell>
       <CtaBand lang={lang} title={hi ? `${shortTitle} के बारे में डॉक्टर से बात करें` : `Talk to an ENT specialist about ${tr.short_title}`} body={hi ? "अपॉइंटमेंट माँगें; रिसेप्शन समय पक्का करने के लिए संपर्क करेगा।" : "Request an appointment; reception will contact you to confirm the time."} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>

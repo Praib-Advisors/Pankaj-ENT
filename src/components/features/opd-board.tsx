@@ -25,7 +25,7 @@ export function OpdBoard({ hi }: { hi: boolean }) {
           <section key={d.doctor} className="card overflow-hidden" aria-label={d.doctor}>
             <h2 className="bg-navy px-5 py-3 text-[18px] font-semibold !text-white">{d.doctor}</h2>
             <div className="grid grid-cols-2 gap-4 p-5">
-              <div className="rounded-[12px] bg-teal/10 p-4 text-center"><p className="text-[13px] font-semibold uppercase text-teal-strong">{hi ? "अभी कंसल्टेशन में" : "Now serving"}</p><p className="mt-1 text-[48px] font-bold leading-none text-navy" aria-live="polite">{d.nowServing ?? (hi ? "अभी नहीं" : "Not yet")}</p></div>
+              <div className="rounded-[12px] bg-amber-soft p-4 text-center ring-1 ring-amber/50"><p className="text-[13px] font-semibold uppercase text-amber-text">{hi ? "अभी कंसल्टेशन में" : "Now serving"}</p><p className="mt-1 text-[48px] font-bold leading-none text-navy" aria-live="polite">{d.nowServing ?? (hi ? "अभी नहीं" : "Not yet")}</p></div>
               <div className="rounded-[12px] bg-page p-4 text-center"><p className="text-[13px] font-semibold uppercase text-body">{hi ? "इंतज़ार में" : "Waiting"}</p><p className="mt-1 text-[48px] font-bold leading-none text-ink">{d.waiting.length}</p></div>
             </div>
             {d.waiting.length > 0 && <p className="px-5 pb-5 text-[15px]">{hi ? "अगले टोकन" : "Next tokens"}: <strong className="text-navy">{d.waiting.slice(0, 8).join(", ")}</strong></p>}

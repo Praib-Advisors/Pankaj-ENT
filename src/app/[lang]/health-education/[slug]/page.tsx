@@ -8,7 +8,7 @@ import { getDb } from "@/lib/server/db";
 import { getArticleBySlug, getArticles } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
 import { Markdown, markdownToc } from "@/components/site/markdown";
-import { ContentShell, ActionCard, LinkList, MedicalNote, CtaBand } from "@/components/site/page-kit";
+import { ContentShell, ActionCard, LinkList, CtaBand } from "@/components/site/page-kit";
 import { CONDITIONS } from "@/content/conditions";
 import { breadcrumbJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 
@@ -54,7 +54,6 @@ export default async function Article({ params }: P) {
         </p>
         {a.cover_image && <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-[var(--radius-panel)] bg-lavender"><Image src={a.cover_image} alt={photoAlt(a.cover_image, lang, title)} fill sizes="(min-width:1024px) 820px, 100vw" className="object-cover" /></div>}
         <div className="max-w-[720px]"><Markdown source={body} /></div>
-        <div className="mt-10 max-w-[720px]"><MedicalNote lang={lang} /></div>
       </ContentShell>
       <CtaBand lang={lang} title={L("Talk to an ENT specialist", "ईएनटी विशेषज्ञ से बात करें")} body={L("Request an appointment; reception will contact you to confirm the time.", "अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।")} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>

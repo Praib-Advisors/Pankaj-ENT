@@ -61,7 +61,7 @@ export function TreatmentBody({ sections }: { sections: BodySection[] }) {
               <ol className="relative mt-6 space-y-6 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-[2px] before:bg-lavender-2">
                 {s.items.map((st, k) => (
                   <li key={st.title} className="relative flex gap-4">
-                    <span className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-teal-deep text-[15px] font-bold text-white ring-4 ring-white">{k + 1}</span>
+                    <span className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-amber text-[15px] font-bold text-navy ring-4 ring-white">{k + 1}</span>
                     <div className="pt-1"><h3 className="text-[16.5px] font-bold text-navy">{st.title}</h3><p className="mt-1 text-[15px] leading-7">{st.text}</p></div>
                   </li>
                 ))}

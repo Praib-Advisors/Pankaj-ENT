@@ -19,6 +19,8 @@
   --color-amber: #f2b01e;         /* the important action; text on it is navy */
   --color-amber-deep: #d99a0b;
   --color-amber-light: #ffd166;   /* amber TEXT on deep teal (>= 4.5:1); plain amber is for fills */
+  --color-amber-text: #a06e00;    /* highlighted numbers and text on white (client: every highlight is yellow) */
+  --color-amber-soft: #fff4d1;    /* soft yellow tile / highlight background */
   --color-page: #ffffff;          /* main content */
   --color-lavender: #eaf1f5;      /* alternate section background (soft blue-grey) */
   --color-lavender-2: #d3e2ea;    /* borders, dividers */

@@ -5,7 +5,7 @@ const PUBLIC_PAGES = new Set([
   "/doctors/", "/ent-anatomy/", "/ent-diagnostic-services/", "/facilities-diagnostics/",
   "/faqs/", "/gallery/", "/health-education/", "/hearing-check/", "/insurance-tpa/",
   "/patient-information/", "/patient-testimonials/", "/sitemap/", "/specialities/",
-  "/symptom-guide/", "/privacy-policy/", "/terms/", "/medical-disclaimer/",
+  "/symptom-guide/", "/privacy-policy/", "/terms/",
   "/cancellation-policy/", "/patient-consent/", "/robots.txt", "/sitemap.xml",
 ]);
 const PUBLIC_DETAIL = /^\/(?:specialities|doctors|health-education)\/[a-z0-9-]+\/$/;

@@ -112,19 +112,12 @@ describe("Dec 2026 website update", () => {
     expect(JSON.stringify(DENTAL_FAQS)).not.toMatch(/being confirm|is confirming/i);
   });
   it("only the approved legal pages are indexable", () => {
-    expect(LEGAL.filter((d) => d.approved).map((d) => d.slug).sort()).toEqual(["medical-disclaimer", "privacy-policy", "terms"]);
+    expect(LEGAL.filter((d) => d.approved).map((d) => d.slug).sort()).toEqual(["privacy-policy", "terms"]);
   });
-  it("the medical disclaimer carries the client-approved wording exactly", () => {
-    const d = LEGAL.find((x) => x.slug === "medical-disclaimer")!;
-    expect(d.approved).toBe(true);
-    expect(d.sections.flatMap((x) => x.p)).toEqual([
-      "The information provided on the Pankaj ENT Hospital website is intended for general educational and informational purposes only.",
-      "Although we strive to keep the information accurate and up to date, the content on this website should not be considered a substitute for professional medical advice, diagnosis or treatment.",
-      "Every patient's medical condition is unique. Diagnosis and treatment decisions should be made following an appropriate consultation and clinical examination by a qualified healthcare professional.",
-      "Patients should not disregard professional medical advice or delay seeking medical attention based on information available on this website.",
-      "This website does not establish a doctor-patient relationship through browsing or reading its content.",
-      "For medical emergencies, please seek immediate medical attention at the nearest appropriate emergency facility.",
-    ]);
+  it("no medical disclaimer text or page anywhere (client, 22 Dec 2026)", () => {
+    expect(LEGAL.some((x) => x.slug === "medical-disclaimer")).toBe(false);
+    const files = ["src/components/site/footer.tsx", "src/components/site/page-kit.tsx", "src/app/[lang]/dental-care/page.tsx", "src/content/legal.ts"];
+    for (const f of files) expect(fs.readFileSync(path.resolve(__dirname, "../..", f), "utf8")).not.toMatch(/substitute for|educational purposes|medical disclaimer/i);
   });
   it("Google reviews ship switched off and no review rating schema is emitted", () => {
     expect(FEATURE_FLAGS.find((f) => f.key === "google_reviews")?.enabled).toBe(false);
@@ -139,8 +132,8 @@ describe("Dec 2026 website update", () => {
     const em = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'emergency'").get() as { v: string }).v);
     expect(em.show_24x7).toBe(true); expect(em.en).toMatch(/24×7/); expect(em.hi).toMatch(/24×7/);
     const opd = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'opd_hours'").get() as { v: string }).v);
-    // 0041 (21 Dec 2026): the hospital confirmed OPD timings; they stay separate from the 24×7 emergency availability.
-    expect(opd.verified).toBe(true); expect(opd.en).toMatch(/6:00 PM/); expect(opd.en).toMatch(/9:00 PM/); expect(opd.en).toMatch(/Sunday OPD is 11:00 AM to 2:00 PM/); expect(opd.en).toMatch(/24×7/);
+    // 0041 (21 Dec 2026): the hospital confirmed OPD timings; they stay separate from the 24×7 emergency availability. 0047 (22 Dec): Sunday wording per doctor.
+    expect(opd.verified).toBe(true); expect(opd.en).toMatch(/6:00 PM/); expect(opd.en).toMatch(/9:00 PM/); expect(opd.en).toMatch(/closed on Sunday/); expect(opd.en).toMatch(/Sunday, 11:00 AM to 2:00 PM/); // 0047: Dr. Pankaj closed on Sunday expect(opd.en).toMatch(/24×7/);
     const acc = JSON.parse((db.raw.prepare("SELECT value_json v FROM website_settings WHERE key = 'accreditation'").get() as { v: string }).v);
     // 0030/0035 (client instruction, 17 Dec 2026): NABH is shown as current; the recorded certificate dates stay unchanged.
     expect(acc.display).toBe(true); expect(acc.show_as_current).toBe(true); expect(acc.valid_to).toBe("2026-05-31");

@@ -78,7 +78,7 @@ export function AppointmentPanel({ view, lang, contact, onView, manage = false, 
     [L("Date", "तारीख"), `${docDate(view.date, lang)} (${docWeekday(view.date, lang)})`],
     [L("Time", "समय"), slipTimeText(slip)],
     [L("Speciality / service", "विशेषता / सेवा"), slip.appointment.consultation],
-    [L("Consultation fee", "कंसल्टेशन फीस"), view.feePaise ? formatINR(view.feePaise)! : L("To be confirmed at the hospital", "अस्पताल में बताया जाएगा")],
+    ...(view.feePaise ? [[L("Consultation fee", "कंसल्टेशन फीस"), formatINR(view.feePaise)!] as [string, string]] : []),
     [L("Payment method", "पेमेंट का तरीका"), methodText(view.paymentMethod, lang)],
     [L("Payment status", "पेमेंट की स्थिति"), paymentStateText(view.paymentState, lang)],
     [L("Hospital location", "अस्पताल का पता"), slip.appointment.location],
@@ -119,7 +119,7 @@ export function AppointmentPanel({ view, lang, contact, onView, manage = false, 
 
       <dl className="mt-5 divide-y divide-lavender rounded-[12px] border border-lavender text-[15px]">
         {rows.map(([k, v]) => <div key={k} className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[190px_1fr]"><dt className="text-body">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}
-        {view.token && <div className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[190px_1fr]"><dt className="text-body">{L("OPD token", "ओपीडी टोकन")}</dt><dd className="text-[20px] font-bold text-teal-strong">#{view.token.number}</dd></div>}
+        {view.token && <div className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[190px_1fr]"><dt className="text-body">{L("OPD token", "ओपीडी टोकन")}</dt><dd className="text-[20px] font-bold text-amber-text">#{view.token.number}</dd></div>}
       </dl>
 
       {!view.awaitingPayment && !expired && view.status !== "cancelled" && (

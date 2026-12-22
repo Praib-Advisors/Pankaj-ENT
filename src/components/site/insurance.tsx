@@ -10,7 +10,7 @@ type PanelItem = { id: string; name: string; logo: string | null };
 export function InsurancePanel({ lang, items, headingId, body, children }: { lang: Lang; items: PanelItem[]; headingId: string; body?: string; children?: React.ReactNode }) {
   const hi = lang === "hi";
   return (
-    <div className="panel bg-[#ecf3f9] px-3 py-8 md:px-10 md:py-16">
+    <div className="panel border-2 border-amber/50 bg-amber-soft px-3 py-8 md:px-10 md:py-16">
       <div className="reveal mx-auto max-w-3xl text-center">
         <h2 id={headingId} className="h-section text-balance !font-bold">{hi ? "बीमा और टीपीए पैनल" : "Insurance & TPA Panel"}</h2>
         {body && <p className="lead mt-4">{body}</p>}
@@ -28,6 +28,41 @@ export function InsurancePanel({ lang, items, headingId, body, children }: { lan
       )}
       {children}
     </div>
+  );
+}
+
+/**
+ * Highlighted strip just above the Insurance & TPA panel on the home page: the Ayushman logo with "Ayushman Card
+ * Accepted" and the scheme line, beside emergency, cashless insurance and ambulance. Yellow, the site's highlight colour.
+ */
+export function AyushmanCashlessStrip({ lang, ayushmanHref, insuranceHref }: { lang: Lang; ayushmanHref: string; insuranceHref: string }) {
+  const L = (en: string, hi: string) => (lang === "hi" ? hi : en);
+  const chips = [
+    { icon: CircleCheck, text: L("Emergency Services Available 24×7", "इमरजेंसी सेवा 24×7 उपलब्ध"), href: null },
+    { icon: Wallet, text: L("Cashless Treatment & Insurance Available", "कैशलेस इलाज और बीमा सुविधा उपलब्ध"), href: insuranceHref },
+    { icon: BadgeCheck, text: L("Ambulance Services Available", "एम्बुलेंस सेवा उपलब्ध"), href: null },
+  ];
+  return (
+    <section aria-labelledby="ayushman-strip-h" className="border-y-2 border-amber/60 bg-amber-soft">
+      <div className="container-x grid items-center gap-5 py-6 md:py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
+        <Link href={ayushmanHref} className="group flex items-center gap-4 md:gap-6">
+          <span className="grid size-24 shrink-0 place-items-center rounded-full bg-white p-2 shadow-[0_14px_30px_-16px_rgb(160_110_0/0.8)] ring-4 ring-amber/40 md:size-28">
+            <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat PM-JAY logo", "आयुष्मान भारत PM-JAY लोगो")} width={474} height={470} unoptimized className="h-auto w-full rounded-full" />
+          </span>
+          <span className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber px-3.5 py-1 text-[14px] font-bold text-navy"><CircleCheck className="size-4" aria-hidden />{L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार किया जाता है")}</span>
+            <span id="ayushman-strip-h" className="mt-2 block text-balance text-[clamp(1.1rem,0.95rem+0.7vw,1.45rem)] font-bold leading-snug text-navy">{L("Ear, nose and throat conditions are treated here under the Ayushman Bharat (PM-JAY) scheme.", "हमारे यहाँ आयुष्मान योजना के अंतर्गत कान, नाक और गले की बीमारियों का इलाज किया जाता है।")}</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-amber-text group-hover:underline">{L("Ayushman details", "आयुष्मान की जानकारी")}<ArrowRight className="size-4" aria-hidden /></span>
+          </span>
+        </Link>
+        <ul className="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
+          {chips.map((c) => {
+            const inner = <><span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber text-navy"><c.icon className="size-5" aria-hidden /></span><span className="text-[15px] font-bold leading-snug text-navy">{c.text}</span></>;
+            return <li key={c.text}>{c.href ? <Link href={c.href} className="flex items-center gap-3 rounded-[12px] border border-amber/50 bg-white px-3.5 py-2.5 hover:border-amber">{inner}<ArrowRight className="ml-auto size-4 shrink-0 text-amber-text" aria-hidden /></Link> : <span className="flex items-center gap-3 rounded-[12px] border border-amber/50 bg-white px-3.5 py-2.5">{inner}</span>}</li>;
+          })}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -50,7 +85,7 @@ export function AyushmanBanner({ lang, phone, phoneDisplay, whatsapp, headingId 
           <Image src="/media/brand/ayushman-pmjay.webp" alt={L("Ayushman Bharat, Pradhan Mantri Jan Arogya Yojana (PM-JAY) logo", "आयुष्मान भारत, प्रधानमंत्री जन आरोग्य योजना (PM-JAY) लोगो")} width={474} height={470} unoptimized className="h-auto w-full rounded-full" />
         </div>
         <div className="min-w-0 text-center lg:text-left">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#1f7a3a] px-4 py-1.5 text-[15px] font-bold text-white"><CircleCheck className="size-5" aria-hidden />{L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार किया जाता है")}</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-amber px-4 py-1.5 text-[15px] font-bold text-navy"><CircleCheck className="size-5" aria-hidden />{L("Ayushman Card Accepted", "आयुष्मान कार्ड स्वीकार किया जाता है")}</p>
           <h2 id={headingId} className="mt-4 text-balance text-[clamp(1.6rem,1.15rem+1.8vw,2.5rem)] font-bold leading-tight text-ink">{L("Ayushman Bharat Yojana (PM-JAY)", "आयुष्मान भारत योजना (PM-JAY)")}</h2>
           <p className="mt-4 text-balance text-[clamp(1.2rem,1rem+0.9vw,1.65rem)] font-semibold leading-snug text-[#1f6f5c]">{L("Ear, nose and throat conditions are treated at our hospital under the Ayushman scheme.", "हमारे यहाँ आयुष्मान योजना के अंतर्गत कान, नाक और गले की बीमारियों का इलाज किया जाता है।")}</p>
         </div>

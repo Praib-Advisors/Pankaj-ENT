@@ -1,5 +1,5 @@
 // Legal/privacy copy for this website. `approved: true` = wording approved by the hospital (indexable, in the XML sitemap):
-// Medical Disclaimer (Dec 2026 brief), Privacy Notice and Terms of Use (approved 11 Dec 2026, notice version
+// Privacy Notice and Terms of Use (approved 11 Dec 2026, notice version
 // 2026-12-approved-1). The Cancellation Policy and Patient Consent pages are still drafts (noindex).
 export interface LegalDoc {
   slug: string; title: string; titleHi: string; sections: { h?: string; p: string[] }[];
@@ -27,9 +27,8 @@ export const LEGAL: LegalDoc[] = [
   },
   {
     slug: "terms", title: "Terms of Use", titleHi: "इस्तेमाल की शर्तें", approved: true,
-    sectionsHi: [{ h: "सिर्फ़ जानकारी के लिए", p: ["इस वेबसाइट की सामग्री अस्पताल और ईएनटी बीमारियों के बारे में सामान्य जानकारी है। यह मेडिकल सलाह नहीं है और डॉक्टर से सलाह का विकल्प नहीं है। इमरजेंसी में 112 पर कॉल करें या पास के इमरजेंसी डिपार्टमेंट जाएँ।"] }, { h: "अपॉइंटमेंट रिक्वेस्ट", p: ["फ़ॉर्म भेजने से रिक्वेस्ट बनती है, पक्का अपॉइंटमेंट नहीं। अस्पताल फ़ोन से पक्का करता है। अस्पताल रिक्वेस्ट का समय बदल सकता है या उसे मना कर सकता है।"] }, { h: "सही जानकारी", p: ["हम जानकारी, ओपीडी का समय समेत, सही रखने की कोशिश करते हैं, पर वह बदल सकती है। आने से पहले कॉल करके पक्का करें।"] }, { h: "बीमा और योजनाएँ", p: ["बीमा कंपनियों, TPA और सरकारी योजनाओं की जानकारी सिर्फ़ मार्गदर्शन के लिए है। पात्रता, मंज़ूरी और कवरेज बीमा कंपनी, TPA या योजना तय करती है और अस्पताल के वेरिफिकेशन पर निर्भर है।"] }, { h: "सही इस्तेमाल", p: ["गलत जानकारी न भेजें, सेवा में रुकावट डालने की कोशिश न करें, और जिन हिस्सों की आपको इजाज़त नहीं है उनमें न जाएँ।"] }],
+    sectionsHi: [{ h: "अपॉइंटमेंट रिक्वेस्ट", p: ["फ़ॉर्म भेजने से रिक्वेस्ट बनती है, पक्का अपॉइंटमेंट नहीं। अस्पताल फ़ोन से पक्का करता है। अस्पताल रिक्वेस्ट का समय बदल सकता है या उसे मना कर सकता है।"] }, { h: "सही जानकारी", p: ["हम जानकारी, ओपीडी का समय समेत, सही रखने की कोशिश करते हैं, पर वह बदल सकती है। आने से पहले कॉल करके पक्का करें।"] }, { h: "बीमा और योजनाएँ", p: ["बीमा कंपनियों, TPA और सरकारी योजनाओं की जानकारी सिर्फ़ मार्गदर्शन के लिए है। पात्रता, मंज़ूरी और कवरेज बीमा कंपनी, TPA या योजना तय करती है और अस्पताल के वेरिफिकेशन पर निर्भर है।"] }, { h: "सही इस्तेमाल", p: ["गलत जानकारी न भेजें, सेवा में रुकावट डालने की कोशिश न करें, और जिन हिस्सों की आपको इजाज़त नहीं है उनमें न जाएँ।"] }],
     sections: [
-      { h: "Information only", p: ["Content on this website is general information about the hospital and ENT conditions. It is not medical advice and is not a substitute for consultation with a doctor. In an emergency call 112 or go to the nearest emergency department."] },
       { h: "Appointment requests", p: ["Submitting a form creates a request, not a confirmed appointment. The hospital confirms by phone. The hospital may reschedule or decline requests."] },
       { h: "Accuracy", p: ["We try to keep information accurate, including OPD timings, but it may change. Please call to confirm before visiting."] },
       { h: "Insurance and schemes", p: ["Information about insurers, TPAs and government schemes is for guidance. Eligibility, approvals and coverage are decided by the insurer, TPA or scheme and subject to hospital verification."] },
@@ -54,21 +53,6 @@ export const LEGAL: LegalDoc[] = [
       { h: "Consent for messages", p: ["SMS, email or WhatsApp messages about your appointment are sent only if the hospital has configured those channels. WhatsApp reminders are sent only to people who have opted in; you can opt out at any time by replying STOP or telling reception."] },
       { h: "Consent for treatment", p: ["Consent for examinations, procedures and anaesthesia is taken separately and in person by your doctor after explaining the risks, benefits and alternatives. It is not given through this website."] },
       { h: "Testimonials", p: ["The hospital publishes a patient's words or video only with their written consent, which can be withdrawn."] },
-    ],
-  },
-  {
-    // Exact wording supplied and approved by the client (Dec 2026 brief, Phase 7). Do not edit without the hospital's approval.
-    slug: "medical-disclaimer", title: "Medical Disclaimer", titleHi: "मेडिकल डिस्क्लेमर", approved: true,
-    sectionsHi: [{ p: ["पंकज ईएनटी अस्पताल की वेबसाइट पर दी गई जानकारी सिर्फ़ सामान्य जानकारी और समझाने के लिए है।", "हम जानकारी को सही और ताज़ा रखने की कोशिश करते हैं, फिर भी इस वेबसाइट की सामग्री को पेशेवर मेडिकल सलाह, बीमारी की पहचान या इलाज का विकल्प न मानें।", "हर मरीज़ की तकलीफ़ अलग होती है। बीमारी की पहचान और इलाज के फ़ैसले किसी योग्य डॉक्टर से सही सलाह और जाँच के बाद ही लेने चाहिए।", "इस वेबसाइट की जानकारी के आधार पर डॉक्टर की सलाह को नज़रअंदाज़ न करें और इलाज लेने में देर न करें।", "इस वेबसाइट को देखने या पढ़ने से डॉक्टर और मरीज़ का रिश्ता नहीं बनता।", "मेडिकल इमरजेंसी में तुरंत पास के सही इमरजेंसी अस्पताल में इलाज लें।"] }],
-    sections: [
-      { p: [
-        "The information provided on the Pankaj ENT Hospital website is intended for general educational and informational purposes only.",
-        "Although we strive to keep the information accurate and up to date, the content on this website should not be considered a substitute for professional medical advice, diagnosis or treatment.",
-        "Every patient's medical condition is unique. Diagnosis and treatment decisions should be made following an appropriate consultation and clinical examination by a qualified healthcare professional.",
-        "Patients should not disregard professional medical advice or delay seeking medical attention based on information available on this website.",
-        "This website does not establish a doctor-patient relationship through browsing or reading its content.",
-        "For medical emergencies, please seek immediate medical attention at the nearest appropriate emergency facility.",
-      ] },
     ],
   },
 ];

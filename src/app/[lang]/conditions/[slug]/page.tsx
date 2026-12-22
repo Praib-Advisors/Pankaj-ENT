@@ -6,7 +6,7 @@ import { pick, type Lang } from "@/i18n/dictionaries";
 import { pageCtx } from "@/lib/server/page";
 import { getDoctors, getPublishedTreatments, getSpecialities } from "@/lib/server/content";
 import { PageBanner, JsonLd } from "@/components/site/blocks";
-import { ContentShell, Section, Prose, Bullets, ActionCard, LinkList, MedicalNote, UrgentBox, CtaBand, FactStrip } from "@/components/site/page-kit";
+import { ContentShell, Section, Prose, Bullets, ActionCard, LinkList, UrgentBox, CtaBand, FactStrip } from "@/components/site/page-kit";
 import { FaqSection } from "@/components/site/faq-section";
 import { CONDITIONS, conditionBySlug } from "@/content/conditions";
 import { UNCONFIRMED_PAGE_SLUGS } from "@/content/site";
@@ -98,7 +98,6 @@ export default async function ConditionPage({ params }: P) {
           </Section>
         )}
         <FaqSection faqs={c.faqs.map((f) => ({ q: hi ? f.qHi : f.q, a: hi ? f.aHi : f.a }))} lang={lang} title={L("Frequently asked questions", "आम सवाल")} />
-        <div className="mt-10"><MedicalNote lang={lang} /></div>
       </ContentShell>
       <CtaBand lang={lang} title={L("Talk to an ENT specialist", "ईएनटी विशेषज्ञ से बात करें")} body={L(`If you have symptoms of ${c.name.toLowerCase()}, request an appointment; reception will contact you to confirm the time.`, `अगर आपको ${c.nameHi} के लक्षण हैं, तो अपॉइंटमेंट माँगें; समय पक्का करने के लिए रिसेप्शन आपसे संपर्क करेगा।`)} bookHref={bookHref} phone={s.hospital.phone} phoneDisplay={s.hospital.phoneDisplay} />
     </>

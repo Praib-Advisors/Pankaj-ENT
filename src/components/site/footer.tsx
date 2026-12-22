@@ -120,13 +120,9 @@ export function Footer({ lang, t, hospital, open24x7, departments, specialities 
               <li><Link href={h("/terms/")} className="hover:text-teal-strong">{t.footer.terms}</Link></li>
               <li><Link href={h("/cancellation-policy/")} className="hover:text-teal-strong">{t.footer.cancellation}</Link></li>
               <li><Link href={h("/patient-consent/")} className="hover:text-teal-strong">{t.footer.consent}</Link></li>
-              <li><Link href={h("/medical-disclaimer/")} className="hover:text-teal-strong">{L("Medical Disclaimer", "मेडिकल डिस्क्लेमर")}</Link></li>
               <li><Link href={h("/sitemap/")} className="hover:text-teal-strong">{L("Sitemap", "साइटमैप")}</Link></li>
             </ul>
           </div>
-          <p className="text-[12.5px] leading-5 text-muted">
-            {L("Information on this website is for general educational purposes only and is not a substitute for professional medical advice, diagnosis or treatment. In an emergency, seek immediate care at the nearest emergency facility.", "इस वेबसाइट की जानकारी सिर्फ़ आम समझ के लिए है और पेशेवर मेडिकल सलाह, डायग्नोसिस या इलाज का विकल्प नहीं है। इमरजेंसी में तुरंत नज़दीकी इमरजेंसी अस्पताल जाएँ।")}
-          </p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
             <span>{L("Designed & Developed by", "डिज़ाइन और विकास")}</span>
             <a href="https://praibadvisors.com/" target="_blank" rel="noopener" aria-label={L("Praib Advisors LLP (opens in a new tab)", "Praib Advisors LLP (नए टैब में खुलेगा)")} className="inline-flex items-center gap-1 font-semibold text-teal-strong hover:underline">Praib Advisors LLP<ArrowUpRight className="size-3.5" aria-hidden /></a>
